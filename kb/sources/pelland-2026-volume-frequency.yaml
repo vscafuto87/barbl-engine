@@ -1,8 +1,8 @@
 id: pelland-2026-volume-frequency
 type: meta_analysis
 tier: 2
-title: 'The Resistance Training Dose Response: Meta-Regressions Exploring the Effects of Weekly Volume
-  and Frequency on Muscle Hypertrophy and Strength Gains'
+title: 'The Resistance Training Dose Response: Meta-Regressions Exploring the Effects of Weekly Volume and
+  Frequency on Muscle Hypertrophy and Strength Gains'
 authors:
 - Pelland JC
 - Remmert JF
@@ -12,6 +12,10 @@ authors:
 year: 2026
 reference: Sports Med 56(2):481-505
 doi: 10.1007/s40279-025-02344-w
-url: https://sportrxiv.org/index.php/server/preprint/view/460
+url: https://doi.org/10.1007/s40279-025-02344-w
 use: public
-readNote: Letto il preprint di settembre 2024 (SportRxiv); versione pubblicata (online il 4 dicembre 2025) e DOI verificati su Crossref il 15 novembre 2026, non letta.
+readNote: 'Letto il preprint di settembre 2024 (SportRxiv). Versione pubblicata (online il 4 dicembre 2025)
+  e DOI verificati su Crossref; abstract pubblicato letto il 28/11/2026 (Europe PMC, PMID 41343037): 67 studi,
+  2058 persone, conteggio frazionario il migliore, rendimenti decrescenti più marcati per la forza, frequenza
+  utile per la forza e trascurabile per l''ipertrofia. L''abstract non riporta le soglie numeriche citate dai
+  principi, che vengono dal preprint.'
