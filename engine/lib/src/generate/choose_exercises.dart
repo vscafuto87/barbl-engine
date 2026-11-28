@@ -50,23 +50,35 @@ KbExercise? firstAvailable(KbSlot slot, Profile profile, KnowledgeBase kb) {
 /// Candidati disponibili di [slot], nell'ordine del template. Per chi comincia
 /// (`under_6_months`) gli esercizi tecnicamente impegnativi si escludono, a
 /// meno che l'attrezzatura non offra altro: allora restano tutti
-/// (`P-BEGINNER-SIMPLER`).
+/// (`P-BEGINNER-SIMPLER`). Gli id in [exclude] (gli esercizi già scelti nella
+/// seduta) si tolgono finché resta qualcosa: un doppione vale solo se non c'è
+/// alternativa, e per chi comincia un esercizio semplice ripetuto vale più di
+/// uno impegnativo nuovo.
 List<KbExercise> availableCandidates(
   KbSlot slot,
   Profile profile,
-  KnowledgeBase kb,
-) {
-  final pool = [
+  KnowledgeBase kb, {
+  Set<String> exclude = const {},
+}) {
+  final all = [
     for (final id in slot.candidates)
       if (kb.exercises[id] case final exercise?)
         if (exercise.requires.every(profile.equipment.contains)) exercise,
   ];
-  if (profile.experience != experienceBeginner) return pool;
+  List<KbExercise> fresh(List<KbExercise> pool) {
+    final out = [
+      for (final e in pool)
+        if (!exclude.contains(e.id)) e,
+    ];
+    return out.isNotEmpty ? out : pool;
+  }
+
+  if (profile.experience != experienceBeginner) return fresh(all);
   final simple = [
-    for (final e in pool)
+    for (final e in all)
       if (!e.technicalDemandHigh) e,
   ];
-  return simple.isNotEmpty ? simple : pool;
+  return fresh(simple.isNotEmpty ? simple : all);
 }
 
 /// Quanti candidati di uno slot sono intercambiabili, secondo l'obiettivo: per
@@ -122,7 +134,8 @@ int stableHash(String text) {
 /// Passo 2: in ogni slot il primo candidato disponibile ([firstAvailable]);
 /// se lo slot dichiara `equivalent` N > 1, uno dei primi N disponibili, scelto
 /// da `stableHash` di profilo, seduta e posizione: stesso profilo, stesso
-/// piano; profili diversi, piani diversi.
+/// piano; profili diversi, piani diversi. I candidati già scelti nella seduta
+/// si saltano, finché ne resta un altro.
 Result<List<ChosenSession>> chooseExercises(
   KbTemplate template,
   Profile profile,
@@ -132,11 +145,21 @@ Result<List<ChosenSession>> chooseExercises(
   for (final session in template.sessions) {
     var sessionSlotIndex = 0;
     final blocks = <ChosenBlock>[];
+    final chosenInSession = <String>{};
     for (final block in session.blocks) {
       final slots = <ChosenSlot>[];
       for (final slot in block.slots) {
         final slotIndex = sessionSlotIndex++;
-        final pool = availableCandidates(slot, profile, kb);
+        // Un candidato già scelto nella seduta (di solito una riserva di un
+        // altro pattern, come il goblet squat per la leg extension) si salta:
+        // la stessa seduta non ripete un esercizio. Se non resta altro, vale
+        // il pool intero, perché un doppione è meglio di un piano rifiutato.
+        final pool = availableCandidates(
+          slot,
+          profile,
+          kb,
+          exclude: chosenInSession,
+        );
         // Per la forza la specificità vince: gli esercizi principali e
         // secondari non si scambiano (P-STRENGTH-SPECIFICITY); l'isolamento sì.
         final width = equivalentWidth(slot, profile, pool.length);
@@ -165,6 +188,7 @@ Result<List<ChosenSession>> chooseExercises(
           );
         }
         slots.add(ChosenSlot(slot, found));
+        chosenInSession.add(found.id);
       }
       blocks.add(ChosenBlock(block.type, block.label, slots));
     }

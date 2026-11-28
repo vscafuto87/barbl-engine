@@ -42,5 +42,5 @@ Map<String, Object?> testProfileJson({
   'sessionDurationMin': sessionDurationMin,
   'experience': 'over_2_years',
   'knownLoads': knownLoads,
-  if (emphasis != null) 'emphasis': emphasis,
+  'emphasis': ?emphasis,
 };

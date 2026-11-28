@@ -109,7 +109,7 @@ List<Map<String, Object?>> _alternatives(
 
 Map<String, Object?> _exercise(
   PrescribedExercise pe,
-  Map<String, InitialLoad> loads,
+  LoadAssignment loads,
   List<String> everyExerciseRules,
   KnowledgeBase kb,
   Set<String> inSession,
@@ -121,10 +121,7 @@ Map<String, Object?> _exercise(
   if (!kb.exercises.containsKey(ex.id)) {
     throw StateError('planned exercise ${ex.id} is not in the KB');
   }
-  final load = loads[ex.id];
-  if (load == null) {
-    throw StateError('no initial load assigned to ${ex.id}');
-  }
+  final load = loads.of(pe);
   final rules = [...everyExerciseRules];
   if (load.source == LoadSource.trialSet && !rules.contains(_trialRuleId)) {
     rules.add(_trialRuleId);
@@ -192,7 +189,7 @@ Map<String, Object?> _withAlternatives(List<Map<String, Object?>> list) =>
 
 Map<String, Object?> _block(
   PrescribedBlock block,
-  Map<String, InitialLoad> loads,
+  LoadAssignment loads,
   List<String> rules,
   KnowledgeBase kb,
   Set<String> inSession,
@@ -228,7 +225,7 @@ Map<String, Object?> assemblePlan({
   required KbTemplate template,
   required Profile profile,
   required List<PrescribedSession> sessions,
-  required Map<String, InitialLoad> loads,
+  required LoadAssignment loads,
   required KnowledgeBase kb,
 }) {
   final everyExerciseRules = [

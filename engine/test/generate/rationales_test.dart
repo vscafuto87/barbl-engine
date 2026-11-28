@@ -18,7 +18,7 @@ Map<String, Object?> _source(
   'title': 'Titolo $id',
   'reference': reference,
   'use': use,
-  if (url != null) 'url': url,
+  'url': ?url,
 };
 
 Map<String, Object?> _rationale(
@@ -31,9 +31,9 @@ Map<String, Object?> _rationale(
   'key': 'k.$ruleId',
   'level': 'set',
   'text': {'it': 'it $ruleId', 'en': 'en $ruleId'},
-  if (values != null) 'exampleValues': values,
-  if (principles != null) 'principles': principles,
-  if (sourcesFrom != null) 'sourcesFrom': sourcesFrom,
+  'exampleValues': ?values,
+  'principles': ?principles,
+  'sourcesFrom': ?sourcesFrom,
 };
 
 KnowledgeBase _kb() {

@@ -94,6 +94,11 @@ int? heavyCompoundRirFloor(KnowledgeBase kb, Profile profile) {
 /// RIR minimo delle settimane di carico per il livello di esperienza del
 /// profilo (`minRirTargetByExperience` del gruppo `mesocycle`); nullo se la KB
 /// non ne dà uno.
+int? minRirTargetFor(KnowledgeBase kb, Profile profile) {
+  final group = kb.parameterGroups[_mesocycleGroup];
+  return group == null ? null : _minRirFor(group, profile);
+}
+
 int? _minRirFor(KbParameterGroup group, Profile profile) {
   final byExperience = group.values['minRirTargetByExperience'];
   if (byExperience is! Map) return null;
