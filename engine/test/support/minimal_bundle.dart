@@ -6,7 +6,7 @@ Map<String, Object?> minimalBundle({
   Map<String, Object?>? emphasis,
 }) => {
   'bundleFormat': 1,
-  if (emphasis != null) 'emphasis': emphasis,
+  'emphasis': ?emphasis,
   'rulesVersion': '9.9.9',
   'kbCommit': 'abc123',
   'muscles': <String, Object?>{},

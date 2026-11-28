@@ -589,8 +589,9 @@ EvalCase _runCase(File file, Directory kbDir, KnowledgeBase kb) {
       return EvalCase(id, <String>['profile o expect mancanti']);
     }
     for (final k in expectRaw.keys) {
-      if (!_knownKeys.contains(k))
+      if (!_knownKeys.contains(k)) {
         failures.add('expect.$k: chiave non gestita');
+      }
     }
     final profileFile = File('${kbDir.path}/$profilePath');
     if (!profileFile.existsSync()) {
