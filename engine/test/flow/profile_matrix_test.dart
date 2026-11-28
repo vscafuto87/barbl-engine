@@ -383,6 +383,7 @@ List<String> _planViolations(
   final known = c.knownKg;
   final knownReps = c.knownReps;
   final loadsById = <String, String>{};
+  final estimatesById = <String, List<(num, num)>>{};
   for (final e in _exercisesOf(plan)) {
     final id = e['exerciseId']! as String;
     final kbExercise = _kb.exercises[id];
@@ -411,9 +412,23 @@ List<String> _planViolations(
     final load = e['initialLoad']! as Map<String, Object?>;
     final kg = load['kg'] as num?;
     final source = load['source'];
-    loadsById.putIfAbsent(id, () => '$kg/$source');
-    if (loadsById[id] != '$kg/$source') {
+    // Le occorrenze hanno la stessa origine; il carico convertito
+    // (`estimate`) può cambiare con le ripetizioni minime dell'occorrenza.
+    final loadKey = source == 'estimate' ? '$source' : '$kg/$source';
+    loadsById.putIfAbsent(id, () => loadKey);
+    if (loadsById[id] != loadKey) {
       out.add('$id: carichi iniziali diversi tra le occorrenze');
+    }
+    if (source == 'estimate' && kg != null) {
+      // Più ripetizioni minime, carico non più alto.
+      final repsMin = (e['reps']! as Map<String, Object?>)['min']! as num;
+      for (final other in estimatesById[id] ?? const <(num, num)>[]) {
+        if ((other.$1 < repsMin && other.$2 < kg) ||
+            (other.$1 > repsMin && other.$2 > kg)) {
+          out.add('$id: carico convertito non decrescente con le ripetizioni');
+        }
+      }
+      (estimatesById[id] ??= []).add((repsMin, kg));
     }
     if (known.containsKey(id)) {
       final reps = knownReps[id];

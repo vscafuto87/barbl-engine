@@ -20,6 +20,7 @@ KnowledgeBase _kb({
   int limit = 10,
   List<Object?>? weeks,
   bool withConversion = true,
+  Map<String, int>? minRirByExperience,
 }) {
   final b = minimalBundle(
     exercises: {
@@ -43,6 +44,7 @@ KnowledgeBase _kb({
             {'number': 1, 'type': 'load', 'rirTarget': 3},
             {'number': 2, 'type': 'load', 'rirTarget': 2},
           ],
+      'minRirTargetByExperience': ?minRirByExperience,
     },
     'provisional': true,
     'engineConstraints': {'x': 1},
@@ -74,8 +76,9 @@ PrescribedSession _session(
   String exerciseId, {
   bool askLoad = true,
   int repsMin = 6,
+  String id = 's1',
 }) => PrescribedSession(
-  id: 's1',
+  id: id,
   nameIt: 'S1',
   focus: 'legs',
   estimatedDurationMin: 30,
@@ -265,5 +268,42 @@ void main() {
     );
     expect(r['squat']!.kg, 80);
     expect(r['squat']!.source, LoadSource.profile);
+  });
+
+  test('carico con ripetizioni: ogni occorrenza con le sue ripetizioni', () {
+    final kb = _kb();
+    final heavy = _session(kb, 'squat', id: 'a');
+    final light = _session(kb, 'squat', repsMin: 10, id: 'b');
+    final r = assignLoads(
+      [heavy, light],
+      _profile({'squat': 80}, reps: {'squat': 8}),
+      kb,
+    );
+    // 80 x 8 -> e1RM 101,3; a 6 ripetizioni e RIR 3 -> 77,95 -> 77,5.
+    final first = r.of(heavy.blocks.single.exercises.single);
+    expect(first.kg, 77.5);
+    expect(first.source, LoadSource.estimate);
+    // A 10 ripetizioni e RIR 3 -> 70,7 -> 70.
+    final second = r.of(light.blocks.single.exercises.single);
+    expect(second.kg, 70);
+    expect(second.source, LoadSource.estimate);
+    // Per id vale la prima occorrenza.
+    expect(r['squat']!.kg, 77.5);
+  });
+
+  test('il RIR della conversione rispetta il minimo per esperienza', () {
+    final kb = _kb(
+      weeks: [
+        {'number': 1, 'type': 'load', 'rirTarget': 1},
+      ],
+      minRirByExperience: {'over_2_years': 3},
+    );
+    final r = assignLoads(
+      [_session(kb, 'squat')],
+      _profile({'squat': 80}, reps: {'squat': 8}),
+      kb,
+    );
+    // Con RIR 1 sarebbe 82,5; il minimo 3 dà 77,5.
+    expect(r['squat']!.kg, 77.5);
   });
 }

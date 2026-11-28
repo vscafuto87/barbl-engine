@@ -1,7 +1,9 @@
+import 'dart:collection';
+
 import '../contract/profile.dart';
 import '../kb/knowledge_base.dart';
 import 'prescribe.dart';
-import 'plan_parameters.dart' show mesocycleWeeksFor;
+import 'plan_parameters.dart' show mesocycleWeeksFor, minRirTargetFor;
 
 /// Origine del carico iniziale di un esercizio.
 enum LoadSource {
@@ -67,13 +69,17 @@ _Conversion? _conversion(KnowledgeBase kb) {
   return _Conversion(d, r);
 }
 
-/// RIR target della prima settimana di tipo `load`, o null.
+/// RIR target della prima settimana di tipo `load`, o null: lo stesso del
+/// piano, quindi non sotto il minimo per esperienza (`minRirTargetByExperience`,
+/// `P-RIR-BEGINNER`), come in `buildMesocycle`.
 int? _firstLoadRir(KnowledgeBase kb, Profile profile) {
   final weeks = mesocycleWeeksFor(kb, profile);
   if (weeks == null) return null;
+  final minRir = minRirTargetFor(kb, profile);
   for (final w in weeks) {
     if (w is Map && w['type'] == 'load' && w['rirTarget'] is num) {
-      return (w['rirTarget'] as num).toInt();
+      final rir = (w['rirTarget'] as num).toInt();
+      return minRir != null && rir < minRir ? minRir : rir;
     }
   }
   return null;
@@ -111,13 +117,31 @@ double? _convertedKg({
   return (work / step).floorToDouble() * step;
 }
 
-/// Passo 4: carico iniziale di ogni esercizio scelto, per `exerciseId`.
+/// Carichi iniziali del piano: per `exerciseId` (la prima occorrenza) e per
+/// occorrenza ([of]). Un carico noto con le ripetizioni si converte per ogni
+/// occorrenza con le sue ripetizioni minime: lo stesso esercizio a 6-8 e a
+/// 10-12 non parte dallo stesso carico. Il contratto dà a ogni occorrenza il
+/// suo `initialLoad` e l'app legge quello dell'occorrenza.
+class LoadAssignment extends MapView<String, InitialLoad> {
+  LoadAssignment(super.byExercise, this._byOccurrence);
+
+  final Map<PrescribedExercise, InitialLoad> _byOccurrence;
+
+  /// Carico iniziale dell'occorrenza [pe]; lancia se l'esercizio non ne ha.
+  InitialLoad of(PrescribedExercise pe) =>
+      _byOccurrence[pe] ??
+      this[pe.exercise.id] ??
+      (throw StateError('no initial load assigned to ${pe.exercise.id}'));
+}
+
+/// Passo 4: carico iniziale di ogni esercizio scelto.
 ///
-/// Un carico noto del profilo vale per qualunque slot; altrimenti la serie di
-/// prova se lo slot la chiede e la KB la ammette; altrimenti il carico si
-/// digita alla prima serie (stima nulla). Le voci di `knownLoads` per esercizi
-/// non scelti nel piano si ignorano.
-Map<String, InitialLoad> assignLoads(
+/// Un carico noto del profilo vale per qualunque slot (convertito per ogni
+/// occorrenza se ha le ripetizioni); altrimenti la serie di prova se lo slot
+/// la chiede e la KB la ammette; altrimenti il carico si digita alla prima
+/// serie (stima nulla). Le voci di `knownLoads` per esercizi non scelti nel
+/// piano si ignorano.
+LoadAssignment assignLoads(
   List<PrescribedSession> sessions,
   Profile profile,
   KnowledgeBase kb,
@@ -127,6 +151,7 @@ Map<String, InitialLoad> assignLoads(
   final limit = _trialLimit(kb);
   final maxRir = _maxLoadRir(kb, profile);
   final result = <String, InitialLoad>{};
+  final byOccurrence = Map<PrescribedExercise, InitialLoad>.identity();
   for (final session in sessions) {
     for (final block in session.blocks) {
       for (final pe in block.exercises) {
@@ -144,9 +169,11 @@ Map<String, InitialLoad> assignLoads(
                   targetRir: firstRir,
                   dumbbellsKg: profile.dumbbellsKg,
                 );
-          result[id] = converted == null || converted <= 0
+          final load = converted == null || converted <= 0
               ? InitialLoad(known, LoadSource.profile)
               : InitialLoad(converted, LoadSource.estimate);
+          byOccurrence[pe] = load;
+          result.putIfAbsent(id, () => load);
           continue;
         }
         final existing = result[id];
@@ -168,5 +195,5 @@ Map<String, InitialLoad> assignLoads(
       }
     }
   }
-  return result;
+  return LoadAssignment(result, byOccurrence);
 }
