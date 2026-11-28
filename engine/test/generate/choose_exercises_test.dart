@@ -106,6 +106,134 @@ void main() {
     });
   });
 
+  group('nessun esercizio ripetuto nella seduta', () {
+    KnowledgeBase kb() => KnowledgeBase.fromJson(
+      minimalBundle(
+        exercises: {
+          'squat': _exercise('squat', ['barbell', 'rack']),
+          'goblet': _exercise('goblet', ['dumbbells']),
+          'split_squat': {
+            ..._exercise('split_squat', ['dumbbells']),
+            'technicalDemand': 'high',
+          },
+          'leg_ext': _exercise('leg_ext', ['machine']),
+        },
+        templates: {
+          't1': {
+            'id': 't1',
+            'split': 'upper_lower',
+            'daysPerWeek': 4,
+            'goals': ['muscle_gain'],
+            'defaultSchedule': {'mon': 'lower_a'},
+            'sessions': [
+              {
+                'id': 'lower_a',
+                'name': {'it': 'Lower A', 'en': 'Lower A'},
+                'focus': 'legs',
+                'blocks': [
+                  {
+                    'type': 'single',
+                    'slots': [
+                      {
+                        'pattern': 'squat',
+                        'role': 'main',
+                        'candidates': ['squat', 'goblet'],
+                      },
+                    ],
+                  },
+                  {
+                    'type': 'single',
+                    'slots': [
+                      {
+                        'pattern': 'squat',
+                        'role': 'isolation',
+                        'candidates': ['leg_ext', 'goblet', 'split_squat'],
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        },
+      ),
+    );
+
+    List<String> ids(Set<String> equipment, {String? experience}) {
+      final k = kb();
+      final r = chooseExercises(
+        k.templates.single,
+        testProfile(
+          equipment: equipment,
+          experience: experience ?? 'over_2_years',
+        ),
+        k,
+      );
+      return [
+        for (final b in (r as Ok<List<ChosenSession>>).value.single.blocks)
+          for (final s in b.slots) s.exercise.id,
+      ];
+    }
+
+    test('un candidato di riserva già scelto si salta', () {
+      expect(ids({'dumbbells'}), ['goblet', 'split_squat']);
+    });
+
+    test('principiante: un doppione semplice prima di uno impegnativo', () {
+      // P-BEGINNER-SIMPLER vince: senza un'alternativa semplice resta il
+      // doppione (la KB deve offrire una riserva semplice).
+      expect(ids({'dumbbells'}, experience: 'under_6_months'), [
+        'goblet',
+        'goblet',
+      ]);
+    });
+
+    test('senza alternative resta il doppione (nessun rifiuto)', () {
+      final k = KnowledgeBase.fromJson(
+        minimalBundle(
+          exercises: {
+            'goblet': _exercise('goblet', ['dumbbells']),
+          },
+          templates: {
+            't1': {
+              'id': 't1',
+              'split': 'upper_lower',
+              'daysPerWeek': 4,
+              'goals': ['muscle_gain'],
+              'defaultSchedule': {'mon': 'lower_a'},
+              'sessions': [
+                {
+                  'id': 'lower_a',
+                  'name': {'it': 'Lower A', 'en': 'Lower A'},
+                  'focus': 'legs',
+                  'blocks': [
+                    for (var i = 0; i < 2; i++)
+                      {
+                        'type': 'single',
+                        'slots': [
+                          {
+                            'pattern': 'squat',
+                            'role': 'main',
+                            'candidates': ['goblet'],
+                          },
+                        ],
+                      },
+                  ],
+                },
+              ],
+            },
+          },
+        ),
+      );
+      final r = chooseExercises(
+        k.templates.single,
+        testProfile(equipment: {'dumbbells'}),
+        k,
+      );
+      expect(r, isA<Ok<List<ChosenSession>>>());
+    });
+  });
+
   group('principianti', () {
     KnowledgeBase kb({bool allHigh = false}) {
       Map<String, Object?> ex(String id, List<String> requires, bool high) => {

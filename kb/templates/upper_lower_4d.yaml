@@ -161,6 +161,7 @@ sessions:
       - sissy_squat
       - bulgarian_split_squat
       - goblet_squat
+      - dumbbell_reverse_lunge
   - type: single
     slots:
     - pattern: calf_raise

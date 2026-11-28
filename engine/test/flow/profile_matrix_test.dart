@@ -364,6 +364,15 @@ List<String> _planViolations(
     if (minutes > c.duration) {
       out.add('seduta ${m['id']}: $minutes min oltre il limite ${c.duration}');
     }
+    // Nessun esercizio ripetuto nella stessa seduta.
+    final seen = <String>{};
+    for (final b in m['blocks']! as List<Object?>) {
+      for (final e
+          in (b! as Map<String, Object?>)['exercises']! as List<Object?>) {
+        final id = (e! as Map<String, Object?>)['exerciseId']! as String;
+        if (!seen.add(id)) out.add('seduta ${m['id']}: $id ripetuto');
+      }
+    }
   }
 
   final equipment = _equipmentByGym[c.gym]!.toSet();
