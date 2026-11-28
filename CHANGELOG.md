@@ -2,6 +2,15 @@
 
 Versioni della knowledge base (`kb/VERSION`, semver). Ogni modifica che cambia un piano generato alza la versione. Il tag di rilascio ha la forma `vX.Y.Z` e coincide con `kb/VERSION`. Si crea con il workflow «Crea tag» (Actions, Run workflow), che controlla `kb/VERSION` e questa pagina; il workflow «Tag di rilascio» lo ricontrolla a tag creato.
 
+## 0.37.0 — 2026-11-28
+
+- Nessun esercizio ripetuto nella stessa seduta (specifica `docs/superpowers/specs/2026-11-28-doppioni-e-carico-noto-design.md`): il motore toglie dal pool di uno slot gli esercizi già scelti nella seduta (le riserve di altri pattern, come il goblet squat per la leg extension) e ricade sul pool intero solo se non resta altro; per chi comincia `P-BEGINNER-SIMPLER` resta prima. In Lower A di `upper_lower_4d` `dumbbell_reverse_lunge` è la riserva semplice della leg extension (principianti con soli manubri). Su 10 800 profili (tutte le combinazioni, dieci semi, quattro enfasi) i piani con un doppione passano da 1197 a 0. La matrice dei profili lo verifica per ogni piano.
+- Estensioni: un'estensione non aggiunge un pattern che la seduta ha già come pattern di uno slot (uno slot `knee_flexion` riempito con uno stacco rumeno non riceve un secondo esercizio per la flessione del ginocchio).
+- Carico noto con le ripetizioni: si converte per ogni occorrenza dell'esercizio con le sue ripetizioni minime (prima decideva l'ultima occorrenza); il RIR della conversione rispetta `minRirTargetByExperience`, come le settimane del mesociclo.
+- Validatore: le estensioni senza candidati per una palestra (abduttori e adduttori con `home` e `dumbbells`, volute) in una riga per template.
+- `kb/contract/SOURCE.md`: commit dei merge dell'app al posto delle note da aggiornare.
+- Cambiano 1851 piani su 10 800 della scansione (senza carichi noti), più quelli con carichi noti convertiti di esercizi presenti in più sedute.
+
 ## 0.36.0 — 2026-11-27
 
 - Superset con attrezzi vicini (richiesta di Vincenzo del 27/11/2026, che aveva trovato face pull al cavo con donkey calf raise alla macchina): principio nuovo `P-SUPERSET-NEARBY` (scelta di design, provvisorio). Un superset fa risparmiare tempo solo se si passa subito da un esercizio all'altro (`iversen-2021-time-efficient`, fonte nuova, e `zhang-2025-supersets`); nessuno studio confronta attrezzi vicini e lontani, quindi la regola è dichiarata come design.
