@@ -74,7 +74,11 @@ Map<String, Object?> _extension(
 /// KB con due sedute da 4 serie e 5 minuti per serie (20 minuti); un'estensione
 /// aggiunge 3 serie, cioè 15 minuti. [cap] è il tetto di volume di
 /// `belowBand`.
-KnowledgeBase _kb(List<Map<String, Object?>> extensions, {num cap = 16}) {
+KnowledgeBase _kb(
+  List<Map<String, Object?>> extensions, {
+  num cap = 16,
+  String upperPattern = 'horizontal_push',
+}) {
   final json = minimalBundle(
     exercises: {
       'squat': _exercise('squat', 'squat', 'quadriceps', requires: ['barbell']),
@@ -105,7 +109,7 @@ KnowledgeBase _kb(List<Map<String, Object?>> extensions, {num cap = 16}) {
         'defaultSchedule': {'mon': 'lower_a', 'thu': 'upper_a'},
         'sessions': [
           _session('lower_a', 'legs', 'squat', 'squat'),
-          _session('upper_a', 'upper_body', 'horizontal_push', 'bench'),
+          _session('upper_a', 'upper_body', upperPattern, 'bench'),
         ],
         'extensions': extensions,
       },
@@ -172,6 +176,19 @@ Map<String, List<String>> _added(List<ChosenSession> sessions) => {
 };
 
 void main() {
+  test('salta il pattern di uno slot riempito con una riserva di altro '
+      'pattern', () {
+    // Lo slot chest_isolation di upper_a è riempito con la panca
+    // (horizontal_push): un'estensione chest_isolation darebbe un secondo
+    // esercizio per lo stesso scopo.
+    final r = _run(
+      _kb([
+        _extension('upper_a', 'chest_isolation', ['fly']),
+      ], upperPattern: 'chest_isolation'),
+    );
+    expect(_added(r.result)['upper_a'], isEmpty);
+  });
+
   test('senza estensioni le sedute restano le stesse', () {
     final r = _run(_kb(const []));
     expect(r.result, same(r.base));

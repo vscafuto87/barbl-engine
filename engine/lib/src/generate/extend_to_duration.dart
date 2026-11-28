@@ -12,8 +12,9 @@ import 'weekly_volume.dart';
 /// 1. la seduta, con le serie in più, resta entro `sessionDurationMin` secondo
 ///    [estimatedMinutes] (il finisher facoltativo non conta,
 ///    `countsTowardDuration`, `P-CORE-FINISHER`);
-/// 2. la seduta non ha già quel pattern (dal template, dall'enfasi o da
-///    un'estensione precedente);
+/// 2. la seduta non ha già quel pattern, come pattern di uno slot o di un
+///    esercizio scelto (dal template, dall'enfasi o da un'estensione
+///    precedente);
 /// 3. dopo l'aggiunta nessun muscolo dell'esercizio supera il tetto di volume
 ///    settimanale della KB (`parameters/belowBand`, `P-VOL-BAND-CAP`);
 /// 4. esiste un candidato disponibile che la seduta non ha già.
@@ -56,9 +57,16 @@ List<ChosenSession> extendToDuration(
       for (final b in sessions[i].blocks)
         for (final slot in b.slots) slot.exercise.id,
     };
+    // Il pattern dello slot e quello dell'esercizio: uno slot knee_flexion
+    // riempito con un hinge (lo stacco rumeno di riserva) copre già la
+    // flessione del ginocchio, e un'estensione knee_flexion darebbe un
+    // secondo esercizio quasi uguale.
     patternsInSession[i] = {
       for (final b in sessions[i].blocks)
-        for (final slot in b.slots) slot.exercise.pattern,
+        for (final slot in b.slots) ...{
+          slot.slot.pattern,
+          slot.exercise.pattern,
+        },
     };
   }
 
@@ -145,7 +153,9 @@ List<ChosenSession> extendToDuration(
     totalSets[i] = current + role.timedSets;
     extra[i] += slotMinutes;
     inSession[i]!.add(exercise.id);
-    patternsInSession[i]!.add(exercise.pattern);
+    patternsInSession[i]!
+      ..add(extension.slot.pattern)
+      ..add(exercise.pattern);
     usedInWeek.add(exercise.id);
     added
         .putIfAbsent(i, () => <ChosenBlock>[])
