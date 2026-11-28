@@ -6,9 +6,9 @@ statement:
     degli esercizi di isolamento o alle macchine, dove il rischio è basso. Barbl prevede una sola riduzione
     del 25% circa: le fonti indicano riduzioni tra il 20 e il 30%.'
   en: 'A drop set (after failure you remove part of the load and keep going to a new failure) grows muscle
-    as well as traditional sets and takes less time. It belongs on the last set of isolation or machine
-    exercises, where risk is low. Barbl uses a single reduction of about 25%: the sources point to reductions
-    between 20 and 30%.'
+    as well as traditional sets and takes less time. It belongs on the last set of isolation or machine exercises,
+    where risk is low. Barbl uses a single reduction of about 25%: the sources point to reductions between
+    20 and 30%.'
 evidence: medium
 status: provisional
 reviewedBy: null
@@ -37,3 +37,7 @@ sources:
   - 184
   access: full_text
   note: risparmio di tempo, più fatica, solo sugli esercizi accessori
+- id: vargas-molina-2026-rest-pause-drop-sets
+  access: abstract_only
+  note: 'drop set e rest-pause con progressione per ripetizioni: massa magra e forza nella panca simili in
+    persone allenate'

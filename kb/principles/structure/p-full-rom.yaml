@@ -1,0 +1,32 @@
+id: P-FULL-ROM
+topic: structure
+statement:
+  it: 'Gli esercizi si eseguono con l''escursione completa, o comunque lunga, che porta il muscolo in allungamento.
+    Le ripetizioni parziali non si prescrivono come tecnica: in una meta-analisi l''escursione completa dà
+    risultati pari o un po'' migliori della parziale (Wolf 2023), e i parziali nella parte allungata danno
+    una crescita equivalente all''escursione completa, anche in persone allenate e in uno studio con quasi
+    300 persone (Gschneidner 2025, Wolf 2025, Plotkin 2026). Non aggiungono nulla e richiedono una tecnica
+    da imparare.'
+  en: 'Exercises are done through a full, or at least long, range of motion that takes the muscle into a lengthened
+    position. Partial reps are not prescribed as a technique: in a meta-analysis the full range gives results
+    equal to or slightly better than partials (Wolf 2023), and partials in the lengthened part give growth
+    equivalent to the full range, also in trained people and in a study with nearly 300 people (Gschneidner
+    2025, Wolf 2025, Plotkin 2026). They add nothing and require a technique to learn.'
+evidence: medium
+status: provisional
+reviewedBy: null
+feeds:
+- templates
+sources:
+- id: wolf-2023-partial-rom
+  access: abstract_only
+  note: escursione completa pari o un po' meglio per quasi tutti gli esiti
+- id: gschneidner-2025-lengthened-partials
+  access: abstract_only
+  note: '297 persone, 15 sedi: crescita praticamente equivalente'
+- id: wolf-2025-lengthened-partials
+  access: abstract_only
+  note: 'persone allenate, parte alta: adattamenti simili'
+- id: plotkin-2026-lengthened-partials-vl
+  access: abstract_only
+  note: 'uomini allenati, vasto laterale: risposte simili (esplorativo)'

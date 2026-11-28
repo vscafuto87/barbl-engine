@@ -2,15 +2,19 @@ id: P-MYO-REPS
 topic: intensity
 statement:
   it: 'Nei myo-reps l''ultima serie va a cedimento (serie di attivazione) e poi seguono mini-serie di poche
-    ripetizioni con lo stesso carico e pochi secondi di pausa, finché non si riescono più a fare. Il metodo
-    rest-pause, che gli somiglia, dà adattamenti simili alle serie tradizionali in meno tempo; sui myo-reps
-    non ci sono studi diretti. Valori di Barbl: attivazione 10-12, mini-serie da 3-4 con 5 secondi di pausa,
-    stop sotto le 3 ripetizioni, al massimo 4 mini-serie (tetto scelto da Barbl per la durata).'
+    ripetizioni con lo stesso carico e pochi secondi di pausa, finché non si riescono più a fare. In un RCT
+    su uomini allenati (Bradshaw 2026) i myo-reps hanno dato crescita e forza simili alle serie classiche,
+    con sedute più corte e meno volume-carico; il rest-pause, che gli somiglia, ha dato risultati simili alle
+    serie tradizionali e al drop set (Vargas-Molina 2026). Gli studi diretti sono pochi e piccoli. Valori di
+    Barbl: attivazione 10-12, mini-serie da 3-4 con 5 secondi di pausa, stop sotto le 3 ripetizioni, al massimo
+    4 mini-serie (tetto scelto da Barbl per la durata).'
   en: 'In myo-reps the last set goes to failure (activation set), followed by mini-sets of a few reps with
-    the same load and a few seconds of rest, until you can no longer complete them. Rest-pause, a similar
-    method, gives adaptations similar to traditional sets in less time; there are no direct studies on myo-reps.
-    Barbl values: activation 10-12, mini-sets of 3-4 with 5 seconds of rest, stop below 3 reps, at most 4
-    mini-sets (a cap chosen by Barbl for session length).'
+    the same load and a few seconds of rest, until you can no longer complete them. In an RCT on trained men
+    (Bradshaw 2026) myo-reps gave muscle and strength gains similar to straight sets, with shorter sessions
+    and less volume load; rest-pause, a similar method, gave results similar to traditional sets and to drop
+    sets (Vargas-Molina 2026). Direct studies are few and small. Barbl values: activation 10-12, mini-sets
+    of 3-4 with 5 seconds of rest, stop below 3 reps, at most 4 mini-sets (a cap chosen by Barbl for session
+    length).'
 evidence: low
 status: provisional
 reviewedBy: null
@@ -30,7 +34,8 @@ sources:
   - 443
   - 444
   access: full_text
-  note: pausa di pochi secondi e mini-serie da 4; nessuna ricerca diretta sui myo-reps
+  note: pausa di pochi secondi e mini-serie da 4; il libro non citava ricerche dirette sui myo-reps (oggi c'è
+    Bradshaw 2026)
 - id: nippard-min-max
   pages:
   - 18
@@ -49,3 +54,10 @@ sources:
 - id: barbl-design
   access: full_text
   note: tetto di 4 mini-serie
+- id: bradshaw-2026-myo-reps
+  access: abstract_only
+  note: '22 uomini allenati, 8 settimane: crescita e forza simili alle serie classiche, circa il 30% di volume-carico
+    in meno'
+- id: vargas-molina-2026-rest-pause-drop-sets
+  access: abstract_only
+  note: 'rest-pause e drop set con progressione per ripetizioni: adattamenti simili in persone allenate'

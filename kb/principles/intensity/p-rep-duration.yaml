@@ -1,12 +1,17 @@
 id: P-REP-DURATION
 topic: intensity
 statement:
-  it: 'Per l''ipertrofia la durata della ripetizione conta poco in un intervallo largo, da circa mezzo
-    secondo a 8 secondi; oltre i 10 secondi i risultati sembrano peggiori. Il piano quindi non prescrive
-    un tempo per ripetizione: basta un movimento controllato, senza rimbalzi e senza rallentare apposta.'
+  it: 'Per l''ipertrofia la durata della ripetizione conta poco in un intervallo largo, da circa mezzo secondo
+    a 8 secondi; oltre i 10 secondi i risultati sembrano peggiori. Una meta-analisi più recente trova la stessa
+    crescita con ripetizioni più lente o più veloci (Enes 2025); sulla sola fase eccentrica gli effetti su
+    crescita e forza sono incerti, mentre un''eccentrica breve aiuta il salto (Amdi 2025). Il piano quindi
+    non prescrive un tempo per ripetizione: basta un movimento controllato, senza rimbalzi e senza rallentare
+    apposta.'
   en: 'For hypertrophy repetition duration matters little across a wide range, from about half a second to
-    8 seconds; beyond 10 seconds results seem worse. So the plan does not prescribe a tempo: a controlled
-    movement, without bouncing and without deliberately slowing down, is enough.'
+    8 seconds; beyond 10 seconds results seem worse. A more recent meta-analysis finds the same growth with
+    slower or faster reps (Enes 2025); for the eccentric phase alone the effects on growth and strength are
+    uncertain, while a short eccentric helps jumping (Amdi 2025). So the plan does not prescribe a tempo: a
+    controlled movement, without bouncing and without deliberately slowing down, is enough.'
 evidence: medium
 status: provisional
 reviewedBy: null
@@ -16,3 +21,9 @@ sources:
 - id: schoenfeld-2015-rep-duration
   access: abstract_only
   note: 8 studi; ripetizioni molto lente (oltre 10 s) con evidenza limitata.
+- id: enes-2025-rep-tempo
+  access: abstract_only
+  note: '14 studi: ripetizioni da circa 1 s e da circa 3,5 s danno crescita praticamente uguale'
+- id: amdi-2025-eccentric-duration
+  access: abstract_only
+  note: '9 studi: eccentrica breve meglio per il salto, effetti incerti su ipertrofia e forza'

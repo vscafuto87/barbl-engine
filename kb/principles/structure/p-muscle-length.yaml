@@ -1,20 +1,38 @@
 id: P-MUSCLE-LENGTH
 topic: structure
 statement:
-  it: 'Tra esercizi che allenano lo stesso muscolo, quelli che lo caricano da allungato non sono equivalenti agli altri: per i tricipiti le estensioni sopra la testa
-    hanno dato più crescita dei pushdown (circa 1,4-1,5 volte, con carichi più leggeri) e per i polpacci il calf raise in piedi, a ginocchio esteso, ha dato più
-    crescita dei gastrocnemi rispetto a quello da seduto (il soleo è cresciuto uguale). Per gli ischiocrurali il leg curl da seduto (anca flessa, muscolo più allungato) ha dato più crescita di quello da prono (circa 14% contro 9%) e per i bicipiti il curl alla panca Scott, nell''ultimo tratto allungato
-    del movimento, ha dato più crescita distale e più forza del curl nel tratto finale. Una revisione conclude che il muscolo cresce di più quando la
-    coppia esterna è alta in posizione allungata. Per questo tra i candidati intercambiabili entrano per primi gli esercizi che allungano il
-    muscolo, e quelli che lo accorciano restano in fondo alla lista, usati solo quando manca l''attrezzatura. Sono studi su soggetti non
-    allenati, con campioni piccoli: il principio resta provvisorio.'
-  en: 'Among exercises for the same muscle, those that load it in a lengthened position are not equivalent to the others: for the triceps, overhead
-    extensions produced more growth than pushdowns (about 1.4-1.5 times, with lighter loads), and for the calves the standing, knee-extended calf
-    raise grew the gastrocnemius more than the seated one (the soleus grew the same). For the hamstrings, the seated leg curl (hip flexed, muscle more lengthened) produced more growth than the prone one (about 14% versus 9%), and for the biceps the preacher curl trained in the lengthened part
-    of the range produced more distal growth and more strength than the shortened part. A review concludes that muscle grows more when external
-    torque is high at long muscle lengths. So lengthening exercises come first among the interchangeable candidates, and the shortened-position
-    ones stay at the end of the list, used only when equipment is missing. These studies are in untrained people with small samples: the principle
-    stays provisional.'
+  it: 'Tra esercizi che allenano lo stesso muscolo, quelli che lo caricano da allungato non sono equivalenti
+    agli altri: per i tricipiti le estensioni sopra la testa hanno dato più crescita dei pushdown (circa 1,4-1,5
+    volte, con carichi più leggeri) e per i polpacci il calf raise in piedi, a ginocchio esteso, ha dato più
+    crescita dei gastrocnemi rispetto a quello da seduto (il soleo è cresciuto uguale). Per gli ischiocrurali
+    il leg curl da seduto (anca flessa, muscolo più allungato) ha dato più crescita di quello da prono (circa
+    14% contro 9%) e per i bicipiti il curl alla panca Scott, nell''ultimo tratto allungato del movimento,
+    ha dato più crescita distale e più forza del curl nel tratto finale. Una revisione conclude che il muscolo
+    cresce di più quando la coppia esterna è alta in posizione allungata. Anche con escursioni parziali la
+    parte con il muscolo allungato ha fatto crescere di più del tratto finale (quadricipiti, Pedrosa 2022;
+    gastrocnemio, Kassiano 2023). I parziali in allungamento però non battono l''escursione completa: in una
+    meta-analisi l''escursione completa resta pari o un po'' meglio (Wolf 2023) e tre studi recenti, due su
+    persone allenate e uno con 297 persone, trovano una crescita equivalente (Gschneidner 2025, Wolf 2025,
+    Plotkin 2026). La lunghezza muscolare serve quindi a scegliere e ordinare gli esercizi, non a prescrivere
+    ripetizioni parziali (P-FULL-ROM). Per questo tra i candidati intercambiabili entrano per primi gli esercizi
+    che allungano il muscolo, e quelli che lo accorciano restano in fondo alla lista, usati solo quando manca
+    l''attrezzatura. Gli studi a favore dell''allungamento sono quasi tutti su soggetti non allenati, con campioni
+    piccoli: il principio resta provvisorio.'
+  en: 'Among exercises for the same muscle, those that load it in a lengthened position are not equivalent
+    to the others: for the triceps, overhead extensions produced more growth than pushdowns (about 1.4-1.5
+    times, with lighter loads), and for the calves the standing, knee-extended calf raise grew the gastrocnemius
+    more than the seated one (the soleus grew the same). For the hamstrings, the seated leg curl (hip flexed,
+    muscle more lengthened) produced more growth than the prone one (about 14% versus 9%), and for the biceps
+    the preacher curl trained in the lengthened part of the range produced more distal growth and more strength
+    than the shortened part. A review concludes that muscle grows more when external torque is high at long
+    muscle lengths. Even with partial ranges, the part with the muscle lengthened grew more than the shortened
+    part (quadriceps, Pedrosa 2022; gastrocnemius, Kassiano 2023). Lengthened partials, however, do not beat
+    the full range: in a meta-analysis the full range is equal or slightly better (Wolf 2023), and three recent
+    studies, two in trained people and one with 297 people, find equivalent growth (Gschneidner 2025, Wolf
+    2025, Plotkin 2026). Muscle length therefore helps choose and order exercises, not prescribe partial reps
+    (P-FULL-ROM). So lengthening exercises come first among the interchangeable candidates, and the shortened-position
+    ones stay at the end of the list, used only when equipment is missing. The studies favouring lengthened
+    training are almost all in untrained people with small samples: the principle stays provisional.'
 evidence: low
 status: provisional
 reviewedBy: null
@@ -33,7 +51,27 @@ sources:
   access: abstract_only
 - id: varovic-2025-muscle-length-regional
   access: abstract_only
-  note: 'Meta-analisi di 12 studi: allenarsi a lunghezze maggiori non dà un vantaggio apprezzabile nella crescita delle singole regioni del muscolo (vedi C-MUSCLE-LENGTH-REGIONAL).'
+  note: 'Meta-analisi di 12 studi: allenarsi a lunghezze maggiori non dà un vantaggio apprezzabile nella crescita
+    delle singole regioni del muscolo (vedi C-MUSCLE-LENGTH-REGIONAL).'
+- id: pedrosa-2022-partial-rom-knee-extension
+  access: abstract_only
+  note: 'leg extension, donne non allenate: la parte iniziale (allungata) ha fatto crescere di più alcune regioni'
+- id: kassiano-2023-calf-partial
+  access: abstract_only
+  note: 'calf raise, giovani donne: la parte iniziale ha fatto crescere di più il gastrocnemio mediale'
+- id: wolf-2023-partial-rom
+  access: abstract_only
+  note: 'meta-analisi: escursione completa pari o un po'' meglio; parziali lunghi forse meglio per la crescita,
+    stima incerta'
+- id: gschneidner-2025-lengthened-partials
+  access: abstract_only
+  note: '297 persone in 15 sedi: parziali in allungamento ed escursione completa equivalenti'
+- id: wolf-2025-lengthened-partials
+  access: abstract_only
+  note: 'persone allenate, braccia: parziali in allungamento come l''escursione completa'
+- id: plotkin-2026-lengthened-partials-vl
+  access: abstract_only
+  note: 'uomini allenati, vasto laterale: parziali in allungamento come l''escursione completa (esplorativo)'
 conflicts:
 - with: C-MUSCLE-LENGTH-REGIONAL
   status: open

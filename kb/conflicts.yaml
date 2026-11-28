@@ -79,7 +79,7 @@ conflicts:
       dell'ipertrofia); e con molti complementari la quota di serie da 1-6 ripetizioni resta intorno alla
       metà, sotto i due terzi-tre quarti di Helms.
   resolution:
-    it: 'Chiuso da Vincenzo il 5 novembre 2026: la forza usa gli stessi template della massa con la prescrizione strength. Il volume in più rispetto a P-VOL-DOSE-STR è accettato (scelta di design) e la fascia di belowBand non è un obiettivo della forza. Template propri per la forza: solo se il coach li chiede.'
+    it: 'Chiuso da Vincenzo il 5 novembre 2026: la forza usa gli stessi template della massa con la prescrizione strength. Il volume in più rispetto a P-VOL-DOSE-STR è accettato (scelta di design) e la fascia di belowBand non è un obiettivo della forza. Template propri per la forza: solo se il coach li chiede. Nota del 28 novembre 2026: Androulakis-Korakakis 2020 (meta-analisi, uomini allenati) conferma che per il massimale basta poco, una serie per esercizio da una a tre volte a settimana; la decisione non cambia.'
 - id: C-LOAD-RATIO-EXERCISES
   status: deferred
   date: '2026-11-05'
@@ -112,13 +112,21 @@ conflicts:
   between:
   - P-SEX-RESPONSE
   - nuckols-2026-sex-fatigue
+  - huiberts-2024-concurrent-sex
+  - dabbs-2026-nsca-female-athletes
   summary:
     it: Nuckols 2026 trova che le donne allenate completano molte più ripetizioni in serie ravvicinate
       perché recuperano di più tra una serie e l'altra, mentre il recupero nei giorni successivi è uguale;
-      alcuni autori della KB (Israetel, Nippard) ne traggono più ripetizioni o volume per le donne.
+      alcuni autori della KB (Israetel, Nippard) ne traggono più ripetizioni o volume per le donne. Huiberts
+      2024 (meta-analisi) vede l'interferenza del cardio sulla forza delle gambe negli uomini e non nelle
+      donne; la posizione della NSCA sulle atlete (Dabbs 2026) dice che le differenze tra i sessi possono
+      cambiare bisogni e ritmi di adattamento, ma i principi di base valgono per tutti.
   resolution:
     it: 'Aperto: una sola prova sperimentale, sulla panca. Il motore resta con le stesse regole per tutti
-      (P-SEX-RESPONSE); da rivedere con il coach e con nuovi studi prima di qualsiasi parametro per sesso.'
+      (P-SEX-RESPONSE); da rivedere con il coach e con nuovi studi prima di qualsiasi parametro per sesso.
+      Aggiornato il 28 novembre 2026: Huiberts 2024 riguarda l''allenamento concorrente, non la fatica tra
+      le serie, e l''abstract di Dabbs 2026 non riporta risultati né raccomandazioni: nessuno dei due chiude
+      il conflitto, che resta aperto finché la posizione della NSCA non sarà letta per intero.'
 - id: C-RIR-BEGINNER
   status: resolved
   date: '2026-11-11'
@@ -169,17 +177,28 @@ conflicts:
   between:
   - P-MUSCLE-LENGTH
   - varovic-2025-muscle-length-regional
+  - wolf-2023-partial-rom
+  - gschneidner-2025-lengthened-partials
+  - wolf-2025-lengthened-partials
+  - plotkin-2026-lengthened-partials-vl
   summary:
     it: P-MUSCLE-LENGTH mette per primi tra i candidati intercambiabili gli esercizi che caricano il muscolo
-      da allungato, sulla base di singoli studi (tricipiti, polpacci, ischiocrurali, bicipiti). Una
-      meta-analisi del 2025 (12 studi) non trova un vantaggio apprezzabile delle lunghezze maggiori sulla
-      crescita delle singole regioni del muscolo.
+      da allungato, sulla base di singoli studi (tricipiti, polpacci, ischiocrurali, bicipiti; con escursioni
+      parziali anche quadricipiti, Pedrosa 2022, e gastrocnemio, Kassiano 2023, su persone non allenate).
+      Una meta-analisi del 2025 (12 studi) non trova un vantaggio apprezzabile delle lunghezze maggiori sulla
+      crescita delle singole regioni del muscolo. Sui parziali in allungamento contro l'escursione completa
+      una meta-analisi (Wolf 2023) dà l'escursione completa pari o un po' meglio, e tre studi recenti
+      (Gschneidner 2025 con 297 persone, Wolf 2025 e Plotkin 2026 su persone allenate) trovano una crescita
+      equivalente.
   resolution:
     it: 'Aperto: la meta-analisi guarda la crescita per regione, mentre gli studi di P-MUSCLE-LENGTH
       misurano anche la crescita totale del muscolo, e i casi dei tricipiti e degli ischiocrurali restano
       tra i più solidi. L''ordine dei candidati non cambia (non toglie nulla: gli esercizi in
       allungamento restano validi), ma l''evidenza resta bassa. Da rivedere con il coach e quando la
-      versione pubblicata sarà letta per intero.'
+      versione pubblicata sarà letta per intero. Aggiornato il 28 novembre 2026: la lunghezza muscolare
+      resta utile per scegliere e ordinare gli esercizi (P-MUSCLE-LENGTH), ma i parziali in allungamento
+      non sono superiori all''escursione completa, che resta la regola (P-FULL-ROM): il motore non prescrive
+      ripetizioni parziali. Il conflitto resta aperto sulla parte regionale.'
 - id: C-ADVANCED-FAILURE
   status: resolved
   date: '2026-11-15'
