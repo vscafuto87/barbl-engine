@@ -344,6 +344,9 @@ def main() -> int:
     # per ogni palestra, ruolo presente in ogni prescrizione del template, e il tetto di volume in belowBand.
     has_extensions = False
     for tid, t in templates.items():
+        # Estensioni senza candidati per una palestra: una riga riassuntiva per template.
+        skipped: dict[str, set[str]] = {}
+        skipped_count = 0
         sessions_by_id = {sess["id"]: sess for sess in t["sessions"]}
         roles_needed = [p for p in prescriptions.values() if set(p["appliesTo"]) & set(t["goals"])]
         for i, ex_ in enumerate(t.get("extensions", [])):
@@ -367,10 +370,14 @@ def main() -> int:
                     # Il motore salta in silenzio un'estensione senza candidati (P-TIME-EXTEND): dalla
                     # KB 0.26.0 è ammesso per i distretti che una palestra non può allenare (abduttori e
                     # adduttori senza macchine né cavi), ma si segnala.
-                    r.warn(where, f"{ctx}, slot {slot['pattern']}: nessun candidato per la palestra '{gt}', l'estensione si salta")
+                    skipped.setdefault(slot["pattern"], set()).add(gt)
+                    skipped_count += 1
             for pr in roles_needed:
                 if slot["role"] not in pr["roles"]:
                     r.error(where, f"{ctx}: ruolo '{slot['role']}' assente dalla prescrizione '{pr['id']}'")
+        if skipped:
+            detail = "; ".join(f"{pat} ({', '.join(sorted(gts))})" for pat, gts in sorted(skipped.items()))
+            r.warn(t["_file"], f"{skipped_count} estensioni senza candidati per una palestra, si saltano: {detail}")
     if has_extensions:
         if "TIME-EXTEND" not in rationales:
             r.error("rationales/", "manca la motivazione 'TIME-EXTEND' degli esercizi aggiunti dalle estensioni")
