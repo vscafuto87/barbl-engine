@@ -1,10 +1,12 @@
 id: P-VOL-DOSE-STR
 topic: volume
 statement:
-  it: 'Per la forza il volume rende molto meno: oltre circa 5 serie frazionarie a settimana le serie in
-    più non danno un guadagno chiaro.'
-  en: 'For strength, volume pays off much less: beyond about 5 fractional sets per week extra sets give
-    no clear gain.'
+  it: 'Per la forza il volume rende molto meno: oltre circa 5 serie frazionarie a settimana le serie in più
+    non danno un guadagno chiaro. In persone allenate anche una serie per esercizio, da una a tre volte a settimana
+    con carichi alti e vicino al cedimento, aumenta il massimale (Androulakis-Korakakis 2020).'
+  en: 'For strength, volume pays off much less: beyond about 5 fractional sets per week extra sets give no
+    clear gain. In trained people even one set per exercise, one to three times a week with heavy loads and
+    close to failure, raises the one-rep max (Androulakis-Korakakis 2020).'
 evidence: high
 status: provisional
 reviewedBy: null
@@ -13,3 +15,6 @@ feeds:
 sources:
 - id: pelland-2026-volume-frequency
   access: full_text_preprint
+- id: androulakis-korakakis-2020-minimum-dose
+  access: abstract_only
+  note: '6 studi su uomini allenati: dose minima per aumentare il massimale di squat e panca'

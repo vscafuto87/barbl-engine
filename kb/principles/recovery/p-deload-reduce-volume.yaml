@@ -1,14 +1,17 @@
 id: P-DELOAD-REDUCE-VOLUME
 topic: recovery
 statement:
-  it: 'Nello scarico si riducono volume e vicinanza al cedimento, mantenendo l''intensità se il volume
-    scende; non c''è una percentuale concordata. Un RCT su persone allenate in cui lo scarico era una
-    settimana di stop completo a metà programma non ha cambiato la crescita muscolare ma ha frenato un
-    po'' la forza delle gambe: è un motivo per scaricare riducendo il lavoro invece di fermarsi.'
-  en: 'A deload reduces volume and proximity to failure, keeping intensity if volume drops; there is no
-    agreed percentage. In an RCT on trained people where the deload was a full week off mid-program,
-    muscle growth did not change but lower-body strength gains were slightly blunted: a reason to deload
-    by doing less rather than stopping.'
+  it: 'Nello scarico si riducono volume e vicinanza al cedimento, mantenendo l''intensità se il volume scende;
+    non c''è una percentuale concordata. Un RCT su persone allenate in cui lo scarico era una settimana di
+    stop completo a metà programma non ha cambiato la crescita muscolare ma ha frenato un po'' la forza delle
+    gambe: è un motivo per scaricare riducendo il lavoro invece di fermarsi. Un altro RCT, su giovani non allenati,
+    ha ridotto serie e frequenza a metà e alla fine di 8 settimane senza perdere crescita né forza-resistenza
+    (Pancar 2026).'
+  en: 'A deload reduces volume and proximity to failure, keeping intensity if volume drops; there is no agreed
+    percentage. In an RCT on trained people where the deload was a full week off mid-program, muscle growth
+    did not change but lower-body strength gains were slightly blunted: a reason to deload by doing less rather
+    than stopping. Another RCT, in untrained young men, cut sets and frequency at the middle and end of 8 weeks
+    without losing growth or strength endurance (Pancar 2026).'
 evidence: low
 status: provisional
 reviewedBy: null
@@ -20,3 +23,6 @@ sources:
 - id: coleman-2024-deload
   access: abstract_only
   note: 39 persone allenate, 9 settimane, una settimana di stop totale a metà contro allenamento continuo.
+- id: pancar-2026-deload
+  access: abstract_only
+  note: 19 giovani non allenati, scarico con meno serie e una seduta sola nelle settimane 4 e 8

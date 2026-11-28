@@ -1,0 +1,20 @@
+id: P-UNILATERAL-EQUIVALENT
+topic: structure
+statement:
+  it: Esercizi unilaterali (un arto alla volta) e bilaterali fanno crescere il muscolo allo stesso modo; la
+    forza invece cresce di più nella forma che si allena (Kassiano 2025). Per la massa un esercizio unilaterale
+    può prendere il posto di uno bilaterale e viceversa; per la forza si resta sull'esercizio di cui si vuole
+    aumentare il carico (P-STRENGTH-SPECIFICITY). Gli studi sono pochi, con un rischio di bias moderato.
+  en: Unilateral (one limb at a time) and bilateral exercises grow muscle alike; strength instead improves
+    more in the form that is trained (Kassiano 2025). For muscle gain a unilateral exercise can replace a bilateral
+    one and vice versa; for strength one stays with the exercise whose load is meant to rise (P-STRENGTH-SPECIFICITY).
+    Studies are few, with moderate risk of bias.
+evidence: medium
+status: provisional
+reviewedBy: null
+feeds:
+- templates
+sources:
+- id: kassiano-2025-unilateral-bilateral
+  access: abstract_only
+  note: '9 studi: crescita senza differenze, forza specifica per la forma allenata'

@@ -1,0 +1,18 @@
+id: P-CLUSTER-NO-BENEFIT
+topic: intensity
+statement:
+  it: 'I cluster set (brevi pause dentro la serie) non danno adattamenti diversi dalle serie tradizionali per
+    forza, potenza, velocità, ipertrofia e resistenza (Davies 2021). Per questo Barbl non li introduce: aggiungerebbero
+    tempo e regole senza un vantaggio.'
+  en: 'Cluster sets (short rests within the set) give no different adaptations from traditional sets for strength,
+    power, velocity, hypertrophy and endurance (Davies 2021). So Barbl does not introduce them: they would
+    add time and rules with no benefit.'
+evidence: medium
+status: provisional
+reviewedBy: null
+feeds:
+- templates
+sources:
+- id: davies-2021-cluster-sets
+  access: abstract_only
+  note: 29 studi, nessuna differenza in nessun esito, anche per volume, livello ed esercizio

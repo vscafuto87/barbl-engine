@@ -1,0 +1,26 @@
+id: P-OLDER-ADULTS
+topic: volume
+statement:
+  it: 'Per chi ha 60 anni o più un volume basso basta già a migliorare funzione fisica, massa magra e crescita
+    muscolare, mentre per la forza delle gambe servono volumi moderati o alti (Radaelli 2025). La NSCA raccomanda
+    l''allenamento con i pesi per contrastare la perdita di forza e di massa con l''età (Fragala 2019). Negli
+    anziani il RIR dichiarato è poco preciso per scegliere il carico (Gómez-Redondo 2025). Solo informativo:
+    il profilo di Barbl non chiede l''età e il motore usa le stesse regole per tutti.'
+  en: 'For people aged 60 or over a low volume is already enough to improve physical function, lean mass and
+    muscle growth, while lower-body strength needs moderate or high volumes (Radaelli 2025). The NSCA recommends
+    resistance training to counter the loss of strength and mass with age (Fragala 2019). In older adults the
+    reported RIR is not precise enough to choose the load (Gómez-Redondo 2025). Informational only: the Barbl
+    profile does not ask for age and the engine uses the same rules for everyone.'
+evidence: medium
+status: provisional
+reviewedBy: null
+feeds: []
+sources:
+- id: radaelli-2025-volume-older-adults
+  access: abstract_only
+  note: '151 studi, network meta-analisi: volume basso per funzione e massa, moderato o alto per la forza'
+- id: fragala-2019-nsca-older-adults
+  access: abstract_only
+- id: gomez-redondo-2025-rir-older-adults
+  access: abstract_only
+  note: '25 anziani: RIR poco preciso per prescrivere il carico'

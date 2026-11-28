@@ -1,10 +1,16 @@
 id: P-FAILURE-NOT-REQUIRED
 topic: intensity
 statement:
-  it: Il cedimento muscolare non migliora forza, ipertrofia o potenza; basta arrivare vicino, indicativamente
-    a 2-3 RIR. Non ci sono prove per fissare RIR esatti.
-  en: Muscular failure does not improve strength, hypertrophy or power; getting close, roughly 2-3 RIR,
-    is enough. There is no evidence for exact RIR targets.
+  it: 'Il cedimento muscolare non migliora forza o potenza e, con più serie per esercizio, nemmeno l''ipertrofia:
+    in persone allenate fermarsi a 1-3 RIR ha dato la stessa crescita del cedimento (Refalo 2024, Vasconcelos
+    2026). Con una sola serie per esercizio il cedimento ha dato un piccolo vantaggio su alcune misure di crescita,
+    non sulla forza (Hermann 2025). Basta arrivare vicino, indicativamente a 2-3 RIR; non ci sono prove per
+    fissare RIR esatti.'
+  en: 'Muscular failure does not improve strength or power and, with several sets per exercise, not hypertrophy
+    either: in trained people stopping at 1-3 RIR gave the same growth as failure (Refalo 2024, Vasconcelos
+    2026). With a single set per exercise failure gave a small advantage on some measures of growth, not on
+    strength (Hermann 2025). Getting close, roughly 2-3 RIR, is enough; there is no evidence for exact RIR
+    targets.'
 evidence: high
 status: provisional
 reviewedBy: null
@@ -18,3 +24,13 @@ sources:
   access: full_text
 - id: refalo-2023-failure-hypertrophy
   access: full_text
+- id: refalo-2024-failure-rir-trained
+  access: abstract_only
+  note: 'quadricipiti, una gamba a cedimento e l''altra a 1-2 RIR: crescita uguale, più fatica con il cedimento'
+- id: vasconcelos-2026-elbow-flexors-failure
+  access: abstract_only
+  note: 'flessori del gomito, un braccio a cedimento e l''altro a 1-3 RIR: crescita e forza simili'
+- id: hermann-2025-single-set-failure
+  access: abstract_only
+  note: 'una sola serie per esercizio: piccolo vantaggio del cedimento su alcune misure di crescita, forza
+    uguale'

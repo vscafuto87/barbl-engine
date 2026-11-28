@@ -15,3 +15,6 @@ sources:
   pages:
   - 855
   access: full_text
+- id: jukic-2023-velocity-loss
+  access: abstract_only
+  note: la perdita di velocità nella serie non cambia i guadagni di forza

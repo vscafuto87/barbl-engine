@@ -1,10 +1,15 @@
 id: P-RIR-ACCURACY
 topic: intensity
 statement:
-  it: Le persone sottostimano di circa una ripetizione quante ne restano prima del cedimento; la stima
-    è migliore vicino al cedimento e con 12 ripetizioni o meno, e non dipende dall'esperienza.
-  en: People underestimate reps left before failure by about one rep; estimates are better near failure
-    and with 12 reps or fewer, regardless of experience.
+  it: 'Le persone sottostimano di circa una ripetizione quante ne restano prima del cedimento. La stima è migliore
+    vicino al cedimento, con carichi alti e con 12 ripetizioni o meno, e cambia con l''esercizio: è più precisa
+    nella panca che nello squat e negli esercizi per la parte alta. Non dipende dagli anni di allenamento,
+    ma migliora con la pratica della stima. Negli anziani il RIR dichiarato è poco preciso per scegliere il
+    carico.'
+  en: 'People underestimate reps left before failure by about one rep. Estimates are better near failure, with
+    heavy loads and with 12 reps or fewer, and they change with the exercise: more accurate on the bench press
+    than on the squat and on upper-body exercises. They do not depend on years of training, but improve with
+    practice at estimating. In older adults the reported RIR is not precise enough to choose the load.'
 evidence: medium
 status: provisional
 reviewedBy: null
@@ -15,3 +20,13 @@ feeds:
 sources:
 - id: halperin-2022-rir-accuracy
   access: abstract_only
+- id: russo-2025-rir-accuracy
+  access: abstract_only
+  note: 'revisione sistematica senza meta-analisi, abstract letto su OpenAlex: usata con prudenza, conferma
+    vicinanza al cedimento, carico e parte alta'
+- id: hermann-2025-single-set-failure
+  access: abstract_only
+  note: stima più precisa nella panca che nello squat, migliorata nelle 8 settimane
+- id: gomez-redondo-2025-rir-older-adults
+  access: abstract_only
+  note: limite per gli anziani (25 persone, 68 anni in media); il profilo non ha l'età

@@ -1,0 +1,28 @@
+id: P-CONCURRENT-COMPATIBLE
+topic: recovery
+statement:
+  it: 'Fare attività aerobica oltre ai pesi non riduce la crescita muscolare né la forza massima (Schumann
+    2022). C''è una piccola interferenza sulla forza esplosiva, soprattutto con cardio e pesi nella stessa
+    seduta, sulla crescita delle singole fibre, forse di più con la corsa che con la bici (Lundberg 2022),
+    e, negli uomini, sulla forza delle gambe (Huiberts 2024). Barbl non programma il cardio: chi lo fa non
+    deve cambiare il piano, e se può è meglio tenerlo separato dalla seduta con i pesi.'
+  en: 'Doing aerobic exercise on top of weights does not reduce muscle growth or maximal strength (Schumann
+    2022). There is a small interference with explosive strength, especially with cardio and weights in the
+    same session, with growth of single fibres, perhaps more with running than cycling (Lundberg 2022), and,
+    in men, with lower-body strength (Huiberts 2024). Barbl does not program cardio: those who do it need not
+    change the plan, and where possible it is better kept apart from the weights session.'
+evidence: medium
+status: provisional
+reviewedBy: null
+feeds: []
+sources:
+- id: schumann-2022-concurrent
+  access: abstract_only
+  note: '43 studi: nessun effetto su ipertrofia e forza massima, forza esplosiva un po'' frenata nella stessa
+    seduta'
+- id: lundberg-2022-concurrent-fiber
+  access: abstract_only
+  note: '15 studi: piccola riduzione della crescita delle fibre, più con la corsa (fibre di tipo I)'
+- id: huiberts-2024-concurrent-sex
+  access: abstract_only
+  note: '59 studi: interferenza sulla forza delle gambe negli uomini, non nelle donne'
