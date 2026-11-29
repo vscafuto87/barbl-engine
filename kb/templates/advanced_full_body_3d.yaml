@@ -137,6 +137,17 @@ sessions:
       - dumbbell_leg_curl
       - single_leg_curl
       - leg_curl
+      byGoal:
+        strength:
+          pattern: hinge
+          role: secondary
+          candidates:
+          - romanian_deadlift
+          - dumbbell_romanian_deadlift
+          equivalent: 1
+          lastSet: null
+          reason:
+            it: Con la forza un multiarticolare pesante al posto di un isolamento (P-STRENGTH-STRUCTURE, P-STRENGTH-REP-ZONE).
   - type: single
     slots:
     - pattern: trunk_flexion
@@ -210,6 +221,7 @@ sessions:
       - close_grip_bench_press
       byGoal:
         strength:
+          role: main
           candidates:
           - barbell_bench_press
           - dumbbell_bench_press
@@ -339,6 +351,7 @@ sessions:
       - single_leg_press
       byGoal:
         strength:
+          role: main
           candidates:
           - squat
           - front_squat

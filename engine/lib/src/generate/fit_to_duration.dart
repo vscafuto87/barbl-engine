@@ -23,11 +23,17 @@ const Map<String, int> _removalOrder = {
 /// muscolo fuori dalla fascia, `excludedMuscles`, prima di tutti): così il
 /// taglio pesa sui muscoli che hanno già più lavoro, spesso le braccia che
 /// ricevono anche volume indiretto dai multiarticolari, e non lascia senza
-/// lavoro un muscolo grande. A parità di volume vale l'ordine dei ruoli (prima
+/// lavoro un muscolo grande. Un muscolo grande (`trimProtectedMuscles`) cede
+/// una serie solo se dopo resta almeno al volume del muscolo non protetto che
+/// ne ha di più; se nessuno slot rispetta questa regola, vale il volume più
+/// alto. Con una quota di serie pesanti (`heavySetShare`, la forza), a parità
+/// di queste regole cede prima il lavoro a ripetizioni moderate. A parità di volume vale l'ordine dei ruoli (prima
 /// il finisher facoltativo che conta nel tempo, poi gli isolamenti, poi i
 /// complementari) e poi l'ultimo della seduta. Allo slot scelto toglie una
 /// serie se ne ha più di `timeBudget.minSetsPerExercise` (`P-SETS-MIN-2`),
-/// altrimenti lo toglie. Gli esercizi principali restano interi. Un superset
+/// altrimenti lo toglie. L'ultimo superset della seduta perde serie ma non
+/// esercizi, anche a costo di togliere una serie a un muscolo grande; esce solo
+/// se non c'è altro da togliere. Gli esercizi principali restano interi. Un superset
 /// che resta con un solo slot diventa un blocco singolo; un blocco vuoto
 /// sparisce. Se una seduta non ci sta nemmeno così, resta com'è e la
 /// prescrizione rifiuta il profilo per la durata.
@@ -49,6 +55,8 @@ List<ChosenSession> fitToDuration(
   final touched = <int>{};
   final stuck = <int>{};
   final excluded = kb.volumeExcludedMuscles;
+  final protectedMuscles = kb.trimProtectedMuscles;
+  final share = prescription.heavySetShare;
   final minSets = prescription.minSetsPerExercise;
   bool over(int i) =>
       !missingRole(work[i]) &&
@@ -69,11 +77,20 @@ List<ChosenSession> fitToDuration(
     ];
     if (overIdx.isEmpty) break;
     final volume = weeklyVolume(work, prescription, kb);
+    // Il muscolo non protetto (e non escluso) con più serie: un muscolo grande
+    // protetto cede una serie solo se dopo resta almeno a questo volume.
+    var smallest = 0.0;
+    for (final e in volume.entries) {
+      if (protectedMuscles.contains(e.key) || excluded.contains(e.key)) {
+        continue;
+      }
+      if (e.value > smallest) smallest = e.value;
+    }
     ({int s, int b, int j})? best;
-    var bestVolume = double.negativeInfinity;
-    var bestRank = 1 << 30;
+    var bestKey = (tier: 1 << 30, volume: 0.0, reduce: 1, rank: 0);
     for (final i in overIdx) {
       final blocks = work[i].blocks;
+      final supersets = blocks.where((b) => b.type == 'superset').length;
       for (var b = 0; b < blocks.length; b++) {
         for (var j = 0; j < blocks[b].slots.length; j++) {
           final slot = blocks[b].slots[j];
@@ -85,13 +102,44 @@ List<ChosenSession> fitToDuration(
           }
           final m = slot.exercise.primaryMuscle;
           final v = excluded.contains(m) ? double.infinity : (volume[m] ?? 0);
+          final sets = slot.sets ?? role.sets;
+          // Un muscolo grande non scende sotto i muscoli piccoli.
+          final protectedOk =
+              !protectedMuscles.contains(m) ||
+              v - kb.primaryWeight >= smallest - 1e-9;
+          // L'ultimo superset della seduta perde serie ma non esercizi (i
+          // superset degli avanzati, P-ADV-STRUCTURE).
+          final supersetOk =
+              blocks[b].type != 'superset' ||
+              supersets > 1 ||
+              blocks[b].slots.length > 2 ||
+              (minSets != null && sets > minSets);
+          // Con una quota di serie pesanti (la forza) il lavoro moderato cede
+          // prima di quello pesante (P-STRENGTH-REP-ZONE).
+          final heavy =
+              share != null && slotReps(slot, role).max <= share.repsMax;
+          final tier =
+              (protectedOk && supersetOk
+                  ? 0
+                  : supersetOk
+                  ? 2
+                  : protectedOk
+                  ? 4
+                  : 6) +
+              (heavy ? 1 : 0);
+          // A parità di volume prima una serie in meno, poi un esercizio in
+          // meno.
+          final reduce = minSets != null && sets > minSets ? 0 : 1;
           final better =
-              v > bestVolume ||
-              (v == bestVolume && rank < bestRank) ||
-              (v == bestVolume && rank == bestRank);
+              tier < bestKey.tier ||
+              (tier == bestKey.tier &&
+                  (v > bestKey.volume ||
+                      (v == bestKey.volume &&
+                          (reduce < bestKey.reduce ||
+                              (reduce == bestKey.reduce &&
+                                  rank <= bestKey.rank)))));
           if (better) {
-            bestVolume = v;
-            bestRank = rank;
+            bestKey = (tier: tier, volume: v, reduce: reduce, rank: rank);
             best = (s: i, b: b, j: j);
           }
         }

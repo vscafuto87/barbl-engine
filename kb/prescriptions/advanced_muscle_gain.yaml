@@ -52,14 +52,16 @@ roles:
     - CORE-FINISHER
 supersetRestSeconds: 90
 timeBudget:
-  # Stima per esercizio (P-TIME-ESTIMATE): esecuzione di una serie 45 s, serie di
+  # Stima per esercizio (P-TIME-ESTIMATE): esecuzione di una serie 15 s più 3 s per
+  # ripetizione (media dell'intervallo: 6-8 circa 36 s, 8-12 circa 45 s), serie di
   # riscaldamento 180 s (2-3 serie di avvicinamento di parameters/warmup, P-WARMUP-HEAVY),
   # cambio di esercizio 30 s oltre il recupero; i recuperi sono quelli dei ruoli.
   # Con poco tempo un esercizio scende fino a 2 serie prima di uscire dalla seduta
   # (P-SETS-MIN-2, P-TIME-TRIM); stesso minimo per le serie cedute all'enfasi.
   minSetsPerExercise: 2
   perExercise:
-    setSeconds: 45
+    setSeconds: 15
+    repSeconds: 3
     warmupSeconds: 180
     changeoverSeconds: 30
   techniqueMinutes:

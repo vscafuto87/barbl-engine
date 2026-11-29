@@ -408,6 +408,14 @@ class KnowledgeBase {
     return v is List ? {for (final m in v) '$m'} : const {};
   }
 
+  /// Muscoli grandi protetti dal taglio per la durata (`parameters/belowBand`,
+  /// `engineConstraints.trimProtectedMuscles`, `P-TIME-TRIM`); vuoto se manca.
+  Set<String> get trimProtectedMuscles {
+    final v =
+        parameterGroups[bandGroup]?.engineConstraints['trimProtectedMuscles'];
+    return v is List ? {for (final m in v) '$m'} : const {};
+  }
+
   /// Quota della fascia sotto cui un muscolo non cede serie all'enfasi
   /// (`parameters/belowBand`, `engineConstraints.emphasisTrade.donorFloorShare`,
   /// `P-EMPHASIS-TRADE`): la soglia è bandMin + quota × (tetto − bandMin).

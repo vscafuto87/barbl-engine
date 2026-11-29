@@ -103,7 +103,8 @@ int slotTechniqueMinutes(
 /// Con `timeBudget.perExercise` della prescrizione (`P-TIME-ESTIMATE`):
 ///
 /// - un blocco singolo costa, per esercizio, serie × (esecuzione + recupero
-///   del ruolo), più il riscaldamento se l'esercizio lo fa e il cambio di
+///   del ruolo; l'esecuzione è una parte fissa più i secondi per ripetizione
+///   per la media delle ripetizioni), più il riscaldamento se l'esercizio lo fa e il cambio di
 ///   esercizio;
 /// - un superset costa le esecuzioni di tutte le serie, il recupero del
 ///   blocco una volta per giro (i giri sono le serie dell'esercizio che ne ha
@@ -138,7 +139,10 @@ int sessionMinutes(
         flatSets += sets;
         continue;
       }
-      seconds += sets * model.setSeconds + model.changeoverSeconds;
+      final reps = slotReps(slot, role);
+      seconds +=
+          sets * model.executionSeconds(reps.min, reps.max) +
+          model.changeoverSeconds;
       if (warmup) seconds += model.warmupSeconds;
       if (superset) {
         if (sets > rounds) rounds = sets;

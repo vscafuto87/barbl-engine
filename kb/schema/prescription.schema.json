@@ -375,11 +375,12 @@
         },
         "perExercise": {
           "type": "object",
-          "description": "Ogni esercizio di un blocco singolo costa serie × (setSeconds + recupero del ruolo) + changeoverSeconds, più warmupSeconds se fa il riscaldamento; un superset costa le esecuzioni, il recupero del blocco una volta per giro e, per esercizio, riscaldamento e cambio. Totale arrotondato per eccesso al minuto.",
+          "description": "Ogni esercizio di un blocco singolo costa serie × (setSeconds + repSeconds × media delle ripetizioni + recupero del ruolo) + changeoverSeconds, più warmupSeconds se fa il riscaldamento; un superset costa le esecuzioni, il recupero del blocco una volta per giro e, per esercizio, riscaldamento e cambio. Totale arrotondato per eccesso al minuto.",
           "additionalProperties": false,
           "required": ["setSeconds", "warmupSeconds", "changeoverSeconds"],
           "properties": {
-            "setSeconds": {"type": "integer", "exclusiveMinimum": 0},
+            "setSeconds": {"type": "integer", "exclusiveMinimum": 0, "description": "Parte fissa dell'esecuzione di una serie."},
+            "repSeconds": {"type": "integer", "minimum": 0, "description": "Secondi per ripetizione, per la media dell'intervallo prescritto (P-TIME-ESTIMATE). Assente = 0."},
             "warmupSeconds": {"type": "integer", "minimum": 0},
             "changeoverSeconds": {"type": "integer", "minimum": 0}
           }

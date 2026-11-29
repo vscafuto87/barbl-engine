@@ -31,11 +31,11 @@ expect:
     values:
       chest: 10
       back: 10
-      shoulders: 10
+      shoulders: 9
       quadriceps: 9
-      hamstrings: 9
-      glutes: 10
-      biceps: 10
+      hamstrings: 7
+      glutes: 9
+      biceps: 8
       triceps: 10
   validAgainst: contract/plan.schema.json
 origin:

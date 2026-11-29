@@ -270,6 +270,7 @@ sessions:
       - close_grip_bench_press
       byGoal:
         strength:
+          role: main
           candidates:
           - barbell_bench_press
           - dumbbell_bench_press
@@ -432,6 +433,7 @@ sessions:
       - single_leg_press
       byGoal:
         strength:
+          role: main
           candidates:
           - squat
           - front_squat

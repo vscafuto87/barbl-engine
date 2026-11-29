@@ -31,8 +31,8 @@ expect:
       chest: 10
       back: 9
       quadriceps: 10
-      biceps: 9.5
-      triceps: 10
+      biceps: 9
+      triceps: 9.5
   validAgainst: contract/plan.schema.json
 origin:
   it: Caso di Barbl, non del contratto dell'app. Profilo 1.1 senza carichi noti. Gli esercizi con

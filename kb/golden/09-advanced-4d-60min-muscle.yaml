@@ -31,7 +31,7 @@ expect:
     counting: fractional
     values:
       chest: 10
-      back: 10
+      back: 9
       quadriceps: 10
       biceps: 10
       triceps: 10

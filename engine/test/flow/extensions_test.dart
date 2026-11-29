@@ -67,7 +67,14 @@ int _expectedMinutes(Map<String, Object?> session, KbPrescription p) {
       final ex = (e as Map).cast<String, Object?>();
       if (ex['optional'] == true) continue;
       final sets = (ex['sets']! as num).toInt();
-      seconds += sets * model.setSeconds + model.changeoverSeconds;
+      final reps = ex['reps']! as Map<String, Object?>;
+      seconds +=
+          sets *
+              model.executionSeconds(
+                (reps['min']! as num).toInt(),
+                (reps['max']! as num).toInt(),
+              ) +
+          model.changeoverSeconds;
       if (ex['warmup'] == true) seconds += model.warmupSeconds;
       if (superset) {
         if (sets > rounds) rounds = sets;

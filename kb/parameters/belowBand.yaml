@@ -25,6 +25,16 @@ engineConstraints:
   # il muscolo che cede resta nella fascia.
   emphasisTrade:
     donorFloorShare: 0
+  # Muscoli grandi che il taglio per la durata protegge (P-TIME-TRIM): una loro serie
+  # si toglie solo se dopo il taglio il muscolo non scende sotto i muscoli piccoli
+  # (braccia, polpacci), che ricevono anche lavoro indiretto dai multiarticolari.
+  trimProtectedMuscles:
+  - chest
+  - back
+  - shoulders
+  - quadriceps
+  - hamstrings
+  - glutes
 provisional: true
 principles:
 - P-VOL-MIN-10
@@ -33,3 +43,4 @@ principles:
 - P-VOL-DEFICIT-SHARE
 - P-VOL-INDIRECT-SMALL
 - P-EMPHASIS-TRADE
+- P-TIME-TRIM

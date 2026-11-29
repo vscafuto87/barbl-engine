@@ -729,6 +729,7 @@ class KbTimeModel {
     required this.setSeconds,
     required this.warmupSeconds,
     required this.changeoverSeconds,
+    this.repSeconds = 0,
   });
 
   factory KbTimeModel.fromJson(Map<String, Object?> json, String path) =>
@@ -736,10 +737,22 @@ class KbTimeModel {
         setSeconds: intAt(json, 'setSeconds', path),
         warmupSeconds: intAt(json, 'warmupSeconds', path),
         changeoverSeconds: intAt(json, 'changeoverSeconds', path),
+        repSeconds: json['repSeconds'] == null
+            ? 0
+            : intAt(json, 'repSeconds', path),
       );
 
-  /// Esecuzione di una serie di lavoro.
+  /// Parte fissa dell'esecuzione di una serie di lavoro (prendere e posare il
+  /// carico, mettersi in posizione).
   final int setSeconds;
+
+  /// Secondi per ripetizione: l'esecuzione di una serie è [setSeconds] più
+  /// [repSeconds] per la media delle ripetizioni prescritte (0 = non conta).
+  final int repSeconds;
+
+  /// Esecuzione di una serie con le ripetizioni da [repsMin] a [repsMax].
+  int executionSeconds(int repsMin, int repsMax) =>
+      setSeconds + repSeconds * (repsMin + repsMax) ~/ 2;
 
   /// Serie di riscaldamento di un esercizio che le fa.
   final int warmupSeconds;

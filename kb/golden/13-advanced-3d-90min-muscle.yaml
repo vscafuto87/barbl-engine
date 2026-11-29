@@ -37,7 +37,7 @@ expect:
       shoulders: 15
       hamstrings: 12
       glutes: 12.5
-      calves: 6
+      calves: 4
   validAgainst: contract/plan.schema.json
 origin:
   it: 'Livello avanzato (KB 0.31.0, P-ADV-STRUCTURE). Mesociclo RIR 2, 1, 1, 1 e scarico; tecniche

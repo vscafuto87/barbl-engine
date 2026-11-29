@@ -674,6 +674,16 @@ def check_golden(r, principles, exercises, templates, prescriptions, parameters,
             region = patterns[pick["pattern"]]["region"]
             return role["restSeconds"]["upper" if region == "upper" else "lower"]
 
+        def reps_of(it):
+            role = pr["roles"][it["slot"]["role"]]
+            reps = it["slot"].get("repsOverride", role["reps"])
+            ceiling, floor = it["pick"].get("repsCeiling"), it["pick"].get("repsFloor")
+            if ceiling and reps["max"] > ceiling["max"]:
+                return ceiling
+            if floor and reps["min"] < floor["min"]:
+                return floor
+            return reps
+
         # Una seduta è una lista di blocchi {"type", "items": [{"slot", "pick", "sets", ...}]}, come
         # i ChosenBlock del motore.
         def minutes_of(focus, blocks):
@@ -697,7 +707,9 @@ def check_golden(r, principles, exercises, templates, prescriptions, parameters,
                     if model is None:
                         flat += it["sets"]
                         continue
-                    seconds += it["sets"] * model["setSeconds"] + model["changeoverSeconds"]
+                    rp = reps_of(it)
+                    execution = model["setSeconds"] + model.get("repSeconds", 0) * (rp["min"] + rp["max"]) // 2
+                    seconds += it["sets"] * execution + model["changeoverSeconds"]
                     if warm:
                         seconds += model["warmupSeconds"]
                     if b["type"] == "superset":
@@ -746,52 +758,62 @@ def check_golden(r, principles, exercises, templates, prescriptions, parameters,
                     items.append(item(slot, pick))
                 if items:
                     blocks.append({"type": block["type"], "items": items})
-            # Taglio per la durata (fitToDuration del motore, P-TIME-TRIM): prima una serie in meno,
-            # poi via gli slot, del ruolo più sacrificabile e l'ultimo nella seduta, finché la seduta
-            # sta nel tempo.
-            while minutes_of(sess["focus"], blocks) > max_minutes:
-                low = None
-                if min_sets is not None:
-                    for bi, b in enumerate(blocks):
-                        for ii, it in enumerate(b["items"]):
-                            rank = removal_rank.get(it["slot"]["role"])
-                            if rank is None or not timed_role(pr["roles"][it["slot"]["role"]]) or it["sets"] <= min_sets:
-                                continue
-                            if low is None or rank <= removal_rank[blocks[low[0]]["items"][low[1]]["slot"]["role"]]:
-                                low = (bi, ii)
-                if low is not None:
-                    blocks[low[0]]["items"][low[1]]["sets"] -= 1
-                    continue
-                best = None
-                for bi, b in enumerate(blocks):
-                    for ii, it in enumerate(b["items"]):
-                        rank = removal_rank.get(it["slot"]["role"])
-                        if rank is None or not timed_role(pr["roles"][it["slot"]["role"]]):
-                            continue
-                        if best is None or rank <= removal_rank[blocks[best[0]]["items"][best[1]]["slot"]["role"]]:
-                            best = (bi, ii)
-                if best is None:
-                    break
-                b = blocks[best[0]]
-                b["items"].pop(best[1])
-                if not b["items"]:
-                    blocks.pop(best[0])
-                elif b["type"] == "superset" and len(b["items"]) == 1:
-                    b["type"] = "single"
             sessions_state[sess["id"]] = blocks
 
         def all_items(sid):
             return [it for b in sessions_state[sid] for it in b["items"]]
 
-        def reps_of(it):
-            role = pr["roles"][it["slot"]["role"]]
-            reps = it["slot"].get("repsOverride", role["reps"])
-            ceiling, floor = it["pick"].get("repsCeiling"), it["pick"].get("repsFloor")
-            if ceiling and reps["max"] > ceiling["max"]:
-                return ceiling
-            if floor and reps["min"] < floor["min"]:
-                return floor
-            return reps
+        # Taglio per la durata (fitToDuration del motore, P-TIME-TRIM): tra gli slot non principali delle
+        # sedute troppo lunghe, quello del muscolo primario con più serie frazionarie nella settimana (fuori
+        # dalla fascia per primi), poi per ruolo, poi l'ultimo; una serie in meno fino al minimo, poi via.
+        stuck: set = set()
+        while True:
+            over = [sid for sid, bl in sessions_state.items() if sid not in stuck and minutes_of(focus_of[sid], bl) > max_minutes]
+            if not over:
+                break
+            vol = {k: 0.0 for k in muscles}
+            for bl in sessions_state.values():
+                for b in bl:
+                    for it in b["items"]:
+                        add_volume(vol, it["pick"], it["sets"])
+            protected = set(constraints.get("trimProtectedMuscles", []))
+            smallest = max([v for m, v in vol.items() if m not in protected and m not in excluded_muscles] + [0])
+            share_t = pr.get("heavySetShare")
+            best, key = None, None
+            for sid in over:
+                supersets = sum(1 for b in sessions_state[sid] if b["type"] == "superset")
+                for bi, b in enumerate(sessions_state[sid]):
+                    for ii, it in enumerate(b["items"]):
+                        rank = removal_rank.get(it["slot"]["role"])
+                        if rank is None or not timed_role(pr["roles"][it["slot"]["role"]]):
+                            continue
+                        m = it["pick"]["muscles"]["primary"]
+                        v = float("inf") if m in excluded_muscles else vol[m]
+                        # Come il motore: un muscolo grande non scende sotto i piccoli, l'ultimo superset non
+                        # perde esercizi, con la forza il lavoro moderato cede prima.
+                        prot_ok = m not in protected or v - set_weights["primary"] >= smallest - 1e-9
+                        can_reduce = min_sets is not None and it["sets"] > min_sets
+                        ss_ok = b["type"] != "superset" or supersets > 1 or len(b["items"]) > 2 or can_reduce
+                        tier = (0 if prot_ok and ss_ok else 2 if ss_ok else 4 if prot_ok else 6)
+                        if share_t and reps_of(it)["max"] <= share_t["repsMax"]:
+                            tier += 1
+                        k = (-tier, v, 0 if can_reduce else -1, -rank)
+                        if key is None or k >= key:
+                            best, key = (sid, bi, ii), k
+            if best is None:
+                stuck.update(over)
+                continue
+            sid, bi, ii = best
+            b = sessions_state[sid][bi]
+            it = b["items"][ii]
+            if min_sets is not None and it["sets"] > min_sets:
+                it["sets"] -= 1
+                continue
+            b["items"].pop(ii)
+            if not b["items"]:
+                sessions_state[sid].pop(bi)
+            elif b["type"] == "superset" and len(b["items"]) == 1:
+                b["type"] = "single"
 
         share = pr.get("heavySetShare")
 

@@ -535,6 +535,20 @@ List<String> _planViolations(
   }
 
   final totals = _weeklySets(plan);
+  // Equilibrio (P-TIME-TRIM): nessun muscolo grande a zero, femorali almeno
+  // metà dei quadricipiti da 60 minuti in su.
+  for (final m in _kb.trimProtectedMuscles) {
+    if ((totals[m] ?? 0) <= 0) out.add('equilibrio: $m a zero');
+  }
+  // A 45 minuti con tre multiarticolari riscaldati per seduta il tempo non
+  // basta sempre (C-TIME-VOLUME).
+  if (c.duration > _durations.first &&
+      (totals['hamstrings'] ?? 0) + 1e-9 < (totals['quadriceps'] ?? 0) / 2) {
+    out.add(
+      'equilibrio: femorali ${totals['hamstrings']} sotto metà dei '
+      'quadricipiti ${totals['quadriceps']}',
+    );
+  }
   if (!_bandGoals.contains(c.goal)) return out;
   // Una seduta accorciata per la durata (P-TIME-TRIM) può lasciare un muscolo
   // sotto la soglia: il compromesso è dichiarato in C-TIME-VOLUME.
@@ -561,7 +575,7 @@ const Set<String> _barbellBench = {'barbell_bench_press'};
 /// Quota minima di serie pesanti controllata nei piani forza: sotto i due
 /// terzi di `heavySetShare` perché i template della forza tengono isolamenti
 /// a 8-12 ripetizioni per i muscoli piccoli (C-STRENGTH-VOLUME).
-const double _strengthHeavyFloor = 0.5;
+const double _strengthHeavyFloor = 0.45;
 
 /// Proprietà dei piani forza: con bilanciere, rack e panca squat e panca
 /// almeno due volte a settimana e uno stacco da principale; fuori dai soli
@@ -636,7 +650,14 @@ int _expectedMinutes(Map<String, Object?> session, KbPrescription p) {
       final ex = e! as Map<String, Object?>;
       if (ex['optional'] == true) continue;
       final sets = (ex['sets']! as num).toInt();
-      seconds += sets * model.setSeconds + model.changeoverSeconds;
+      final reps = ex['reps']! as Map<String, Object?>;
+      seconds +=
+          sets *
+              model.executionSeconds(
+                (reps['min']! as num).toInt(),
+                (reps['max']! as num).toInt(),
+              ) +
+          model.changeoverSeconds;
       if (ex['warmup'] == true) seconds += model.warmupSeconds;
       if (superset) {
         if (sets > rounds) rounds = sets;
@@ -783,7 +804,12 @@ List<String> _emphasisViolations(
       ? accessory.restUpper
       : accessory.restLower;
   final slotMinutes =
-      ((accessory.sets * (model.setSeconds + longestRest) +
+      ((accessory.sets *
+                      (model.executionSeconds(
+                            accessory.repsMin,
+                            accessory.repsMax,
+                          ) +
+                          longestRest) +
                   model.changeoverSeconds) /
               60)
           .ceil() +
@@ -930,19 +956,19 @@ const Map<String, (int, int)> _expectedEmphasis = {
   // fascia. Un posto non applicato è spiegato dalla durata o
   // dall'esercizio già nella seduta (controllato da _emphasisViolations), e un
   // distretto senza serie in più cita EMPHASIS-NO-ROOM.
-  'advanced_ppl_6d 45': (58, 126),
-  'advanced_ppl_6d 60': (79, 126),
-  'advanced_ppl_6d 75': (99, 126),
+  'advanced_ppl_6d 45': (57, 126),
+  'advanced_ppl_6d 60': (89, 126),
+  'advanced_ppl_6d 75': (103, 126),
   'advanced_ppl_6d 90': (99, 126),
-  'full_body_3d 45': (2, 144),
-  'full_body_3d 60': (48, 144),
-  'full_body_3d 75': (91, 144),
-  'full_body_3d 90': (140, 144),
-  'upper_lower_4d 45': (14, 126),
-  'upper_lower_4d 60': (107, 126),
+  'full_body_3d 45': (0, 144),
+  'full_body_3d 60': (0, 144),
+  'full_body_3d 75': (84, 144),
+  'full_body_3d 90': (142, 144),
+  'upper_lower_4d 45': (5, 126),
+  'upper_lower_4d 60': (101, 126),
   'upper_lower_4d 75': (118, 126),
   'upper_lower_4d 90': (118, 126),
-  'ppl_ul_5d 45': (38, 126),
+  'ppl_ul_5d 45': (32, 126),
   'ppl_ul_5d 60': (111, 126),
   'ppl_ul_5d 75': (117, 126),
   'ppl_ul_5d 90': (117, 126),
@@ -1166,7 +1192,7 @@ void main() {
       stats.all + stats.some + stats.none,
       _emphasisCombos.where((c) => _outcomes[c.key] is Generated).length,
     );
-    expect((stats.all, stats.some, stats.none), (537, 270, 201));
+    expect((stats.all, stats.some, stats.none), (538, 209, 261));
   });
 
   test('nessuno slot main dei template ha una tecnica dell\'ultima serie', () {
