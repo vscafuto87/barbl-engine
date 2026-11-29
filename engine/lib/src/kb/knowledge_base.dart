@@ -148,7 +148,9 @@ class KnowledgeBase {
           if (s.focus == 'full_body') {
             // La colonna di recupero di una seduta full body viene dalla
             // regione del pattern di ogni esercizio che può essere scelto.
-            for (final slot in b.slots) {
+            for (final slot in [
+              for (final base in b.slots) ...[base, ...base.byGoal.values],
+            ]) {
               for (final id in slot.candidates) {
                 final ex = kb.exercises[id];
                 if (ex == null) continue;
@@ -390,6 +392,39 @@ class KnowledgeBase {
   double? get weeklyVolumeCap {
     final v = parameterGroups[bandGroup]?.values[bandMaxKey];
     return v is num ? v.toDouble() : null;
+  }
+
+  /// Soglia minima della fascia di volume (`parameters/belowBand`,
+  /// `bandMin`); nulla se manca.
+  double? get weeklyVolumeMin {
+    final v = parameterGroups[bandGroup]?.values[bandMinKey];
+    return v is num ? v.toDouble() : null;
+  }
+
+  /// Muscoli fuori dalla fascia di volume (`parameters/belowBand`,
+  /// `excludedMuscles`).
+  Set<String> get volumeExcludedMuscles {
+    final v = parameterGroups[bandGroup]?.values[excludedMusclesKey];
+    return v is List ? {for (final m in v) '$m'} : const {};
+  }
+
+  /// Muscoli grandi protetti dal taglio per la durata (`parameters/belowBand`,
+  /// `engineConstraints.trimProtectedMuscles`, `P-TIME-TRIM`); vuoto se manca.
+  Set<String> get trimProtectedMuscles {
+    final v =
+        parameterGroups[bandGroup]?.engineConstraints['trimProtectedMuscles'];
+    return v is List ? {for (final m in v) '$m'} : const {};
+  }
+
+  /// Quota della fascia sotto cui un muscolo non cede serie all'enfasi
+  /// (`parameters/belowBand`, `engineConstraints.emphasisTrade.donorFloorShare`,
+  /// `P-EMPHASIS-TRADE`): la soglia è bandMin + quota × (tetto − bandMin).
+  /// Nulla se manca (l'enfasi non scambia).
+  double? get emphasisDonorFloorShare {
+    final v = parameterGroups[bandGroup]?.engineConstraints[emphasisTradeKey];
+    if (v is! Map) return null;
+    final share = v['donorFloorShare'];
+    return share is num ? share.toDouble() : null;
   }
 
   /// Tetto di volume per il livello di esperienza [experience]:

@@ -40,15 +40,16 @@ expect:
       back: 10
       shoulders: 10
       quadriceps: 10
-      hamstrings: 12
-      glutes: 14
+      hamstrings: 10.5
+      glutes: 13.5
       biceps: 14
-      triceps: 14
+      triceps: 13.5
   validAgainst: contract/plan.schema.json
 origin:
   it: Caso di Barbl, non del contratto dell'app. Lo stesso profilo del caso 04 in versione 1.2, con 60
     minuti e l'enfasi su glutei e femorali e su braccia (in quest'ordine). Il template ppl_ul_5d ha un
     posto per glutei e femorali (hip thrust in Gambe) e due per le braccia (curl in Pull, estensione
-    del gomito in Upper); con 3 serie complementari ciascuno le sedute passano a 16 e 18 serie (48 e 54
-    minuti), dentro i 60. Rispetto al caso 04 glutei, bicipiti e tricipiti salgono di 3 serie frazionarie
-    e i femorali di 1,5. A 45 minuti nessuno dei tre posti entrerebbe (sedute già a 13 e 15 serie).
+    del gomito in Upper). Dalla KB 0.40.0 le estensioni si decidono prima, sul piano senza enfasi, e
+    l'enfasi fa posto togliendo serie a muscoli che restano nella fascia (P-EMPHASIS-TRADE); la durata
+    è stimata per esercizio (P-TIME-ESTIMATE) e le sedute restano entro i 60 minuti. Glutei, bicipiti e
+    tricipiti salgono rispetto al piano senza enfasi.

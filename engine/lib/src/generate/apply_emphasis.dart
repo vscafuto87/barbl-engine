@@ -2,30 +2,40 @@ import '../contract/profile.dart';
 import '../kb/knowledge_base.dart';
 import '../kb/models.dart';
 import 'choose_exercises.dart';
-import 'prescribe.dart';
+import 'session_time.dart';
+import 'weekly_volume.dart';
 
-/// Serie di una seduta con la prescrizione data; null se un ruolo manca (la
-/// prescrizione rifiuterà il profilo).
-int? _sessionSets(ChosenSession session, KbPrescription prescription) {
-  var total = 0;
-  for (final block in session.blocks) {
-    for (final slot in block.slots) {
-      final role = prescription.roles[slot.slot.role];
-      if (role == null) return null;
-      total += role.timedSets;
-    }
-  }
-  return total;
-}
+/// Ruoli che non cedono mai serie all'enfasi: gli esercizi principali.
+/// Nome di ruolo del formato del template, non un numero di dominio.
+const String _roleMain = 'main';
 
-/// Passo 2b: aggiunge in coda alle sedute gli slot delle enfasi del profilo
-/// (`kb/emphasis/`), ciascuno in un blocco singolo.
+/// Passo 2d: aggiunge alle sedute, prima del finisher facoltativo, gli slot
+/// delle enfasi del profilo (`kb/emphasis/`), ciascuno in un blocco singolo.
+/// Viene dopo le estensioni, così il piano di base (taglio per la durata ed
+/// estensioni) è lo stesso con e senza enfasi e l'enfasi aggiunge lavoro solo
+/// al distretto scelto.
 ///
 /// Gli slot si valutano nell'ordine di `emphasis` del profilo e poi in quello
-/// dei posti del template. Uno slot entra solo se la seduta, con le sue serie,
-/// resta entro `sessionDurationMin` secondo [estimatedMinutes]; altrimenti si
-/// salta, come si salta uno slot senza candidati disponibili, un'enfasi senza
-/// file o un template senza posti. Senza enfasi restituisce [sessions].
+/// dei posti del template; uno slot senza candidati disponibili che la seduta
+/// non abbia già si salta. Uno slot entra se la seduta resta entro
+/// `sessionDurationMin` secondo [sessionMinutes]. Altrimenti, nell'ordine:
+///
+/// 1. salta il finisher facoltativo, se senza ci sta (`P-CORE-FINISHER`);
+/// 2. fa spazio togliendo serie, una alla volta, ad altri esercizi della
+///    seduta (`P-EMPHASIS-TRADE`): mai a un principale, a un esercizio
+///    dell'enfasi o a un esercizio che allena un distretto scelto; il
+///    muscolo primario che cede resta almeno al centro della fascia
+///    (`donorFloorShare` tra `bandMin` e il tetto del livello) e nessun suo
+///    muscolo scende sotto `bandMin`; un esercizio scende fino a
+///    `timeBudget.minSetsPerExercise` serie, poi esce. Cede per primo il muscolo con più
+///    margine. Se anche così la seduta non ci sta, lo slot si salta e le
+///    serie tolte tornano.
+///
+/// Gli esercizi che hanno ceduto serie citano `EMPHASIS-TRADE`; un'enfasi che
+/// non trova posto in nessuna seduta cita `EMPHASIS-NO-ROOM` nel primo
+/// esercizio del piano che allena il distretto (o, se non ce n'è, nel primo
+/// esercizio della seduta del suo primo posto). Le citazioni ci sono solo se
+/// la KB ha le motivazioni. Senza enfasi restituisce [sessions].
 List<ChosenSession> applyEmphasis(
   List<ChosenSession> sessions,
   KbTemplate template,
@@ -34,33 +44,139 @@ List<ChosenSession> applyEmphasis(
   KnowledgeBase kb,
 ) {
   if (profile.emphasis.isEmpty) return sessions;
-  final indexById = <String, int>{
-    for (var i = 0; i < sessions.length; i++) sessions[i].session.id: i,
-  };
-  final sets = [for (final s in sessions) _sessionSets(s, prescription)];
-  // Minuti delle tecniche dell'ultima serie di ogni seduta.
-  final extra = [
-    for (final s in sessions)
-      blocksTechniqueMinutes(s.blocks, profile, prescription),
+  // I blocchi non si cambiano mai sul posto: chi cambia un blocco lo
+  // sostituisce, così le sedute e i blocchi non toccati restano gli stessi.
+  final work = [
+    for (final s in sessions) ChosenSession(s.session, [...s.blocks]),
   ];
-  final added = <int, List<ChosenBlock>>{};
-  final dropTail = <int>{};
+  final touched = <int>{};
+  final indexById = <String, int>{
+    for (var i = 0; i < work.length; i++) work[i].session.id: i,
+  };
+  final emphasised = <String>{
+    for (final id in profile.emphasis) ...?kb.emphases[id]?.muscles,
+  };
+  final floorShare = kb.emphasisDonorFloorShare;
+  final minSets = prescription.minSetsPerExercise;
+  final bandMin = kb.weeklyVolumeMin;
+  final cap = kb.weeklyVolumeCapFor(profile.experience);
+  final excluded = kb.volumeExcludedMuscles;
+  // Volume del piano senza enfasi: un muscolo di un distretto scelto non
+  // scende mai sotto questo valore.
+  final base = weeklyVolume(work, prescription, kb);
+  final traded = <String>{}; // «seduta|esercizio» che hanno ceduto serie
+  final applied = <String>{}; // enfasi con almeno un posto applicato
+
+  bool fits(int i, List<ChosenBlock> blocks) =>
+      sessionMinutes(
+        work[i].session.focus,
+        blocks,
+        profile,
+        prescription,
+        kb,
+      ) <=
+      profile.sessionDurationMin;
+
+  bool hasMissingRole(int i) => work[i].blocks.any(
+    (b) => b.slots.any((s) => prescription.roles[s.slot.role] == null),
+  );
+
+  // Toglie una serie (o lo slot, sotto il minimo) all'esercizio con più
+  // margine della seduta [i], per far posto a [pending]; falso se nessuno può
+  // cedere.
+  bool giveOneSet(int i, ChosenSlot pending) {
+    if (floorShare == null || minSets == null) return false;
+    if (bandMin == null || cap == null) return false;
+    final floor = bandMin + floorShare * (cap - bandMin);
+    final volume = weeklyVolume(work, prescription, kb);
+    final blocks = work[i].blocks;
+    int? bestBlock;
+    int? bestSlot;
+    var bestMargin = double.negativeInfinity;
+    for (var b = 0; b < blocks.length; b++) {
+      for (var j = 0; j < blocks[b].slots.length; j++) {
+        final slot = blocks[b].slots[j];
+        final role = prescription.roles[slot.slot.role];
+        if (role == null ||
+            slot.slot.role == _roleMain ||
+            slot.fromEmphasis ||
+            role.optional ||
+            !role.countsTowardDuration) {
+          continue;
+        }
+        final exercise = slot.exercise;
+        final muscles = [exercise.primaryMuscle, ...exercise.secondaryMuscles];
+        // Un esercizio del distretto scelto non cede; uno che lo allena solo
+        // come secondario sì, se con l'esercizio dell'enfasi quel muscolo
+        // resta almeno al piano senza enfasi.
+        if (emphasised.contains(exercise.primaryMuscle)) continue;
+        final sets = slot.sets ?? role.sets;
+        final give = sets - 1 < minSets ? sets : 1;
+        // Un superset perde serie ma non esercizi: resta un superset.
+        if (give == sets && blocks[b].type == 'superset') continue;
+        final after = Map<String, double>.of(volume);
+        addSets(after, exercise, -give, kb);
+        addSets(
+          after,
+          pending.exercise,
+          prescription.roles[pending.slot.role]!.sets,
+          kb,
+        );
+        var ok = true;
+        for (final m in muscles) {
+          if (excluded.contains(m)) continue;
+          final limit = emphasised.contains(m)
+              ? (base[m] ?? 0)
+              : m == exercise.primaryMuscle
+              ? floor
+              : bandMin;
+          if ((after[m] ?? 0) + 1e-9 < limit) ok = false;
+        }
+        if (!ok) continue;
+        // Un muscolo fuori dalla fascia cede per primo: non ha una soglia.
+        final margin = excluded.contains(exercise.primaryMuscle)
+            ? double.infinity
+            : (after[exercise.primaryMuscle] ?? 0) - floor;
+        // A parità di margine, l'ultimo esercizio della seduta.
+        if (margin >= bestMargin) {
+          bestMargin = margin;
+          bestBlock = b;
+          bestSlot = j;
+        }
+      }
+    }
+    if (bestBlock == null || bestSlot == null) return false;
+    final block = blocks[bestBlock];
+    final slots = [...block.slots];
+    final slot = slots[bestSlot];
+    final sets = slot.sets ?? prescription.roles[slot.slot.role]!.sets;
+    traded.add('${work[i].session.id}|${slot.exercise.id}');
+    if (sets - 1 < minSets) {
+      slots.removeAt(bestSlot);
+    } else {
+      slots[bestSlot] = slot.withSets(sets - 1);
+    }
+    final next = [...blocks];
+    if (slots.isEmpty) {
+      next.removeAt(bestBlock);
+    } else {
+      next[bestBlock] = ChosenBlock(block.type, block.label, slots);
+    }
+    work[i] = ChosenSession(work[i].session, next);
+    return true;
+  }
+
   for (final id in profile.emphasis) {
     final placements = kb.emphases[id]?.placements[template.id];
     if (placements == null) continue;
     for (final placement in placements) {
       final i = indexById[placement.session];
-      if (i == null) continue;
-      final current = sets[i];
-      if (current == null) continue;
-      final role = prescription.roles[placement.slot.role];
-      if (role == null) continue;
+      if (i == null || hasMissingRole(i)) continue;
+      if (prescription.roles[placement.slot.role] == null) continue;
       // Il primo candidato disponibile che la seduta non ha già (anche da
       // un'enfasi precedente): l'enfasi non ripete un esercizio.
       final used = <String>{
-        for (final block in sessions[i].blocks)
-          for (final slot in block.slots) slot.exercise.id,
-        for (final block in added[i] ?? const <ChosenBlock>[])
+        for (final block in work[i].blocks)
           for (final slot in block.slots) slot.exercise.id,
       };
       KbExercise? exercise;
@@ -75,53 +191,152 @@ List<ChosenSession> applyEmphasis(
         }
       }
       if (exercise == null) continue;
-      var total = current + role.timedSets;
-      final minutes =
-          extra[i] +
-          slotTechniqueMinutes(
-            ChosenSlot(placement.slot, exercise),
-            profile,
-            prescription,
-          );
-      if (estimatedMinutes(total, prescription, minutes) >
-          profile.sessionDurationMin) {
-        // L'enfasi scelta dalla persona vince sul finisher facoltativo: se
-        // senza il finisher ci sta, il finisher salta (`P-CORE-FINISHER`).
-        final optionalSets = dropTail.contains(i)
-            ? 0
-            : optionalTailSets(sessions[i].blocks, prescription);
-        if (optionalSets == 0 ||
-            estimatedMinutes(total - optionalSets, prescription, minutes) >
-                profile.sessionDurationMin) {
+      final block = ChosenBlock('single', null, [
+        ChosenSlot(placement.slot, exercise, fromEmphasis: true),
+      ]);
+      final withBlock = insertBeforeOptionalTail(work[i].blocks, [
+        block,
+      ], prescription);
+      if (fits(i, withBlock)) {
+        work[i] = ChosenSession(work[i].session, withBlock);
+        applied.add(id);
+        touched.add(i);
+        continue;
+      }
+      // L'enfasi scelta dalla persona vince sul finisher facoltativo: se
+      // senza il finisher ci sta, il finisher salta (`P-CORE-FINISHER`).
+      if (optionalTailSets(work[i].blocks, prescription) > 0) {
+        final noTail = insertBeforeOptionalTail(
+          work[i].blocks,
+          [block],
+          prescription,
+          dropTail: true,
+        );
+        if (fits(i, noTail)) {
+          work[i] = ChosenSession(work[i].session, noTail);
+          applied.add(id);
+          touched.add(i);
           continue;
         }
-        total -= optionalSets;
-        dropTail.add(i);
       }
-      sets[i] = total;
-      extra[i] = minutes;
-      added
-          .putIfAbsent(i, () => <ChosenBlock>[])
-          .add(
-            ChosenBlock('single', null, [
-              ChosenSlot(placement.slot, exercise, fromEmphasis: true),
-            ]),
-          );
+      // Fa spazio togliendo serie a chi ha margine (`P-EMPHASIS-TRADE`).
+      final before = work[i];
+      final tradedBefore = {...traded};
+      var placed = false;
+      while (giveOneSet(i, block.slots.single)) {
+        final candidate = insertBeforeOptionalTail(work[i].blocks, [
+          block,
+        ], prescription);
+        if (fits(i, candidate)) {
+          work[i] = ChosenSession(work[i].session, candidate);
+          placed = true;
+          break;
+        }
+      }
+      // Senza altre serie da prendere, l'esercizio dell'enfasi entra con il
+      // minimo di serie per esercizio, se così ci sta.
+      final roleSets = prescription.roles[placement.slot.role]!.sets;
+      if (!placed && minSets != null && minSets < roleSets) {
+        final reduced = ChosenBlock('single', null, [
+          block.slots.single.withSets(minSets),
+        ]);
+        final candidate = insertBeforeOptionalTail(work[i].blocks, [
+          reduced,
+        ], prescription);
+        if (fits(i, candidate)) {
+          work[i] = ChosenSession(work[i].session, candidate);
+          placed = true;
+        }
+      }
+      if (placed) {
+        applied.add(id);
+        touched.add(i);
+      } else {
+        work[i] = before;
+        traded
+          ..clear()
+          ..addAll(tradedBefore);
+      }
     }
   }
-  if (added.isEmpty) return sessions;
+
+  if (applied.isEmpty && !_inPlan(kb, emphasisNoRoomRuleId)) return sessions;
+  final tradeRule = _inPlan(kb, emphasisTradeRuleId);
+  final noRoomRule = _inPlan(kb, emphasisNoRoomRuleId);
+  // Dove citare EMPHASIS-NO-ROOM: «seduta|esercizio» per enfasi.
+  final noRoom = <String>{};
+  if (noRoomRule) {
+    for (final id in profile.emphasis) {
+      if (applied.contains(id)) continue;
+      final emphasis = kb.emphases[id];
+      final placements = emphasis?.placements[template.id];
+      if (emphasis == null || placements == null || placements.isEmpty) {
+        continue;
+      }
+      String? target;
+      for (final s in work) {
+        for (final b in s.blocks) {
+          for (final slot in b.slots) {
+            if (target == null &&
+                emphasis.muscles.contains(slot.exercise.primaryMuscle)) {
+              target = '${s.session.id}|${slot.exercise.id}';
+            }
+          }
+        }
+      }
+      if (target == null) {
+        final i = indexById[placements.first.session];
+        final first = i == null || work[i].blocks.isEmpty
+            ? null
+            : work[i].blocks.first.slots.first;
+        if (first != null) {
+          target = '${work[i!].session.id}|${first.exercise.id}';
+        }
+      }
+      if (target != null) noRoom.add(target);
+    }
+  }
+  if (!tradeRule) traded.clear();
+  List<String> rulesOf(String sessionId, ChosenSlot slot) {
+    final key = '$sessionId|${slot.exercise.id}';
+    return [
+      if (traded.contains(key) && slot.sets != null) emphasisTradeRuleId,
+      if (noRoom.contains(key)) emphasisNoRoomRuleId,
+    ];
+  }
+
   return [
-    for (var i = 0; i < sessions.length; i++)
-      added[i] == null
-          ? sessions[i]
-          : ChosenSession(
-              sessions[i].session,
-              insertBeforeOptionalTail(
-                sessions[i].blocks,
-                added[i]!,
-                prescription,
-                dropTail: dropTail.contains(i),
-              ),
-            ),
+    for (var i = 0; i < work.length; i++)
+      if (!touched.contains(i) &&
+          !work[i].blocks.any(
+            (b) =>
+                b.slots.any((s) => rulesOf(work[i].session.id, s).isNotEmpty),
+          ))
+        sessions[i]
+      else
+        ChosenSession(work[i].session, [
+          for (final b in work[i].blocks)
+            if (b.slots.every((s) => rulesOf(work[i].session.id, s).isEmpty))
+              b
+            else
+              ChosenBlock(b.type, b.label, [
+                for (final slot in b.slots)
+                  _withRules(slot, rulesOf(work[i].session.id, slot)),
+              ]),
+        ]),
   ];
 }
+
+bool _inPlan(KnowledgeBase kb, String ruleId) =>
+    kb.rationales.any((r) => r.ruleId == ruleId && r.inPlan);
+
+ChosenSlot _withRules(ChosenSlot slot, List<String> rules) => rules.isEmpty
+    ? slot
+    : ChosenSlot(
+        slot.slot,
+        slot.exercise,
+        fromEmphasis: slot.fromEmphasis,
+        fromExtension: slot.fromExtension,
+        sets: slot.sets,
+        rules: [...slot.rules, ...rules],
+      );

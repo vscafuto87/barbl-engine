@@ -1,0 +1,179 @@
+import '../contract/profile.dart';
+import '../kb/knowledge_base.dart';
+import '../kb/models.dart';
+import 'choose_exercises.dart';
+
+/// Colonna di recupero di un esercizio: per `upper_body` e `legs` la decide la
+/// seduta; per `full_body` la decide la regione del pattern dell'esercizio
+/// scelto (`kb/vocab/patterns.yaml`).
+int restFor(String focus, KbRole role, KbExercise exercise, KnowledgeBase kb) {
+  switch (focus) {
+    case 'upper_body':
+      return role.restUpper;
+    case 'legs':
+      return role.restLower;
+    case 'full_body':
+      final region = kb.patternRegions[exercise.pattern];
+      if (region == regionUpper) return role.restUpper;
+      if (region == regionLower) return role.restLower;
+      // `KnowledgeBase.fromJson` lo esclude per costruzione.
+      throw StateError('pattern ${exercise.pattern} senza regione');
+  }
+  throw StateError('unsupported focus: $focus');
+}
+
+/// Serie di [slot] con la prescrizione data: quelle dello slot se le ha
+/// cambiate l'enfasi (`ChosenSlot.sets`), altrimenti quelle del ruolo; null se
+/// il ruolo manca.
+int? slotSets(ChosenSlot slot, KbPrescription prescription) {
+  final role = prescription.roles[slot.slot.role];
+  if (role == null) return null;
+  return slot.sets ?? role.sets;
+}
+
+/// Ripetizioni di [slot] con il ruolo [role]: quelle dello slot
+/// (`repsOverride`) o del ruolo, sostituite dall'intervallo dell'esercizio
+/// quando il massimo va oltre `repsCeiling` (`P-HINGE-FLOOR`) o il minimo
+/// scende sotto `repsFloor` (`P-REPS-FLOOR`).
+({int min, int max}) slotReps(ChosenSlot slot, KbRole role) {
+  final base = slot.slot.repsOverride ?? (min: role.repsMin, max: role.repsMax);
+  final ceiling = slot.exercise.repsCeiling;
+  final floor = slot.exercise.repsFloor;
+  if (ceiling != null && base.max > ceiling.max) return ceiling;
+  if (floor != null && base.min < floor.min) return floor;
+  return base;
+}
+
+/// Vero se l'esercizio di [slot] fa il riscaldamento specifico, con i pattern
+/// già incontrati nella seduta in [seenPatterns] (che aggiorna): sempre per un
+/// ruolo `always`, solo per il primo multiarticolare di ogni pattern per
+/// `firstCompoundOfPattern`.
+bool warmupOf(KbRole role, ChosenSlot slot, Set<String> seenPatterns) {
+  final firstOfPattern = seenPatterns.add(slot.exercise.pattern);
+  return switch (role.warmupMode) {
+    KbWarmupMode.always => true,
+    KbWarmupMode.firstCompoundOfPattern =>
+      firstOfPattern && slot.exercise.isCompound,
+    KbWarmupMode.never => false,
+  };
+}
+
+/// Tecnica dell'ultima serie di [slot] con l'esercizio scelto [exercise]
+/// (vedi [lastSetFor]).
+String? effectiveLastSet(KbSlot slot, KbExercise exercise, Profile profile) =>
+    lastSetFor(slot.lastSet, exercise, profile);
+
+// Valore dell'obiettivo del profilo (formato del contratto).
+const String _goalStrength = 'strength';
+
+/// Tecnica [lastSet] dello slot applicata a [exercise]: tolta se l'esercizio è
+/// un multiarticolare pesante (`heavyCompound`) o rischioso vicino al cedimento
+/// (`noFailure`) e, con l'obiettivo forza, se non è il cedimento. Drop set e
+/// myo-reps valgono solo sugli isolamenti: su un altro esercizio diventano il
+/// cedimento. L'esercizio resta in ogni caso.
+String? lastSetFor(String? lastSet, KbExercise exercise, Profile profile) {
+  if (lastSet == null || exercise.heavyCompound || exercise.noFailure) {
+    return null;
+  }
+  if (profile.goal == _goalStrength && lastSet != lastSetFailure) return null;
+  if (extendedLastSets.contains(lastSet) && !exercise.isIsolation) {
+    return lastSetFailure;
+  }
+  return lastSet;
+}
+
+/// Minuti in più della tecnica dell'ultima serie di [slot]
+/// (`timeBudget.techniqueMinutes` della prescrizione; 0 se manca).
+int slotTechniqueMinutes(
+  ChosenSlot slot,
+  Profile profile,
+  KbPrescription prescription,
+) {
+  final lastSet = effectiveLastSet(slot.slot, slot.exercise, profile);
+  if (lastSet == null) return 0;
+  return prescription.techniqueMinutes[lastSet] ?? 0;
+}
+
+/// Durata stimata, in minuti, di una seduta con focus [focus] e i blocchi
+/// [blocks], nell'ordine: è la stima scritta in `estimatedDurationMin` e
+/// quella con cui ogni passo controlla il limite del profilo (limite
+/// incluso). Contano solo gli slot il cui ruolo conta nella durata
+/// (`countsTowardDuration`, `P-CORE-FINISHER`); un ruolo assente non conta.
+///
+/// Con `timeBudget.perExercise` della prescrizione (`P-TIME-ESTIMATE`):
+///
+/// - un blocco singolo costa, per esercizio, serie × (esecuzione + recupero
+///   del ruolo; l'esecuzione è una parte fissa più i secondi per ripetizione
+///   per la media delle ripetizioni), più il riscaldamento se l'esercizio lo fa e il cambio di
+///   esercizio;
+/// - un superset costa le esecuzioni di tutte le serie, il recupero del
+///   blocco una volta per giro (i giri sono le serie dell'esercizio che ne ha
+///   di più) e, per esercizio, il riscaldamento e il cambio;
+///
+/// il totale in secondi si arrotonda per eccesso al minuto, poi si sommano i
+/// minuti delle tecniche dell'ultima serie. Senza `perExercise` vale la stima
+/// piatta: serie × `minutesPerSet` più le tecniche.
+int sessionMinutes(
+  String focus,
+  Iterable<ChosenBlock> blocks,
+  Profile profile,
+  KbPrescription prescription,
+  KnowledgeBase kb,
+) {
+  final model = prescription.perExercise;
+  var techniqueMinutes = 0;
+  var flatSets = 0;
+  var seconds = 0;
+  final seenPatterns = <String>{};
+  for (final block in blocks) {
+    final superset = block.type == 'superset';
+    var rounds = 0;
+    for (final slot in block.slots) {
+      final role = prescription.roles[slot.slot.role];
+      if (role == null) continue;
+      final warmup = warmupOf(role, slot, seenPatterns);
+      if (!role.countsTowardDuration) continue;
+      final sets = slot.sets ?? role.sets;
+      techniqueMinutes += slotTechniqueMinutes(slot, profile, prescription);
+      if (model == null) {
+        flatSets += sets;
+        continue;
+      }
+      final reps = slotReps(slot, role);
+      seconds +=
+          sets * model.executionSeconds(reps.min, reps.max) +
+          model.changeoverSeconds;
+      if (warmup) seconds += model.warmupSeconds;
+      if (superset) {
+        if (sets > rounds) rounds = sets;
+      } else {
+        seconds += sets * restFor(focus, role, slot.exercise, kb);
+      }
+    }
+    if (model != null && superset) {
+      seconds += rounds * prescription.supersetRestSeconds;
+    }
+  }
+  if (model == null) {
+    return flatSets * prescription.minutesPerSet! + techniqueMinutes;
+  }
+  return (seconds + _secondsPerMinute - 1) ~/ _secondsPerMinute +
+      techniqueMinutes;
+}
+
+// Costante di formato: secondi in un minuto.
+const int _secondsPerMinute = 60;
+
+/// Come [sessionMinutes] per una seduta scelta.
+int chosenSessionMinutes(
+  ChosenSession session,
+  Profile profile,
+  KbPrescription prescription,
+  KnowledgeBase kb,
+) => sessionMinutes(
+  session.session.focus,
+  session.blocks,
+  profile,
+  prescription,
+  kb,
+);

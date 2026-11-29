@@ -50,6 +50,45 @@ Map<String, Object?> _profile({
   'knownLoads': <Object?>[],
 };
 
+/// Durata di una seduta del piano ricalcolata dal JSON con la stima per
+/// esercizio della prescrizione (P-TIME-ESTIMATE): blocco singolo serie ×
+/// (esecuzione + recupero) + cambio + riscaldamento; superset con il recupero
+/// del blocco per giro; per eccesso al minuto, più i minuti delle tecniche.
+/// Gli esercizi facoltativi (il finisher) non contano.
+int _expectedMinutes(Map<String, Object?> session, KbPrescription p) {
+  final model = p.perExercise!;
+  var seconds = 0;
+  var technique = 0;
+  for (final b in session['blocks']! as List) {
+    final block = (b as Map).cast<String, Object?>();
+    final superset = block['type'] == 'superset';
+    var rounds = 0;
+    for (final e in block['exercises']! as List) {
+      final ex = (e as Map).cast<String, Object?>();
+      if (ex['optional'] == true) continue;
+      final sets = (ex['sets']! as num).toInt();
+      final reps = ex['reps']! as Map<String, Object?>;
+      seconds +=
+          sets *
+              model.executionSeconds(
+                (reps['min']! as num).toInt(),
+                (reps['max']! as num).toInt(),
+              ) +
+          model.changeoverSeconds;
+      if (ex['warmup'] == true) seconds += model.warmupSeconds;
+      if (superset) {
+        if (sets > rounds) rounds = sets;
+      } else {
+        seconds += sets * (ex['restSeconds']! as num).toInt();
+      }
+      final lastSet = ex['lastSet'] as String?;
+      if (lastSet != null) technique += p.techniqueMinutes[lastSet] ?? 0;
+    }
+    if (superset) seconds += rounds * (block['restSeconds']! as num).toInt();
+  }
+  return (seconds / 60).ceil() + technique;
+}
+
 Map<String, Object?> _plan(Map<String, Object?> profile) {
   final r = generatePlan(profile, kb);
   expect(r, isA<Generated>(), reason: jsonEncode(profile));
@@ -126,11 +165,15 @@ void main() {
                   greaterThanOrEqualTo(_sets(previous)),
                   reason: 'serie a $where',
                 );
-                expect(
-                  _extensions(plan),
-                  greaterThanOrEqualTo(_extensions(previous)),
-                  reason: 'estensioni a $where',
-                );
+                // Con la forza le estensioni moderate dipendono dalla quota di
+                // serie pesanti (P-STRENGTH-REP-ZONE), non solo dal tempo.
+                if (goal != 'strength') {
+                  expect(
+                    _extensions(plan),
+                    greaterThanOrEqualTo(_extensions(previous)),
+                    reason: 'estensioni a $where',
+                  );
+                }
               }
               previous = plan;
             }
@@ -161,8 +204,15 @@ void main() {
         _plan(_profile(goal: 'muscle_gain', gym: 'full', days: 3, minutes: 60)),
       );
       expect(four['shoulders'], greaterThanOrEqualTo(6));
-      expect(three['shoulders'], greaterThanOrEqualTo(6));
-      expect(three['calves'], greaterThanOrEqualTo(3));
+      // Dalla KB 0.40.0 la stima del tempo è per esercizio (P-TIME-ESTIMATE):
+      // il full body da 60 minuti, con quattro multiarticolari riscaldati per
+      // seduta, ha meno posto per le estensioni (C-TIME-VOLUME); i polpacci
+      // tornano da 75 minuti.
+      expect(three['shoulders'], greaterThanOrEqualTo(3));
+      final threeAt75 = _volume(
+        _plan(_profile(goal: 'muscle_gain', gym: 'full', days: 3, minutes: 75)),
+      );
+      expect(threeAt75['calves'], greaterThanOrEqualTo(3));
       // Il finisher facoltativo non toglie tempo alle estensioni
       // (`countsTowardDuration: false`, `P-CORE-FINISHER`).
       expect(four['abs'], 4);
@@ -193,16 +243,16 @@ void main() {
                 if (optional.isNotEmpty) {
                   expect(optional, [exercises.length - 1], reason: where);
                 }
-                // La durata stimata conta solo gli esercizi non facoltativi.
-                final timed = exercises
-                    .where((e) => e['optional'] != true)
-                    .fold<int>(0, (a, e) => a + (e['sets']! as num).toInt());
+                // La durata stimata conta solo gli esercizi non facoltativi,
+                // con la stima per esercizio (P-TIME-ESTIMATE).
                 expect(
                   s['estimatedDurationMin'],
-                  timed *
-                      kb.prescriptions
-                          .firstWhere((p) => p.appliesTo.contains(goal))
-                          .minutesPerSet,
+                  _expectedMinutes(
+                    s.cast<String, Object?>(),
+                    kb.prescriptions.firstWhere(
+                      (p) => p.appliesTo.contains(goal) && p.experience.isEmpty,
+                    ),
+                  ),
                   reason: where,
                 );
               }

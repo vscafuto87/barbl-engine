@@ -1,7 +1,9 @@
 import '../contract/profile.dart';
+import '../kb/knowledge_base.dart';
 import '../kb/models.dart';
 import 'choose_exercises.dart';
-import 'prescribe.dart';
+import 'session_time.dart';
+import 'weekly_volume.dart';
 
 /// Priorità di rimozione per ruolo: il numero più basso si toglie per primo.
 /// I ruoli `main` non si tolgono mai; il finisher facoltativo (`core`) è il
@@ -15,78 +17,162 @@ const Map<String, int> _removalOrder = {
 };
 
 /// Passo 2b: se una seduta supera `sessionDurationMin` secondo
-/// [estimatedMinutes], toglie slot finché ci sta: prima il finisher facoltativo, poi gli isolamenti, poi i
-/// complementari, sempre l'ultimo della seduta (`P-TIME-TRIM`); gli esercizi
-/// principali restano. Un superset che resta con un solo slot diventa un
-/// blocco singolo; un blocco vuoto sparisce. Se anche così la seduta non ci
-/// sta, resta com'è e la prescrizione rifiuta il profilo per la durata.
+/// [sessionMinutes], la accorcia finché ci sta (`P-TIME-TRIM`). A ogni passo,
+/// tra gli slot non principali delle sedute ancora troppo lunghe, sceglie
+/// quello il cui muscolo primario ha più serie frazionarie nella settimana (un
+/// muscolo fuori dalla fascia, `excludedMuscles`, prima di tutti): così il
+/// taglio pesa sui muscoli che hanno già più lavoro, spesso le braccia che
+/// ricevono anche volume indiretto dai multiarticolari, e non lascia senza
+/// lavoro un muscolo grande. Un muscolo grande (`trimProtectedMuscles`) cede
+/// una serie solo se dopo resta almeno al volume del muscolo non protetto che
+/// ne ha di più; se nessuno slot rispetta questa regola, vale il volume più
+/// alto. Con una quota di serie pesanti (`heavySetShare`, la forza), a parità
+/// di queste regole cede prima il lavoro a ripetizioni moderate. A parità di volume vale l'ordine dei ruoli (prima
+/// il finisher facoltativo che conta nel tempo, poi gli isolamenti, poi i
+/// complementari) e poi l'ultimo della seduta. Allo slot scelto toglie una
+/// serie se ne ha più di `timeBudget.minSetsPerExercise` (`P-SETS-MIN-2`),
+/// altrimenti lo toglie. L'ultimo superset della seduta perde serie ma non
+/// esercizi, anche a costo di togliere una serie a un muscolo grande; esce solo
+/// se non c'è altro da togliere. Gli esercizi principali restano interi. Un superset
+/// che resta con un solo slot diventa un blocco singolo; un blocco vuoto
+/// sparisce. Se una seduta non ci sta nemmeno così, resta com'è e la
+/// prescrizione rifiuta il profilo per la durata.
 List<ChosenSession> fitToDuration(
   List<ChosenSession> sessions,
   Profile profile,
   KbPrescription prescription,
+  KnowledgeBase kb,
 ) {
-  return [for (final s in sessions) _fit(s, profile, prescription)];
-}
-
-ChosenSession _fit(
-  ChosenSession session,
-  Profile profile,
-  KbPrescription prescription,
-) {
-  final blocks = [
-    for (final b in session.blocks) ChosenBlock(b.type, b.label, [...b.slots]),
+  bool missingRole(ChosenSession s) => s.blocks.any(
+    (b) => b.slots.any((x) => prescription.roles[x.slot.role] == null),
+  );
+  final work = [
+    for (final s in sessions)
+      ChosenSession(s.session, [
+        for (final b in s.blocks) ChosenBlock(b.type, b.label, [...b.slots]),
+      ]),
   ];
-  int? total() {
-    var sets = 0;
-    for (final b in blocks) {
-      for (final s in b.slots) {
-        final role = prescription.roles[s.slot.role];
-        if (role == null) return null;
-        sets += role.timedSets;
-      }
-    }
-    return sets;
-  }
+  final touched = <int>{};
+  final stuck = <int>{};
+  final excluded = kb.volumeExcludedMuscles;
+  final protectedMuscles = kb.trimProtectedMuscles;
+  final share = prescription.heavySetShare;
+  final minSets = prescription.minSetsPerExercise;
+  bool over(int i) =>
+      !missingRole(work[i]) &&
+      !stuck.contains(i) &&
+      sessionMinutes(
+            work[i].session.focus,
+            work[i].blocks,
+            profile,
+            prescription,
+            kb,
+          ) >
+          profile.sessionDurationMin;
 
   while (true) {
-    final sets = total();
-    if (sets == null) return session;
-    // Le tecniche dell'ultima serie seguono lo slot: se lo slot salta, salta
-    // anche il loro tempo.
-    final extra = blocksTechniqueMinutes(blocks, profile, prescription);
-    if (estimatedMinutes(sets, prescription, extra) <=
-        profile.sessionDurationMin) {
-      break;
+    final overIdx = [
+      for (var i = 0; i < work.length; i++)
+        if (over(i)) i,
+    ];
+    if (overIdx.isEmpty) break;
+    final volume = weeklyVolume(work, prescription, kb);
+    // Il muscolo non protetto (e non escluso) con più serie: un muscolo grande
+    // protetto cede una serie solo se dopo resta almeno a questo volume.
+    var smallest = 0.0;
+    for (final e in volume.entries) {
+      if (protectedMuscles.contains(e.key) || excluded.contains(e.key)) {
+        continue;
+      }
+      if (e.value > smallest) smallest = e.value;
     }
-    // L'ultimo slot, nell'ordine della seduta, del ruolo più sacrificabile.
-    int? bestBlock;
-    int? bestSlot;
-    var bestRank = 1 << 30;
-    for (var i = 0; i < blocks.length; i++) {
-      for (var j = 0; j < blocks[i].slots.length; j++) {
-        final roleId = blocks[i].slots[j].slot.role;
-        final rank = _removalOrder[roleId];
-        if (rank == null) continue;
-        // Uno slot che non conta nella durata non si toglie per il tempo.
-        if (!(prescription.roles[roleId]?.countsTowardDuration ?? true)) {
-          continue;
-        }
-        if (rank <= bestRank) {
-          bestRank = rank;
-          bestBlock = i;
-          bestSlot = j;
+    ({int s, int b, int j})? best;
+    var bestKey = (tier: 1 << 30, volume: 0.0, reduce: 1, rank: 0);
+    for (final i in overIdx) {
+      final blocks = work[i].blocks;
+      final supersets = blocks.where((b) => b.type == 'superset').length;
+      for (var b = 0; b < blocks.length; b++) {
+        for (var j = 0; j < blocks[b].slots.length; j++) {
+          final slot = blocks[b].slots[j];
+          final rank = _removalOrder[slot.slot.role];
+          final role = prescription.roles[slot.slot.role];
+          // Uno slot che non conta nella durata non si toglie per il tempo.
+          if (rank == null || role == null || !role.countsTowardDuration) {
+            continue;
+          }
+          final m = slot.exercise.primaryMuscle;
+          final v = excluded.contains(m) ? double.infinity : (volume[m] ?? 0);
+          final sets = slot.sets ?? role.sets;
+          // Un muscolo grande non scende sotto i muscoli piccoli.
+          final protectedOk =
+              !protectedMuscles.contains(m) ||
+              v - kb.primaryWeight >= smallest - 1e-9;
+          // L'ultimo superset della seduta perde serie ma non esercizi (i
+          // superset degli avanzati, P-ADV-STRUCTURE).
+          final supersetOk =
+              blocks[b].type != 'superset' ||
+              supersets > 1 ||
+              blocks[b].slots.length > 2 ||
+              (minSets != null && sets > minSets);
+          // Con una quota di serie pesanti (la forza) il lavoro moderato cede
+          // prima di quello pesante (P-STRENGTH-REP-ZONE).
+          final heavy =
+              share != null && slotReps(slot, role).max <= share.repsMax;
+          final tier =
+              (protectedOk && supersetOk
+                  ? 0
+                  : supersetOk
+                  ? 2
+                  : protectedOk
+                  ? 4
+                  : 6) +
+              (heavy ? 1 : 0);
+          // A parità di volume prima una serie in meno, poi un esercizio in
+          // meno.
+          final reduce = minSets != null && sets > minSets ? 0 : 1;
+          final better =
+              tier < bestKey.tier ||
+              (tier == bestKey.tier &&
+                  (v > bestKey.volume ||
+                      (v == bestKey.volume &&
+                          (reduce < bestKey.reduce ||
+                              (reduce == bestKey.reduce &&
+                                  rank <= bestKey.rank)))));
+          if (better) {
+            bestKey = (tier: tier, volume: v, reduce: reduce, rank: rank);
+            best = (s: i, b: b, j: j);
+          }
         }
       }
     }
-    if (bestBlock == null || bestSlot == null) return session;
-    blocks[bestBlock].slots.removeAt(bestSlot);
-    if (blocks[bestBlock].slots.isEmpty) {
-      blocks.removeAt(bestBlock);
-    } else if (blocks[bestBlock].type == 'superset' &&
-        blocks[bestBlock].slots.length == 1) {
-      final only = blocks[bestBlock];
-      blocks[bestBlock] = ChosenBlock('single', null, only.slots);
+    final at = best;
+    if (at == null) {
+      // Nessuno slot da accorciare nelle sedute troppo lunghe: restano come
+      // sono (la prescrizione rifiuterà il profilo).
+      for (final i in overIdx) {
+        stuck.add(i);
+      }
+      continue;
+    }
+    touched.add(at.s);
+    final blocks = work[at.s].blocks;
+    final slot = blocks[at.b].slots[at.j];
+    final sets = slot.sets ?? prescription.roles[slot.slot.role]!.sets;
+    if (minSets != null && sets > minSets) {
+      blocks[at.b].slots[at.j] = slot.withSets(sets - 1);
+      continue;
+    }
+    blocks[at.b].slots.removeAt(at.j);
+    if (blocks[at.b].slots.isEmpty) {
+      blocks.removeAt(at.b);
+    } else if (blocks[at.b].type == 'superset' &&
+        blocks[at.b].slots.length == 1) {
+      final only = blocks[at.b];
+      blocks[at.b] = ChosenBlock('single', null, only.slots);
     }
   }
-  return ChosenSession(session.session, blocks);
+  return [
+    for (var i = 0; i < work.length; i++)
+      if (stuck.contains(i) || !touched.contains(i)) sessions[i] else work[i],
+  ];
 }

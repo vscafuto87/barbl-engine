@@ -1,0 +1,25 @@
+id: P-REPS-FLOOR
+topic: structure
+statement:
+  it: 'Alcuni esercizi non si prestano a serie da 1-6 ripetizioni: gli affondi, il bulgaro e gli altri
+    esercizi a una gamba, limitati dall''equilibrio più che dal muscolo; la lat machine e le sue varianti,
+    dove con carichi molto alti il corpo si solleva dal sedile; il goblet squat, limitato da quanto peso si
+    tiene in mano. Restano a 8-12 ripetizioni (repsFloor) anche quando il ruolo, per esempio con
+    l''obiettivo forza, ne chiederebbe meno. È una scelta di design di Barbl: la forza da allenare con
+    carichi pesanti è quella delle alzate stabili (P-STRENGTH-SPECIFICITY), e nella zona da 6 a 15
+    ripetizioni la crescita è simile (P-LOAD-RANGE).'
+  en: 'Some exercises do not suit sets of 1-6 reps: lunges, the Bulgarian split squat and other single-leg
+    exercises, limited by balance more than by the muscle; the lat pulldown and its variants, where very
+    heavy loads lift the body off the seat; the goblet squat, limited by how much weight can be held. They
+    stay at 8-12 reps (repsFloor) even when the role, for instance with the strength goal, would ask for
+    fewer. It is a Barbl design choice: the strength worth training with heavy loads is that of stable
+    lifts (P-STRENGTH-SPECIFICITY), and in the 6 to 15 rep zone growth is similar (P-LOAD-RANGE).'
+evidence: design
+status: provisional
+reviewedBy: null
+feeds:
+- exercises
+- prescriptions
+sources:
+- id: barbl-design
+  access: full_text

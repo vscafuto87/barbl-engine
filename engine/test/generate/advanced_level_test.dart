@@ -396,7 +396,8 @@ void main() {
 
     test('fitToDuration conta i minuti delle tecniche', () {
       // 22 minuti di serie stanno in 24, con le tecniche (28) no: si toglie
-      // l'ultimo isolamento e il superset torna singolo.
+      // l'isolamento del muscolo con più serie, i quadricipiti (P-TIME-TRIM),
+      // e il superset torna singolo.
       final plan = _plan(
         _kb(),
         testProfile(equipment: _withMachine, sessionDurationMin: 24),
@@ -404,10 +405,10 @@ void main() {
       expect(_exercises(plan).map((e) => e['exerciseId']), [
         'squat',
         'leg_ext',
-        'leg_ext_machine',
         'leg_curl',
+        'calf_raise',
       ]);
-      expect(_session(plan)['estimatedDurationMin'], 24);
+      expect(_session(plan)['estimatedDurationMin'], 21);
     });
   });
 

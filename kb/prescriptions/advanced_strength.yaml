@@ -15,7 +15,7 @@ roles:
     rirFollowsMesocycle: true
     warmup: true
   secondary:
-    sets: 2
+    sets: 3
     reps:
       min: 4
       max: 6
@@ -49,9 +49,26 @@ roles:
     countsTowardDuration: false
     rules:
     - CORE-FINISHER
+# Quota di serie pesanti (P-STRENGTH-REP-ZONE): almeno due terzi delle serie della
+# settimana con al più 6 ripetizioni; il lavoro moderato scende a 2 serie e poi
+# esce, e le estensioni moderate entrano solo se la quota resta.
+heavySetShare:
+  repsMax: 6
+  minShare: 0.67
 supersetRestSeconds: 90
 timeBudget:
-  minutesPerSet: 4
+  # Stima per esercizio (P-TIME-ESTIMATE): esecuzione di una serie 15 s più 3 s per
+  # ripetizione (media dell'intervallo: 6-8 circa 36 s, 8-12 circa 45 s), serie di
+  # riscaldamento 180 s (2-3 serie di avvicinamento di parameters/warmup, P-WARMUP-HEAVY),
+  # cambio di esercizio 30 s oltre il recupero; i recuperi sono quelli dei ruoli.
+  # Con poco tempo un esercizio scende fino a 2 serie prima di uscire dalla seduta
+  # (P-SETS-MIN-2, P-TIME-TRIM); stesso minimo per le serie cedute all'enfasi.
+  minSetsPerExercise: 2
+  perExercise:
+    setSeconds: 15
+    repSeconds: 3
+    warmupSeconds: 180
+    changeoverSeconds: 30
   techniqueMinutes:
     drop_set: 1
     myo_reps: 2
@@ -64,17 +81,21 @@ principles:
 - P-CORE-FINISHER
 - P-STRENGTH-PRESCRIPTION
 - P-STRENGTH-REP-ZONE
+- P-STRENGTH-STRUCTURE
+- P-REPS-FLOOR
 - P-RIR-STR
 - P-RIR-ACCURACY
 - P-SETS-MIN-2
 - P-REST-LONG-COMPOUND
 - P-REST-MAIN-STR
 - P-WARMUP-HEAVY
-- P-TIME-PER-SET-STR
+- P-TIME-ESTIMATE
 notes:
   it: 'Livello avanzato (over_2_years), forza. Principale come la prescrizione strength (3 × 3-5, P-STRENGTH-PRESCRIPTION,
-    P-STRENGTH-REP-ZONE), complementari e isolamenti con 2 serie (P-ADV-STRUCTURE, minimo di P-SETS-MIN-2) per
-    far stare più esercizi nella seduta. Recuperi e minuti per serie come strength (P-REST-LONG-COMPOUND, P-REST-MAIN-STR,
-    P-TIME-PER-SET-STR). Con l''obiettivo forza il motore tiene solo il cedimento sull''ultima serie degli
+    P-STRENGTH-REP-ZONE), complementari a 3 serie da 4-6 ripetizioni come la
+    prescrizione strength (dalla KB 0.40.0, per la quota di serie pesanti di P-STRENGTH-REP-ZONE) e
+    isolamenti con 2 serie (P-ADV-STRUCTURE, minimo di P-SETS-MIN-2) per far stare più esercizi nella
+    seduta. Recuperi e stima della durata come strength (P-REST-LONG-COMPOUND, P-REST-MAIN-STR,
+    P-TIME-ESTIMATE). Con l''obiettivo forza il motore tiene solo il cedimento sull''ultima serie degli
     isolamenti: drop set e myo-reps si tolgono. I minuti delle tecniche restano dichiarati per coerenza
     con la prescrizione di massa.'

@@ -2,7 +2,8 @@ import '../contract/profile.dart';
 import '../kb/knowledge_base.dart';
 import '../kb/models.dart';
 import 'choose_exercises.dart';
-import 'prescribe.dart';
+import 'balance_heavy_share.dart';
+import 'session_time.dart';
 import 'weekly_volume.dart';
 
 /// Passo 2c: usa il tempo che resta. Ogni estensione del template, in ordine di
@@ -12,7 +13,7 @@ import 'weekly_volume.dart';
 /// se:
 ///
 /// 1. la seduta, con le serie in più, resta entro `sessionDurationMin` secondo
-///    [estimatedMinutes] (il finisher facoltativo non conta,
+///    [sessionMinutes] (il finisher facoltativo non conta,
 ///    `countsTowardDuration`, `P-CORE-FINISHER`);
 /// 2. la seduta non ha già quel pattern, come pattern di uno slot o di un
 ///    esercizio scelto (dal template, dall'enfasi o da un'estensione
@@ -21,7 +22,10 @@ import 'weekly_volume.dart';
 /// 3. dopo l'aggiunta nessun muscolo dell'esercizio supera il tetto di volume
 ///    settimanale della KB per il livello di esperienza del profilo
 ///    (`parameters/belowBand`, `P-VOL-BAND-CAP`);
-/// 4. esiste un candidato disponibile che la seduta non ha già.
+/// 4. esiste un candidato disponibile che la seduta non ha già;
+/// 5. con una quota di serie pesanti nella prescrizione (`heavySetShare`, la
+///    forza), un esercizio a ripetizioni moderate non porta la quota sotto il
+///    minimo (`P-STRENGTH-REP-ZONE`).
 ///
 /// Altrimenti l'estensione si salta in silenzio. Il candidato è scelto tra
 /// quelli che la settimana non usa ancora, se ce n'è uno, con la stessa regola
@@ -39,23 +43,41 @@ List<ChosenSession> extendToDuration(
   final indexById = <String, int>{
     for (var i = 0; i < sessions.length; i++) sessions[i].session.id: i,
   };
-  final totalSets = <int?>[
-    for (final s in sessions) _sessionSets(s, prescription),
-  ];
-  // Minuti delle tecniche dell'ultima serie di ogni seduta.
-  final extra = [
-    for (final s in sessions)
-      blocksTechniqueMinutes(s.blocks, profile, prescription),
-  ];
-  // Il tetto vale per il piano di base: le serie aggiunte dall'enfasi stanno
-  // sopra e non tolgono posto alle estensioni (`P-TIME-EXTEND`), così chi
-  // chiede più spazio per un distretto non riceve meno serie di chi non lo
-  // chiede.
-  final volume = weeklyVolume(sessions, prescription, kb, skipEmphasis: true);
+  // Sedute con un ruolo assente: la prescrizione rifiuterà il profilo.
+  final skip = <int>{
+    for (var i = 0; i < sessions.length; i++)
+      if (sessions[i].blocks.any(
+        (b) => b.slots.any((s) => prescription.roles[s.slot.role] == null),
+      ))
+        i,
+  };
+  // Le estensioni vengono prima dell'enfasi: il volume è quello del piano di
+  // base (`P-TIME-EXTEND`).
+  final volume = weeklyVolume(sessions, prescription, kb);
   // Estensioni di isolamento (in coda) e multiarticolari (prima degli
   // isolamenti della seduta, `P-EXERCISE-ORDER`).
   final added = <int, List<ChosenBlock>>{};
   final addedCompound = <int, List<ChosenBlock>>{};
+  // Blocchi della seduta [i] con le estensioni già accettate e, se c'è,
+  // [block] (multiarticolare o di isolamento, secondo [compound]).
+  // Blocchi delle sedute, cambiati solo quando un'estensione di un muscolo
+  // grande prende serie a un muscolo piccolo (`P-TIME-TRIM`).
+  final baseBlocks = [for (final s in sessions) s.blocks];
+  final traded = <int>{};
+  final protectedMuscles = kb.trimProtectedMuscles;
+  final excluded = kb.volumeExcludedMuscles;
+  final minSets = prescription.minSetsPerExercise;
+  List<ChosenBlock> arranged(
+    int i, {
+    ChosenBlock? block,
+    bool? compound,
+    List<ChosenBlock>? base,
+  }) => insertExtensions(
+    base ?? baseBlocks[i],
+    [...?addedCompound[i], if (block != null && compound!) block],
+    [...?added[i], if (block != null && !compound!) block],
+    prescription,
+  );
   final usedInWeek = <String>{
     for (final s in sessions)
       for (final b in s.blocks)
@@ -81,35 +103,14 @@ List<ChosenSession> extendToDuration(
     };
   }
 
-  // Le estensioni dei distretti scelti dalla persona (`emphasis`) passano per
-  // prime, nell'ordine della KB: chi chiede più spazio per un distretto non
-  // deve ricevere meno lavoro per quel distretto di chi non lo chiede.
-  final emphasised = <String>{
-    for (final id in profile.emphasis) ...?kb.emphases[id]?.muscles,
-  };
-  bool isEmphasised(KbEmphasisPlacement e) {
-    final first = kb.exercises[e.slot.candidates.first];
-    return first != null && emphasised.contains(first.primaryMuscle);
-  }
-
-  final order = <int>[
-    for (var n = 0; n < template.extensions.length; n++)
-      if (isEmphasised(template.extensions[n])) n,
-    for (var n = 0; n < template.extensions.length; n++)
-      if (!isEmphasised(template.extensions[n])) n,
-  ];
-  for (final n in order) {
+  // Le estensioni non guardano l'enfasi del profilo: il piano di base è lo
+  // stesso con e senza enfasi, e l'enfasi viene dopo (`applyEmphasis`).
+  for (var n = 0; n < template.extensions.length; n++) {
     final extension = template.extensions[n];
     final i = indexById[extension.session];
-    if (i == null) continue;
-    final current = totalSets[i];
-    if (current == null) continue;
+    if (i == null || skip.contains(i)) continue;
     final role = prescription.roles[extension.slot.role];
     if (role == null) continue;
-    if (estimatedMinutes(current + role.timedSets, prescription, extra[i]) >
-        profile.sessionDurationMin) {
-      continue;
-    }
     if (!extension.allowRepeatPattern &&
         patternsInSession[i]!.contains(extension.slot.pattern)) {
       continue;
@@ -124,39 +125,69 @@ List<ChosenSession> extendToDuration(
         if (!usedInWeek.contains(c.id)) c,
     ];
     final unused = fresh.isNotEmpty ? fresh : pool;
-    // Tra i candidati, quelli che allenano anche un distretto scelto dalla
-    // persona (`emphasis`) passano per primi: più tempo per le estensioni non
-    // deve dare a chi chiede un distretto meno lavoro per quel distretto.
-    final helpsEmphasis = [
-      for (final c in unused)
-        if ([c.primaryMuscle, ...c.secondaryMuscles].any(emphasised.contains))
-          c,
-    ];
-    final choices = helpsEmphasis.isNotEmpty ? helpsEmphasis : unused;
-    final width = equivalentWidth(extension.slot, profile, choices.length);
+    final width = equivalentWidth(extension.slot, profile, unused.length);
     final exercise = pickFromPool(
-      choices,
+      unused,
       width,
       // Senza la durata: con più tempo lo stesso profilo riceve le stesse
       // scelte e in più le estensioni che prima non entravano.
       '${variantKey(profile, withDuration: false)}|ext|'
       '${sessions[i].session.id}|$n',
     );
-    final slotMinutes = slotTechniqueMinutes(
-      ChosenSlot(extension.slot, exercise),
-      profile,
-      prescription,
-    );
-    if (slotMinutes > 0 &&
-        estimatedMinutes(
-              current + role.timedSets,
-              prescription,
-              extra[i] + slotMinutes,
-            ) >
-            profile.sessionDurationMin) {
-      continue;
+    final block = ChosenBlock('single', null, [
+      ChosenSlot(extension.slot, exercise, fromExtension: true),
+    ]);
+    final compound = compoundRoles.contains(extension.slot.role);
+    bool fits(List<ChosenBlock> base) =>
+        sessionMinutes(
+          sessions[i].session.focus,
+          arranged(i, block: block, compound: compound, base: base),
+          profile,
+          prescription,
+          kb,
+        ) <=
+        profile.sessionDurationMin;
+    var base = baseBlocks[i];
+    final vol = Map<String, double>.of(volume);
+    if (!fits(base)) {
+      // Un muscolo grande sotto i muscoli piccoli prende serie da loro
+      // (`P-TIME-TRIM`); altrimenti l'estensione si salta.
+      final traded0 = _tradeForExtension(
+        base,
+        exercise,
+        role.sets,
+        vol,
+        prescription,
+        kb,
+        protectedMuscles,
+        excluded,
+        minSets,
+        fits,
+      );
+      if (traded0 == null) continue;
+      base = traded0;
     }
-    final next = Map<String, double>.of(volume);
+    // Con una quota di serie pesanti (la forza, P-STRENGTH-REP-ZONE) un
+    // esercizio a ripetizioni moderate entra solo se la quota resta.
+    final share = prescription.heavySetShare;
+    if (share != null &&
+        slotReps(block.slots.single, role).max > share.repsMax) {
+      final counts = heavySets(
+        [
+          for (var k = 0; k < sessions.length; k++)
+            ChosenSession(
+              sessions[k].session,
+              k == i
+                  ? arranged(k, block: block, compound: compound, base: base)
+                  : arranged(k),
+            ),
+        ],
+        prescription,
+        share.repsMax,
+      );
+      if (counts.heavy < share.minShare * counts.total) continue;
+    }
+    final next = Map<String, double>.of(vol);
     addSets(next, exercise, role.sets, kb);
     final muscles = [exercise.primaryMuscle, ...exercise.secondaryMuscles];
     if (muscles.any((m) => (next[m] ?? 0) > cap)) continue;
@@ -164,48 +195,112 @@ List<ChosenSession> extendToDuration(
     volume
       ..clear()
       ..addAll(next);
-    totalSets[i] = current + role.timedSets;
-    extra[i] += slotMinutes;
+    if (!identical(base, baseBlocks[i])) {
+      baseBlocks[i] = base;
+      traded.add(i);
+    }
     inSession[i]!.add(exercise.id);
     patternsInSession[i]!
       ..add(extension.slot.pattern)
       ..add(exercise.pattern);
     usedInWeek.add(exercise.id);
-    (compoundRoles.contains(extension.slot.role) ? addedCompound : added)
+    (compound ? addedCompound : added)
         .putIfAbsent(i, () => <ChosenBlock>[])
-        .add(
-          ChosenBlock('single', null, [
-            ChosenSlot(extension.slot, exercise, fromExtension: true),
-          ]),
-        );
+        .add(block);
   }
   if (added.isEmpty && addedCompound.isEmpty) return sessions;
   return [
     for (var i = 0; i < sessions.length; i++)
-      added[i] == null && addedCompound[i] == null
+      added[i] == null && addedCompound[i] == null && !traded.contains(i)
           ? sessions[i]
-          : ChosenSession(
-              sessions[i].session,
-              insertExtensions(
-                sessions[i].blocks,
-                addedCompound[i] ?? const [],
-                added[i] ?? const [],
-                prescription,
-              ),
-            ),
+          : ChosenSession(sessions[i].session, arranged(i)),
   ];
 }
 
-/// Serie di una seduta con la prescrizione data; null se un ruolo manca (la
-/// prescrizione rifiuterà il profilo).
-int? _sessionSets(ChosenSession session, KbPrescription prescription) {
-  var total = 0;
-  for (final block in session.blocks) {
-    for (final slot in block.slots) {
-      final role = prescription.roles[slot.slot.role];
-      if (role == null) return null;
-      total += role.timedSets;
+/// Per un'estensione di un muscolo grande (`trimProtectedMuscles`) che è sotto
+/// il muscolo piccolo con più serie: toglie serie, una alla volta, a esercizi
+/// non principali della seduta il cui muscolo primario non è protetto (prima
+/// quello con più serie; un muscolo fuori dalla fascia per primo), finché
+/// [fits] dice che l'estensione ci sta. Un esercizio scende fino a
+/// [minSets] serie e poi esce (mai da un superset); chi cede resta almeno al
+/// volume che il muscolo dell'estensione avrà dopo. Aggiorna [volume] e
+/// restituisce i blocchi nuovi, o null (e [volume] invariato) se non basta.
+List<ChosenBlock>? _tradeForExtension(
+  List<ChosenBlock> blocks,
+  KbExercise exercise,
+  int sets,
+  Map<String, double> volume,
+  KbPrescription prescription,
+  KnowledgeBase kb,
+  Set<String> protectedMuscles,
+  Set<String> excluded,
+  int? minSets,
+  bool Function(List<ChosenBlock>) fits,
+) {
+  final target = exercise.primaryMuscle;
+  if (minSets == null || !protectedMuscles.contains(target)) return null;
+  var largestSmall = 0.0;
+  for (final e in volume.entries) {
+    if (protectedMuscles.contains(e.key) || excluded.contains(e.key)) continue;
+    if (e.value > largestSmall) largestSmall = e.value;
+  }
+  if ((volume[target] ?? 0) >= largestSmall) return null;
+  final targetAfter = (volume[target] ?? 0) + sets * kb.primaryWeight;
+  final vol = Map<String, double>.of(volume);
+  var work = [...blocks];
+  while (true) {
+    ({int b, int j})? best;
+    var bestVolume = double.negativeInfinity;
+    for (var b = 0; b < work.length; b++) {
+      for (var j = 0; j < work[b].slots.length; j++) {
+        final slot = work[b].slots[j];
+        final role = prescription.roles[slot.slot.role];
+        final m = slot.exercise.primaryMuscle;
+        if (role == null ||
+            slot.slot.role == 'main' ||
+            role.optional ||
+            !role.countsTowardDuration ||
+            protectedMuscles.contains(m)) {
+          continue;
+        }
+        final current = slot.sets ?? role.sets;
+        final give = current > minSets ? 1 : current;
+        if (give == current && work[b].type == 'superset') continue;
+        final v = excluded.contains(m) ? double.infinity : (vol[m] ?? 0);
+        if (!excluded.contains(m) &&
+            v - give * kb.primaryWeight < targetAfter) {
+          continue;
+        }
+        if (v >= bestVolume) {
+          bestVolume = v;
+          best = (b: b, j: j);
+        }
+      }
+    }
+    final at = best;
+    if (at == null) return null;
+    final block = work[at.b];
+    final slots = [...block.slots];
+    final slot = slots[at.j];
+    final current = slot.sets ?? prescription.roles[slot.slot.role]!.sets;
+    if (current > minSets) {
+      slots[at.j] = slot.withSets(current - 1);
+      addSets(vol, slot.exercise, -1, kb);
+    } else {
+      slots.removeAt(at.j);
+      addSets(vol, slot.exercise, -current, kb);
+    }
+    work = [...work];
+    if (slots.isEmpty) {
+      work.removeAt(at.b);
+    } else {
+      work[at.b] = ChosenBlock(block.type, block.label, slots);
+    }
+    if (fits(work)) {
+      volume
+        ..clear()
+        ..addAll(vol);
+      return work;
     }
   }
-  return total;
 }

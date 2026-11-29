@@ -4,6 +4,7 @@ import '../kb/models.dart';
 import 'apply_emphasis.dart';
 import 'assemble_plan.dart';
 import 'assign_loads.dart';
+import 'balance_heavy_share.dart';
 import 'choose_exercises.dart';
 import 'extend_to_duration.dart';
 import 'fit_to_duration.dart';
@@ -35,24 +36,28 @@ GenerationResult generatePlanForProfile(Profile profile, KnowledgeBase kb) {
   final prescription = selectPrescription(profile, kb);
   if (prescription is Rejected<KbPrescription>) return prescription.reason;
   final chosenPrescription = (prescription as Ok<KbPrescription>).value;
-  final fitted = fitToDuration(chosenSessions, profile, chosenPrescription);
-  final withEmphasis = applyEmphasis(
-    fitted,
-    selected,
-    profile,
-    chosenPrescription,
-    kb,
-  );
-
+  final fitted = fitToDuration(chosenSessions, profile, chosenPrescription, kb);
+  // Prima le estensioni sul piano di base, poi l'enfasi: le estensioni sono
+  // le stesse con e senza enfasi, e l'enfasi fa spazio solo togliendo serie a
+  // chi ha margine (`P-EMPHASIS-TRADE`).
+  // Per la forza, la quota di serie pesanti (P-STRENGTH-REP-ZONE).
+  final balanced = balanceHeavyShare(fitted, chosenPrescription, kb);
   final extended = extendToDuration(
-    withEmphasis,
+    balanced,
+    selected,
+    profile,
+    chosenPrescription,
+    kb,
+  );
+  final withEmphasis = applyEmphasis(
+    extended,
     selected,
     profile,
     chosenPrescription,
     kb,
   );
 
-  final prescribed = prescribe(extended, profile, kb);
+  final prescribed = prescribe(withEmphasis, profile, kb);
   if (prescribed is Rejected<List<PrescribedSession>>) return prescribed.reason;
   final sessions = (prescribed as Ok<List<PrescribedSession>>).value;
 

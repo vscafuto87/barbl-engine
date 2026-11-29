@@ -16,6 +16,14 @@ const String emphasisRuleId = 'EMPHASIS';
 /// resta (estensioni dei template).
 const String extensionRuleId = 'TIME-EXTEND';
 
+/// Regola citata negli esercizi a cui l'enfasi ha tolto serie per far posto
+/// al distretto scelto (`P-EMPHASIS-TRADE`).
+const String emphasisTradeRuleId = 'EMPHASIS-TRADE';
+
+/// Regola citata quando l'enfasi di un distretto non trova posto in nessuna
+/// seduta (`P-EMPHASIS-TRADE`).
+const String emphasisNoRoomRuleId = 'EMPHASIS-NO-ROOM';
+
 /// Valori di `mechanics` e `technicalDemand` degli esercizi (formato della KB).
 const String mechanicsCompound = 'compound';
 const String mechanicsIsolation = 'isolation';
@@ -25,6 +33,9 @@ const String technicalDemandHighValue = 'high';
 const String bandGroup = 'belowBand';
 const String bandMaxKey = 'bandMax';
 const String bandMaxByExperienceKey = 'bandMaxByExperience';
+const String bandMinKey = 'bandMin';
+const String excludedMusclesKey = 'excludedMuscles';
+const String emphasisTradeKey = 'emphasisTrade';
 
 /// Livello di esperienza del profilo a cui si applicano le regole per chi
 /// comincia (formato del contratto del profilo).
@@ -77,6 +88,7 @@ class KbExercise {
     this.noFailure = false,
     this.loadFallback = false,
     this.repsCeiling,
+    this.repsFloor,
   });
 
   factory KbExercise.fromJson(Map<String, Object?> json, String path) {
@@ -113,6 +125,20 @@ class KbExercise {
                 mapAt(json, 'repsCeiling', path),
                 'max',
                 '$path.repsCeiling',
+              ),
+            ),
+      repsFloor: json['repsFloor'] == null
+          ? null
+          : (
+              min: intAt(
+                mapAt(json, 'repsFloor', path),
+                'min',
+                '$path.repsFloor',
+              ),
+              max: intAt(
+                mapAt(json, 'repsFloor', path),
+                'max',
+                '$path.repsFloor',
               ),
             ),
       technique: json['technique'] == null
@@ -157,6 +183,12 @@ class KbExercise {
   /// anche come complementare della massa, `P-HINGE-FLOOR`); nullo se la KB
   /// non lo dà.
   final ({int min, int max})? repsCeiling;
+
+  /// Intervallo di ripetizioni che prende il posto di quello del ruolo, o
+  /// dello slot, quando quello scende sotto `min` (affondi, bulgari e lat
+  /// machine a 8-12 anche con l'obiettivo forza, `P-REPS-FLOOR`); nullo se la
+  /// KB non lo dà.
+  final ({int min, int max})? repsFloor;
 
   final String id;
   final String nameIt;
@@ -352,9 +384,26 @@ class KbSlot {
     required this.repsOverride,
     this.equivalent = 1,
     this.lastSet,
+    this.byGoal = const {},
   });
 
   factory KbSlot.fromJson(Map<String, Object?> json, String path) {
+    final rawByGoal = json['byGoal'] == null
+        ? const <String, Object?>{}
+        : mapAt(json, 'byGoal', path);
+    final byGoal = <String, KbSlot>{};
+    for (final e in rawByGoal.entries) {
+      final gpath = '$path.byGoal.${e.key}';
+      final override = asMap(e.value, gpath);
+      if (override.containsKey('byGoal')) {
+        throw KbFormatException('$gpath: byGoal annidato');
+      }
+      // I campi dell'obiettivo sostituiscono quelli dello slot; un campo
+      // presente con null (repsOverride, lastSet) toglie il valore.
+      final merged = <String, Object?>{...json, ...override}..remove('byGoal');
+      merged.removeWhere((k, v) => v == null);
+      byGoal[e.key] = KbSlot.fromJson(merged, gpath);
+    }
     final override = json['repsOverride'];
     ({int min, int max})? repsOverride;
     if (override != null) {
@@ -381,8 +430,18 @@ class KbSlot {
       equivalent: json['equivalent'] == null
           ? 1
           : intAt(json, 'equivalent', path),
+      byGoal: byGoal,
     );
   }
+
+  /// Lo slot per l'obiettivo [goal] del profilo: con una voce in `byGoal` i
+  /// campi di quella voce sostituiscono quelli dello slot
+  /// (`P-STRENGTH-STRUCTURE`), altrimenti lo slot com'è.
+  KbSlot forGoal(String goal) => byGoal[goal] ?? this;
+
+  /// Varianti dello slot per obiettivo (`byGoal` del template), già unite con
+  /// i campi dello slot.
+  final Map<String, KbSlot> byGoal;
 
   /// Quanti dei primi candidati disponibili sono intercambiabili: tra questi
   /// il motore ne assegna uno in modo deterministico (vedi `chooseExercises`).
@@ -664,6 +723,44 @@ class KbRole {
   final List<String> ruleIds;
 }
 
+/// Tempi della stima per esercizio della durata (`timeBudget.perExercise`).
+class KbTimeModel {
+  const KbTimeModel({
+    required this.setSeconds,
+    required this.warmupSeconds,
+    required this.changeoverSeconds,
+    this.repSeconds = 0,
+  });
+
+  factory KbTimeModel.fromJson(Map<String, Object?> json, String path) =>
+      KbTimeModel(
+        setSeconds: intAt(json, 'setSeconds', path),
+        warmupSeconds: intAt(json, 'warmupSeconds', path),
+        changeoverSeconds: intAt(json, 'changeoverSeconds', path),
+        repSeconds: json['repSeconds'] == null
+            ? 0
+            : intAt(json, 'repSeconds', path),
+      );
+
+  /// Parte fissa dell'esecuzione di una serie di lavoro (prendere e posare il
+  /// carico, mettersi in posizione).
+  final int setSeconds;
+
+  /// Secondi per ripetizione: l'esecuzione di una serie è [setSeconds] più
+  /// [repSeconds] per la media delle ripetizioni prescritte (0 = non conta).
+  final int repSeconds;
+
+  /// Esecuzione di una serie con le ripetizioni da [repsMin] a [repsMax].
+  int executionSeconds(int repsMin, int repsMax) =>
+      setSeconds + repSeconds * (repsMin + repsMax) ~/ 2;
+
+  /// Serie di riscaldamento di un esercizio che le fa.
+  final int warmupSeconds;
+
+  /// Passaggio da un esercizio al successivo (attrezzo, carico, posizione).
+  final int changeoverSeconds;
+}
+
 /// Prescrizione per obiettivo.
 class KbPrescription {
   const KbPrescription({
@@ -672,6 +769,9 @@ class KbPrescription {
     required this.roles,
     required this.supersetRestSeconds,
     required this.minutesPerSet,
+    this.perExercise,
+    this.minSetsPerExercise,
+    this.heavySetShare,
     this.experience = const [],
     this.techniqueMinutes = const {},
   });
@@ -684,7 +784,7 @@ class KbPrescription {
       'techniqueMinutes',
       '$path.timeBudget',
     );
-    return KbPrescription(
+    final prescription = KbPrescription(
       id: stringAt(json, 'id', path),
       appliesTo: stringsAt(json, 'appliesTo', path),
       experience: stringsOrEmpty(json, 'experience', path),
@@ -700,8 +800,40 @@ class KbPrescription {
           ),
       },
       supersetRestSeconds: intAt(json, 'supersetRestSeconds', path),
-      minutesPerSet: intAt(budget, 'minutesPerSet', '$path.timeBudget'),
+      minutesPerSet: budget['minutesPerSet'] == null
+          ? null
+          : intAt(budget, 'minutesPerSet', '$path.timeBudget'),
+      heavySetShare: json['heavySetShare'] == null
+          ? null
+          : (
+              repsMax: intAt(
+                mapAt(json, 'heavySetShare', path),
+                'repsMax',
+                '$path.heavySetShare',
+              ),
+              minShare: doubleOrNull(
+                mapAt(json, 'heavySetShare', path),
+                'minShare',
+                '$path.heavySetShare',
+              )!,
+            ),
+      minSetsPerExercise: budget['minSetsPerExercise'] == null
+          ? null
+          : intAt(budget, 'minSetsPerExercise', '$path.timeBudget'),
+      perExercise: budget['perExercise'] == null
+          ? null
+          : KbTimeModel.fromJson(
+              mapAt(budget, 'perExercise', '$path.timeBudget'),
+              '$path.timeBudget.perExercise',
+            ),
     );
+    if (prescription.minutesPerSet == null &&
+        prescription.perExercise == null) {
+      throw KbFormatException(
+        '$path.timeBudget: serve minutesPerSet o perExercise',
+      );
+    }
+    return prescription;
   }
 
   final String id;
@@ -711,7 +843,24 @@ class KbPrescription {
   final List<String> experience;
   final Map<String, KbRole> roles;
   final int supersetRestSeconds;
-  final int minutesPerSet;
+
+  /// Minuti per serie della stima piatta (`timeBudget.minutesPerSet`); null se
+  /// la prescrizione ha la stima per esercizio.
+  final int? minutesPerSet;
+
+  /// Stima per esercizio (`timeBudget.perExercise`, `P-TIME-ESTIMATE`); null =
+  /// stima piatta con [minutesPerSet].
+  final KbTimeModel? perExercise;
+
+  /// Serie minime di un esercizio quando la seduta si accorcia o cede serie
+  /// all'enfasi (`timeBudget.minSetsPerExercise`, `P-SETS-MIN-2`); null = gli
+  /// esercizi non perdono serie.
+  final int? minSetsPerExercise;
+
+  /// Quota minima di serie pesanti della settimana (`heavySetShare`,
+  /// `P-STRENGTH-REP-ZONE`): una serie è pesante se il massimo delle sue
+  /// ripetizioni non supera `repsMax`. Nulla = nessuna quota.
+  final ({int repsMax, double minShare})? heavySetShare;
 
   /// Minuti in più per la tecnica dell'ultima serie di un esercizio, per
   /// valore di `lastSet` (`timeBudget.techniqueMinutes`); vuota se assente.

@@ -358,11 +358,18 @@ List<String> _planViolations(
     out.addAll(_advancedViolations(c, plan));
   }
 
+  final prescription = _prescriptionOf(c.goal, c.experience);
   for (final s in plan['sessions']! as List<Object?>) {
     final m = s! as Map<String, Object?>;
     final minutes = m['estimatedDurationMin']! as num;
     if (minutes > c.duration) {
       out.add('seduta ${m['id']}: $minutes min oltre il limite ${c.duration}');
+    }
+    // La durata scritta è la stima per esercizio ricalcolata dal piano
+    // (P-TIME-ESTIMATE).
+    final expected = _expectedMinutes(m, prescription);
+    if (minutes != expected) {
+      out.add('seduta ${m['id']}: $minutes min, ricalcolati $expected');
     }
     // Nessun esercizio ripetuto nella stessa seduta.
     final seen = <String>{};
@@ -481,6 +488,15 @@ List<String> _planViolations(
       out.add('$id: esercizio di riserva con attrezzi a disposizione');
     }
   }
+  // Affondi, bulgari e lat machine mai sotto il loro minimo (P-REPS-FLOOR).
+  for (final e in _exercisesOf(plan)) {
+    final floor = _kb.exercises[e['exerciseId']! as String]?.repsFloor;
+    final repsMin = (e['reps']! as Map<String, Object?>)['min']! as num;
+    if (floor != null && repsMin < floor.min) {
+      out.add('${e['exerciseId']}: $repsMin ripetizioni sotto il minimo');
+    }
+  }
+  if (c.goal == 'strength') out.addAll(_strengthViolations(c, plan));
   // Uno stesso stacco da terra al più una volta a settimana (P-HINGE-FLOOR).
   final heavyFloor = <String, int>{};
   for (final e in _exercisesOf(plan)) {
@@ -519,6 +535,20 @@ List<String> _planViolations(
   }
 
   final totals = _weeklySets(plan);
+  // Equilibrio (P-TIME-TRIM): nessun muscolo grande a zero, femorali almeno
+  // metà dei quadricipiti da 60 minuti in su.
+  for (final m in _kb.trimProtectedMuscles) {
+    if ((totals[m] ?? 0) <= 0) out.add('equilibrio: $m a zero');
+  }
+  // A 45 minuti con tre multiarticolari riscaldati per seduta il tempo non
+  // basta sempre (C-TIME-VOLUME).
+  if (c.duration > _durations.first &&
+      (totals['hamstrings'] ?? 0) + 1e-9 < (totals['quadriceps'] ?? 0) / 2) {
+    out.add(
+      'equilibrio: femorali ${totals['hamstrings']} sotto metà dei '
+      'quadricipiti ${totals['quadriceps']}',
+    );
+  }
   if (!_bandGoals.contains(c.goal)) return out;
   // Una seduta accorciata per la durata (P-TIME-TRIM) può lasciare un muscolo
   // sotto la soglia: il compromesso è dichiarato in C-TIME-VOLUME.
@@ -535,6 +565,111 @@ List<String> _planViolations(
     }
   }
   return out;
+}
+
+/// Esercizi che contano come squat e panca con il bilanciere per la
+/// frequenza della forza (P-STRENGTH-STRUCTURE): nomi della KB.
+const Set<String> _barbellSquats = {'squat', 'front_squat'};
+const Set<String> _barbellBench = {'barbell_bench_press'};
+
+/// Quota minima di serie pesanti controllata nei piani forza: sotto i due
+/// terzi di `heavySetShare` perché i template della forza tengono isolamenti
+/// a 8-12 ripetizioni per i muscoli piccoli (C-STRENGTH-VOLUME).
+const double _strengthHeavyFloor = 0.45;
+
+/// Proprietà dei piani forza: con bilanciere, rack e panca squat e panca
+/// almeno due volte a settimana e uno stacco da principale; fuori dai soli
+/// manubri, quota di serie pesanti almeno [_strengthHeavyFloor].
+List<String> _strengthViolations(_Combo c, Map<String, Object?> plan) {
+  final out = <String>[];
+  final equipment = _equipmentByGym[c.gym]!.toSet();
+  if (equipment.containsAll(const ['barbell', 'rack', 'bench'])) {
+    var squat = 0, bench = 0, hinge = 0;
+    for (final s in plan['sessions']! as List<Object?>) {
+      final ids = <String>{};
+      var heavyHinge = false;
+      for (final b
+          in (s! as Map<String, Object?>)['blocks']! as List<Object?>) {
+        for (final e
+            in (b! as Map<String, Object?>)['exercises']! as List<Object?>) {
+          final ex = e! as Map<String, Object?>;
+          final id = ex['exerciseId']! as String;
+          ids.add(id);
+          final max = (ex['reps']! as Map<String, Object?>)['max']! as num;
+          if (_kb.exercises[id]!.pattern == 'hinge' && max <= 5) {
+            heavyHinge = true;
+          }
+        }
+      }
+      if (ids.any(_barbellSquats.contains)) squat++;
+      if (ids.any(_barbellBench.contains)) bench++;
+      if (heavyHinge) hinge++;
+    }
+    if (squat < 2) out.add('forza: squat $squat volte a settimana');
+    if (bench < 2) out.add('forza: panca $bench volte a settimana');
+    // Lo stacco da terra (per chi comincia lo stacco rumeno,
+    // P-BEGINNER-SIMPLER) come principale; lo stesso stacco da terra mai due
+    // volte a settimana lo controlla P-HINGE-FLOOR.
+    if (hinge < 1) out.add('forza: nessuno stacco da principale');
+  }
+  // Con i soli manubri il carico non basta per lavorare a 1-6 ripetizioni
+  // su tutto (goblet squat, affondi): la quota non si controlla.
+  if (c.gym == 'dumbbells') return out;
+  var heavy = 0, total = 0;
+  final share = _prescriptionOf(c.goal, c.experience).heavySetShare!;
+  for (final e in _exercisesOf(plan)) {
+    // Il facoltativo e gli esercizi dell'enfasi (scelta della persona) non
+    // contano nella quota.
+    if (e['optional'] == true) continue;
+    if ((e['rules']! as List<Object?>).contains(emphasisRuleId)) continue;
+    final sets = (e['sets']! as num).toInt();
+    total += sets;
+    final max = (e['reps']! as Map<String, Object?>)['max']! as num;
+    if (max <= share.repsMax) heavy += sets;
+  }
+  if (heavy < _strengthHeavyFloor * total) {
+    out.add('forza: $heavy serie pesanti su $total');
+  }
+  return out;
+}
+
+/// Durata di una seduta del piano ricalcolata dal JSON con la stima per
+/// esercizio della prescrizione (P-TIME-ESTIMATE): blocco singolo serie ×
+/// (esecuzione + recupero) + cambio + riscaldamento; superset con il recupero
+/// del blocco per giro; per eccesso al minuto, più i minuti delle tecniche.
+/// Gli esercizi facoltativi (il finisher) non contano.
+int _expectedMinutes(Map<String, Object?> session, KbPrescription p) {
+  final model = p.perExercise!;
+  var seconds = 0;
+  var technique = 0;
+  for (final b in session['blocks']! as List<Object?>) {
+    final block = b! as Map<String, Object?>;
+    final superset = block['type'] == 'superset';
+    var rounds = 0;
+    for (final e in block['exercises']! as List<Object?>) {
+      final ex = e! as Map<String, Object?>;
+      if (ex['optional'] == true) continue;
+      final sets = (ex['sets']! as num).toInt();
+      final reps = ex['reps']! as Map<String, Object?>;
+      seconds +=
+          sets *
+              model.executionSeconds(
+                (reps['min']! as num).toInt(),
+                (reps['max']! as num).toInt(),
+              ) +
+          model.changeoverSeconds;
+      if (ex['warmup'] == true) seconds += model.warmupSeconds;
+      if (superset) {
+        if (sets > rounds) rounds = sets;
+      } else {
+        seconds += sets * (ex['restSeconds']! as num).toInt();
+      }
+      final lastSet = ex['lastSet'] as String?;
+      if (lastSet != null) technique += p.techniqueMinutes[lastSet] ?? 0;
+    }
+    if (superset) seconds += rounds * (block['restSeconds']! as num).toInt();
+  }
+  return (seconds / 60).ceil() + technique;
 }
 
 /// Vero se il motore ha tolto slot per far stare le sedute nella durata: il
@@ -609,8 +744,14 @@ List<String> _emphasisViolations(
   final out = <String>[];
   final withEmphasis = _weeklySets(plan);
   final withoutEmphasis = _weeklySets(basePlan);
+  final cited = {
+    for (final e in _exercisesOf(plan))
+      for (final r in e['rules']! as List<Object?>) r! as String,
+  };
   for (final e in c.emphasis) {
+    var gained = 0.0;
     for (final m in _kb.emphases[e]!.muscles) {
+      gained += (withEmphasis[m] ?? 0) - (withoutEmphasis[m] ?? 0);
       if ((withEmphasis[m] ?? 0) + 1e-9 < (withoutEmphasis[m] ?? 0)) {
         out.add(
           'enfasi $e, $m: ${withEmphasis[m]} serie sotto le ${withoutEmphasis[m]} '
@@ -618,13 +759,61 @@ List<String> _emphasisViolations(
         );
       }
     }
+    // Il distretto scelto ha più serie che senza enfasi, oppure il piano dice
+    // che non c'è posto (P-EMPHASIS-TRADE).
+    final template = _templateOf(c, plan);
+    final hasPlacements =
+        (_kb.emphases[e]!.placements[template] ?? const []).isNotEmpty;
+    if (hasPlacements &&
+        gained <= 1e-9 &&
+        !cited.contains(emphasisNoRoomRuleId)) {
+      out.add('enfasi $e: nessuna serie in più e nessun $emphasisNoRoomRuleId');
+    }
+  }
+  // Un esercizio con serie diverse dal suo ruolo è dell'enfasi o ha ceduto
+  // serie all'enfasi, e lo dice; non scende sotto il minimo per esercizio.
+  final minSets = _prescriptionOf(c.goal, c.experience).minSetsPerExercise!;
+  for (final ex in _exercisesOf(plan)) {
+    final rules = ex['rules']! as List<Object?>;
+    final sets = ex['sets']! as int;
+    if (sets < minSets) out.add('${ex['exerciseId']}: $sets serie');
+    if (rules.contains(emphasisTradeRuleId) && rules.contains(emphasisRuleId)) {
+      out.add('${ex['exerciseId']}: enfasi che cede serie all\'enfasi');
+    }
+  }
+  // Nessun muscolo che ha ceduto serie scende sotto la soglia della fascia
+  // se senza enfasi ci stava.
+  for (final entry in withoutEmphasis.entries) {
+    final m = entry.key;
+    if (_kb.volumeExcludedMuscles.contains(m)) continue;
+    if (entry.value + 1e-9 >= _bandMin &&
+        (withEmphasis[m] ?? 0) + 1e-9 < _bandMin) {
+      out.add('$m: ${withEmphasis[m]} sotto la soglia $_bandMin per l\'enfasi');
+    }
   }
   final template = _templateOf(c, plan);
   final placed = _placementCounts(c, template);
   final added = _emphasisCounts(plan);
   final prescription = _prescriptionOf(c.goal, c.experience);
+  // Minuti di uno slot complementare, per eccesso: serie × (esecuzione +
+  // recupero più lungo) più il cambio, più un minuto per l'arrotondamento
+  // della seduta (P-TIME-ESTIMATE).
+  final accessory = prescription.roles['accessory']!;
+  final model = prescription.perExercise!;
+  final longestRest = accessory.restUpper > accessory.restLower
+      ? accessory.restUpper
+      : accessory.restLower;
   final slotMinutes =
-      prescription.roles['accessory']!.sets * prescription.minutesPerSet;
+      ((accessory.sets *
+                      (model.executionSeconds(
+                            accessory.repsMin,
+                            accessory.repsMax,
+                          ) +
+                          longestRest) +
+                  model.changeoverSeconds) /
+              60)
+          .ceil() +
+      1;
   for (final s in plan['sessions']! as List<Object?>) {
     final m = s! as Map<String, Object?>;
     final id = m['id']! as String;
@@ -760,25 +949,29 @@ List<String> _advancedViolations(_Combo c, Map<String, Object?> plan) {
 /// profili coperti della matrice dell'enfasi. Va cambiata solo di proposito,
 /// insieme alla KB (`kb/emphasis/`, template o prescrizioni).
 const Map<String, (int, int)> _expectedEmphasis = {
-  // 6 giorni, solo over_2_years (KB 0.33.0): oltre i 60 minuti i posti che
-  // restano non si applicano perché la seduta ha già l'esercizio o il tempo
-  // è finito (controllato da _emphasisViolations).
-  'advanced_ppl_6d 45': (46, 126),
-  'advanced_ppl_6d 60': (105, 126),
-  'advanced_ppl_6d 75': (105, 126),
-  'advanced_ppl_6d 90': (105, 126),
+  // Dalla KB 0.40.0 le estensioni vengono prima e l'enfasi fa posto togliendo
+  // serie solo a chi resta nella fascia (P-EMPHASIS-TRADE), con la stima del
+  // tempo per esercizio (P-TIME-ESTIMATE): a 45 minuti entra di rado (nel full
+  // body mai), e non prende il posto delle estensioni dei muscoli sotto la
+  // fascia. Un posto non applicato è spiegato dalla durata o
+  // dall'esercizio già nella seduta (controllato da _emphasisViolations), e un
+  // distretto senza serie in più cita EMPHASIS-NO-ROOM.
+  'advanced_ppl_6d 45': (57, 126),
+  'advanced_ppl_6d 60': (89, 126),
+  'advanced_ppl_6d 75': (103, 126),
+  'advanced_ppl_6d 90': (99, 126),
   'full_body_3d 45': (0, 144),
-  'full_body_3d 60': (78, 144),
-  'full_body_3d 75': (135, 144),
-  'full_body_3d 90': (144, 144),
-  'upper_lower_4d 45': (0, 126),
-  'upper_lower_4d 60': (36, 126),
-  'upper_lower_4d 75': (95, 126),
-  'upper_lower_4d 90': (120, 126),
-  'ppl_ul_5d 45': (0, 126),
-  'ppl_ul_5d 60': (103, 126),
-  'ppl_ul_5d 75': (123, 126),
-  'ppl_ul_5d 90': (121, 126),
+  'full_body_3d 60': (0, 144),
+  'full_body_3d 75': (84, 144),
+  'full_body_3d 90': (142, 144),
+  'upper_lower_4d 45': (5, 126),
+  'upper_lower_4d 60': (101, 126),
+  'upper_lower_4d 75': (118, 126),
+  'upper_lower_4d 90': (118, 126),
+  'ppl_ul_5d 45': (32, 126),
+  'ppl_ul_5d 60': (111, 126),
+  'ppl_ul_5d 75': (117, 126),
+  'ppl_ul_5d 90': (117, 126),
 };
 
 /// Conteggi dell'enfasi: posti applicati e totali per «template durata», e
@@ -999,7 +1192,7 @@ void main() {
       stats.all + stats.some + stats.none,
       _emphasisCombos.where((c) => _outcomes[c.key] is Generated).length,
     );
-    expect((stats.all, stats.some, stats.none), (583, 121, 304));
+    expect((stats.all, stats.some, stats.none), (538, 209, 261));
   });
 
   test('nessuno slot main dei template ha una tecnica dell\'ultima serie', () {

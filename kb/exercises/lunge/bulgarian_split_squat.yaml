@@ -85,3 +85,6 @@ technique:
   status: provisional
   reviewedBy: null
 noFailure: true
+repsFloor:
+  min: 8
+  max: 12

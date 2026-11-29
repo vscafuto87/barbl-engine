@@ -19,7 +19,7 @@ Map<String, double> weeklyVolume(
       for (final slot in block.slots) {
         final role = prescription.roles[slot.slot.role];
         if (role == null || (skipEmphasis && slot.fromEmphasis)) continue;
-        addSets(totals, slot.exercise, role.sets, kb);
+        addSets(totals, slot.exercise, slot.sets ?? role.sets, kb);
       }
     }
   }

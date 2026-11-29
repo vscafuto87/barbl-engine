@@ -134,7 +134,7 @@ void main() {
     expect(ruleIds, contains('EMPHASIS'));
   });
 
-  test('sedute già piene a 45 minuti: nessuna eccezione, nessuna enfasi', () {
+  test('sedute già piene a 45 minuti: l\'enfasi entra solo facendo posto', () {
     for (final emphasis in [
       ['glutes_hamstrings'],
       ['shoulders'],
@@ -148,30 +148,122 @@ void main() {
           lessThanOrEqualTo(45),
         );
       }
-      expect(emphasisExercises(p), isEmpty, reason: '$emphasis');
-      final ruleIds = [
-        for (final r in p['rationales']! as List) (r as Map)['ruleId'],
+      // Ogni distretto o ha un esercizio dell'enfasi (entrato facendo posto,
+      // P-EMPHASIS-TRADE) o il piano dice che non c'è posto.
+      final rules = [
+        for (final s in p['sessions']! as List)
+          for (final b in (s as Map)['blocks'] as List)
+            for (final e in (b as Map)['exercises'] as List)
+              ...((e as Map)['rules'] as List),
       ];
-      expect(ruleIds, isNot(contains('EMPHASIS')));
+      final added = emphasisExercises(p).values.expand((e) => e).toList();
+      for (final district in emphasis) {
+        final muscles = kb.emphases[district]!.muscles;
+        final placed = added.any(
+          (id) => muscles.contains(kb.exercises[id]!.primaryMuscle),
+        );
+        expect(
+          placed || rules.contains('EMPHASIS-NO-ROOM'),
+          isTrue,
+          reason: '$emphasis $district',
+        );
+      }
     }
   });
 
-  test('due enfasi sulla stessa seduta: ordine del profilo e durata', () {
-    // Upper (15 serie) ha un posto per le spalle e uno per le braccia: a 60
-    // minuti ne entra uno solo, il primo nell'ordine del profilo.
-    final a = plan(profile(emphasis: ['shoulders', 'arms']));
-    expect(emphasisExercises(a)['upper'], ['dumbbell_rear_delt_fly']);
-    final b = plan(profile(emphasis: ['arms', 'shoulders']));
-    expect(emphasisExercises(b)['upper'], ['overhead_cable_triceps_extension']);
-    // A 75 minuti entrano entrambi, nello stesso ordine.
-    final c = plan(profile(minutes: 75, emphasis: ['arms', 'shoulders']));
+  test('due enfasi: ordine del profilo e durata', () {
+    // Upper ha un posto per le spalle e uno per le braccia: a 90 minuti
+    // entrano entrambi, nell'ordine del profilo; a 60 minuti le sedute
+    // restano nel tempo, con quello che ci sta.
+    final c = plan(profile(minutes: 90, emphasis: ['arms', 'shoulders']));
     expect(emphasisExercises(c)['upper'], [
       'overhead_cable_triceps_extension',
       'dumbbell_rear_delt_fly',
     ]);
-    for (final s in c['sessions']! as List) {
-      expect((s as Map)['estimatedDurationMin'] as num, lessThanOrEqualTo(75));
+    final d = plan(profile(minutes: 90, emphasis: ['shoulders', 'arms']));
+    expect(emphasisExercises(d)['upper'], [
+      'dumbbell_rear_delt_fly',
+      'overhead_cable_triceps_extension',
+    ]);
+    final a = plan(profile(emphasis: ['shoulders', 'arms']));
+    for (final (p, limit) in [(a, 60), (c, 90), (d, 90)]) {
+      for (final s in p['sessions']! as List) {
+        expect(
+          (s as Map)['estimatedDurationMin'] as num,
+          lessThanOrEqualTo(limit),
+        );
+      }
     }
+  });
+
+  test(
+    '4 giorni da 60 minuti, petto e braccia: l\'enfasi fa posto o lo dice',
+    () {
+      // Caso misurato prima della KB 0.40.0: le sedute erano piene e l'enfasi
+      // si scartava in silenzio, con le stesse serie del piano senza enfasi.
+      final p = plan(profile(days: 4, emphasis: ['chest', 'arms']));
+      final base = plan(profile(days: 4));
+      final rules = <String, List<String>>{};
+      for (final s in p['sessions']! as List) {
+        for (final b in (s as Map)['blocks'] as List) {
+          for (final e in (b as Map)['exercises'] as List) {
+            for (final r in (e as Map)['rules'] as List) {
+              rules
+                  .putIfAbsent(r as String, () => [])
+                  .add(e['exerciseId'] as String);
+            }
+          }
+        }
+      }
+      // Le braccia entrano togliendo serie a esercizi del dorso, che restano
+      // nella fascia (P-EMPHASIS-TRADE); il petto non trova posto e il piano lo
+      // dice.
+      expect(rules['EMPHASIS'], isNotEmpty);
+      expect(rules['EMPHASIS-TRADE'], isNotEmpty);
+      expect(rules['EMPHASIS-NO-ROOM'], isNotEmpty);
+      double sets(Map<String, Object?> plan, String muscle) {
+        var total = 0.0;
+        for (final s in plan['sessions']! as List) {
+          for (final b in (s as Map)['blocks'] as List) {
+            for (final e in (b as Map)['exercises'] as List) {
+              final m = (e as Map)['muscles'] as List;
+              final n = (e['sets'] as num).toDouble();
+              if (m.first == muscle) total += n;
+              if (m.skip(1).contains(muscle)) total += n / 2;
+            }
+          }
+        }
+        return total;
+      }
+
+      expect(
+        sets(p, 'biceps') + sets(p, 'triceps'),
+        greaterThan(sets(base, 'biceps') + sets(base, 'triceps')),
+      );
+      expect(sets(p, 'back'), greaterThanOrEqualTo(10));
+      for (final s in p['sessions']! as List) {
+        expect(
+          (s as Map)['estimatedDurationMin'] as num,
+          lessThanOrEqualTo(60),
+        );
+      }
+    },
+  );
+
+  test('4 giorni da 75 minuti, petto e braccia: le estensioni restano', () {
+    // Prima della KB 0.40.0 l'enfasi prendeva il posto delle estensioni dei
+    // polpacci e delle spalle; ora le estensioni si decidono prima.
+    final p = plan(profile(days: 4, minutes: 75, emphasis: ['chest', 'arms']));
+    final base = plan(profile(days: 4, minutes: 75));
+    int calves(Map<String, Object?> plan) => [
+      for (final s in plan['sessions']! as List)
+        for (final b in (s as Map)['blocks'] as List)
+          for (final e in (b as Map)['exercises'] as List)
+            if (((e as Map)['muscles'] as List).first == 'calves')
+              (e['sets'] as num).toInt(),
+    ].fold(0, (a, b) => a + b);
+    expect(calves(p), calves(base));
+    expect(emphasisExercises(p).values.expand((e) => e), contains('cable_fly'));
   });
 
   test('palestra a soli manubri: ogni posto ha un esercizio disponibile', () {
@@ -195,6 +287,9 @@ void main() {
         final skipped =
             const {
               '4 back': {'upper_a', 'upper_b'},
+              // Dalla KB 0.40.0 le estensioni vengono prima dell'enfasi:
+              // l'alzata posteriore con manubri è già un'estensione.
+              '4 shoulders': {'upper_b'},
               '5 back': {'pull', 'upper'},
             }['$days $emphasis'] ??
             const <String>{};

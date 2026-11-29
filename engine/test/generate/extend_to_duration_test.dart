@@ -347,7 +347,7 @@ void main() {
     expect(_added(r.result)['lower_a'], ['calf']);
   });
 
-  test('con l\'enfasi, le estensioni del distretto passano per prime', () {
+  test('l\'enfasi non cambia le estensioni: vale l\'ordine della KB', () {
     final json = minimalBundle(
       exercises: {
         'squat': _exercise(
@@ -427,7 +427,9 @@ void main() {
     final prescription =
         (selectPrescription(profile, kb) as Ok<KbPrescription>).value;
     final out = extendToDuration(base, template, profile, prescription, kb);
-    expect(_added(out)['lower_a'], ['fly']);
+    // Dalla KB 0.40.0 le estensioni si decidono sul piano senza enfasi
+    // (P-EMPHASIS-TRADE): l'enfasi viene dopo.
+    expect(_added(out)['lower_a'], ['lateral']);
   });
 
   test('preferisce un esercizio che la settimana non usa ancora', () {

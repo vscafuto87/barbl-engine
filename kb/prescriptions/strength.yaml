@@ -51,14 +51,33 @@ roles:
     # di P-RIR-ACCURACY (conflitto C-CORE-REPS, scelta di Vincenzo del 14/11/2026).
     rules:
     - CORE-FINISHER
+# Quota di serie pesanti (P-STRENGTH-REP-ZONE): almeno due terzi delle serie della
+# settimana con al più 6 ripetizioni; il lavoro moderato scende a 2 serie e poi
+# esce, e le estensioni moderate entrano solo se la quota resta.
+heavySetShare:
+  repsMax: 6
+  minShare: 0.67
 supersetRestSeconds: 120
 timeBudget:
-  minutesPerSet: 4
+  # Stima per esercizio (P-TIME-ESTIMATE): esecuzione di una serie 15 s più 3 s per
+  # ripetizione (media dell'intervallo: 6-8 circa 36 s, 8-12 circa 45 s), serie di
+  # riscaldamento 180 s (2-3 serie di avvicinamento di parameters/warmup, P-WARMUP-HEAVY),
+  # cambio di esercizio 30 s oltre il recupero; i recuperi sono quelli dei ruoli.
+  # Con poco tempo un esercizio scende fino a 2 serie prima di uscire dalla seduta
+  # (P-SETS-MIN-2, P-TIME-TRIM); stesso minimo per le serie cedute all'enfasi.
+  minSetsPerExercise: 2
+  perExercise:
+    setSeconds: 15
+    repSeconds: 3
+    warmupSeconds: 180
+    changeoverSeconds: 30
 provisional: true
 principles:
 - P-CORE-FINISHER
 - P-STRENGTH-PRESCRIPTION
 - P-STRENGTH-REP-ZONE
+- P-STRENGTH-STRUCTURE
+- P-REPS-FLOOR
 - P-RIR-STR
 - P-RIR-ACCURACY
 - P-VOL-DOSE-STR
@@ -67,7 +86,7 @@ principles:
 - P-REST-LONG-COMPOUND
 - P-REST-MAIN-STR
 - P-WARMUP-HEAVY
-- P-TIME-PER-SET-STR
+- P-TIME-ESTIMATE
 notes:
   it: 'Valori provvisori, con il principio di ogni numero. Principale 3 × 3-5: le serie da 3-5 ripetizioni
     stanno intorno all''80-85% del massimale (P-STRENGTH-REP-ZONE) e quindi sopra la soglia dell''80%
@@ -86,11 +105,8 @@ notes:
     aperto C-REST-STRENGTH. Riscaldamento sul principale (P-WARMUP-HEAVY). Serie di prova: ripetizioni
     minime del principale (3) più il RIR più alto del mesociclo (4, scarico) fa 7, sotto maxRepsPlusRir
     = 10 di parameters/trialLoad; per i secondari 4 + 4 = 8, e 6 + 4 = 10 per la military press con
-    repsOverride 6-8. Durata (P-TIME-PER-SET-STR): una serie costa il recupero più circa un minuto per esecuzione e quota
-    di riscaldamento: principale 4 minuti in alto e 5 in basso, secondari 3,5 in alto e 4 in basso, complementari
-    2,5. Medie pesate per seduta: Upper A (3 × 4 + 9 × 3,5 + 6 × 2,5) / 18 = 3,25; Lower A (3 × 5 + 9 ×
-    2,5) / 12 = 3,1; Lower B (3 × 5 + 6 × 4 + 3 × 2,5) / 12 = 3,9. La più alta è 3,9: si arrotonda a 4
-    (il motore vuole un intero; i superset accorciano un po'' la stima). Le sedute dei due template hanno da 12 a 18 serie, cioè da 48 a 72
-    minuti: con 60 minuti Upper A, Upper B e Full B non stanno, quindi la forza è coperta da 75 minuti
-    in su. I template restano quelli della massa: il volume settimanale è molto sopra le circa 5 serie
+    repsOverride 6-8. Durata: stima per esercizio (P-TIME-ESTIMATE), con i recuperi del ruolo, 45 s di esecuzione per serie, 3 minuti
+    di riscaldamento per gli esercizi che lo fanno e mezzo minuto di cambio; un principale in basso costa circa
+    18 minuti, uno in alto circa 15. Le sedute lunghe si accorciano togliendo prima serie (fino a 2) e poi
+    esercizi (P-TIME-TRIM). I template restano quelli della massa: il volume settimanale è molto sopra le circa 5 serie
     di P-VOL-DOSE-STR e la quota pesante resta sotto i due terzi (C-STRENGTH-VOLUME).'

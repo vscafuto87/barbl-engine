@@ -10,10 +10,29 @@ class ChosenSlot {
     this.exercise, {
     this.fromEmphasis = false,
     this.fromExtension = false,
+    this.sets,
+    this.rules = const [],
   });
 
   final KbSlot slot;
   final KbExercise exercise;
+
+  /// Serie dello slot quando l'enfasi ne ha tolte per far posto al distretto
+  /// scelto (`P-EMPHASIS-TRADE`); null = le serie del ruolo.
+  final int? sets;
+
+  /// Regole in più da citare nell'esercizio (per esempio `EMPHASIS-TRADE`).
+  final List<String> rules;
+
+  /// Lo stesso slot con [sets] serie.
+  ChosenSlot withSets(int sets) => ChosenSlot(
+    slot,
+    exercise,
+    fromEmphasis: fromEmphasis,
+    fromExtension: fromExtension,
+    sets: sets,
+    rules: rules,
+  );
 
   /// Vero per gli slot aggiunti dall'enfasi del profilo.
   final bool fromEmphasis;
@@ -157,7 +176,9 @@ Result<List<ChosenSession>> chooseExercises(
     final chosenInSession = <String>{};
     for (final block in session.blocks) {
       final slots = <ChosenSlot>[];
-      for (final slot in block.slots) {
+      for (final templateSlot in block.slots) {
+        // Lo slot dell'obiettivo del profilo (`byGoal`, P-STRENGTH-STRUCTURE).
+        final slot = templateSlot.forGoal(profile.goal);
         final slotIndex = sessionSlotIndex++;
         // Un candidato già scelto nella seduta (di solito una riserva di un
         // altro pattern, come il goblet squat per la leg extension) si salta:

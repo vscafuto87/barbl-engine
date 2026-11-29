@@ -75,6 +75,15 @@ sessions:
       - stiff_leg_deadlift
       - deadlift
       - sumo_deadlift
+      byGoal:
+        strength:
+          candidates:
+          - romanian_deadlift
+          - dumbbell_romanian_deadlift
+          - good_morning
+          - stiff_leg_deadlift
+          reason:
+            it: Con la forza lo stacco da terra è il principale di Full B (P-STRENGTH-STRUCTURE), qui resta lo stacco rumeno.
   - type: single
     slots:
     - pattern: elbow_extension
@@ -124,6 +133,17 @@ sessions:
       - dip
       - dumbbell_floor_press
       - close_grip_bench_press
+      byGoal:
+        strength:
+          role: main
+          candidates:
+          - barbell_bench_press
+          - dumbbell_bench_press
+          - machine_chest_press
+          - push_up
+          equivalent: 1
+          reason:
+            it: Seconda panca della settimana per la forza (P-STRENGTH-STRUCTURE, P-FREQ-STR).
   - type: single
     slots:
     - pattern: vertical_pull
@@ -165,6 +185,18 @@ sessions:
       - smith_machine_split_squat
       - barbell_lunge
       - dumbbell_step_up
+      byGoal:
+        strength:
+          pattern: hinge
+          role: main
+          candidates:
+          - deadlift
+          - sumo_deadlift
+          - romanian_deadlift
+          - dumbbell_romanian_deadlift
+          equivalent: 1
+          reason:
+            it: Stacco da terra come principale, una volta a settimana, per la forza (P-STRENGTH-STRUCTURE, P-HINGE-FLOOR).
   - type: single
     slots:
     - pattern: knee_flexion
@@ -250,6 +282,18 @@ sessions:
       - smith_machine_squat
       - goblet_squat
       - single_leg_press
+      byGoal:
+        strength:
+          role: main
+          candidates:
+          - squat
+          - front_squat
+          - smith_machine_squat
+          - goblet_squat
+          - leg_press
+          equivalent: 1
+          reason:
+            it: Secondo squat della settimana per la forza (P-STRENGTH-STRUCTURE, P-FREQ-STR).
   - type: single
     slots:
     - pattern: elbow_extension
@@ -296,6 +340,8 @@ sessions:
       - barbell_rollout
       - cable_pallof_press
 principles:
+- P-STRENGTH-STRUCTURE
+- P-FREQ-STR
 - P-HINGE-FLOOR
 - P-SPLIT-FULL-BODY-3D
 - P-FREQ-MIN-2
@@ -307,8 +353,9 @@ notes:
   it: 'Struttura scelta da Barbl (principio di design P-SPLIT-FULL-BODY-3D), non ripresa da una fonte.
     Ogni seduta ha una spinta, una trazione e una gamba; nella settimana petto, dorso, quadricipiti, bicipiti
     e tricipiti superano le 10 serie frazionarie e hanno tre stimoli. Lunedì, mercoledì e venerdì lasciano
-    almeno 48 ore tra le sedute. Al massimo 18 serie per seduta (circa 54 minuti): il template copre le
-    durate da 60 minuti in su; con 45 minuti il profilo resta non coperto per durata. I polpacci non hanno
+    almeno 48 ore tra le sedute. Al massimo 18 serie per seduta, con quattro multiarticolari riscaldati: con la stima per esercizio
+    (P-TIME-ESTIMATE) le sedute stanno intere da 75 minuti; a 45 e 60 minuti si accorciano togliendo prima
+    serie e poi esercizi (P-TIME-TRIM, C-TIME-VOLUME). I polpacci non hanno
     uno slot (vedi C-CALVES-BAND). Con la palestra a soli manubri alcuni slot ripetono lo stesso esercizio
     in sedute diverse, perché il catalogo ne ha pochi per pattern.'
 extensions:
