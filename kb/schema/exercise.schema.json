@@ -322,6 +322,16 @@
       "type": "boolean",
       "description": "Multiarticolare pesante: non riceve una tecnica dell'ultima serie (lastSet). Predefinito false."
     },
+    "repsCeiling": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["min", "max"],
+      "properties": {
+        "min": {"type": "integer", "minimum": 1},
+        "max": {"type": "integer", "minimum": 1}
+      },
+      "description": "Intervallo di ripetizioni che sostituisce quello del ruolo (o dello slot) quando quello arriva oltre max: lo stacco da terra e il sumo restano a 5-8 anche come complementari della massa (P-HINGE-FLOOR). Facoltativo."
+    },
     "loadFallback": {
       "type": "boolean",
       "description": "Esercizio senza carico esterno che il motore sceglie solo se lo slot, con l'attrezzatura del profilo, non offre un candidato che non lo è (piegamenti con panca, manubri o macchine, P-PUSH-UP-LOW-LOAD). Resta tra le alternative di Sostituisci. Predefinito false."

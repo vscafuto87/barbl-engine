@@ -220,7 +220,13 @@ Result<List<PrescribedSession>> prescribe(
             ),
           );
         }
-        final override = slot.repsOverride;
+        final ceiling = chosenSlot.exercise.repsCeiling;
+        final base =
+            slot.repsOverride ?? (min: role.repsMin, max: role.repsMax);
+        // Un esercizio con `repsCeiling` non va oltre il suo massimo
+        // (`P-HINGE-FLOOR`): se il ruolo o lo slot ci arrivano, vale il suo
+        // intervallo.
+        final reps = ceiling != null && base.max > ceiling.max ? ceiling : base;
         final int? rest = isSuperset
             ? null
             : _restFor(focus, role, chosenSlot.exercise, kb);
@@ -242,8 +248,8 @@ Result<List<PrescribedSession>> prescribe(
             exercise: chosenSlot.exercise,
             role: slot.role,
             sets: role.sets,
-            repsMin: override != null ? override.min : role.repsMin,
-            repsMax: override != null ? override.max : role.repsMax,
+            repsMin: reps.min,
+            repsMax: reps.max,
             restSeconds: rest,
             warmup: warmup,
             rirFollowsMesocycle: role.rirFollowsMesocycle,

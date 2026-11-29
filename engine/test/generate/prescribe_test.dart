@@ -136,6 +136,63 @@ void main() {
     expect(ex.repsMax, 12);
   });
 
+  group('repsCeiling (P-HINGE-FLOOR)', () {
+    PrescribedExercise prescribeWith(({int min, int max})? override) {
+      final kb = _kb();
+      final ex = KbExercise.fromJson({
+        'id': 'deadlift',
+        'name': {'it': 'Stacco', 'en': 'Deadlift'},
+        'equipment': 'barbell',
+        'requires': ['barbell'],
+        'pattern': 'squat',
+        'muscles': {'primary': 'glutes'},
+        'loading': {'stepKg': 2.5, 'whenLoadUnknown': 'manual'},
+        'repsCeiling': {'min': 5, 'max': 8},
+      }, 'deadlift');
+      final session = ChosenSession(
+        KbSession(
+          id: 'lower_a',
+          nameIt: 'Lower A',
+          focus: 'legs',
+          blocks: const [],
+        ),
+        [
+          ChosenBlock('single', null, [
+            ChosenSlot(
+              KbSlot(
+                pattern: 'squat',
+                role: 'accessory',
+                candidates: const ['deadlift'],
+                askLoad: false,
+                repsOverride: override,
+              ),
+              ex,
+            ),
+          ]),
+        ],
+      );
+      return _ok(prescribe([session], testProfile(), kb))
+          .single
+          .blocks
+          .single
+          .exercises
+          .single;
+    }
+
+    test(
+      'il ruolo che va oltre il tetto prende l\'intervallo dell\'esercizio',
+      () {
+        final ex = prescribeWith((min: 10, max: 12));
+        expect((ex.repsMin, ex.repsMax), (5, 8));
+      },
+    );
+
+    test('un intervallo entro il tetto non cambia', () {
+      final ex = prescribeWith((min: 4, max: 6));
+      expect((ex.repsMin, ex.repsMax), (4, 6));
+    });
+  });
+
   test('durata uguale al limite: Ok', () {
     final kb = _kb(mainSets: 19);
     final sessions = _ok(

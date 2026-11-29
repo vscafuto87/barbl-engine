@@ -75,6 +75,7 @@ class KbExercise {
     this.heavyCompound = false,
     this.noFailure = false,
     this.loadFallback = false,
+    this.repsCeiling,
   });
 
   factory KbExercise.fromJson(Map<String, Object?> json, String path) {
@@ -99,6 +100,20 @@ class KbExercise {
       heavyCompound: boolOr(json, 'heavyCompound', path, false),
       noFailure: boolOr(json, 'noFailure', path, false),
       loadFallback: boolOr(json, 'loadFallback', path, false),
+      repsCeiling: json['repsCeiling'] == null
+          ? null
+          : (
+              min: intAt(
+                mapAt(json, 'repsCeiling', path),
+                'min',
+                '$path.repsCeiling',
+              ),
+              max: intAt(
+                mapAt(json, 'repsCeiling', path),
+                'max',
+                '$path.repsCeiling',
+              ),
+            ),
       technique: json['technique'] == null
           ? null
           : KbTechnique.fromJson(
@@ -135,6 +150,12 @@ class KbExercise {
   /// con l'attrezzatura del profilo, un candidato che non lo è (i piegamenti
   /// quando ci sono panca, manubri o macchine, `P-PUSH-UP-LOW-LOAD`).
   final bool loadFallback;
+
+  /// Intervallo di ripetizioni che prende il posto di quello del ruolo, o
+  /// dello slot, quando quello arriva oltre `max` (lo stacco da terra a 5-8
+  /// anche come complementare della massa, `P-HINGE-FLOOR`); nullo se la KB
+  /// non lo dà.
+  final ({int min, int max})? repsCeiling;
 
   final String id;
   final String nameIt;

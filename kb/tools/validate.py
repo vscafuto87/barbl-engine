@@ -229,6 +229,18 @@ def main() -> int:
         for s in t.get("structureSources", []):
             if s["id"] not in sources:
                 r.error(where, f"fonte inesistente '{s['id']}'")
+        # Stacco da terra e sumo (esercizi con repsCeiling) al più in una seduta del template, così non
+        # tornano due volte nella settimana (P-HINGE-FLOOR).
+        heavy_floor: dict[str, set[str]] = {}
+        for sess in t["sessions"]:
+            for block in sess["blocks"]:
+                for slot in block["slots"]:
+                    for c in slot["candidates"]:
+                        if c in exercises and exercises[c].get("repsCeiling"):
+                            heavy_floor.setdefault(c, set()).add(sess["id"])
+        for c, sids in sorted(heavy_floor.items()):
+            if len(sids) > 1:
+                r.error(where, f"'{c}' è candidato in più sedute ({', '.join(sorted(sids))}): al più una (P-HINGE-FLOOR)")
         for sess in t["sessions"]:
             for bi, block in enumerate(sess["blocks"]):
                 if block["type"] == "single" and len(block["slots"]) != 1:
@@ -686,7 +698,11 @@ def check_golden(r, principles, exercises, templates, prescriptions, parameters,
                     if not pick:
                         r.error(where, f"{sess['id']}: nessun esercizio disponibile per lo slot {slot['pattern']}")
                         continue
-                    chosen[pick["id"]] = {"role": slot["role"], "reps": slot.get("repsOverride", role["reps"])}
+                    reps = slot.get("repsOverride", role["reps"])
+                    ceiling = pick.get("repsCeiling")  # P-HINGE-FLOOR, come il motore
+                    if ceiling and reps["max"] > ceiling["max"]:
+                        reps = ceiling
+                    chosen[pick["id"]] = {"role": slot["role"], "reps": reps}
                     sets_in_session += timed(role)
                     if role.get("optional"):
                         optional_sets[sess["id"]] = optional_sets.get(sess["id"], 0) + timed(role)

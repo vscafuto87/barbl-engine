@@ -326,8 +326,6 @@ sessions:
       - romanian_deadlift
       - good_morning
       - stiff_leg_deadlift
-      - deadlift
-      - sumo_deadlift
   - type: single
     slots:
     - pattern: hip_extension
@@ -384,6 +382,7 @@ sessions:
       - decline_sit_up
       - bicycle_crunch
 principles:
+- P-HINGE-FLOOR
 - P-SPLIT-PPL-UL-5D
 - P-FREQ-MIN-2
 - P-FREQ-HYP-NEUTRAL

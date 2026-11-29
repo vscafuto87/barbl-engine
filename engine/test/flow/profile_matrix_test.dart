@@ -468,6 +468,29 @@ List<String> _planViolations(
     if (e['askLoad'] == true && source == null) {
       out.add('$id: askLoad senza source');
     }
+    // Stacco da terra e sumo restano entro il loro intervallo (P-HINGE-FLOOR).
+    final ceiling = kbExercise.repsCeiling;
+    final repsMax = (e['reps']! as Map<String, Object?>)['max']! as num;
+    if (ceiling != null && repsMax > ceiling.max) {
+      out.add('$id: $repsMax ripetizioni oltre il tetto ${ceiling.max}');
+    }
+    // I piegamenti solo se la palestra non offre la panca o i manubri
+    // (loadFallback, P-PUSH-UP-LOW-LOAD).
+    if (kbExercise.loadFallback &&
+        (equipment.contains('dumbbells') || equipment.contains('barbell'))) {
+      out.add('$id: esercizio di riserva con attrezzi a disposizione');
+    }
+  }
+  // Uno stesso stacco da terra al più una volta a settimana (P-HINGE-FLOOR).
+  final heavyFloor = <String, int>{};
+  for (final e in _exercisesOf(plan)) {
+    final id = e['exerciseId']! as String;
+    if (_kb.exercises[id]?.repsCeiling != null) {
+      heavyFloor[id] = (heavyFloor[id] ?? 0) + 1;
+    }
+  }
+  for (final entry in heavyFloor.entries) {
+    if (entry.value > 1) out.add('${entry.key}: ${entry.value} volte');
   }
 
   // Serie di prova solo se ripetizioni minime + RIR più alto delle settimane

@@ -1,0 +1,28 @@
+id: P-HINGE-FLOOR
+topic: structure
+statement:
+  it: 'Lo stacco da terra e lo stacco sumo partono con le ginocchia piegate e tengono i femorali a
+    lunghezze medie per tutta l''alzata: lavorano soprattutto glutei, quadricipiti e schiena, mentre per i
+    femorali servono gli stacchi a gambe quasi tese e i leg curl. Barbl li conta con i glutei come muscolo
+    principale e i femorali come secondari. Sono gli esercizi più faticosi per tutto il corpo e con molte
+    ripetizioni la tecnica cede prima dei muscoli: anche come complementari della massa restano a 5-8
+    ripetizioni e al più una volta a settimana, nella stessa seduta del template. Scelta di design di
+    Barbl, da rivedere con un coach.'
+  en: 'The deadlift and the sumo deadlift start with bent knees and keep the hamstrings at mid lengths
+    through the whole lift: they mostly train the glutes, quads and back, while the hamstrings need
+    near-straight-leg hinges and leg curls. Barbl counts them with the glutes as the main muscle and the
+    hamstrings as secondary. They are the most tiring lifts for the whole body and with many reps form
+    breaks down before the muscles do: even as secondary lifts for muscle gain they stay at 5-8 reps and at
+    most once a week, in a single session of the template. A Barbl design choice, to review with a coach.'
+evidence: design
+status: provisional
+reviewedBy: null
+feeds:
+- templates
+- prescriptions
+sources:
+- id: barbl-design
+  access: full_text
+- id: maeo-2021-hamstrings-muscle-length
+  access: abstract_only
+  note: i femorali crescono di più allenati in allungamento (leg curl da seduti); argomento per non contare gli stacchi da terra come esercizio principale dei femorali

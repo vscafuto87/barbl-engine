@@ -9,9 +9,10 @@ pattern: hinge
 mechanics: compound
 technicalDemand: high
 muscles:
-  primary: hamstrings
+  primary: glutes
   secondary:
-  - glutes
+  - hamstrings
+  - quadriceps
   - adductors
 loading:
   stepKg: 2.5
@@ -73,3 +74,6 @@ technique:
   status: provisional
   reviewedBy: null
 heavyCompound: true
+repsCeiling:
+  min: 5
+  max: 8
