@@ -140,13 +140,7 @@ Result<List<PrescribedSession>> prescribe(
             ),
           );
         }
-        final ceiling = chosenSlot.exercise.repsCeiling;
-        final base =
-            slot.repsOverride ?? (min: role.repsMin, max: role.repsMax);
-        // Un esercizio con `repsCeiling` non va oltre il suo massimo
-        // (`P-HINGE-FLOOR`): se il ruolo o lo slot ci arrivano, vale il suo
-        // intervallo.
-        final reps = ceiling != null && base.max > ceiling.max ? ceiling : base;
+        final reps = slotReps(chosenSlot, role);
         final int? rest = isSuperset
             ? null
             : restFor(focus, role, chosenSlot.exercise, kb);

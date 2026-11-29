@@ -4,6 +4,7 @@ import '../kb/models.dart';
 import 'apply_emphasis.dart';
 import 'assemble_plan.dart';
 import 'assign_loads.dart';
+import 'balance_heavy_share.dart';
 import 'choose_exercises.dart';
 import 'extend_to_duration.dart';
 import 'fit_to_duration.dart';
@@ -39,8 +40,10 @@ GenerationResult generatePlanForProfile(Profile profile, KnowledgeBase kb) {
   // Prima le estensioni sul piano di base, poi l'enfasi: le estensioni sono
   // le stesse con e senza enfasi, e l'enfasi fa spazio solo togliendo serie a
   // chi ha margine (`P-EMPHASIS-TRADE`).
+  // Per la forza, la quota di serie pesanti (P-STRENGTH-REP-ZONE).
+  final balanced = balanceHeavyShare(fitted, chosenPrescription, kb);
   final extended = extendToDuration(
-    fitted,
+    balanced,
     selected,
     profile,
     chosenPrescription,

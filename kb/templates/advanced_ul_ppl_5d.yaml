@@ -108,6 +108,17 @@ sessions:
       - egyptian_lateral_raise
       - machine_lateral_raise
       - cable_upright_row
+      byGoal:
+        strength:
+          pattern: horizontal_push
+          role: secondary
+          candidates:
+          - close_grip_bench_press
+          - dumbbell_floor_press
+          equivalent: 1
+          lastSet: null
+          reason:
+            it: Con la forza un multiarticolare pesante al posto di un isolamento (P-STRENGTH-STRUCTURE, P-STRENGTH-REP-ZONE).
 - id: pull
   name:
     it: Pull
@@ -230,6 +241,17 @@ sessions:
       - stiff_leg_deadlift
       - deadlift
       - sumo_deadlift
+      byGoal:
+        strength:
+          role: main
+          candidates:
+          - deadlift
+          - sumo_deadlift
+          - romanian_deadlift
+          - dumbbell_romanian_deadlift
+          equivalent: 1
+          reason:
+            it: Stacco da terra come principale, una volta a settimana, per la forza (P-STRENGTH-STRUCTURE, P-HINGE-FLOOR).
   - type: single
     slots:
     - pattern: lunge
@@ -312,6 +334,16 @@ sessions:
       - dip
       - dumbbell_floor_press
       - close_grip_bench_press
+      byGoal:
+        strength:
+          candidates:
+          - barbell_bench_press
+          - dumbbell_bench_press
+          - machine_chest_press
+          - push_up
+          equivalent: 1
+          reason:
+            it: Seconda panca della settimana per la forza (P-STRENGTH-STRUCTURE, P-FREQ-STR).
   - type: single
     slots:
     - pattern: horizontal_pull
@@ -389,6 +421,17 @@ sessions:
       - egyptian_lateral_raise
       - machine_lateral_raise
       - cable_upright_row
+      byGoal:
+        strength:
+          pattern: horizontal_push
+          role: secondary
+          candidates:
+          - close_grip_bench_press
+          - dumbbell_floor_press
+          equivalent: 1
+          lastSet: null
+          reason:
+            it: Con la forza un multiarticolare pesante al posto di un isolamento (P-STRENGTH-STRUCTURE, P-STRENGTH-REP-ZONE).
 - id: lower
   name:
     it: Lower
@@ -409,6 +452,17 @@ sessions:
       - goblet_squat
       - smith_machine_squat
       - single_leg_press
+      byGoal:
+        strength:
+          candidates:
+          - squat
+          - front_squat
+          - smith_machine_squat
+          - goblet_squat
+          - leg_press
+          equivalent: 1
+          reason:
+            it: Secondo squat della settimana per la forza (P-STRENGTH-STRUCTURE, P-FREQ-STR).
   - type: single
     slots:
     - pattern: hinge
@@ -473,6 +527,8 @@ sessions:
       - decline_sit_up
       - bicycle_crunch
 principles:
+- P-STRENGTH-STRUCTURE
+- P-FREQ-STR
 - P-EXTEND-REPEAT-PATTERN
 - P-TIME-EXTEND
 - P-EXERCISE-ORDER

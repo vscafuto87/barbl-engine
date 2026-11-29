@@ -2,6 +2,7 @@ import '../contract/profile.dart';
 import '../kb/knowledge_base.dart';
 import '../kb/models.dart';
 import 'choose_exercises.dart';
+import 'balance_heavy_share.dart';
 import 'session_time.dart';
 import 'weekly_volume.dart';
 
@@ -21,7 +22,10 @@ import 'weekly_volume.dart';
 /// 3. dopo l'aggiunta nessun muscolo dell'esercizio supera il tetto di volume
 ///    settimanale della KB per il livello di esperienza del profilo
 ///    (`parameters/belowBand`, `P-VOL-BAND-CAP`);
-/// 4. esiste un candidato disponibile che la seduta non ha già.
+/// 4. esiste un candidato disponibile che la seduta non ha già;
+/// 5. con una quota di serie pesanti nella prescrizione (`heavySetShare`, la
+///    forza), un esercizio a ripetizioni moderate non porta la quota sotto il
+///    minimo (`P-STRENGTH-REP-ZONE`).
 ///
 /// Altrimenti l'estensione si salta in silenzio. Il candidato è scelto tra
 /// quelli che la settimana non usa ancora, se ce n'è uno, con la stessa regola
@@ -132,6 +136,26 @@ List<ChosenSession> extendToDuration(
         ) >
         profile.sessionDurationMin) {
       continue;
+    }
+    // Con una quota di serie pesanti (la forza, P-STRENGTH-REP-ZONE) un
+    // esercizio a ripetizioni moderate entra solo se la quota resta.
+    final share = prescription.heavySetShare;
+    if (share != null &&
+        slotReps(block.slots.single, role).max > share.repsMax) {
+      final counts = heavySets(
+        [
+          for (var k = 0; k < sessions.length; k++)
+            ChosenSession(
+              sessions[k].session,
+              k == i
+                  ? arranged(k, block: block, compound: compound)
+                  : arranged(k),
+            ),
+        ],
+        prescription,
+        share.repsMax,
+      );
+      if (counts.heavy < share.minShare * counts.total) continue;
     }
     final next = Map<String, double>.of(volume);
     addSets(next, exercise, role.sets, kb);

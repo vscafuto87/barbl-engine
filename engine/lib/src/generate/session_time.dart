@@ -31,6 +31,19 @@ int? slotSets(ChosenSlot slot, KbPrescription prescription) {
   return slot.sets ?? role.sets;
 }
 
+/// Ripetizioni di [slot] con il ruolo [role]: quelle dello slot
+/// (`repsOverride`) o del ruolo, sostituite dall'intervallo dell'esercizio
+/// quando il massimo va oltre `repsCeiling` (`P-HINGE-FLOOR`) o il minimo
+/// scende sotto `repsFloor` (`P-REPS-FLOOR`).
+({int min, int max}) slotReps(ChosenSlot slot, KbRole role) {
+  final base = slot.slot.repsOverride ?? (min: role.repsMin, max: role.repsMax);
+  final ceiling = slot.exercise.repsCeiling;
+  final floor = slot.exercise.repsFloor;
+  if (ceiling != null && base.max > ceiling.max) return ceiling;
+  if (floor != null && base.min < floor.min) return floor;
+  return base;
+}
+
 /// Vero se l'esercizio di [slot] fa il riscaldamento specifico, con i pattern
 /// già incontrati nella seduta in [seenPatterns] (che aggiorna): sempre per un
 /// ruolo `always`, solo per il primo multiarticolare di ogni pattern per

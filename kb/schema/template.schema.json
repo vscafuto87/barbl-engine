@@ -198,6 +198,38 @@
                           "myo_reps"
                         ],
                         "description": "Tecnica dell'ultima serie (lastSet del contratto 3.2). Mai su role main; drop_set e myo_reps solo su accessory in un blocco single; mai se il primo candidato disponibile per una palestra è heavyCompound."
+                      },
+                      "byGoal": {
+                        "type": "object",
+                        "description": "Varianti dello slot per obiettivo del profilo (P-STRENGTH-STRUCTURE): i campi della voce sostituiscono quelli dello slot quando il profilo ha quell'obiettivo. repsOverride: null toglie l'intervallo dello slot.",
+                        "propertyNames": {"enum": ["muscle_gain", "strength", "both"]},
+                        "additionalProperties": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "pattern": {"type": "string"},
+                            "role": {"enum": ["main", "secondary", "accessory", "core"]},
+                            "candidates": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+                            "equivalent": {"type": "integer", "minimum": 1},
+                            "askLoad": {"type": "boolean"},
+                            "repsOverride": {
+                              "type": ["object", "null"],
+                              "required": ["min", "max"],
+                              "additionalProperties": false,
+                              "properties": {
+                                "min": {"type": "integer", "minimum": 1},
+                                "max": {"type": "integer", "minimum": 1}
+                              }
+                            },
+                            "overrideReason": {"type": "object"},
+                            "lastSet": {"enum": ["failure", "drop_set", "myo_reps", null]},
+                            "reason": {
+                              "type": "object",
+                              "required": ["it"],
+                              "properties": {"it": {"type": "string"}, "en": {"type": "string"}}
+                            }
+                          }
+                        }
                       }
                     },
                     "dependentRequired": {

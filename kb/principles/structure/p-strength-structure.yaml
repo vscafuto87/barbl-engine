@@ -1,0 +1,29 @@
+id: P-STRENGTH-STRUCTURE
+topic: structure
+statement:
+  it: 'Con l''obiettivo forza i template usano le varianti per obiettivo dei loro slot (byGoal): squat e
+    panca con il bilanciere almeno due volte a settimana, lo stacco da terra come principale una volta a
+    settimana (per chi comincia lo stacco rumeno, P-BEGINNER-SIMPLER) e alcuni isolamenti sostituiti da
+    multiarticolari a 4-6 ripetizioni (panca stretta, panca inclinata, military press, stacco rumeno). Il
+    lavoro a ripetizioni moderate scende a 2 serie finché almeno due terzi delle serie della settimana non
+    sono da 1-6 ripetizioni (heavySetShare), e le estensioni moderate entrano solo se la quota resta.
+    La frequenza della stessa alzata e la quota di serie pesanti vengono da P-FREQ-STR e
+    P-STRENGTH-REP-ZONE; quali slot cambiano e come è una scelta di design di Barbl. Lo stesso stacco da
+    terra resta al più una volta a settimana (P-HINGE-FLOOR).'
+  en: 'With the strength goal the templates use the per-goal variants of their slots (byGoal): barbell squat
+    and bench press at least twice a week, the deadlift as a main lift once a week (for beginners the
+    Romanian deadlift, P-BEGINNER-SIMPLER) and some isolation slots replaced by compound lifts at 4-6 reps
+    (close-grip bench, incline bench, military press, Romanian deadlift). Work at moderate reps drops to 2
+    sets until at least two thirds of the week''s sets are of 1-6 reps (heavySetShare), and moderate
+    extensions are added only if the share holds. Frequency of the same lift and the share of heavy sets
+    come from P-FREQ-STR and P-STRENGTH-REP-ZONE; which slots change and how is a Barbl design choice. The
+    same deadlift stays at most once a week (P-HINGE-FLOOR).'
+evidence: design
+status: provisional
+reviewedBy: null
+feeds:
+- templates
+- prescriptions
+sources:
+- id: barbl-design
+  access: full_text

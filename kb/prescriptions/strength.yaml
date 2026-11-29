@@ -51,6 +51,12 @@ roles:
     # di P-RIR-ACCURACY (conflitto C-CORE-REPS, scelta di Vincenzo del 14/11/2026).
     rules:
     - CORE-FINISHER
+# Quota di serie pesanti (P-STRENGTH-REP-ZONE): almeno due terzi delle serie della
+# settimana con al più 6 ripetizioni; il lavoro moderato scende a 2 serie e poi
+# esce, e le estensioni moderate entrano solo se la quota resta.
+heavySetShare:
+  repsMax: 6
+  minShare: 0.67
 supersetRestSeconds: 120
 timeBudget:
   # Stima per esercizio (P-TIME-ESTIMATE): esecuzione di una serie 45 s, serie di
@@ -68,6 +74,8 @@ principles:
 - P-CORE-FINISHER
 - P-STRENGTH-PRESCRIPTION
 - P-STRENGTH-REP-ZONE
+- P-STRENGTH-STRUCTURE
+- P-REPS-FLOOR
 - P-RIR-STR
 - P-RIR-ACCURACY
 - P-VOL-DOSE-STR

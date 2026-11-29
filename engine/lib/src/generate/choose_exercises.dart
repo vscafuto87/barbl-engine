@@ -176,7 +176,9 @@ Result<List<ChosenSession>> chooseExercises(
     final chosenInSession = <String>{};
     for (final block in session.blocks) {
       final slots = <ChosenSlot>[];
-      for (final slot in block.slots) {
+      for (final templateSlot in block.slots) {
+        // Lo slot dell'obiettivo del profilo (`byGoal`, P-STRENGTH-STRUCTURE).
+        final slot = templateSlot.forGoal(profile.goal);
         final slotIndex = sessionSlotIndex++;
         // Un candidato già scelto nella seduta (di solito una riserva di un
         // altro pattern, come il goblet squat per la leg extension) si salta:

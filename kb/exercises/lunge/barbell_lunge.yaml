@@ -74,3 +74,6 @@ technique:
   status: provisional
   reviewedBy: null
 heavyCompound: true
+repsFloor:
+  min: 8
+  max: 12

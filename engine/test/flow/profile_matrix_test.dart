@@ -488,6 +488,15 @@ List<String> _planViolations(
       out.add('$id: esercizio di riserva con attrezzi a disposizione');
     }
   }
+  // Affondi, bulgari e lat machine mai sotto il loro minimo (P-REPS-FLOOR).
+  for (final e in _exercisesOf(plan)) {
+    final floor = _kb.exercises[e['exerciseId']! as String]?.repsFloor;
+    final repsMin = (e['reps']! as Map<String, Object?>)['min']! as num;
+    if (floor != null && repsMin < floor.min) {
+      out.add('${e['exerciseId']}: $repsMin ripetizioni sotto il minimo');
+    }
+  }
+  if (c.goal == 'strength') out.addAll(_strengthViolations(c, plan));
   // Uno stesso stacco da terra al più una volta a settimana (P-HINGE-FLOOR).
   final heavyFloor = <String, int>{};
   for (final e in _exercisesOf(plan)) {
@@ -540,6 +549,72 @@ List<String> _planViolations(
         'volume $muscle: $sets serie frazionarie sotto la soglia $_bandMin',
       );
     }
+  }
+  return out;
+}
+
+/// Esercizi che contano come squat e panca con il bilanciere per la
+/// frequenza della forza (P-STRENGTH-STRUCTURE): nomi della KB.
+const Set<String> _barbellSquats = {'squat', 'front_squat'};
+const Set<String> _barbellBench = {'barbell_bench_press'};
+
+/// Quota minima di serie pesanti controllata nei piani forza: sotto i due
+/// terzi di `heavySetShare` perché i template della forza tengono isolamenti
+/// a 8-12 ripetizioni per i muscoli piccoli (C-STRENGTH-VOLUME).
+const double _strengthHeavyFloor = 0.5;
+
+/// Proprietà dei piani forza: con bilanciere, rack e panca squat e panca
+/// almeno due volte a settimana e uno stacco da principale; fuori dai soli
+/// manubri, quota di serie pesanti almeno [_strengthHeavyFloor].
+List<String> _strengthViolations(_Combo c, Map<String, Object?> plan) {
+  final out = <String>[];
+  final equipment = _equipmentByGym[c.gym]!.toSet();
+  if (equipment.containsAll(const ['barbell', 'rack', 'bench'])) {
+    var squat = 0, bench = 0, hinge = 0;
+    for (final s in plan['sessions']! as List<Object?>) {
+      final ids = <String>{};
+      var heavyHinge = false;
+      for (final b
+          in (s! as Map<String, Object?>)['blocks']! as List<Object?>) {
+        for (final e
+            in (b! as Map<String, Object?>)['exercises']! as List<Object?>) {
+          final ex = e! as Map<String, Object?>;
+          final id = ex['exerciseId']! as String;
+          ids.add(id);
+          final max = (ex['reps']! as Map<String, Object?>)['max']! as num;
+          if (_kb.exercises[id]!.pattern == 'hinge' && max <= 5) {
+            heavyHinge = true;
+          }
+        }
+      }
+      if (ids.any(_barbellSquats.contains)) squat++;
+      if (ids.any(_barbellBench.contains)) bench++;
+      if (heavyHinge) hinge++;
+    }
+    if (squat < 2) out.add('forza: squat $squat volte a settimana');
+    if (bench < 2) out.add('forza: panca $bench volte a settimana');
+    // Lo stacco da terra (per chi comincia lo stacco rumeno,
+    // P-BEGINNER-SIMPLER) come principale; lo stesso stacco da terra mai due
+    // volte a settimana lo controlla P-HINGE-FLOOR.
+    if (hinge < 1) out.add('forza: nessuno stacco da principale');
+  }
+  // Con i soli manubri il carico non basta per lavorare a 1-6 ripetizioni
+  // su tutto (goblet squat, affondi): la quota non si controlla.
+  if (c.gym == 'dumbbells') return out;
+  var heavy = 0, total = 0;
+  final share = _prescriptionOf(c.goal, c.experience).heavySetShare!;
+  for (final e in _exercisesOf(plan)) {
+    // Il facoltativo e gli esercizi dell'enfasi (scelta della persona) non
+    // contano nella quota.
+    if (e['optional'] == true) continue;
+    if ((e['rules']! as List<Object?>).contains(emphasisRuleId)) continue;
+    final sets = (e['sets']! as num).toInt();
+    total += sets;
+    final max = (e['reps']! as Map<String, Object?>)['max']! as num;
+    if (max <= share.repsMax) heavy += sets;
+  }
+  if (heavy < _strengthHeavyFloor * total) {
+    out.add('forza: $heavy serie pesanti su $total');
   }
   return out;
 }
@@ -855,20 +930,20 @@ const Map<String, (int, int)> _expectedEmphasis = {
   // fascia. Un posto non applicato è spiegato dalla durata o
   // dall'esercizio già nella seduta (controllato da _emphasisViolations), e un
   // distretto senza serie in più cita EMPHASIS-NO-ROOM.
-  'advanced_ppl_6d 45': (46, 126),
-  'advanced_ppl_6d 60': (96, 126),
-  'advanced_ppl_6d 75': (101, 126),
-  'advanced_ppl_6d 90': (95, 126),
-  'full_body_3d 45': (0, 144),
-  'full_body_3d 60': (36, 144),
-  'full_body_3d 75': (69, 144),
-  'full_body_3d 90': (134, 144),
-  'upper_lower_4d 45': (18, 126),
-  'upper_lower_4d 60': (99, 126),
-  'upper_lower_4d 75': (117, 126),
-  'upper_lower_4d 90': (117, 126),
-  'ppl_ul_5d 45': (25, 126),
-  'ppl_ul_5d 60': (112, 126),
+  'advanced_ppl_6d 45': (58, 126),
+  'advanced_ppl_6d 60': (79, 126),
+  'advanced_ppl_6d 75': (99, 126),
+  'advanced_ppl_6d 90': (99, 126),
+  'full_body_3d 45': (2, 144),
+  'full_body_3d 60': (48, 144),
+  'full_body_3d 75': (91, 144),
+  'full_body_3d 90': (140, 144),
+  'upper_lower_4d 45': (14, 126),
+  'upper_lower_4d 60': (107, 126),
+  'upper_lower_4d 75': (118, 126),
+  'upper_lower_4d 90': (118, 126),
+  'ppl_ul_5d 45': (38, 126),
+  'ppl_ul_5d 60': (111, 126),
   'ppl_ul_5d 75': (117, 126),
   'ppl_ul_5d 90': (117, 126),
 };
@@ -1091,7 +1166,7 @@ void main() {
       stats.all + stats.some + stats.none,
       _emphasisCombos.where((c) => _outcomes[c.key] is Generated).length,
     );
-    expect((stats.all, stats.some, stats.none), (505, 281, 222));
+    expect((stats.all, stats.some, stats.none), (537, 270, 201));
   });
 
   test('nessuno slot main dei template ha una tecnica dell\'ultima serie', () {

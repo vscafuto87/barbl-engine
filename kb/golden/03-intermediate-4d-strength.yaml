@@ -32,8 +32,8 @@ expect:
     counting: fractional
     values:
       back: 10
-      quadriceps: 10
-      biceps: 10
+      quadriceps: 9.5
+      biceps: 9
       triceps: 10
   validAgainst: contract/plan.schema.json
 origin:

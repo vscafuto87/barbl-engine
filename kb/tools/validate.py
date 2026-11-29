@@ -231,16 +231,18 @@ def main() -> int:
                 r.error(where, f"fonte inesistente '{s['id']}'")
         # Stacco da terra e sumo (esercizi con repsCeiling) al più in una seduta del template, così non
         # tornano due volte nella settimana (P-HINGE-FLOOR).
-        heavy_floor: dict[str, set[str]] = {}
-        for sess in t["sessions"]:
-            for block in sess["blocks"]:
-                for slot in block["slots"]:
-                    for c in slot["candidates"]:
-                        if c in exercises and exercises[c].get("repsCeiling"):
-                            heavy_floor.setdefault(c, set()).add(sess["id"])
-        for c, sids in sorted(heavy_floor.items()):
-            if len(sids) > 1:
-                r.error(where, f"'{c}' è candidato in più sedute ({', '.join(sorted(sids))}): al più una (P-HINGE-FLOOR)")
+        # Vale per ogni obiettivo, con le varianti byGoal degli slot (P-STRENGTH-STRUCTURE).
+        for goal in t["goals"]:
+            heavy_floor: dict[str, set[str]] = {}
+            for sess in t["sessions"]:
+                for block in sess["blocks"]:
+                    for slot in block["slots"]:
+                        for c in for_goal(slot, goal)["candidates"]:
+                            if c in exercises and exercises[c].get("repsCeiling"):
+                                heavy_floor.setdefault(c, set()).add(sess["id"])
+            for c, sids in sorted(heavy_floor.items()):
+                if len(sids) > 1:
+                    r.error(where, f"{goal}: '{c}' è candidato in più sedute ({', '.join(sorted(sids))}): al più una (P-HINGE-FLOOR)")
         for sess in t["sessions"]:
             for bi, block in enumerate(sess["blocks"]):
                 if block["type"] == "single" and len(block["slots"]) != 1:
@@ -249,7 +251,10 @@ def main() -> int:
                     r.error(where, f"{sess['id']} blocco {bi + 1}: un superset ha almeno due slot")
                 if block["type"] == "superset" and not block.get("label"):
                     r.error(where, f"{sess['id']} blocco {bi + 1}: un superset ha una label")
-                for slot in block["slots"]:
+                for slot in [v for base in block["slots"] for v in variants(base)]:
+                    for goal in slot.get("byGoal", {}):
+                        if goal not in t["goals"]:
+                            r.error(where, f"{sess['id']}: byGoal '{goal}' fuori dagli obiettivi del template")
                     if slot["pattern"] not in patterns:
                         r.error(where, f"{sess['id']}: pattern inesistente '{slot['pattern']}'")
                     for c in slot["candidates"]:
@@ -269,7 +274,7 @@ def main() -> int:
         for sess in t["sessions"]:
             extended = 0
             for bi, block in enumerate(sess["blocks"]):
-                for si, slot in enumerate(block["slots"]):
+                for si, slot in [(i, v) for i, base in enumerate(block["slots"]) for v in variants(base)]:
                     last = slot.get("lastSet")
                     if last is None:
                         continue
@@ -539,6 +544,21 @@ def main() -> int:
     return 0
 
 
+def for_goal(slot: dict, goal: str) -> dict:
+    """Come KbSlot.forGoal del motore: i campi di byGoal[goal] sostituiscono quelli dello slot; un
+    campo con null toglie il valore (P-STRENGTH-STRUCTURE)."""
+    override = slot.get("byGoal", {}).get(goal)
+    if override is None:
+        return slot
+    merged = {k: v for k, v in {**slot, **override}.items() if k != "byGoal" and v is not None}
+    return merged
+
+
+def variants(slot: dict) -> list[dict]:
+    """Lo slot e le sue varianti per obiettivo, già unite."""
+    return [slot] + [for_goal(slot, g) for g in slot.get("byGoal", {})]
+
+
 def for_experience(items: list[dict], experience: str) -> list[dict]:
     """Come pickForExperience del motore: gli elementi che dichiarano l'esperienza del profilo
     (`experience`), altrimenti quelli senza il campo."""
@@ -718,7 +738,7 @@ def check_golden(r, principles, exercises, templates, prescriptions, parameters,
             blocks = []
             for block in sess["blocks"]:
                 items = []
-                for slot in block["slots"]:
+                for slot in [for_goal(x, profile["goal"]) for x in block["slots"]]:
                     pick = pick_for(slot)
                     if not pick:
                         r.error(where, f"{sess['id']}: nessun esercizio disponibile per lo slot {slot['pattern']}")
@@ -763,12 +783,59 @@ def check_golden(r, principles, exercises, templates, prescriptions, parameters,
         def all_items(sid):
             return [it for b in sessions_state[sid] for it in b["items"]]
 
+        def reps_of(it):
+            role = pr["roles"][it["slot"]["role"]]
+            reps = it["slot"].get("repsOverride", role["reps"])
+            ceiling, floor = it["pick"].get("repsCeiling"), it["pick"].get("repsFloor")
+            if ceiling and reps["max"] > ceiling["max"]:
+                return ceiling
+            if floor and reps["min"] < floor["min"]:
+                return floor
+            return reps
+
+        share = pr.get("heavySetShare")
+
+        def heavy_counts():
+            heavy = total = 0
+            for sid in sessions_state:
+                for it in all_items(sid):
+                    role = pr["roles"][it["slot"]["role"]]
+                    if role.get("optional") or not timed_role(role):
+                        continue
+                    total += it["sets"]
+                    if reps_of(it)["max"] <= share["repsMax"]:
+                        heavy += it["sets"]
+            return heavy, total
+
+
         def week_volume():
             vol = {k: 0.0 for k in muscles}
             for sid in sessions_state:
                 for it in all_items(sid):
                     add_volume(vol, it["pick"], it["sets"])
             return vol
+
+        # Quota di serie pesanti (balanceHeavyShare del motore, P-STRENGTH-REP-ZONE): una serie in meno
+        # agli esercizi moderati non principali, quello del muscolo con più serie, fino al minimo.
+        while share and min_sets is not None:
+            heavy, total = heavy_counts()
+            if not total or heavy >= share["minShare"] * total:
+                break
+            vol = week_volume()
+            best, best_v = None, float("-inf")
+            for sid in sessions_state:
+                for it in all_items(sid):
+                    role = pr["roles"][it["slot"]["role"]]
+                    if it["slot"]["role"] == "main" or role.get("optional") or not timed_role(role):
+                        continue
+                    if reps_of(it)["max"] <= share["repsMax"] or it["sets"] <= min_sets:
+                        continue
+                    v = vol[it["pick"]["muscles"]["primary"]]
+                    if v >= best_v:
+                        best, best_v = it, v
+            if best is None:
+                break
+            best["sets"] -= 1
 
         # Estensioni (P-TIME-EXTEND), come il motore ma col primo candidato disponibile, sul piano senza
         # enfasi: entrano se la seduta resta nel tempo, non ha già il pattern e nessun muscolo
@@ -795,6 +862,13 @@ def check_golden(r, principles, exercises, templates, prescriptions, parameters,
             arranged = with_extension(sessions_state[sid], block, slot["role"] in ("main", "secondary"))
             if minutes_of(focus_of[sid], arranged) > max_minutes:
                 continue
+            if share and reps_of(block["items"][0])["max"] > share["repsMax"]:
+                saved_ext = sessions_state[sid]
+                sessions_state[sid] = arranged
+                heavy, total = heavy_counts()
+                sessions_state[sid] = saved_ext
+                if heavy < share["minShare"] * total:
+                    continue
             trial = week_volume()
             add_volume(trial, pick, role["sets"])
             if any(trial[m] > cap for m in [pick["muscles"]["primary"], *pick["muscles"]["secondary"]]):
@@ -902,8 +976,11 @@ def check_golden(r, principles, exercises, templates, prescriptions, parameters,
                 slot, pick = it["slot"], it["pick"]
                 reps = slot.get("repsOverride", pr["roles"][slot["role"]]["reps"])
                 ceiling = pick.get("repsCeiling")  # P-HINGE-FLOOR, come il motore
+                floor = pick.get("repsFloor")  # P-REPS-FLOOR, come il motore
                 if ceiling and reps["max"] > ceiling["max"]:
                     reps = ceiling
+                elif floor and reps["min"] < floor["min"]:
+                    reps = floor
                 chosen.setdefault(pick["id"], {"role": slot["role"], "reps": reps})
                 add_volume(weekly, pick, it["sets"])
             minutes = minutes_of(focus_of[sid], blocks)

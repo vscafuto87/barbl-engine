@@ -148,7 +148,9 @@ class KnowledgeBase {
           if (s.focus == 'full_body') {
             // La colonna di recupero di una seduta full body viene dalla
             // regione del pattern di ogni esercizio che può essere scelto.
-            for (final slot in b.slots) {
+            for (final slot in [
+              for (final base in b.slots) ...[base, ...base.byGoal.values],
+            ]) {
               for (final id in slot.candidates) {
                 final ex = kb.exercises[id];
                 if (ex == null) continue;

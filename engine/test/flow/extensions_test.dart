@@ -158,11 +158,15 @@ void main() {
                   greaterThanOrEqualTo(_sets(previous)),
                   reason: 'serie a $where',
                 );
-                expect(
-                  _extensions(plan),
-                  greaterThanOrEqualTo(_extensions(previous)),
-                  reason: 'estensioni a $where',
-                );
+                // Con la forza le estensioni moderate dipendono dalla quota di
+                // serie pesanti (P-STRENGTH-REP-ZONE), non solo dal tempo.
+                if (goal != 'strength') {
+                  expect(
+                    _extensions(plan),
+                    greaterThanOrEqualTo(_extensions(previous)),
+                    reason: 'estensioni a $where',
+                  );
+                }
               }
               previous = plan;
             }

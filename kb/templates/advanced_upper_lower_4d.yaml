@@ -125,6 +125,18 @@ sessions:
       - pec_deck_fly
       - incline_dumbbell_fly
       - low_to_high_cable_fly
+      byGoal:
+        strength:
+          pattern: horizontal_push
+          role: secondary
+          candidates:
+          - incline_barbell_bench_press
+          - incline_dumbbell_press
+          - smith_machine_incline_press
+          equivalent: 1
+          lastSet: null
+          reason:
+            it: Con la forza un multiarticolare pesante al posto di un isolamento (P-STRENGTH-STRUCTURE, P-STRENGTH-REP-ZONE).
   - type: single
     slots:
     - pattern: calf_raise
@@ -256,6 +268,17 @@ sessions:
       - deficit_push_up
       - dumbbell_floor_press
       - close_grip_bench_press
+      byGoal:
+        strength:
+          candidates:
+          - barbell_bench_press
+          - dumbbell_bench_press
+          - machine_chest_press
+          - push_up
+          equivalent: 1
+          reason:
+            it: Seconda panca della settimana per la forza (P-STRENGTH-STRUCTURE, P-FREQ-STR).
+          repsOverride: null
   - type: single
     slots:
     - pattern: horizontal_pull
@@ -354,6 +377,17 @@ sessions:
       - egyptian_lateral_raise
       - machine_lateral_raise
       - cable_upright_row
+      byGoal:
+        strength:
+          pattern: vertical_push
+          role: secondary
+          candidates:
+          - military_press
+          - seated_dumbbell_shoulder_press
+          equivalent: 1
+          lastSet: null
+          reason:
+            it: Con la forza un multiarticolare pesante al posto di un isolamento (P-STRENGTH-STRUCTURE, P-STRENGTH-REP-ZONE).
 - id: lower_b
   name:
     it: Lower B
@@ -371,6 +405,17 @@ sessions:
       - stiff_leg_deadlift
       - deadlift
       - sumo_deadlift
+      byGoal:
+        strength:
+          role: main
+          candidates:
+          - deadlift
+          - sumo_deadlift
+          - romanian_deadlift
+          - dumbbell_romanian_deadlift
+          equivalent: 1
+          reason:
+            it: Stacco da terra come principale, una volta a settimana, per la forza (P-STRENGTH-STRUCTURE, P-HINGE-FLOOR).
   - type: single
     slots:
     - pattern: squat
@@ -385,6 +430,17 @@ sessions:
       - goblet_squat
       - smith_machine_squat
       - single_leg_press
+      byGoal:
+        strength:
+          candidates:
+          - squat
+          - front_squat
+          - smith_machine_squat
+          - goblet_squat
+          - leg_press
+          equivalent: 1
+          reason:
+            it: Secondo squat della settimana per la forza (P-STRENGTH-STRUCTURE, P-FREQ-STR).
   - type: superset
     label: A
     slots:
@@ -411,6 +467,12 @@ sessions:
       - single_leg_hip_thrust
       - back_extension_45
       - cable_glute_kickback
+      byGoal:
+        strength:
+          role: secondary
+          lastSet: null
+          reason:
+            it: Con la forza lo hip thrust è un complementare a 4-6 ripetizioni (P-STRENGTH-REP-ZONE).
   - type: single
     slots:
     - pattern: calf_raise
@@ -437,6 +499,8 @@ sessions:
       - barbell_rollout
       - cable_pallof_press
 principles:
+- P-STRENGTH-STRUCTURE
+- P-FREQ-STR
 - P-EXTEND-REPEAT-PATTERN
 - P-TIME-EXTEND
 - P-EXERCISE-ORDER

@@ -88,6 +88,7 @@ class KbExercise {
     this.noFailure = false,
     this.loadFallback = false,
     this.repsCeiling,
+    this.repsFloor,
   });
 
   factory KbExercise.fromJson(Map<String, Object?> json, String path) {
@@ -124,6 +125,20 @@ class KbExercise {
                 mapAt(json, 'repsCeiling', path),
                 'max',
                 '$path.repsCeiling',
+              ),
+            ),
+      repsFloor: json['repsFloor'] == null
+          ? null
+          : (
+              min: intAt(
+                mapAt(json, 'repsFloor', path),
+                'min',
+                '$path.repsFloor',
+              ),
+              max: intAt(
+                mapAt(json, 'repsFloor', path),
+                'max',
+                '$path.repsFloor',
               ),
             ),
       technique: json['technique'] == null
@@ -168,6 +183,12 @@ class KbExercise {
   /// anche come complementare della massa, `P-HINGE-FLOOR`); nullo se la KB
   /// non lo dà.
   final ({int min, int max})? repsCeiling;
+
+  /// Intervallo di ripetizioni che prende il posto di quello del ruolo, o
+  /// dello slot, quando quello scende sotto `min` (affondi, bulgari e lat
+  /// machine a 8-12 anche con l'obiettivo forza, `P-REPS-FLOOR`); nullo se la
+  /// KB non lo dà.
+  final ({int min, int max})? repsFloor;
 
   final String id;
   final String nameIt;
@@ -363,9 +384,26 @@ class KbSlot {
     required this.repsOverride,
     this.equivalent = 1,
     this.lastSet,
+    this.byGoal = const {},
   });
 
   factory KbSlot.fromJson(Map<String, Object?> json, String path) {
+    final rawByGoal = json['byGoal'] == null
+        ? const <String, Object?>{}
+        : mapAt(json, 'byGoal', path);
+    final byGoal = <String, KbSlot>{};
+    for (final e in rawByGoal.entries) {
+      final gpath = '$path.byGoal.${e.key}';
+      final override = asMap(e.value, gpath);
+      if (override.containsKey('byGoal')) {
+        throw KbFormatException('$gpath: byGoal annidato');
+      }
+      // I campi dell'obiettivo sostituiscono quelli dello slot; un campo
+      // presente con null (repsOverride, lastSet) toglie il valore.
+      final merged = <String, Object?>{...json, ...override}..remove('byGoal');
+      merged.removeWhere((k, v) => v == null);
+      byGoal[e.key] = KbSlot.fromJson(merged, gpath);
+    }
     final override = json['repsOverride'];
     ({int min, int max})? repsOverride;
     if (override != null) {
@@ -392,8 +430,18 @@ class KbSlot {
       equivalent: json['equivalent'] == null
           ? 1
           : intAt(json, 'equivalent', path),
+      byGoal: byGoal,
     );
   }
+
+  /// Lo slot per l'obiettivo [goal] del profilo: con una voce in `byGoal` i
+  /// campi di quella voce sostituiscono quelli dello slot
+  /// (`P-STRENGTH-STRUCTURE`), altrimenti lo slot com'è.
+  KbSlot forGoal(String goal) => byGoal[goal] ?? this;
+
+  /// Varianti dello slot per obiettivo (`byGoal` del template), già unite con
+  /// i campi dello slot.
+  final Map<String, KbSlot> byGoal;
 
   /// Quanti dei primi candidati disponibili sono intercambiabili: tra questi
   /// il motore ne assegna uno in modo deterministico (vedi `chooseExercises`).
@@ -710,6 +758,7 @@ class KbPrescription {
     required this.minutesPerSet,
     this.perExercise,
     this.minSetsPerExercise,
+    this.heavySetShare,
     this.experience = const [],
     this.techniqueMinutes = const {},
   });
@@ -741,6 +790,20 @@ class KbPrescription {
       minutesPerSet: budget['minutesPerSet'] == null
           ? null
           : intAt(budget, 'minutesPerSet', '$path.timeBudget'),
+      heavySetShare: json['heavySetShare'] == null
+          ? null
+          : (
+              repsMax: intAt(
+                mapAt(json, 'heavySetShare', path),
+                'repsMax',
+                '$path.heavySetShare',
+              ),
+              minShare: doubleOrNull(
+                mapAt(json, 'heavySetShare', path),
+                'minShare',
+                '$path.heavySetShare',
+              )!,
+            ),
       minSetsPerExercise: budget['minSetsPerExercise'] == null
           ? null
           : intAt(budget, 'minSetsPerExercise', '$path.timeBudget'),
@@ -780,6 +843,11 @@ class KbPrescription {
   /// all'enfasi (`timeBudget.minSetsPerExercise`, `P-SETS-MIN-2`); null = gli
   /// esercizi non perdono serie.
   final int? minSetsPerExercise;
+
+  /// Quota minima di serie pesanti della settimana (`heavySetShare`,
+  /// `P-STRENGTH-REP-ZONE`): una serie è pesante se il massimo delle sue
+  /// ripetizioni non supera `repsMax`. Nulla = nessuna quota.
+  final ({int repsMax, double minShare})? heavySetShare;
 
   /// Minuti in più per la tecnica dell'ultima serie di un esercizio, per
   /// valore di `lastSet` (`timeBudget.techniqueMinutes`); vuota se assente.
