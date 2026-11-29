@@ -1,10 +1,16 @@
 id: P-RIR-SEQUENCE
 topic: intensity
 statement:
-  it: 'Nel mesociclo il RIR target scende settimana dopo settimana (3, 3, 2, 1) e risale nello scarico
-    (4): partire da 3 lascia margine all''errore di stima delle prime sedute.'
-  en: 'Across the mesocycle the target RIR drops week by week (3, 3, 2, 1) and rises in the deload (4):
-    starting at 3 leaves room for estimation error in the first sessions.'
+  it: 'Nel mesociclo il RIR target scende settimana dopo settimana (3, 2, 2, 1) e risale nello scarico
+    (4): partire da 3 lascia margine all''errore di stima delle prime sedute, che vale circa una ripetizione
+    (Halperin 2022). Si resta a 3 per una sola settimana, perché la crescita aumenta man mano che le serie
+    si chiudono più vicino al cedimento (Robinson 2024) e metà delle settimane di carico a 3 resterebbe
+    lontana. La sequenza è una scelta di Barbl.'
+  en: 'Across the mesocycle the target RIR drops week by week (3, 2, 2, 1) and rises in the deload (4):
+    starting at 3 leaves room for the estimation error of the first sessions, which is about one rep
+    (Halperin 2022). It stays at 3 for one week only, because growth rises as sets end closer to failure
+    (Robinson 2024) and half of the loading weeks at 3 would stay far from it. The sequence is a Barbl
+    choice.'
 evidence: design
 status: provisional
 reviewedBy: null
@@ -15,3 +21,5 @@ sources:
   access: full_text
 - id: halperin-2022-rir-accuracy
   access: abstract_only
+- id: robinson-2024-proximity-failure
+  access: full_text_preprint
