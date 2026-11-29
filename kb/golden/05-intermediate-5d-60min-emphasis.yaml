@@ -31,19 +31,18 @@ expect:
     - barbell_hip_thrust
     pull:
     - dumbbell_curl
-    upper:
-    - overhead_cable_triceps_extension
   weeklySetsAtLeast:
     counting: fractional
     values:
       chest: 10
       back: 10
-      shoulders: 10
+      shoulders: 6
+      side_delts: 9
       quadriceps: 10
       hamstrings: 10.5
       glutes: 13.5
       biceps: 14
-      triceps: 13.5
+      triceps: 11
   validAgainst: contract/plan.schema.json
 origin:
   it: Caso di Barbl, non del contratto dell'app. Lo stesso profilo del caso 04 in versione 1.2, con 60
@@ -51,5 +50,7 @@ origin:
     posto per glutei e femorali (hip thrust in Gambe) e due per le braccia (curl in Pull, estensione
     del gomito in Upper). Dalla KB 0.40.0 le estensioni si decidono prima, sul piano senza enfasi, e
     l'enfasi fa posto togliendo serie a muscoli che restano nella fascia (P-EMPHASIS-TRADE); la durata
-    è stimata per esercizio (P-TIME-ESTIMATE) e le sedute restano entro i 60 minuti. Glutei, bicipiti e
-    tricipiti salgono rispetto al piano senza enfasi.
+    è stimata per esercizio (P-TIME-ESTIMATE) e le sedute restano entro i 60 minuti. Glutei e bicipiti
+    salgono rispetto al piano senza enfasi. Dalla KB 0.41.0 l'estensione del gomito in Upper non trova
+    posto, perché a cedere le serie era l'alzata laterale e il deltoide laterale, ora contato a parte (side_delts,
+    P-VOL-DELT-HEADS), è sotto la fascia e non cede; i tricipiti restano come senza enfasi.

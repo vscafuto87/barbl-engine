@@ -8,7 +8,7 @@ requires:
 pattern: lateral_raise
 mechanics: isolation
 muscles:
-  primary: shoulders
+  primary: side_delts
   secondary: []
 loading:
   stepKg: 2.5

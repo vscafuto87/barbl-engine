@@ -5,7 +5,8 @@ statement:
     profilo: a ogni passo cede l''esercizio non principale del muscolo che nella settimana ha più serie
     frazionarie, così il taglio pesa sui muscoli che hanno già più lavoro (spesso le braccia, che ricevono
     anche lavoro indiretto dai multiarticolari); un muscolo grande (petto, dorso, spalle, quadricipiti,
-    femorali, glutei: parameters/belowBand, trimProtectedMuscles) cede solo se resta almeno al volume del
+    femorali, glutei; dalla KB 0.41.0 anche il deltoide laterale, che riceve poco lavoro indiretto,
+    P-VOL-DELT-HEADS: parameters/belowBand, trimProtectedMuscles) cede solo se resta almeno al volume del
     muscolo piccolo che ne ha di più. L''esercizio scelto perde una serie fino a 2 (P-SETS-MIN-2: oltre
     la seconda serie i benefici calano) e poi esce; l''ultimo superset della seduta non perde esercizi;
     con la forza cede prima il lavoro moderato. Se resta tempo, un''estensione di un muscolo grande sotto
@@ -14,7 +15,8 @@ statement:
   en: 'When a session does not fit the time the person declared, it is shortened instead of refusing
     the profile: at each step the non-main exercise of the muscle with the most fractional sets in the week gives
     way, so the trim falls on muscles that already have more work (often the arms, which also get indirect
-    work from compound lifts); a large muscle (chest, back, shoulders, quadriceps, hamstrings, glutes:
+    work from compound lifts); a large muscle (chest, back, shoulders, quadriceps, hamstrings, glutes;
+    from KB 0.41.0 also the side delt, which gets little indirect work, P-VOL-DELT-HEADS:
     parameters/belowBand, trimProtectedMuscles) gives way only if it stays at least at the volume of the
     small muscle that has the most. The chosen exercise loses a set down to 2 (P-SETS-MIN-2) and then leaves;
     the last superset of a session keeps its exercises; with the strength goal moderate work goes first.

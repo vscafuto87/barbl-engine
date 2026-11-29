@@ -12,6 +12,7 @@ values:
   - traps
   - forearms
   - adductors
+  - rear_delts
 engineConstraints:
   # Tetto della fascia per livello di esperienza (P-VOL-BAND-CAP): chi si allena da
   # più di due anni arriva a 20 serie frazionarie; gli altri restano a bandMax. Il
@@ -28,10 +29,14 @@ engineConstraints:
   # Muscoli grandi che il taglio per la durata protegge (P-TIME-TRIM): una loro serie
   # si toglie solo se dopo il taglio il muscolo non scende sotto i muscoli piccoli
   # (braccia, polpacci), che ricevono anche lavoro indiretto dai multiarticolari.
+  # Dalla KB 0.41.0 anche il deltoide laterale, che di lavoro indiretto ne riceve poco
+  # (P-VOL-DELT-HEADS); il deltoide posteriore è invece fuori dalla fascia (excludedMuscles),
+  # perché lavora come secondario in tutti i rematori.
   trimProtectedMuscles:
   - chest
   - back
   - shoulders
+  - side_delts
   - quadriceps
   - hamstrings
   - glutes
@@ -44,3 +49,4 @@ principles:
 - P-VOL-INDIRECT-SMALL
 - P-EMPHASIS-TRADE
 - P-TIME-TRIM
+- P-VOL-DELT-HEADS

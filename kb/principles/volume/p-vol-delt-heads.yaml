@@ -1,0 +1,43 @@
+id: P-VOL-DELT-HEADS
+topic: volume
+statement:
+  it: 'I tre capi del deltoide si contano come muscoli separati. Le distensioni sopra la testa allenano
+    soprattutto il capo anteriore (shoulders) e il laterale solo come secondario (mezza serie,
+    P-VOL-FRACTIONAL); il capo laterale (side_delts) ha come esercizio diretto le alzate laterali
+    (P-LATERAL-RAISE-EQUIVALENCE); il posteriore (rear_delts) le aperture e il face pull, e lavora come
+    secondario in tutti i rematori. Contati insieme, tre esercizi diversi sembravano un solo muscolo nella
+    fascia mentre ogni capo ne riceveva circa un terzo. Il deltoide laterale entra nella fascia di volume
+    e il taglio per la durata lo protegge come un muscolo grande, perché il lavoro indiretto che riceve è
+    poco; il posteriore resta fuori dalla fascia, come gli altri distretti che lavorano molto nei
+    multiarticolari (P-VOL-INDIRECT-SMALL), e cede per primo quando il tempo manca. La divisione e i pesi
+    sono una scelta di design di Barbl, da rivedere con il coach.'
+  en: 'The three heads of the deltoid count as separate muscles. Overhead presses mainly train the front
+    head (shoulders) and the side head only as a secondary muscle (half a set, P-VOL-FRACTIONAL); the side
+    head (side_delts) is trained directly by lateral raises (P-LATERAL-RAISE-EQUIVALENCE); the rear head
+    (rear_delts) by reverse flyes and face pulls, and it works as a secondary muscle in every row. Counted
+    together, three different exercises looked like one muscle within the range while each head got about
+    a third of it. The side delt enters the volume range and the duration trim protects it like a large
+    muscle, because it gets little indirect work; the rear delt stays out of the range, like the other
+    areas that work a lot in compound lifts (P-VOL-INDIRECT-SMALL), and is the first to go when time is
+    short. The split and the weights are a Barbl design choice, to be reviewed with the coach.'
+evidence: design
+status: provisional
+reviewedBy: null
+feeds:
+- vocab/muscles
+- parameters/belowBand
+- emphasis
+sources:
+- id: barbl-design
+  access: full_text
+- id: larsen-2025-lateral-raise
+  access: full_text
+  note: Le alzate laterali come stimolo diretto del deltoide laterale, misurato a parte dagli altri capi.
+- id: pelland-2026-volume-frequency
+  access: full_text_preprint
+  note: Conteggio frazionario delle serie indirette, usato per i secondari dei capi del deltoide.
+conflicts:
+- with: conflicts.yaml#C-FRONT-DELTS-COUNT
+  status: deferred
+- with: conflicts.yaml#C-SIDE-DELTS-BAND
+  status: deferred

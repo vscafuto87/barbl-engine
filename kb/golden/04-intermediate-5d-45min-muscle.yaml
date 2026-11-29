@@ -31,7 +31,8 @@ expect:
     values:
       chest: 10
       back: 10
-      shoulders: 9
+      shoulders: 6
+      side_delts: 6
       quadriceps: 9
       hamstrings: 7
       glutes: 9

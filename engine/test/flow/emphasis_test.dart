@@ -120,8 +120,10 @@ void main() {
 
   test('5 giorni da 60 minuti, glutei e femorali più braccia', () {
     final p = plan(profile(emphasis: ['glutes_hamstrings', 'arms']));
+    // Dalla KB 0.41.0 l'estensione del gomito in Upper non trova posto: a
+    // cedere le serie era l'alzata laterale, e il deltoide laterale, contato a
+    // parte (side_delts, P-VOL-DELT-HEADS), è sotto la fascia e non cede.
     expect(emphasisExercises(p), {
-      'upper': ['overhead_cable_triceps_extension'],
       'pull': ['dumbbell_curl'],
       'legs': ['barbell_hip_thrust'],
     });
@@ -263,7 +265,20 @@ void main() {
               (e['sets'] as num).toInt(),
     ].fold(0, (a, b) => a + b);
     expect(calves(p), calves(base));
-    expect(emphasisExercises(p).values.expand((e) => e), contains('cable_fly'));
+    // Dalla KB 0.41.0 il deltoide laterale è protetto dal taglio
+    // (P-VOL-DELT-HEADS): l'alzata laterale delle estensioni entra in Upper A
+    // prendendo serie alle braccia, e in quella seduta non resta posto per le
+    // croci dell'enfasi; le braccia hanno il loro esercizio in Upper B.
+    final added = emphasisExercises(p).values.expand((e) => e).toList();
+    expect(added, contains('overhead_cable_triceps_extension'));
+    final upperA = (p['sessions']! as List).firstWhere(
+      (s) => (s as Map)['id'] == 'upper_a',
+    ) as Map;
+    expect([
+      for (final b in upperA['blocks'] as List)
+        for (final e in (b as Map)['exercises'] as List)
+          ((e as Map)['muscles'] as List).first,
+    ], contains('side_delts'));
   });
 
   test('palestra a soli manubri: ogni posto ha un esercizio disponibile', () {
