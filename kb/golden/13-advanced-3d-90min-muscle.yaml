@@ -16,7 +16,7 @@ expect:
       1: 2
       2: 1
       3: 1
-      4: 0
+      4: 1
       5: 4
   durationWithinProfile: true
   supersetsPerSessionAtLeast: 1
@@ -40,6 +40,6 @@ expect:
       calves: 6
   validAgainst: contract/plan.schema.json
 origin:
-  it: 'Livello avanzato (KB 0.31.0, P-ADV-STRUCTURE). Mesociclo RIR 2, 1, 1, 0 e scarico; tecniche
+  it: 'Livello avanzato (KB 0.31.0, P-ADV-STRUCTURE). Mesociclo RIR 2, 1, 1, 1 e scarico; tecniche
     dell''ultima serie dalla settimana 3, mai su un multiarticolare pesante; la durata resta un
     vincolo.'

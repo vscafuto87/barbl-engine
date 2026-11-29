@@ -33,7 +33,7 @@ expect:
       back: 10
       shoulders: 10
       quadriceps: 10
-      hamstrings: 10
+      hamstrings: 9
       glutes: 10
       biceps: 10
       triceps: 10
@@ -44,3 +44,6 @@ origin:
     La panca ha il carico noto; lo squat, senza carico, riceve la serie di prova; il rematore con
     bilanciere ha askLoad ma la KB non ammette la prova (carico a mano). I polpacci non sono controllati
     (6 serie frazionarie, C-CALVES-BAND).
+    Dalla KB 0.39.0 lo stacco da terra conta i femorali come secondari (P-HINGE-FLOOR) e a 45 minuti la
+    seduta delle gambe non ha spazio per un leg curl e i femorali scendono a 9 serie frazionarie (compromesso
+    C-TIME-VOLUME).

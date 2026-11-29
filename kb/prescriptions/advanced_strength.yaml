@@ -54,7 +54,7 @@ timeBudget:
   minutesPerSet: 4
   techniqueMinutes:
     drop_set: 1
-    myo_reps: 1
+    myo_reps: 2
 provisional: true
 principles:
 - P-ADV-STRUCTURE

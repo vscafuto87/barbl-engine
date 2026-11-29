@@ -24,6 +24,7 @@ const String technicalDemandHighValue = 'high';
 /// Gruppo di parametri e campo che dicono il volume massimo per muscolo.
 const String bandGroup = 'belowBand';
 const String bandMaxKey = 'bandMax';
+const String bandMaxByExperienceKey = 'bandMaxByExperience';
 
 /// Livello di esperienza del profilo a cui si applicano le regole per chi
 /// comincia (formato del contratto del profilo).
@@ -74,6 +75,8 @@ class KbExercise {
     this.technicalDemandHigh = false,
     this.heavyCompound = false,
     this.noFailure = false,
+    this.loadFallback = false,
+    this.repsCeiling,
   });
 
   factory KbExercise.fromJson(Map<String, Object?> json, String path) {
@@ -97,6 +100,21 @@ class KbExercise {
           technicalDemandHighValue,
       heavyCompound: boolOr(json, 'heavyCompound', path, false),
       noFailure: boolOr(json, 'noFailure', path, false),
+      loadFallback: boolOr(json, 'loadFallback', path, false),
+      repsCeiling: json['repsCeiling'] == null
+          ? null
+          : (
+              min: intAt(
+                mapAt(json, 'repsCeiling', path),
+                'min',
+                '$path.repsCeiling',
+              ),
+              max: intAt(
+                mapAt(json, 'repsCeiling', path),
+                'max',
+                '$path.repsCeiling',
+              ),
+            ),
       technique: json['technique'] == null
           ? null
           : KbTechnique.fromJson(
@@ -128,6 +146,17 @@ class KbExercise {
   /// monopodalici in equilibrio, bilanciere sopra il viso): non riceve nessuna
   /// tecnica dell'ultima serie (`P-ADV-FAILURE-LAST-SET`).
   final bool noFailure;
+
+  /// Esercizio senza carico esterno che si sceglie solo se lo slot non offre,
+  /// con l'attrezzatura del profilo, un candidato che non lo è (i piegamenti
+  /// quando ci sono panca, manubri o macchine, `P-PUSH-UP-LOW-LOAD`).
+  final bool loadFallback;
+
+  /// Intervallo di ripetizioni che prende il posto di quello del ruolo, o
+  /// dello slot, quando quello arriva oltre `max` (lo stacco da terra a 5-8
+  /// anche come complementare della massa, `P-HINGE-FLOOR`); nullo se la KB
+  /// non lo dà.
+  final ({int min, int max})? repsCeiling;
 
   final String id;
   final String nameIt;
@@ -491,17 +520,26 @@ class KbTemplate {
 /// Posto di un'enfasi (o di un'estensione) in un template: la seduta e lo
 /// slot da aggiungere in coda.
 class KbEmphasisPlacement {
-  const KbEmphasisPlacement({required this.session, required this.slot});
+  const KbEmphasisPlacement({
+    required this.session,
+    required this.slot,
+    this.allowRepeatPattern = false,
+  });
 
   factory KbEmphasisPlacement.fromJson(Map<String, Object?> json, String path) {
     return KbEmphasisPlacement(
       session: stringAt(json, 'session', path),
       slot: KbSlot.fromJson(mapAt(json, 'slot', path), '$path.slot'),
+      allowRepeatPattern: boolOr(json, 'allowRepeatPattern', path, false),
     );
   }
 
   final String session;
   final KbSlot slot;
+
+  /// Solo per le estensioni: entra anche se la seduta ha già il pattern dello
+  /// slot, con un esercizio diverso (`P-EXTEND-REPEAT-PATTERN`).
+  final bool allowRepeatPattern;
 }
 
 /// Lavoro mirato su un distretto (`emphasis` del profilo): per id di template

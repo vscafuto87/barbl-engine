@@ -298,7 +298,7 @@ void main() {
           for (final w in (plan['mesocycle']! as Map)['weeks'] as List)
             (w as Map)['rirTarget'],
         ];
-        expect(rirs, [3, 3, 2, 2, 4], reason: goal);
+        expect(rirs, [3, 2, 2, 2, 4], reason: goal);
       }
     });
 
@@ -318,8 +318,48 @@ void main() {
           for (final w in (plan['mesocycle']! as Map)['weeks'] as List)
             (w as Map)['rirTarget'],
         ];
-        expect(rirs, [3, 3, 2, 1, 4], reason: level);
+        expect(rirs, [3, 2, 2, 1, 4], reason: level);
       }
+    });
+
+    test('bandMax del piano segue il livello di esperienza (KB 0.39.0)', () {
+      for (final (level, cap) in const [
+        ('6_months_2_years', 16),
+        ('over_2_years', 20),
+      ]) {
+        final plan = _plan(
+          _profile(
+            goal: 'muscle_gain',
+            gym: 'full',
+            days: 4,
+            minutes: 60,
+            experience: level,
+          ),
+        );
+        final band =
+            (plan['parameters']! as Map)['belowBand']! as Map<String, Object?>;
+        expect(band['bandMax'], cap, reason: level);
+        expect(band.containsKey('bandMaxByExperience'), isFalse);
+      }
+    });
+
+    test('gli avanzati non scendono sotto RIR 1 (KB 0.39.0)', () {
+      // Il RIR della settimana vale per tutte le serie, anche degli esercizi
+      // noFailure: il cedimento resta solo sull'ultima serie (lastSet).
+      final plan = _plan(
+        _profile(
+          goal: 'muscle_gain',
+          gym: 'full',
+          days: 4,
+          minutes: 60,
+          experience: 'over_2_years',
+        ),
+      );
+      final rirs = [
+        for (final w in (plan['mesocycle']! as Map)['weeks'] as List)
+          (w as Map)['rirTarget'],
+      ];
+      expect(rirs, [2, 1, 1, 1, 4]);
     });
 
     test('nessun esercizio impegnativo se l\'attrezzatura offre altro', () {

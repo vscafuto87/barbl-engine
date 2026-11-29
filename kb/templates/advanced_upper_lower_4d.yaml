@@ -168,8 +168,6 @@ sessions:
       - dumbbell_romanian_deadlift
       - good_morning
       - stiff_leg_deadlift
-      - deadlift
-      - sumo_deadlift
   - type: single
     slots:
     - pattern: lunge
@@ -439,6 +437,10 @@ sessions:
       - barbell_rollout
       - cable_pallof_press
 principles:
+- P-EXTEND-REPEAT-PATTERN
+- P-TIME-EXTEND
+- P-EXERCISE-ORDER
+- P-HINGE-FLOOR
 - P-ADV-STRUCTURE
 - P-ADV-FAILURE-LAST-SET
 - P-DROP-SET
@@ -508,6 +510,54 @@ extensions:
     - egyptian_lateral_raise
     - machine_lateral_raise
     - cable_upright_row
+- session: upper_a
+  allowRepeatPattern: true
+  slot:
+    pattern: horizontal_push
+    role: secondary
+    equivalent: 5
+    candidates:
+    - incline_dumbbell_press
+    - incline_machine_press
+    - smith_machine_incline_press
+    - incline_barbell_bench_press
+    - dumbbell_bench_press
+    - machine_chest_press
+    - dip
+    - dumbbell_floor_press
+    - push_up
+- session: upper_b
+  allowRepeatPattern: true
+  slot:
+    pattern: horizontal_push
+    role: secondary
+    equivalent: 5
+    candidates:
+    - incline_dumbbell_press
+    - incline_machine_press
+    - smith_machine_incline_press
+    - incline_barbell_bench_press
+    - dumbbell_bench_press
+    - machine_chest_press
+    - dip
+    - dumbbell_floor_press
+    - push_up
+- session: upper_b
+  allowRepeatPattern: true
+  slot:
+    pattern: horizontal_pull
+    role: secondary
+    equivalent: 6
+    candidates:
+    - seated_cable_row
+    - chest_supported_dumbbell_row
+    - single_arm_cable_row
+    - chest_supported_t_bar_row
+    - elbows_out_cable_row
+    - meadows_row
+    - incline_bench_barbell_row
+    - dumbbell_row
+    - inverted_row
 - session: lower_b
   slot:
     pattern: rear_delt_fly
@@ -661,3 +711,39 @@ extensions:
     - barbell_curl
     - spider_curl
     - concentration_curl
+- session: upper_b
+  allowRepeatPattern: true
+  slot:
+    pattern: elbow_extension
+    role: accessory
+    equivalent: 3
+    candidates:
+    - overhead_cable_triceps_extension
+    - dumbbell_overhead_triceps_extension
+    - barbell_overhead_triceps_extension
+- session: lower_a
+  allowRepeatPattern: true
+  slot:
+    pattern: knee_flexion
+    role: accessory
+    equivalent: 4
+    candidates:
+    - seated_leg_curl
+    - leg_curl
+    - standing_leg_curl
+    - single_leg_curl
+    - dumbbell_leg_curl
+    - nordic_curl
+- session: lower_b
+  allowRepeatPattern: true
+  slot:
+    pattern: knee_flexion
+    role: accessory
+    equivalent: 4
+    candidates:
+    - seated_leg_curl
+    - leg_curl
+    - standing_leg_curl
+    - single_leg_curl
+    - dumbbell_leg_curl
+    - nordic_curl

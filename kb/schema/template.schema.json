@@ -267,6 +267,10 @@
           "session": {
             "type": "string"
           },
+          "allowRepeatPattern": {
+            "type": "boolean",
+            "description": "L'estensione entra anche se la seduta ha già il pattern dello slot, sempre con un esercizio diverso da quelli della seduta (P-EXTEND-REPEAT-PATTERN). Predefinito false."
+          },
           "slot": {
             "type": "object",
             "required": [

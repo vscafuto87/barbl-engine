@@ -6,15 +6,19 @@ statement:
     su uomini allenati (Bradshaw 2026) i myo-reps hanno dato crescita e forza simili alle serie classiche,
     con sedute più corte e meno volume-carico; il rest-pause, che gli somiglia, ha dato risultati simili alle
     serie tradizionali e al drop set (Vargas-Molina 2026). Gli studi diretti sono pochi e piccoli. Valori di
-    Barbl: attivazione 10-12, mini-serie da 3-4 con 5 secondi di pausa, stop sotto le 3 ripetizioni, al massimo
-    4 mini-serie (tetto scelto da Barbl per la durata).'
+    Barbl: attivazione 10-12, mini-serie da 3-4 con 15 secondi di pausa, stop sotto le 3 ripetizioni, al massimo
+    4 mini-serie (tetto scelto da Barbl per la durata). La pausa sta tra i 5 secondi di Nippard e i 20-30
+    del rest-pause di Helms: corrisponde ai 3-5 respiri profondi della pratica dei coach e dà a chi usa
+    l''app il tempo di guardare il timer e registrare la mini-serie (scelta di design).'
   en: 'In myo-reps the last set goes to failure (activation set), followed by mini-sets of a few reps with
     the same load and a few seconds of rest, until you can no longer complete them. In an RCT on trained men
     (Bradshaw 2026) myo-reps gave muscle and strength gains similar to straight sets, with shorter sessions
     and less volume load; rest-pause, a similar method, gave results similar to traditional sets and to drop
     sets (Vargas-Molina 2026). Direct studies are few and small. Barbl values: activation 10-12, mini-sets
-    of 3-4 with 5 seconds of rest, stop below 3 reps, at most 4 mini-sets (a cap chosen by Barbl for session
-    length).'
+    of 3-4 with 15 seconds of rest, stop below 3 reps, at most 4 mini-sets (a cap chosen by Barbl for session
+    length). The rest sits between the 5 seconds of Nippard and the 20-30 of Helms for rest-pause: it matches the 3-5
+    deep breaths used by coaches and gives app users time to look at the timer and log the mini-set (a design
+    choice).'
 evidence: low
 status: provisional
 reviewedBy: null
@@ -53,7 +57,7 @@ sources:
   note: rest-pause senza vantaggio sull'ipertrofia rispetto alle serie tradizionali
 - id: barbl-design
   access: full_text
-  note: tetto di 4 mini-serie
+  note: tetto di 4 mini-serie; pausa di 15 secondi (3-5 respiri profondi)
 - id: bradshaw-2026-myo-reps
   access: abstract_only
   note: '22 uomini allenati, 8 settimane: crescita e forza simili alle serie classiche, circa il 30% di volume-carico

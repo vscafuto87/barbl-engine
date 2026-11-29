@@ -392,6 +392,19 @@ class KnowledgeBase {
     return v is num ? v.toDouble() : null;
   }
 
+  /// Tetto di volume per il livello di esperienza [experience]:
+  /// `engineConstraints.bandMaxByExperience` di `parameters/belowBand` se ne
+  /// dà uno, altrimenti [weeklyVolumeCap] (`P-VOL-BAND-CAP`).
+  double? weeklyVolumeCapFor(String experience) {
+    final byExperience =
+        parameterGroups[bandGroup]?.engineConstraints[bandMaxByExperienceKey];
+    if (byExperience is Map) {
+      final v = byExperience[experience];
+      if (v is num) return v.toDouble();
+    }
+    return weeklyVolumeCap;
+  }
+
   final String rulesVersion;
   final String? kbCommit;
   final double primaryWeight;

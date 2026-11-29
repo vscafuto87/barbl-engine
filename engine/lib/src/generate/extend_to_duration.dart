@@ -6,17 +6,21 @@ import 'prescribe.dart';
 import 'weekly_volume.dart';
 
 /// Passo 2c: usa il tempo che resta. Ogni estensione del template, in ordine di
-/// priorità (`extensions`), aggiunge in coda alla sua seduta un esercizio
-/// (un blocco singolo) se:
+/// priorità (`extensions`), aggiunge alla sua seduta un esercizio (un blocco
+/// singolo): in coda se è di isolamento, prima degli isolamenti della seduta se
+/// ha il ruolo di un multiarticolare (`compoundRoles`, `P-EXERCISE-ORDER`). Entra
+/// se:
 ///
 /// 1. la seduta, con le serie in più, resta entro `sessionDurationMin` secondo
 ///    [estimatedMinutes] (il finisher facoltativo non conta,
 ///    `countsTowardDuration`, `P-CORE-FINISHER`);
 /// 2. la seduta non ha già quel pattern, come pattern di uno slot o di un
 ///    esercizio scelto (dal template, dall'enfasi o da un'estensione
-///    precedente);
+///    precedente), salvo le estensioni con `allowRepeatPattern`
+///    (`P-EXTEND-REPEAT-PATTERN`), che portano un esercizio diverso;
 /// 3. dopo l'aggiunta nessun muscolo dell'esercizio supera il tetto di volume
-///    settimanale della KB (`parameters/belowBand`, `P-VOL-BAND-CAP`);
+///    settimanale della KB per il livello di esperienza del profilo
+///    (`parameters/belowBand`, `P-VOL-BAND-CAP`);
 /// 4. esiste un candidato disponibile che la seduta non ha già.
 ///
 /// Altrimenti l'estensione si salta in silenzio. Il candidato è scelto tra
@@ -30,7 +34,7 @@ List<ChosenSession> extendToDuration(
   KbPrescription prescription,
   KnowledgeBase kb,
 ) {
-  final cap = kb.weeklyVolumeCap;
+  final cap = kb.weeklyVolumeCapFor(profile.experience);
   if (template.extensions.isEmpty || cap == null) return sessions;
   final indexById = <String, int>{
     for (var i = 0; i < sessions.length; i++) sessions[i].session.id: i,
@@ -43,8 +47,15 @@ List<ChosenSession> extendToDuration(
     for (final s in sessions)
       blocksTechniqueMinutes(s.blocks, profile, prescription),
   ];
-  final volume = weeklyVolume(sessions, prescription, kb);
+  // Il tetto vale per il piano di base: le serie aggiunte dall'enfasi stanno
+  // sopra e non tolgono posto alle estensioni (`P-TIME-EXTEND`), così chi
+  // chiede più spazio per un distretto non riceve meno serie di chi non lo
+  // chiede.
+  final volume = weeklyVolume(sessions, prescription, kb, skipEmphasis: true);
+  // Estensioni di isolamento (in coda) e multiarticolari (prima degli
+  // isolamenti della seduta, `P-EXERCISE-ORDER`).
   final added = <int, List<ChosenBlock>>{};
+  final addedCompound = <int, List<ChosenBlock>>{};
   final usedInWeek = <String>{
     for (final s in sessions)
       for (final b in s.blocks)
@@ -99,7 +110,10 @@ List<ChosenSession> extendToDuration(
         profile.sessionDurationMin) {
       continue;
     }
-    if (patternsInSession[i]!.contains(extension.slot.pattern)) continue;
+    if (!extension.allowRepeatPattern &&
+        patternsInSession[i]!.contains(extension.slot.pattern)) {
+      continue;
+    }
     final pool = [
       for (final c in availableCandidates(extension.slot, profile, kb))
         if (!inSession[i]!.contains(c.id)) c,
@@ -157,7 +171,7 @@ List<ChosenSession> extendToDuration(
       ..add(extension.slot.pattern)
       ..add(exercise.pattern);
     usedInWeek.add(exercise.id);
-    added
+    (compoundRoles.contains(extension.slot.role) ? addedCompound : added)
         .putIfAbsent(i, () => <ChosenBlock>[])
         .add(
           ChosenBlock('single', null, [
@@ -165,16 +179,17 @@ List<ChosenSession> extendToDuration(
           ]),
         );
   }
-  if (added.isEmpty) return sessions;
+  if (added.isEmpty && addedCompound.isEmpty) return sessions;
   return [
     for (var i = 0; i < sessions.length; i++)
-      added[i] == null
+      added[i] == null && addedCompound[i] == null
           ? sessions[i]
           : ChosenSession(
               sessions[i].session,
-              insertBeforeOptionalTail(
+              insertExtensions(
                 sessions[i].blocks,
-                added[i]!,
+                addedCompound[i] ?? const [],
+                added[i] ?? const [],
                 prescription,
               ),
             ),

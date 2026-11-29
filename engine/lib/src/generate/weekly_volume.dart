@@ -6,18 +6,19 @@ import 'choose_exercises.dart';
 /// contate in modo frazionario (`setWeights` della KB, `P-VOL-FRACTIONAL`): il
 /// muscolo primario conta per intero, i secondari a metà. Uno slot il cui
 /// ruolo manca nella prescrizione non conta (la prescrizione rifiuterà il
-/// profilo).
+/// profilo). Con [skipEmphasis] gli slot aggiunti dall'enfasi non contano.
 Map<String, double> weeklyVolume(
   Iterable<ChosenSession> sessions,
   KbPrescription prescription,
-  KnowledgeBase kb,
-) {
+  KnowledgeBase kb, {
+  bool skipEmphasis = false,
+}) {
   final totals = <String, double>{};
   for (final session in sessions) {
     for (final block in session.blocks) {
       for (final slot in block.slots) {
         final role = prescription.roles[slot.slot.role];
-        if (role == null) continue;
+        if (role == null || (skipEmphasis && slot.fromEmphasis)) continue;
         addSets(totals, slot.exercise, role.sets, kb);
       }
     }

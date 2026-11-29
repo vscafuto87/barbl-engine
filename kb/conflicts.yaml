@@ -35,7 +35,7 @@ conflicts:
     it: Robinson suggerisce che il cedimento conti di più con carichi leggeri; ACSM dice che non ci sono
       prove per fissare RIR esatti.
   resolution:
-    it: 'Chiuso da Vincenzo il 5 novembre 2026: nessuna modifica. Un RIR diverso per tipo di esercizio non ha una fonte di livello alto (ACSM, tier 1, dice che non ci sono prove per RIR esatti; Robinson 2024 da solo non basta). Riaperto il 15 novembre 2026 per il livello avanzato e richiuso lo stesso giorno con la decisione di Vincenzo, limitata a experience over_2_years: nei piani avanzati i multiarticolari pesanti (heavyCompound) non scendono sotto RIR 1 (minRirHeavyCompoundByExperience) mentre gli altri esercizi seguono la sequenza 2, 1, 1, 0 e possono avere l''ultima serie a cedimento (P-ADV-FAILURE-LAST-SET, P-ADV-FAILURE-PERIODIZED; Schoenfeld pp. 140-141). Per principianti e intermedi resta la decisione del 5 novembre. L''ACSM non è contraddetta: dice che il cedimento non è necessario, non che è dannoso.'
+    it: 'Chiuso da Vincenzo il 5 novembre 2026: nessuna modifica. Un RIR diverso per tipo di esercizio non ha una fonte di livello alto (ACSM, tier 1, dice che non ci sono prove per RIR esatti; Robinson 2024 da solo non basta). Riaperto il 15 novembre 2026 per il livello avanzato e richiuso lo stesso giorno con la decisione di Vincenzo, limitata a experience over_2_years: nei piani avanzati i multiarticolari pesanti (heavyCompound) non scendono sotto RIR 1 (minRirHeavyCompoundByExperience) mentre gli altri esercizi seguono la sequenza 2, 1, 1, 0 (dalla KB 0.39.0 2, 1, 1, 1: il cedimento resta solo sull''ultima serie) e possono avere l''ultima serie a cedimento (P-ADV-FAILURE-LAST-SET, P-ADV-FAILURE-PERIODIZED; Schoenfeld pp. 140-141). Per principianti e intermedi resta la decisione del 5 novembre. L''ACSM non è contraddetta: dice che il cedimento non è necessario, non che è dannoso.'
 - id: C-CALVES-BAND
   status: resolved
   date: '2026-10-30'
@@ -139,7 +139,7 @@ conflicts:
       cedimento. Chi ha meno di sei mesi di esperienza sta ancora imparando la tecnica.
   resolution:
     it: 'Chiuso da Vincenzo l''11 novembre 2026: per chi ha meno di sei mesi di esperienza il RIR target
-      delle settimane di carico non scende sotto 2 (3, 3, 2, 2 e poi lo scarico). Costo accettato: un
+      delle settimane di carico non scende sotto 2 (3, 3, 2, 2 e poi lo scarico; dalla KB 0.39.0 3, 2, 2, 2). Costo accettato: un
       po'' meno vicinanza al cedimento nell''ultima settimana di carico. Valore di design, da rivedere
       con un coach.'
 - id: C-ABS-INDIRECT
@@ -241,3 +241,19 @@ conflicts:
       glutei restano a 13,5 contro 14, perché le sedute sono piene. I casi d''oro 09 e 13 controllano
       questi valori (per i glutei del 13 il controllo statico del validatore, che sceglie il primo
       candidato, vale 12,5).'
+- id: C-VOL-CAP-ADVANCED
+  status: resolved
+  date: '2026-11-28'
+  between:
+  - P-VOL-BAND-CAP
+  - P-VOL-DIMINISHING
+  summary:
+    it: Il tetto della fascia (16 serie, P-VOL-BAND-CAP) era una scelta per tenere corte le sedute, mentre
+      P-VOL-DIMINISHING colloca i rendimenti decrescenti verso 18-20 serie. Un avanzato a 6 giorni da 90
+      minuti riceveva le stesse serie di un intermedio a 4 giorni da 75 e sedute di 37-59 minuti.
+  resolution:
+    it: 'Approvato da Vincenzo il 28 novembre 2026 (KB 0.39.0): per experience over_2_years il tetto sale a
+      20 (bandMaxByExperience in parameters/belowBand), gli altri restano a 16. I template avanzati hanno
+      estensioni in più per petto, dorso, femorali, tricipiti sopra la testa, bicipiti, spalle e glutei,
+      alcune con allowRepeatPattern (P-EXTEND-REPEAT-PATTERN). Con 6 giorni il tetto lega prima del tempo:
+      a 90 minuti le sedute restano tra 53 e 76 minuti perché petto, dorso e glutei arrivano a 18-20.'

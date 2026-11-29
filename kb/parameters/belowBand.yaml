@@ -12,6 +12,12 @@ values:
   - traps
   - forearms
   - adductors
+engineConstraints:
+  # Tetto della fascia per livello di esperienza (P-VOL-BAND-CAP): chi si allena da
+  # più di due anni arriva a 20 serie frazionarie; gli altri restano a bandMax. Il
+  # motore lo scrive come bandMax del piano.
+  bandMaxByExperience:
+    over_2_years: 20
 provisional: true
 principles:
 - P-VOL-MIN-10

@@ -61,8 +61,10 @@ Map<String, Object?> _extension(
   List<String> candidates, {
   String role = 'accessory',
   int? equivalent,
+  bool allowRepeatPattern = false,
 }) => {
   'session': session,
+  if (allowRepeatPattern) 'allowRepeatPattern': true,
   'slot': {
     'pattern': pattern,
     'role': role,
@@ -78,6 +80,7 @@ KnowledgeBase _kb(
   List<Map<String, Object?>> extensions, {
   num cap = 16,
   String upperPattern = 'horizontal_push',
+  Map<String, num>? capByExperience,
 }) {
   final json = minimalBundle(
     exercises: {
@@ -88,6 +91,7 @@ KnowledgeBase _kb(
         'chest',
         secondary: ['triceps'],
       ),
+      'bench2': _exercise('bench2', 'horizontal_push', 'chest'),
       'lateral': _exercise('lateral', 'lateral_raise', 'shoulders'),
       'lateral2': _exercise('lateral2', 'lateral_raise', 'shoulders'),
       'lateral3': _exercise('lateral3', 'lateral_raise', 'shoulders'),
@@ -118,7 +122,11 @@ KnowledgeBase _kb(
       'muscle_gain': {
         'id': 'muscle_gain',
         'appliesTo': ['muscle_gain'],
-        'roles': {'main': _role(4), 'accessory': _role(3)},
+        'roles': {
+          'main': _role(4),
+          'secondary': _role(3),
+          'accessory': _role(3),
+        },
         'supersetRestSeconds': 120,
         'timeBudget': {'minutesPerSet': 5},
       },
@@ -128,6 +136,8 @@ KnowledgeBase _kb(
     'group': 'belowBand',
     'target': 'parameters',
     'values': {'bandMax': cap},
+    if (capByExperience != null)
+      'engineConstraints': {'bandMaxByExperience': capByExperience},
     'provisional': true,
     'principles': ['P-1'],
   };
@@ -148,11 +158,13 @@ const Set<String> _equipment = {'barbell', 'dumbbells', 'cables'};
   int minutes = 60,
   List<String> emphasis = const [],
   Set<String> equipment = _equipment,
+  String experience = '6_months_2_years',
 }) {
   final profile = testProfile(
     equipment: equipment,
     sessionDurationMin: minutes,
     emphasis: emphasis,
+    experience: experience,
   );
   final template = kb.templates.single;
   final base =
@@ -176,6 +188,72 @@ Map<String, List<String>> _added(List<ChosenSession> sessions) => {
 };
 
 void main() {
+  group('KB 0.39.0', () {
+    test('allowRepeatPattern: ripete il pattern con un esercizio diverso', () {
+      final without = _run(
+        _kb([
+          _extension('upper_a', 'horizontal_push', ['bench', 'bench2']),
+        ]),
+      );
+      expect(_added(without.result)['upper_a'], isEmpty);
+      final r = _run(
+        _kb([
+          _extension('upper_a', 'horizontal_push', [
+            'bench',
+            'bench2',
+          ], allowRepeatPattern: true),
+        ]),
+      );
+      expect(_added(r.result)['upper_a'], ['bench2']);
+    });
+
+    test(
+      'un multiarticolare va prima degli isolamenti, gli isolamenti in coda',
+      () {
+        final r = _run(
+          _kb([
+            _extension('upper_a', 'lateral_raise', ['lateral']),
+            _extension(
+              'upper_a',
+              'horizontal_push',
+              ['bench2'],
+              role: 'secondary',
+              allowRepeatPattern: true,
+            ),
+          ]),
+          minutes: 60,
+        );
+        final upper = r.result.singleWhere((s) => s.session.id == 'upper_a');
+        expect(
+          [
+            for (final b in upper.blocks)
+              for (final slot in b.slots) slot.exercise.id,
+          ],
+          ['bench', 'bench2', 'lateral'],
+        );
+      },
+    );
+
+    test('il tetto segue il livello di esperienza', () {
+      // Petto: panca 4 serie; il secondo esercizio ne aggiunge 3 (7 in tutto).
+      final kb = _kb(
+        [
+          _extension('upper_a', 'horizontal_push', [
+            'bench2',
+          ], allowRepeatPattern: true),
+        ],
+        cap: 6,
+        capByExperience: {'over_2_years': 8},
+      );
+      expect(kb.weeklyVolumeCapFor('over_2_years'), 8);
+      expect(kb.weeklyVolumeCapFor('6_months_2_years'), 6);
+      expect(_added(_run(kb).result)['upper_a'], isEmpty);
+      expect(_added(_run(kb, experience: 'over_2_years').result)['upper_a'], [
+        'bench2',
+      ]);
+    });
+  });
+
   test('salta il pattern di uno slot riempito con una riserva di altro '
       'pattern', () {
     // Lo slot chest_isolation di upper_a è riempito con la panca

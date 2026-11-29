@@ -47,7 +47,8 @@ KbExercise? firstAvailable(KbSlot slot, Profile profile, KnowledgeBase kb) {
   return pool.isEmpty ? null : pool.first;
 }
 
-/// Candidati disponibili di [slot], nell'ordine del template. Per chi comincia
+/// Candidati disponibili di [slot], nell'ordine del template. Un esercizio
+/// `loadFallback` resta solo se non c'è altro (`P-PUSH-UP-LOW-LOAD`). Per chi comincia
 /// (`under_6_months`) gli esercizi tecnicamente impegnativi si escludono, a
 /// meno che l'attrezzatura non offra altro: allora restano tutti
 /// (`P-BEGINNER-SIMPLER`). Gli id in [exclude] (gli esercizi già scelti nella
@@ -60,11 +61,19 @@ List<KbExercise> availableCandidates(
   KnowledgeBase kb, {
   Set<String> exclude = const {},
 }) {
-  final all = [
+  final equipped = [
     for (final id in slot.candidates)
       if (kb.exercises[id] case final exercise?)
         if (exercise.requires.every(profile.equipment.contains)) exercise,
   ];
+  // Gli esercizi di riserva senza carico esterno (`loadFallback`, i
+  // piegamenti) restano solo se lo slot non offre altro con l'attrezzatura
+  // del profilo (`P-PUSH-UP-LOW-LOAD`).
+  final loaded = [
+    for (final e in equipped)
+      if (!e.loadFallback) e,
+  ];
+  final all = loaded.isNotEmpty ? loaded : equipped;
   List<KbExercise> fresh(List<KbExercise> pool) {
     final out = [
       for (final e in pool)
@@ -228,6 +237,37 @@ List<ChosenBlock> insertBeforeOptionalTail(
     ...blocks.sublist(0, cut),
     ...extra,
     if (!dropTail) ...blocks.sublist(cut),
+  ];
+}
+
+/// Ruoli dei multiarticolari della seduta: un'estensione con uno di questi
+/// ruoli va prima degli isolamenti (`P-EXERCISE-ORDER`).
+const Set<String> compoundRoles = {'main', 'secondary'};
+
+/// I blocchi di [blocks] con [compound] subito prima del primo blocco che ha
+/// uno slot fuori da [compoundRoles] (isolamenti, accessori, finisher), e
+/// [isolation] prima della coda facoltativa (`P-EXERCISE-ORDER`).
+List<ChosenBlock> insertExtensions(
+  List<ChosenBlock> blocks,
+  List<ChosenBlock> compound,
+  List<ChosenBlock> isolation,
+  KbPrescription prescription,
+) {
+  final withIsolation = isolation.isEmpty
+      ? blocks
+      : insertBeforeOptionalTail(blocks, isolation, prescription);
+  if (compound.isEmpty) return withIsolation;
+  var cut = withIsolation.indexWhere(
+    (b) => b.slots.any((s) => !compoundRoles.contains(s.slot.role)),
+  );
+  if (cut < 0) {
+    cut =
+        withIsolation.length - optionalTailLength(withIsolation, prescription);
+  }
+  return [
+    ...withIsolation.sublist(0, cut),
+    ...compound,
+    ...withIsolation.sublist(cut),
   ];
 }
 

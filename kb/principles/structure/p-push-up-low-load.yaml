@@ -3,10 +3,10 @@ topic: structure
 statement:
   it: 'Con carichi leggeri portati vicino al cedimento, i piegamenti sulle braccia (adattati con le ginocchia a terra per pareggiare il carico) hanno dato una crescita del pettorale e dei tricipiti
     simile alla panca piana in 8 settimane. Per questo i piegamenti sono un candidato intercambiabile con la panca nella spinta orizzontale per chi non ha attrezzi. Lo studio è su 18 uomini; il confronto vale
-    per carichi leggeri, non per carichi pesanti: principio provvisorio.'
+    per carichi leggeri, non per carichi pesanti: principio provvisorio. Per questo, quando l''attrezzatura offre un esercizio con carico esterno (bilanciere, manubri, macchine), il motore non sceglie i piegamenti né quelli con deficit (loadFallback, scelta di design): restano tra le alternative.'
   en: 'With light loads taken close to failure, push-ups (adapted with the knees on the floor to match the load) produced chest and triceps growth similar to the flat bench press over 8 weeks. So push-ups
     are an interchangeable candidate for the bench press in the horizontal push for people without equipment. The study had 18 men; the comparison holds for light loads, not heavy ones: the principle stays
-    provisional.'
+    provisional. So, when the equipment offers an exercise with an external load (barbell, dumbbells, machines), the engine does not choose push-ups or deficit push-ups (loadFallback, a design choice): they stay among the alternatives.'
 evidence: low
 status: provisional
 reviewedBy: null
@@ -15,3 +15,6 @@ feeds:
 sources:
 - id: kikuchi-2017-push-up
   access: abstract_only
+- id: barbl-design
+  access: full_text
+  note: piegamenti solo come riserva quando lo slot non offre un esercizio con carico esterno

@@ -229,6 +229,18 @@ def main() -> int:
         for s in t.get("structureSources", []):
             if s["id"] not in sources:
                 r.error(where, f"fonte inesistente '{s['id']}'")
+        # Stacco da terra e sumo (esercizi con repsCeiling) al più in una seduta del template, così non
+        # tornano due volte nella settimana (P-HINGE-FLOOR).
+        heavy_floor: dict[str, set[str]] = {}
+        for sess in t["sessions"]:
+            for block in sess["blocks"]:
+                for slot in block["slots"]:
+                    for c in slot["candidates"]:
+                        if c in exercises and exercises[c].get("repsCeiling"):
+                            heavy_floor.setdefault(c, set()).add(sess["id"])
+        for c, sids in sorted(heavy_floor.items()):
+            if len(sids) > 1:
+                r.error(where, f"'{c}' è candidato in più sedute ({', '.join(sorted(sids))}): al più una (P-HINGE-FLOOR)")
         for sess in t["sessions"]:
             for bi, block in enumerate(sess["blocks"]):
                 if block["type"] == "single" and len(block["slots"]) != 1:
@@ -589,6 +601,7 @@ def check_golden(r, principles, exercises, templates, prescriptions, parameters,
 
         chosen: dict[str, dict] = {}
         weekly: dict[str, float] = {k: 0.0 for k in muscles}
+        emph_weekly: dict[str, float] = {k: 0.0 for k in muscles}
         max_rir = max(w["rirTarget"] for w in weeks if w["rirTarget"] is not None)
         max_minutes = profile["sessionDurationMin"]
         per_set = pr["timeBudget"]["minutesPerSet"]
@@ -601,7 +614,11 @@ def check_golden(r, principles, exercises, templates, prescriptions, parameters,
             return set(ex["requires"]) <= set(gym_)
 
         def pick_for(slot):
-            return next((exercises[c] for c in slot["candidates"] if c in exercises and set(exercises[c]["requires"]) <= set(gym)), None)
+            # Come il motore: un esercizio loadFallback (piegamenti) solo se lo slot non offre altro.
+            pool = [exercises[c] for c in slot["candidates"] if c in exercises and set(exercises[c]["requires"]) <= set(gym)]
+            loaded = [x for x in pool if not x.get("loadFallback")]
+            pool = loaded or pool
+            return pool[0] if pool else None
 
         def add_volume(pick, sets):
             weekly[pick["muscles"]["primary"]] += sets * set_weights["primary"]
@@ -682,7 +699,11 @@ def check_golden(r, principles, exercises, templates, prescriptions, parameters,
                     if not pick:
                         r.error(where, f"{sess['id']}: nessun esercizio disponibile per lo slot {slot['pattern']}")
                         continue
-                    chosen[pick["id"]] = {"role": slot["role"], "reps": slot.get("repsOverride", role["reps"])}
+                    reps = slot.get("repsOverride", role["reps"])
+                    ceiling = pick.get("repsCeiling")  # P-HINGE-FLOOR, come il motore
+                    if ceiling and reps["max"] > ceiling["max"]:
+                        reps = ceiling
+                    chosen[pick["id"]] = {"role": slot["role"], "reps": reps}
                     sets_in_session += timed(role)
                     if role.get("optional"):
                         optional_sets[sess["id"]] = optional_sets.get(sess["id"], 0) + timed(role)
@@ -721,6 +742,10 @@ def check_golden(r, principles, exercises, templates, prescriptions, parameters,
                         session_patterns[pl["session"]].discard(opick["pattern"])
                 session_sets[pl["session"]] += timed(pr["roles"][pl["slot"]["role"]])
                 add_volume(pick, sets)
+                # Come il motore: le serie dell'enfasi non contano nel tetto delle estensioni.
+                emph_weekly[pick["muscles"]["primary"]] += sets * set_weights["primary"]
+                for sec in pick["muscles"]["secondary"]:
+                    emph_weekly[sec] += sets * set_weights["secondary"]
                 session_ids[pl["session"]].add(pick["id"])
                 session_patterns[pl["session"]].add(pick["pattern"])
                 chosen.setdefault(pick["id"], {"role": pl["slot"]["role"], "reps": pr["roles"][pl["slot"]["role"]]["reps"]})
@@ -729,6 +754,7 @@ def check_golden(r, principles, exercises, templates, prescriptions, parameters,
         # distretti scelti, poi nell'ordine della KB; entrano se la seduta resta nel tempo, non ha già il
         # pattern e nessun muscolo dell'esercizio supera il tetto di belowBand.
         cap = parameters["belowBand"]["values"]["bandMax"]
+        cap = parameters["belowBand"].get("engineConstraints", {}).get("bandMaxByExperience", {}).get(profile.get("experience"), cap)
         emphasised = {m for em_id in profile.get("emphasis", []) if em_id in emphases for m in emphases[em_id]["muscles"]}
 
         def is_emphasised(ext):
@@ -745,12 +771,11 @@ def check_golden(r, principles, exercises, templates, prescriptions, parameters,
                 continue
             if (session_sets[sid] + timed(role)) * per_set + session_extra[sid] > max_minutes:
                 continue
-            if slot["pattern"] in session_patterns[sid]:
+            if slot["pattern"] in session_patterns[sid] and not ext.get("allowRepeatPattern"):
                 continue
-            pool = [
-                exercises[c] for c in slot["candidates"]
-                if c in exercises and available(exercises[c], gym) and c not in session_ids[sid]
-            ]
+            equipped = [exercises[c] for c in slot["candidates"] if c in exercises and available(exercises[c], gym)]
+            equipped = [x for x in equipped if not x.get("loadFallback")] or equipped
+            pool = [x for x in equipped if x["id"] not in session_ids[sid]]
             if not pool:
                 continue
             pick = next((x for x in pool if x["id"] not in used_week), pool[0])
@@ -758,7 +783,7 @@ def check_golden(r, principles, exercises, templates, prescriptions, parameters,
             trial[pick["muscles"]["primary"]] += role["sets"] * set_weights["primary"]
             for sec in pick["muscles"]["secondary"]:
                 trial[sec] += role["sets"] * set_weights["secondary"]
-            if any(trial[m] > cap for m in [pick["muscles"]["primary"], *pick["muscles"]["secondary"]]):
+            if any(trial[m] - emph_weekly[m] > cap for m in [pick["muscles"]["primary"], *pick["muscles"]["secondary"]]):
                 continue
             weekly.update(trial)
             session_sets[sid] += timed(role)

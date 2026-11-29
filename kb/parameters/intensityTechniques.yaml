@@ -10,7 +10,7 @@ values:
   myoMiniSetReps:
     min: 3
     max: 4
-  myoRestSeconds: 5
+  myoRestSeconds: 15
   myoMaxMiniSets: 4
   myoStopWhenRepsBelow: 3
 engineConstraints:

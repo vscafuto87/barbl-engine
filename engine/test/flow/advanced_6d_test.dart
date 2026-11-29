@@ -131,7 +131,8 @@ void main() {
     };
     final band = _kb.parameterGroups['belowBand']!;
     _bandMin = band.values['bandMin']! as num;
-    _bandMax = band.values['bandMax']! as num;
+    // Il template è solo per over_2_years: vale il loro tetto (P-VOL-BAND-CAP).
+    _bandMax = _kb.weeklyVolumeCapFor('over_2_years')!;
   });
 
   test('il template esiste solo per over_2_years', () {
