@@ -35,7 +35,7 @@ GenerationResult generatePlanForProfile(Profile profile, KnowledgeBase kb) {
   final prescription = selectPrescription(profile, kb);
   if (prescription is Rejected<KbPrescription>) return prescription.reason;
   final chosenPrescription = (prescription as Ok<KbPrescription>).value;
-  final fitted = fitToDuration(chosenSessions, profile, chosenPrescription);
+  final fitted = fitToDuration(chosenSessions, profile, chosenPrescription, kb);
   final withEmphasis = applyEmphasis(
     fitted,
     selected,

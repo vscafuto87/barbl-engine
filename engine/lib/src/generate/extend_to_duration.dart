@@ -2,7 +2,7 @@ import '../contract/profile.dart';
 import '../kb/knowledge_base.dart';
 import '../kb/models.dart';
 import 'choose_exercises.dart';
-import 'prescribe.dart';
+import 'session_time.dart';
 import 'weekly_volume.dart';
 
 /// Passo 2c: usa il tempo che resta. Ogni estensione del template, in ordine di
@@ -12,7 +12,7 @@ import 'weekly_volume.dart';
 /// se:
 ///
 /// 1. la seduta, con le serie in più, resta entro `sessionDurationMin` secondo
-///    [estimatedMinutes] (il finisher facoltativo non conta,
+///    [sessionMinutes] (il finisher facoltativo non conta,
 ///    `countsTowardDuration`, `P-CORE-FINISHER`);
 /// 2. la seduta non ha già quel pattern, come pattern di uno slot o di un
 ///    esercizio scelto (dal template, dall'enfasi o da un'estensione
@@ -39,14 +39,14 @@ List<ChosenSession> extendToDuration(
   final indexById = <String, int>{
     for (var i = 0; i < sessions.length; i++) sessions[i].session.id: i,
   };
-  final totalSets = <int?>[
-    for (final s in sessions) _sessionSets(s, prescription),
-  ];
-  // Minuti delle tecniche dell'ultima serie di ogni seduta.
-  final extra = [
-    for (final s in sessions)
-      blocksTechniqueMinutes(s.blocks, profile, prescription),
-  ];
+  // Sedute con un ruolo assente: la prescrizione rifiuterà il profilo.
+  final skip = <int>{
+    for (var i = 0; i < sessions.length; i++)
+      if (sessions[i].blocks.any(
+        (b) => b.slots.any((s) => prescription.roles[s.slot.role] == null),
+      ))
+        i,
+  };
   // Il tetto vale per il piano di base: le serie aggiunte dall'enfasi stanno
   // sopra e non tolgono posto alle estensioni (`P-TIME-EXTEND`), così chi
   // chiede più spazio per un distretto non riceve meno serie di chi non lo
@@ -56,6 +56,15 @@ List<ChosenSession> extendToDuration(
   // isolamenti della seduta, `P-EXERCISE-ORDER`).
   final added = <int, List<ChosenBlock>>{};
   final addedCompound = <int, List<ChosenBlock>>{};
+  // Blocchi della seduta [i] con le estensioni già accettate e, se c'è,
+  // [block] (multiarticolare o di isolamento, secondo [compound]).
+  List<ChosenBlock> arranged(int i, {ChosenBlock? block, bool? compound}) =>
+      insertExtensions(
+        sessions[i].blocks,
+        [...?addedCompound[i], if (block != null && compound!) block],
+        [...?added[i], if (block != null && !compound!) block],
+        prescription,
+      );
   final usedInWeek = <String>{
     for (final s in sessions)
       for (final b in s.blocks)
@@ -101,15 +110,9 @@ List<ChosenSession> extendToDuration(
   for (final n in order) {
     final extension = template.extensions[n];
     final i = indexById[extension.session];
-    if (i == null) continue;
-    final current = totalSets[i];
-    if (current == null) continue;
+    if (i == null || skip.contains(i)) continue;
     final role = prescription.roles[extension.slot.role];
     if (role == null) continue;
-    if (estimatedMinutes(current + role.timedSets, prescription, extra[i]) >
-        profile.sessionDurationMin) {
-      continue;
-    }
     if (!extension.allowRepeatPattern &&
         patternsInSession[i]!.contains(extension.slot.pattern)) {
       continue;
@@ -142,18 +145,18 @@ List<ChosenSession> extendToDuration(
       '${variantKey(profile, withDuration: false)}|ext|'
       '${sessions[i].session.id}|$n',
     );
-    final slotMinutes = slotTechniqueMinutes(
-      ChosenSlot(extension.slot, exercise),
-      profile,
-      prescription,
-    );
-    if (slotMinutes > 0 &&
-        estimatedMinutes(
-              current + role.timedSets,
-              prescription,
-              extra[i] + slotMinutes,
-            ) >
-            profile.sessionDurationMin) {
+    final block = ChosenBlock('single', null, [
+      ChosenSlot(extension.slot, exercise, fromExtension: true),
+    ]);
+    final compound = compoundRoles.contains(extension.slot.role);
+    if (sessionMinutes(
+          sessions[i].session.focus,
+          arranged(i, block: block, compound: compound),
+          profile,
+          prescription,
+          kb,
+        ) >
+        profile.sessionDurationMin) {
       continue;
     }
     final next = Map<String, double>.of(volume);
@@ -164,48 +167,20 @@ List<ChosenSession> extendToDuration(
     volume
       ..clear()
       ..addAll(next);
-    totalSets[i] = current + role.timedSets;
-    extra[i] += slotMinutes;
     inSession[i]!.add(exercise.id);
     patternsInSession[i]!
       ..add(extension.slot.pattern)
       ..add(exercise.pattern);
     usedInWeek.add(exercise.id);
-    (compoundRoles.contains(extension.slot.role) ? addedCompound : added)
+    (compound ? addedCompound : added)
         .putIfAbsent(i, () => <ChosenBlock>[])
-        .add(
-          ChosenBlock('single', null, [
-            ChosenSlot(extension.slot, exercise, fromExtension: true),
-          ]),
-        );
+        .add(block);
   }
   if (added.isEmpty && addedCompound.isEmpty) return sessions;
   return [
     for (var i = 0; i < sessions.length; i++)
       added[i] == null && addedCompound[i] == null
           ? sessions[i]
-          : ChosenSession(
-              sessions[i].session,
-              insertExtensions(
-                sessions[i].blocks,
-                addedCompound[i] ?? const [],
-                added[i] ?? const [],
-                prescription,
-              ),
-            ),
+          : ChosenSession(sessions[i].session, arranged(i)),
   ];
-}
-
-/// Serie di una seduta con la prescrizione data; null se un ruolo manca (la
-/// prescrizione rifiuterà il profilo).
-int? _sessionSets(ChosenSession session, KbPrescription prescription) {
-  var total = 0;
-  for (final block in session.blocks) {
-    for (final slot in block.slots) {
-      final role = prescription.roles[slot.slot.role];
-      if (role == null) return null;
-      total += role.timedSets;
-    }
-  }
-  return total;
 }

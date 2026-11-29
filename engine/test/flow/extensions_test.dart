@@ -202,7 +202,7 @@ void main() {
                   timed *
                       kb.prescriptions
                           .firstWhere((p) => p.appliesTo.contains(goal))
-                          .minutesPerSet,
+                          .minutesPerSet!,
                   reason: where,
                 );
               }

@@ -624,7 +624,7 @@ List<String> _emphasisViolations(
   final added = _emphasisCounts(plan);
   final prescription = _prescriptionOf(c.goal, c.experience);
   final slotMinutes =
-      prescription.roles['accessory']!.sets * prescription.minutesPerSet;
+      prescription.roles['accessory']!.sets * prescription.minutesPerSet!;
   for (final s in plan['sessions']! as List<Object?>) {
     final m = s! as Map<String, Object?>;
     final id = m['id']! as String;

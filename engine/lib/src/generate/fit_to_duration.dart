@@ -1,7 +1,8 @@
 import '../contract/profile.dart';
+import '../kb/knowledge_base.dart';
 import '../kb/models.dart';
 import 'choose_exercises.dart';
-import 'prescribe.dart';
+import 'session_time.dart';
 
 /// Priorità di rimozione per ruolo: il numero più basso si toglie per primo.
 /// I ruoli `main` non si tolgono mai; il finisher facoltativo (`core`) è il
@@ -15,7 +16,7 @@ const Map<String, int> _removalOrder = {
 };
 
 /// Passo 2b: se una seduta supera `sessionDurationMin` secondo
-/// [estimatedMinutes], toglie slot finché ci sta: prima il finisher facoltativo, poi gli isolamenti, poi i
+/// [sessionMinutes], toglie slot finché ci sta: prima il finisher facoltativo, poi gli isolamenti, poi i
 /// complementari, sempre l'ultimo della seduta (`P-TIME-TRIM`); gli esercizi
 /// principali restano. Un superset che resta con un solo slot diventa un
 /// blocco singolo; un blocco vuoto sparisce. Se anche così la seduta non ci
@@ -24,40 +25,37 @@ List<ChosenSession> fitToDuration(
   List<ChosenSession> sessions,
   Profile profile,
   KbPrescription prescription,
+  KnowledgeBase kb,
 ) {
-  return [for (final s in sessions) _fit(s, profile, prescription)];
+  return [for (final s in sessions) _fit(s, profile, prescription, kb)];
 }
 
 ChosenSession _fit(
   ChosenSession session,
   Profile profile,
   KbPrescription prescription,
+  KnowledgeBase kb,
 ) {
   final blocks = [
     for (final b in session.blocks) ChosenBlock(b.type, b.label, [...b.slots]),
   ];
-  int? total() {
-    var sets = 0;
-    for (final b in blocks) {
-      for (final s in b.slots) {
-        final role = prescription.roles[s.slot.role];
-        if (role == null) return null;
-        sets += role.timedSets;
-      }
-    }
-    return sets;
+  // Un ruolo assente: la prescrizione rifiuterà il profilo.
+  if (blocks.any(
+    (b) => b.slots.any((s) => prescription.roles[s.slot.role] == null),
+  )) {
+    return session;
   }
-
   while (true) {
-    final sets = total();
-    if (sets == null) return session;
     // Le tecniche dell'ultima serie seguono lo slot: se lo slot salta, salta
     // anche il loro tempo.
-    final extra = blocksTechniqueMinutes(blocks, profile, prescription);
-    if (estimatedMinutes(sets, prescription, extra) <=
-        profile.sessionDurationMin) {
-      break;
-    }
+    final minutes = sessionMinutes(
+      session.session.focus,
+      blocks,
+      profile,
+      prescription,
+      kb,
+    );
+    if (minutes <= profile.sessionDurationMin) break;
     // L'ultimo slot, nell'ordine della seduta, del ruolo più sacrificabile.
     int? bestBlock;
     int? bestSlot;

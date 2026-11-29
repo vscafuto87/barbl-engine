@@ -4,9 +4,7 @@ import '../kb/models.dart';
 import 'choose_exercises.dart';
 import 'result.dart';
 import 'select_template.dart' show pickForExperience;
-
-// Valore dell'obiettivo del profilo (formato del contratto).
-const String _goalStrength = 'strength';
+import 'session_time.dart';
 
 /// Esercizio con la prescrizione applicata.
 class PrescribedExercise {
@@ -84,25 +82,6 @@ class PrescribedSession {
   final List<PrescribedBlock> blocks;
 }
 
-/// Colonna di recupero: per `upper_body` e `legs` la decide la seduta; per
-/// `full_body` la decide la regione del pattern dell'esercizio scelto
-/// (`kb/vocab/patterns.yaml`).
-int _restFor(String focus, KbRole role, KbExercise exercise, KnowledgeBase kb) {
-  switch (focus) {
-    case 'upper_body':
-      return role.restUpper;
-    case 'legs':
-      return role.restLower;
-    case 'full_body':
-      final region = kb.patternRegions[exercise.pattern];
-      if (region == regionUpper) return role.restUpper;
-      if (region == regionLower) return role.restLower;
-      // `KnowledgeBase.fromJson` lo esclude per costruzione.
-      throw StateError('pattern ${exercise.pattern} senza regione');
-  }
-  throw StateError('unsupported focus: $focus');
-}
-
 /// La prima prescrizione (per `id`) che vale per l'obiettivo del profilo,
 /// con la stessa regola dei template per l'esperienza: prima quella che
 /// dichiara l'esperienza del profilo, poi quella senza `experience`.
@@ -119,63 +98,6 @@ Result<KbPrescription> selectPrescription(Profile profile, KnowledgeBase kb) {
       'no prescription for goal=${profile.goal}',
     ),
   );
-}
-
-/// Durata stimata di una seduta con [totalSets] serie e [techniqueMinutes]
-/// minuti delle tecniche dell'ultima serie: è la stima con cui [prescribe]
-/// controlla il limite del profilo (limite incluso).
-int estimatedMinutes(
-  int totalSets,
-  KbPrescription prescription, [
-  int techniqueMinutes = 0,
-]) => totalSets * prescription.minutesPerSet + techniqueMinutes;
-
-/// Tecnica dell'ultima serie di [slot] con l'esercizio scelto [exercise]
-/// (vedi [lastSetFor]).
-String? effectiveLastSet(KbSlot slot, KbExercise exercise, Profile profile) =>
-    lastSetFor(slot.lastSet, exercise, profile);
-
-/// Tecnica [lastSet] dello slot applicata a [exercise]: tolta se l'esercizio è
-/// un multiarticolare pesante (`heavyCompound`) o rischioso vicino al cedimento
-/// (`noFailure`) e, con l'obiettivo forza, se non è il cedimento. Drop set e
-/// myo-reps valgono solo sugli isolamenti: su un altro esercizio diventano il
-/// cedimento. L'esercizio resta in ogni caso.
-String? lastSetFor(String? lastSet, KbExercise exercise, Profile profile) {
-  if (lastSet == null || exercise.heavyCompound || exercise.noFailure) {
-    return null;
-  }
-  if (profile.goal == _goalStrength && lastSet != lastSetFailure) return null;
-  if (extendedLastSets.contains(lastSet) && !exercise.isIsolation) {
-    return lastSetFailure;
-  }
-  return lastSet;
-}
-
-/// Minuti in più della tecnica dell'ultima serie di [slot]
-/// (`timeBudget.techniqueMinutes` della prescrizione; 0 se manca).
-int slotTechniqueMinutes(
-  ChosenSlot slot,
-  Profile profile,
-  KbPrescription prescription,
-) {
-  final lastSet = effectiveLastSet(slot.slot, slot.exercise, profile);
-  if (lastSet == null) return 0;
-  return prescription.techniqueMinutes[lastSet] ?? 0;
-}
-
-/// Minuti delle tecniche dell'ultima serie di tutti gli slot di [blocks].
-int blocksTechniqueMinutes(
-  Iterable<ChosenBlock> blocks,
-  Profile profile,
-  KbPrescription prescription,
-) {
-  var total = 0;
-  for (final b in blocks) {
-    for (final s in b.slots) {
-      total += slotTechniqueMinutes(s, profile, prescription);
-    }
-  }
-  return total;
 }
 
 /// Passo 3: serie, ripetizioni e recuperi dalla prescrizione dell'obiettivo,
@@ -198,8 +120,6 @@ Result<List<PrescribedSession>> prescribe(
     if (!supportedFocuses.contains(focus)) {
       throw StateError('unsupported focus: $focus');
     }
-    var totalSets = 0;
-    var techniqueMinutes = 0;
     final blocks = <PrescribedBlock>[];
     // Pattern già incontrati nella seduta, per il riscaldamento del primo
     // multiarticolare di ogni pattern.
@@ -229,25 +149,13 @@ Result<List<PrescribedSession>> prescribe(
         final reps = ceiling != null && base.max > ceiling.max ? ceiling : base;
         final int? rest = isSuperset
             ? null
-            : _restFor(focus, role, chosenSlot.exercise, kb);
-        totalSets += role.timedSets;
-        techniqueMinutes += slotTechniqueMinutes(
-          chosenSlot,
-          profile,
-          prescription,
-        );
-        final firstOfPattern = seenPatterns.add(chosenSlot.exercise.pattern);
-        final warmup = switch (role.warmupMode) {
-          KbWarmupMode.always => true,
-          KbWarmupMode.firstCompoundOfPattern =>
-            firstOfPattern && chosenSlot.exercise.isCompound,
-          KbWarmupMode.never => false,
-        };
+            : restFor(focus, role, chosenSlot.exercise, kb);
+        final warmup = warmupOf(role, chosenSlot, seenPatterns);
         exercises.add(
           PrescribedExercise(
             exercise: chosenSlot.exercise,
             role: slot.role,
-            sets: role.sets,
+            sets: chosenSlot.sets ?? role.sets,
             repsMin: reps.min,
             repsMax: reps.max,
             restSeconds: rest,
@@ -271,7 +179,7 @@ Result<List<PrescribedSession>> prescribe(
         ),
       );
     }
-    final minutes = estimatedMinutes(totalSets, prescription, techniqueMinutes);
+    final minutes = sessionMinutes(focus, cs.blocks, profile, prescription, kb);
     if (minutes > profile.sessionDurationMin) {
       return Rejected(
         NotCovered(

@@ -664,6 +664,31 @@ class KbRole {
   final List<String> ruleIds;
 }
 
+/// Tempi della stima per esercizio della durata (`timeBudget.perExercise`).
+class KbTimeModel {
+  const KbTimeModel({
+    required this.setSeconds,
+    required this.warmupSeconds,
+    required this.changeoverSeconds,
+  });
+
+  factory KbTimeModel.fromJson(Map<String, Object?> json, String path) =>
+      KbTimeModel(
+        setSeconds: intAt(json, 'setSeconds', path),
+        warmupSeconds: intAt(json, 'warmupSeconds', path),
+        changeoverSeconds: intAt(json, 'changeoverSeconds', path),
+      );
+
+  /// Esecuzione di una serie di lavoro.
+  final int setSeconds;
+
+  /// Serie di riscaldamento di un esercizio che le fa.
+  final int warmupSeconds;
+
+  /// Passaggio da un esercizio al successivo (attrezzo, carico, posizione).
+  final int changeoverSeconds;
+}
+
 /// Prescrizione per obiettivo.
 class KbPrescription {
   const KbPrescription({
@@ -672,6 +697,7 @@ class KbPrescription {
     required this.roles,
     required this.supersetRestSeconds,
     required this.minutesPerSet,
+    this.perExercise,
     this.experience = const [],
     this.techniqueMinutes = const {},
   });
@@ -684,7 +710,7 @@ class KbPrescription {
       'techniqueMinutes',
       '$path.timeBudget',
     );
-    return KbPrescription(
+    final prescription = KbPrescription(
       id: stringAt(json, 'id', path),
       appliesTo: stringsAt(json, 'appliesTo', path),
       experience: stringsOrEmpty(json, 'experience', path),
@@ -700,8 +726,23 @@ class KbPrescription {
           ),
       },
       supersetRestSeconds: intAt(json, 'supersetRestSeconds', path),
-      minutesPerSet: intAt(budget, 'minutesPerSet', '$path.timeBudget'),
+      minutesPerSet: budget['minutesPerSet'] == null
+          ? null
+          : intAt(budget, 'minutesPerSet', '$path.timeBudget'),
+      perExercise: budget['perExercise'] == null
+          ? null
+          : KbTimeModel.fromJson(
+              mapAt(budget, 'perExercise', '$path.timeBudget'),
+              '$path.timeBudget.perExercise',
+            ),
     );
+    if (prescription.minutesPerSet == null &&
+        prescription.perExercise == null) {
+      throw KbFormatException(
+        '$path.timeBudget: serve minutesPerSet o perExercise',
+      );
+    }
+    return prescription;
   }
 
   final String id;
@@ -711,7 +752,14 @@ class KbPrescription {
   final List<String> experience;
   final Map<String, KbRole> roles;
   final int supersetRestSeconds;
-  final int minutesPerSet;
+
+  /// Minuti per serie della stima piatta (`timeBudget.minutesPerSet`); null se
+  /// la prescrizione ha la stima per esercizio.
+  final int? minutesPerSet;
+
+  /// Stima per esercizio (`timeBudget.perExercise`, `P-TIME-ESTIMATE`); null =
+  /// stima piatta con [minutesPerSet].
+  final KbTimeModel? perExercise;
 
   /// Minuti in più per la tecnica dell'ultima serie di un esercizio, per
   /// valore di `lastSet` (`timeBudget.techniqueMinutes`); vuota se assente.

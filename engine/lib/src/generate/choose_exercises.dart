@@ -10,10 +10,24 @@ class ChosenSlot {
     this.exercise, {
     this.fromEmphasis = false,
     this.fromExtension = false,
+    this.sets,
   });
 
   final KbSlot slot;
   final KbExercise exercise;
+
+  /// Serie dello slot quando l'enfasi ne ha tolte per far posto al distretto
+  /// scelto (`P-EMPHASIS-TRADE`); null = le serie del ruolo.
+  final int? sets;
+
+  /// Lo stesso slot con [sets] serie.
+  ChosenSlot withSets(int sets) => ChosenSlot(
+    slot,
+    exercise,
+    fromEmphasis: fromEmphasis,
+    fromExtension: fromExtension,
+    sets: sets,
+  );
 
   /// Vero per gli slot aggiunti dall'enfasi del profilo.
   final bool fromEmphasis;

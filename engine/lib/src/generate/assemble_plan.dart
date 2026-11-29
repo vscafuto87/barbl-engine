@@ -7,6 +7,7 @@ import '../version.dart';
 import 'assign_loads.dart';
 import 'plan_parameters.dart';
 import 'prescribe.dart';
+import 'session_time.dart';
 import 'rationales.dart';
 
 // Costanti di formato del contratto del piano.
