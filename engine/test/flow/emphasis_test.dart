@@ -198,6 +198,76 @@ void main() {
     }
   });
 
+  test(
+    '4 giorni da 60 minuti, petto e braccia: l\'enfasi fa posto o lo dice',
+    () {
+      // Caso misurato prima della KB 0.40.0: le sedute erano piene e l'enfasi
+      // si scartava in silenzio, con le stesse serie del piano senza enfasi.
+      final p = plan(profile(days: 4, emphasis: ['chest', 'arms']));
+      final base = plan(profile(days: 4));
+      final rules = <String, List<String>>{};
+      for (final s in p['sessions']! as List) {
+        for (final b in (s as Map)['blocks'] as List) {
+          for (final e in (b as Map)['exercises'] as List) {
+            for (final r in (e as Map)['rules'] as List) {
+              rules
+                  .putIfAbsent(r as String, () => [])
+                  .add(e['exerciseId'] as String);
+            }
+          }
+        }
+      }
+      // Le braccia entrano togliendo serie a esercizi del dorso, che restano
+      // nella fascia (P-EMPHASIS-TRADE); il petto non trova posto e il piano lo
+      // dice.
+      expect(rules['EMPHASIS'], isNotEmpty);
+      expect(rules['EMPHASIS-TRADE'], isNotEmpty);
+      expect(rules['EMPHASIS-NO-ROOM'], isNotEmpty);
+      double sets(Map<String, Object?> plan, String muscle) {
+        var total = 0.0;
+        for (final s in plan['sessions']! as List) {
+          for (final b in (s as Map)['blocks'] as List) {
+            for (final e in (b as Map)['exercises'] as List) {
+              final m = (e as Map)['muscles'] as List;
+              final n = (e['sets'] as num).toDouble();
+              if (m.first == muscle) total += n;
+              if (m.skip(1).contains(muscle)) total += n / 2;
+            }
+          }
+        }
+        return total;
+      }
+
+      expect(
+        sets(p, 'biceps') + sets(p, 'triceps'),
+        greaterThan(sets(base, 'biceps') + sets(base, 'triceps')),
+      );
+      expect(sets(p, 'back'), greaterThanOrEqualTo(10));
+      for (final s in p['sessions']! as List) {
+        expect(
+          (s as Map)['estimatedDurationMin'] as num,
+          lessThanOrEqualTo(60),
+        );
+      }
+    },
+  );
+
+  test('4 giorni da 75 minuti, petto e braccia: le estensioni restano', () {
+    // Prima della KB 0.40.0 l'enfasi prendeva il posto delle estensioni dei
+    // polpacci e delle spalle; ora le estensioni si decidono prima.
+    final p = plan(profile(days: 4, minutes: 75, emphasis: ['chest', 'arms']));
+    final base = plan(profile(days: 4, minutes: 75));
+    int calves(Map<String, Object?> plan) => [
+      for (final s in plan['sessions']! as List)
+        for (final b in (s as Map)['blocks'] as List)
+          for (final e in (b as Map)['exercises'] as List)
+            if (((e as Map)['muscles'] as List).first == 'calves')
+              (e['sets'] as num).toInt(),
+    ].fold(0, (a, b) => a + b);
+    expect(calves(p), calves(base));
+    expect(emphasisExercises(p).values.expand((e) => e), contains('cable_fly'));
+  });
+
   test('palestra a soli manubri: ogni posto ha un esercizio disponibile', () {
     final templateByDays = {for (final t in kb.templates) t.daysPerWeek: t.id};
     for (final days in [3, 4, 5]) {
