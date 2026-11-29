@@ -34,7 +34,8 @@ expect:
       quadriceps: 10
       biceps: 10
       triceps: 10
-      shoulders: 15
+      shoulders: 3
+      side_delts: 7.5
       hamstrings: 12
       glutes: 12.5
       calves: 4

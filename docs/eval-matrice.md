@@ -20,7 +20,7 @@ Per ogni profilo, `generatePlan` non lancia e dà o un rifiuto `NotCovered` (mot
 4. ha una motivazione per ogni regola citata dagli esercizi;
 5. ha `initialLoad` coerente: con un carico noto `source: profile` e quei kg; senza, `kg` nullo con `trial_set` o `manual`; `trial_set` solo se l'esercizio lo ammette nella KB; stesso carico in tutte le occorrenze dello stesso esercizio;
 6. ha `name.it` e `name.en` per ogni esercizio;
-7. per gli obiettivi `muscle_gain` e `both`, raggiunge per petto, dorso, quadricipiti, bicipiti e tricipiti la soglia di serie frazionarie settimanali di `parameters/belowBand` (`bandMin`, alimentata da `P-VOL-MIN-10`); a 5 e 6 giorni anche per spalle, femorali e glutei (`_extraVolumeMusclesByDays`); i deficit noti sono in `_knownDeficits` (oggi i polpacci, `C-CALVES-BAND`). Per `strength` la soglia non si controlla: è dell'ipertrofia, per la forza il volume utile è molto più basso (`P-VOL-DOSE-STR`) e il principale a 3 serie porta petto, dorso e quadricipiti a 9 (`C-STRENGTH-VOLUME`);
+7. per gli obiettivi `muscle_gain` e `both`, raggiunge per petto, dorso, quadricipiti, bicipiti e tricipiti la soglia di serie frazionarie settimanali di `parameters/belowBand` (`bandMin`, alimentata da `P-VOL-MIN-10`); a 5 e 6 giorni anche per femorali e glutei (`_extraVolumeMusclesByDays`; fino alla KB 0.40.0 anche le spalle, che dalla 0.41.0 sono divise nei tre capi, `P-VOL-DELT-HEADS`); i deficit noti sono in `_knownDeficits` (polpacci, `C-CALVES-BAND`, e deltoide laterale, `C-SIDE-DELTS-BAND`). Da 60 minuti, per ogni obiettivo, `shoulders` e `side_delts` non sono mai a zero (`_deltHeadsFrom60`). Per `strength` la soglia non si controlla: è dell'ipertrofia, per la forza il volume utile è molto più basso (`P-VOL-DOSE-STR`) e il principale a 3 serie porta petto, dorso e quadricipiti a 9 (`C-STRENGTH-VOLUME`);
 8. propone la serie di prova solo se le ripetizioni minime dell'esercizio più il RIR più alto delle settimane di carico restano entro `maxRepsPlusRir` di `parameters/trialLoad`;
 9. è identico, come JSON, generandolo due volte dallo stesso profilo.
 
@@ -34,7 +34,7 @@ Dalla KB 0.25.0 valgono anche (`engine/test/flow/extensions_test.dart`, tutti i 
 
 13. nessun muscolo supera `bandMax` di `parameters/belowBand` (16 serie frazionarie a settimana);
 14. con più tempo le serie totali e le estensioni non diminuiscono (le estensioni non dipendono dalla durata, tranne per il tempo che lasciano);
-15. a 60 minuti, massa e palestra completa, le spalle hanno almeno 6 serie frazionarie (3 e 4 giorni) e i polpacci almeno 3 (3 giorni);
+15. a 60 minuti, massa e palestra completa, il deltoide laterale ha almeno 4,5 serie frazionarie a 4 giorni e 3 a 3 giorni (KB 0.41.0; prima le spalle almeno 6) e i polpacci almeno 3 (3 giorni);
 16. un principiante (`under_6_months`) ha RIR 3, 3, 2, 2 e scarico 4, e nessun esercizio con `technicalDemand: high`; gli altri livelli 3, 3, 2, 1 e 4;
 17. la regola `TIME-EXTEND` e la sua motivazione compaiono nel piano solo se almeno un esercizio è un'estensione.
 

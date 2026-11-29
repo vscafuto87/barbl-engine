@@ -10,7 +10,7 @@ mechanics: compound
 muscles:
   primary: back
   secondary:
-  - shoulders
+  - rear_delts
 loading:
   stepKg: 2.5
   whenLoadUnknown: manual

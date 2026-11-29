@@ -10,7 +10,8 @@ pattern: vertical_push
 mechanics: compound
 muscles:
   primary: shoulders
-  secondary: 
+  secondary:
+  - side_delts
   - triceps
 loading:
   stepKg: 2.5

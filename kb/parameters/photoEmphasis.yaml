@@ -13,6 +13,7 @@ values:
     emphasis: chest
   - region: back
     emphasis: back
+  # L'enfasi shoulders vale per i tre capi del deltoide (shoulders, side_delts, rear_delts, dalla KB 0.41.0).
   - region: shoulders
     emphasis: shoulders
   - region: arms

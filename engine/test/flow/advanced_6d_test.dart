@@ -35,17 +35,23 @@ const List<int> _durations = [45, 60, 75, 90];
 const List<String> _goals = ['muscle_gain', 'both', 'strength'];
 const List<String> _gyms = ['full', 'home', 'dumbbells'];
 
-/// Muscoli con la fascia di volume controllata (massa ed entrambi).
+/// Muscoli con la fascia di volume controllata (massa ed entrambi). Dalla KB
+/// 0.41.0 le spalle sono divise nei tre capi (P-VOL-DELT-HEADS) e nessuno
+/// arriva alla fascia: il deltoide laterale ha il suo minimo in
+/// [_deltMinimums] (C-SIDE-DELTS-BAND).
 const List<String> _bandMuscles = [
   'chest',
   'back',
-  'shoulders',
   'quadriceps',
   'hamstrings',
   'glutes',
   'biceps',
   'triceps',
 ];
+
+/// Serie frazionarie minime dei capi del deltoide da 60 minuti, massa ed
+/// entrambi: due distensioni sopra la testa e almeno due alzate laterali.
+const Map<String, double> _deltMinimums = {'shoulders': 6, 'side_delts': 7};
 
 late KnowledgeBase _kb;
 late Map<String, List<String>> _equipmentByGym;
@@ -260,6 +266,13 @@ void main() {
                 reason: '$m: $v serie frazionarie a settimana',
               );
             }
+            for (final e in _deltMinimums.entries) {
+              expect(
+                weekly[e.key] ?? 0,
+                greaterThanOrEqualTo(e.value),
+                reason: '${e.key}: ${weekly[e.key]} serie frazionarie',
+              );
+            }
           }
 
           // Determinismo.
@@ -356,6 +369,13 @@ void main() {
                   weekly[m] ?? 0,
                   inInclusiveRange(_bandMin, _bandMax),
                   reason: '$m: ${weekly[m]} serie frazionarie a settimana',
+                );
+              }
+              for (final e in _deltMinimums.entries) {
+                expect(
+                  weekly[e.key] ?? 0,
+                  greaterThanOrEqualTo(e.value),
+                  reason: '${e.key}: ${weekly[e.key]} serie frazionarie',
                 );
               }
             }

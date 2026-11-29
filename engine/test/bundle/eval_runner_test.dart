@@ -172,15 +172,18 @@ void main() {
 
     test('noPrimaryMuscleOnConsecutiveDays fa fallire un calendario che '
         'ripete un primario il giorno dopo', () {
-      // Nel 5 giorni Push (giovedì) e Pull (venerdì) allenano entrambe le
-      // spalle come primario (alzate laterali e deltoidi posteriori).
+      // Nel 5 giorni Pull (venerdì) e Gambe (sabato) allenano entrambe i
+      // polpacci come primario. Fino alla KB 0.40.0 c'erano anche Push e Pull
+      // con le spalle; dalla 0.41.0 alzate laterali e deltoidi posteriori sono
+      // muscoli diversi (P-VOL-DELT-HEADS).
       final c = runCase(
-        '14-advanced-5d-60min-dumbbells.yaml',
-        'golden-14',
+        '05-intermediate-5d-60min-emphasis.yaml',
+        'golden-05',
         (t) => replaceOnce(
           t,
-          'durationWithinProfile: true',
-          'durationWithinProfile: true\n  noPrimaryMuscleOnConsecutiveDays: true',
+          '  validAgainst: contract/plan.schema.json',
+          '  noPrimaryMuscleOnConsecutiveDays: true\n'
+              '  validAgainst: contract/plan.schema.json',
         ),
       );
       expect(mentions(c, 'noPrimaryMuscleOnConsecutiveDays'), isTrue);

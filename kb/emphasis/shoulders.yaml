@@ -4,6 +4,8 @@ name:
   en: Shoulders
 muscles:
 - shoulders
+- side_delts
+- rear_delts
 placements:
   full_body_3d:
   - session: full_a
@@ -126,6 +128,7 @@ placements:
       - lying_incline_lateral_raise
 principles:
 - P-EMPHASIS
+- P-VOL-DELT-HEADS
 - P-VOL-DOSE-HYP
 provisional: true
 notes:
@@ -133,5 +136,6 @@ notes:
     già quel movimento (Full B ha la spinta verticale e resta com''è). Nel template a 5 giorni Upper ha
     già le alzate laterali e Pull quelle posteriori: si aggiungono le laterali a Push e le posteriori a
     Upper, con i manubri per primi così nella palestra completa l''esercizio non ripete quello dell''altra
-    seduta. Il vocabolario
-    dei muscoli non distingue i capi del deltoide: tutto conta sulle spalle.'
+    seduta. Dalla KB 0.41.0
+    il vocabolario distingue i capi del deltoide (P-VOL-DELT-HEADS): l''enfasi vale per le distensioni
+    (shoulders), le alzate laterali (side_delts) e le aperture posteriori (rear_delts).'

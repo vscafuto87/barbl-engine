@@ -63,8 +63,28 @@ const List<String> _volumeMuscles = [
 /// porta anche spalle, femorali e glutei alla soglia (Task 2 del piano del
 /// template a 5 giorni); a 3 e 4 giorni restano sotto e non sono controllati.
 const Map<int, List<String>> _extraVolumeMusclesByDays = {
-  5: ['shoulders', 'hamstrings', 'glutes'],
-  6: ['shoulders', 'hamstrings', 'glutes'],
+  5: ['hamstrings', 'glutes'],
+  6: ['hamstrings', 'glutes'],
+};
+
+/// Capi del deltoide che hanno una distensione o un'alzata in ogni piano da
+/// 60 minuti in su (P-VOL-DELT-HEADS): nessuno a zero, per ogni obiettivo.
+/// Dalla KB 0.41.0 «spalle» non è più un solo muscolo e il deltoide laterale
+/// resta sotto la fascia (C-SIDE-DELTS-BAND, in [_knownDeficits]).
+const List<String> _deltHeadsFrom60 = ['shoulders', 'side_delts'];
+
+/// Muscoli grandi che a 45 minuti possono restare a zero: il full body
+/// avanzato per la forza non ha posto per una distensione sopra la testa né
+/// per un'alzata laterale (C-TIME-VOLUME).
+const Set<String> _zeroAllowedAt45 = {'shoulders', 'side_delts'};
+
+/// Profili in cui il controllo dei femorali (almeno metà dei quadricipiti) ha
+/// un'eccezione nota, con il conflitto che la spiega. Nel full body avanzato
+/// per la forza da 60 minuti la seconda distensione sopra la testa resta,
+/// perché il capo anteriore conta solo le distensioni (shoulders, protetto dal
+/// taglio), e lo stacco rumeno delle estensioni non entra.
+const Map<String, String> _knownBalanceExceptions = {
+  '3d-strength-60min-full-over_2_years': 'C-FRONT-DELTS-COUNT',
 };
 
 /// Obiettivi per cui si controlla la soglia di volume.
@@ -76,6 +96,9 @@ const Map<String, String> _knownDeficits = {
   // Un solo esercizio da 3 serie a settimana nel template a 4 giorni, nessuno
   // slot in quello a 3 giorni, due esercizi (6 serie) in quello a 5 giorni.
   'calves': 'C-CALVES-BAND',
+  // Una o due alzate laterali a settimana: 3,5-9 serie frazionarie con massa
+  // o entrambi da 60 minuti (KB 0.41.0, P-VOL-DELT-HEADS).
+  'side_delts': 'C-SIDE-DELTS-BAND',
 };
 
 /// Combinazioni con una violazione nota: chiave del profilo -> motivo. Il test
@@ -538,11 +561,20 @@ List<String> _planViolations(
   // Equilibrio (P-TIME-TRIM): nessun muscolo grande a zero, femorali almeno
   // metà dei quadricipiti da 60 minuti in su.
   for (final m in _kb.trimProtectedMuscles) {
+    if (c.duration == _durations.first && _zeroAllowedAt45.contains(m)) {
+      continue;
+    }
     if ((totals[m] ?? 0) <= 0) out.add('equilibrio: $m a zero');
+  }
+  if (c.duration > _durations.first) {
+    for (final m in _deltHeadsFrom60) {
+      if ((totals[m] ?? 0) <= 0) out.add('deltoide: $m a zero');
+    }
   }
   // A 45 minuti con tre multiarticolari riscaldati per seduta il tempo non
   // basta sempre (C-TIME-VOLUME).
   if (c.duration > _durations.first &&
+      !_knownBalanceExceptions.containsKey(c.key) &&
       (totals['hamstrings'] ?? 0) + 1e-9 < (totals['quadriceps'] ?? 0) / 2) {
     out.add(
       'equilibrio: femorali ${totals['hamstrings']} sotto metà dei '
@@ -955,21 +987,25 @@ const Map<String, (int, int)> _expectedEmphasis = {
   // body mai), e non prende il posto delle estensioni dei muscoli sotto la
   // fascia. Un posto non applicato è spiegato dalla durata o
   // dall'esercizio già nella seduta (controllato da _emphasisViolations), e un
-  // distretto senza serie in più cita EMPHASIS-NO-ROOM.
+  // distretto senza serie in più cita EMPHASIS-NO-ROOM. Dalla KB 0.41.0 le
+  // alzate laterali e le distensioni sopra la testa non cedono più serie:
+  // il deltoide laterale, contato a parte, è sotto la fascia
+  // (P-VOL-DELT-HEADS, C-SIDE-DELTS-BAND), e nel full body da 75 minuti
+  // entrano meno posti (da 84 a 56).
   'advanced_ppl_6d 45': (57, 126),
-  'advanced_ppl_6d 60': (89, 126),
+  'advanced_ppl_6d 60': (90, 126),
   'advanced_ppl_6d 75': (103, 126),
   'advanced_ppl_6d 90': (99, 126),
   'full_body_3d 45': (0, 144),
   'full_body_3d 60': (0, 144),
-  'full_body_3d 75': (84, 144),
-  'full_body_3d 90': (142, 144),
+  'full_body_3d 75': (56, 144),
+  'full_body_3d 90': (140, 144),
   'upper_lower_4d 45': (5, 126),
   'upper_lower_4d 60': (101, 126),
   'upper_lower_4d 75': (118, 126),
   'upper_lower_4d 90': (118, 126),
   'ppl_ul_5d 45': (32, 126),
-  'ppl_ul_5d 60': (111, 126),
+  'ppl_ul_5d 60': (101, 126),
   'ppl_ul_5d 75': (117, 126),
   'ppl_ul_5d 90': (117, 126),
 };
@@ -1192,7 +1228,7 @@ void main() {
       stats.all + stats.some + stats.none,
       _emphasisCombos.where((c) => _outcomes[c.key] is Generated).length,
     );
-    expect((stats.all, stats.some, stats.none), (538, 209, 261));
+    expect((stats.all, stats.some, stats.none), (527, 194, 287));
   });
 
   test('nessuno slot main dei template ha una tecnica dell\'ultima serie', () {
@@ -1231,7 +1267,7 @@ void main() {
 
   test('la mappa dei deficit noti cita conflitti della KB', () {
     final text = File('../kb/conflicts.yaml').readAsStringSync();
-    for (final e in _knownDeficits.entries) {
+    for (final e in {..._knownDeficits, ..._knownBalanceExceptions}.entries) {
       expect(text, contains('id: ${e.value}'), reason: e.key);
     }
   });

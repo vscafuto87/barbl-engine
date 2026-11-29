@@ -341,13 +341,16 @@ void main() {
       // dalla 0.27.0 il finisher dell'addome cede il posto all'enfasi: un
       // esercizio di enfasi prende il loro posto e le serie totali non
       // crescono. Il tetto si prova senza quelle estensioni e senza il
-      // finisher, con un valore nullo.
+      // finisher, con un valore nullo. Dalla KB 0.41.0 a 75 minuti l'esercizio
+      // dell'enfasi fa posto togliendo serie ad altri esercizi
+      // (P-EMPHASIS-TRADE) e le serie totali non crescono: si prova a 90
+      // minuti.
       final zero = _kbWith({
         'maxExtraWeeklySets': 0,
       }, withoutPatterns: _smallDistrictPatterns);
       final quads = _suggest(
         [_obs(PhotoRegion.quadriceps)],
-        minutes: 75,
+        minutes: 90,
         withKb: zero,
       );
       expect(_noChange(quads), 'PHOTO-EMPHASIS-MORE-VOLUME');

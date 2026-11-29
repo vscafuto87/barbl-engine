@@ -2,6 +2,17 @@
 
 Versioni della knowledge base (`kb/VERSION`, semver). Ogni modifica che cambia un piano generato alza la versione. Il tag di rilascio ha la forma `vX.Y.Z` e coincide con `kb/VERSION`. Si crea con il workflow «Crea tag» (Actions, Run workflow), che controlla `kb/VERSION` e questa pagina; il workflow «Tag di rilascio» lo ricontrolla a tag creato.
 
+## 0.41.0 — 2026-11-29
+
+Deltoidi divisi per capo (P5 della valutazione dei piani, approvato da Vincenzo; specifica `docs/superpowers/specs/2026-11-29-deltoidi-design.md`). Il contratto non cambia: `muscles` del piano resta un elenco di stringhe, con due id nuovi.
+
+- Vocabolario: muscoli nuovi `side_delts` (Deltoidi laterali / Side delts) e `rear_delts` (Deltoidi posteriori / Rear delts), regione `upper`. `shoulders` resta l'id del capo anteriore e delle distensioni sopra la testa, e resta il valore di enfasi e la regione delle foto del profilo. `front_delts` non cambia (`C-FRONT-DELTS-COUNT`).
+- Esercizi: distensioni sopra la testa (7) con `side_delts` secondario prima dei tricipiti; alzate laterali (8, comprese Y al cavo e tirata al mento) con `side_delts` primario; aperture posteriori e face pull (5) con `rear_delts` primario; tutti i rematori (12) con `rear_delts` secondario (nel rematore a gomiti larghi al posto di `shoulders`).
+- Fascia di volume (`belowBand`): `side_delts` nella fascia e tra i muscoli protetti dal taglio (`trimProtectedMuscles`), perché riceve poco lavoro indiretto; `rear_delts` fuori dalla fascia (`excludedMuscles`), perché lavora come secondario in tutti i rematori. Principio nuovo `P-VOL-DELT-HEADS` (design, con Larsen 2025 e Pelland 2026); `P-TIME-TRIM` aggiornato. Conflitti nuovi, rimandati a Vincenzo: `C-SIDE-DELTS-BAND` (il deltoide laterale resta sotto la fascia: 3,5-9 serie frazionarie con massa o entrambi a 60 minuti, 5,5-9 da 75) e `C-FRONT-DELTS-COUNT` (il capo anteriore è contato su `shoulders` e `front_delts`).
+- Enfasi `shoulders`: vale per `shoulders`, `side_delts` e `rear_delts`; `photoEmphasis` invariato (la regione «shoulders» resta l'enfasi `shoulders`).
+- Effetto sui piani: 71 dei 360 profili della matrice cambiano esercizi o serie (45 a 45 minuti, 6 a 60, 20 a 75), quasi tutti perché a seduta piena cedono prima l'alzata posteriore e le braccia invece dell'alzata laterale e della distensione; con l'enfasi nel full body da 75 minuti entrano meno posti (da 84 a 56 su 144), perché alzate laterali e distensioni non cedono più serie. Calendari: le sedute con alzate laterali e quelle con aperture posteriori non hanno più un primario in comune.
+- Casi d'oro: `shoulders` al valore delle sole distensioni e minimo nuovo `side_delts` (04-07, 09, 11, 13-15, 18); 05 senza l'estensione del gomito in Upper (tricipiti 11). Test del motore aggiornati (matrice: nessun capo `shoulders` o `side_delts` a zero da 60 minuti, `side_delts` tra i deficit noti; 6 giorni con minimi propri dei deltoidi).
+
 ## 0.40.0 — 2026-11-29
 
 Enfasi, stima del tempo e specificità per la forza (miglioramenti approvati da Vincenzo, specifica `docs/superpowers/specs/2026-11-29-enfasi-tempo-forza-design.md`). Il contratto non cambia; cambiano esercizi, serie per esercizio, ripetizioni e durate stimate.

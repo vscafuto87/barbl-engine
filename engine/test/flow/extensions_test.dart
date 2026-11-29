@@ -203,12 +203,17 @@ void main() {
       final three = _volume(
         _plan(_profile(goal: 'muscle_gain', gym: 'full', days: 3, minutes: 60)),
       );
-      expect(four['shoulders'], greaterThanOrEqualTo(6));
+      // Dalla KB 0.41.0 i capi del deltoide si contano a parte
+      // (P-VOL-DELT-HEADS): la distensione sopra la testa dà 3 serie a
+      // shoulders e 1,5 a side_delts, l'alzata laterale 3 a side_delts.
+      expect(four['shoulders'], greaterThanOrEqualTo(3));
+      expect(four['side_delts'], greaterThanOrEqualTo(4.5));
       // Dalla KB 0.40.0 la stima del tempo è per esercizio (P-TIME-ESTIMATE):
       // il full body da 60 minuti, con quattro multiarticolari riscaldati per
       // seduta, ha meno posto per le estensioni (C-TIME-VOLUME); i polpacci
       // tornano da 75 minuti.
       expect(three['shoulders'], greaterThanOrEqualTo(3));
+      expect(three['side_delts'], greaterThanOrEqualTo(3));
       final threeAt75 = _volume(
         _plan(_profile(goal: 'muscle_gain', gym: 'full', days: 3, minutes: 75)),
       );

@@ -29,7 +29,8 @@ expect:
       quadriceps: 10
       biceps: 10
       triceps: 10
-      shoulders: 10
+      shoulders: 6
+      side_delts: 9
       hamstrings: 10
       glutes: 10
   validAgainst: contract/plan.schema.json

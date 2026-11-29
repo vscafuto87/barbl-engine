@@ -25,11 +25,13 @@ expect:
       quadriceps: 10
       biceps: 10
       triceps: 10
-      shoulders: 12
+      shoulders: 3
+      side_delts: 7.5
       glutes: 10
       calves: 6
   validAgainst: contract/plan.schema.json
 origin:
   it: Caso di Barbl (KB 0.25.0). Con 75 minuti le sedute hanno ancora tempo dopo gli slot del template e
-    le estensioni (P-TIME-EXTEND) portano alla fascia di volume le spalle, i glutei e i polpacci, che a 60
-    minuti restano sotto. I minimi sono una soglia di sicurezza, non il valore esatto.
+    le estensioni (P-TIME-EXTEND) portano alla fascia di volume i glutei e i polpacci, che a 60
+    minuti restano sotto, e danno al deltoide laterale una seconda alzata laterale (dalla KB 0.41.0 i capi
+    del deltoide si contano a parte, P-VOL-DELT-HEADS, side_delts 7,5). I minimi sono una soglia di sicurezza, non il valore esatto.

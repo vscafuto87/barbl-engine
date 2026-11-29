@@ -258,3 +258,37 @@ conflicts:
       estensioni in più per petto, dorso, femorali, tricipiti sopra la testa, bicipiti, spalle e glutei,
       alcune con allowRepeatPattern (P-EXTEND-REPEAT-PATTERN). Con 6 giorni il tetto lega prima del tempo:
       a 90 minuti le sedute restano tra 53 e 76 minuti perché petto, dorso e glutei arrivano a 18-20.'
+- id: C-FRONT-DELTS-COUNT
+  status: deferred
+  date: '2026-11-29'
+  between:
+  - P-VOL-DELT-HEADS
+  - vocab/muscles (front_delts)
+  summary:
+    it: 'Dalla KB 0.41.0 il capo anteriore del deltoide è shoulders e conta solo le distensioni sopra la
+      testa (3-6 serie frazionarie a settimana nei piani da 60 minuti, sotto la fascia); il lavoro indiretto
+      delle spinte orizzontali (panca, chest press, piegamenti, dip) resta sull''id front_delts, che il
+      vocabolario ha dalla KB 0.2.0. Lo stesso capo è contato su due id, e shoulders sembra più scoperto di
+      quanto è.'
+  resolution:
+    it: 'Rimandato a una decisione di Vincenzo, perché tocca i muscoli che l''app mostra per le spinte
+      orizzontali: unire front_delts in shoulders (i secondari delle spinte orizzontali diventano
+      shoulders) oppure lasciare i due id e trattarli insieme nel conteggio. Fino ad allora la regola 8
+      dell''app vede shoulders sotto la fascia e può aggiungere serie alla distensione sopra la testa, come
+      già faceva prima della divisione (allora shoulders era a 6 serie).'
+- id: C-SIDE-DELTS-BAND
+  status: deferred
+  date: '2026-11-29'
+  between:
+  - P-VOL-DELT-HEADS
+  - P-VOL-MIN-10
+  - templates
+  summary:
+    it: 'Il deltoide laterale entra nella fascia di volume (10-16 serie frazionarie), ma i template hanno
+      posto per una o due alzate laterali a settimana: con massa o entrambi i piani gli danno 3,5-9 serie
+      a 60 minuti e 5,5-9 da 75 minuti in su (mediana 7,5), sotto la soglia di P-VOL-MIN-10.'
+  resolution:
+    it: 'Rimandato a Vincenzo, come per i polpacci (C-CALVES-BAND): accettare il deficit dichiarato oppure
+      dare alle sedute della parte alta un posto fisso per le alzate laterali, togliendo tempo ad altro.
+      Intanto la fascia vale anche per il deltoide laterale perché la regola 8 dell''app gli aggiunge fino
+      a 2 serie a settimana sull''alzata laterale, e il taglio per la durata lo protegge.'
