@@ -54,7 +54,16 @@ roles:
     - CORE-FINISHER
 supersetRestSeconds: 120
 timeBudget:
-  minutesPerSet: 3
+  # Stima per esercizio (P-TIME-ESTIMATE): esecuzione di una serie 45 s, serie di
+  # riscaldamento 180 s (2-3 serie di avvicinamento di parameters/warmup, P-WARMUP-HEAVY),
+  # cambio di esercizio 30 s oltre il recupero; i recuperi sono quelli dei ruoli.
+  # Con poco tempo un esercizio scende fino a 2 serie prima di uscire dalla seduta
+  # (P-SETS-MIN-2, P-TIME-TRIM); stesso minimo per le serie cedute all'enfasi.
+  minSetsPerExercise: 2
+  perExercise:
+    setSeconds: 45
+    warmupSeconds: 180
+    changeoverSeconds: 30
 provisional: true
 principles:
 - P-CORE-FINISHER
@@ -62,7 +71,8 @@ principles:
 - P-SETS-MIN-2
 - P-RIR-ACCURACY
 - P-REST-NEUTRAL
-- P-TIME-PER-SET
+- P-TIME-ESTIMATE
+- P-WARMUP-HEAVY
 notes:
   it: 'Valori provvisori ripresi dal piano fisso (panca 4 serie, recuperi 2:30 e 3:00, superset 2:00,
     isolamenti 1:30). Le ripetizioni dei complementari si fermano a 12 per il principio P-RIR-ACCURACY.

@@ -348,13 +348,31 @@
     },
     "timeBudget": {
       "type": "object",
-      "required": [
-        "minutesPerSet"
+      "description": "Stima della durata della seduta: per esercizio (perExercise, P-TIME-ESTIMATE) o, nelle KB di prova, piatta (minutesPerSet).",
+      "anyOf": [
+        {"required": ["perExercise"]},
+        {"required": ["minutesPerSet"]}
       ],
       "properties": {
         "minutesPerSet": {
           "type": "number",
           "exclusiveMinimum": 0
+        },
+        "minSetsPerExercise": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Serie minime di un esercizio quando la seduta si accorcia (fitToDuration toglie prima serie e poi esercizi, P-TIME-TRIM) o quando un esercizio cede serie all'enfasi (P-EMPHASIS-TRADE). Assente = gli esercizi non perdono serie, si tolgono interi."
+        },
+        "perExercise": {
+          "type": "object",
+          "description": "Ogni esercizio di un blocco singolo costa serie × (setSeconds + recupero del ruolo) + changeoverSeconds, più warmupSeconds se fa il riscaldamento; un superset costa le esecuzioni, il recupero del blocco una volta per giro e, per esercizio, riscaldamento e cambio. Totale arrotondato per eccesso al minuto.",
+          "additionalProperties": false,
+          "required": ["setSeconds", "warmupSeconds", "changeoverSeconds"],
+          "properties": {
+            "setSeconds": {"type": "integer", "exclusiveMinimum": 0},
+            "warmupSeconds": {"type": "integer", "minimum": 0},
+            "changeoverSeconds": {"type": "integer", "minimum": 0}
+          }
         },
         "techniqueMinutes": {
           "type": "object",

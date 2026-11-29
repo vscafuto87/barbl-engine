@@ -1,0 +1,29 @@
+id: P-TIME-ESTIMATE
+topic: structure
+statement:
+  it: 'La durata di una seduta si stima esercizio per esercizio. Un esercizio in un blocco singolo costa,
+    per ogni serie, l''esecuzione (circa 45 secondi: da 6 a 12 ripetizioni controllate più il tempo di
+    prendere il carico) e il recupero del suo ruolo; in più circa mezzo minuto, oltre al recupero, per passare
+    all''esercizio dopo (attrezzo, carico, posizione) e, se l''esercizio fa il riscaldamento, circa 3 minuti
+    per le 2-3 serie di avvicinamento di parameters/warmup. In un superset il recupero si conta una volta per giro,
+    non per esercizio. Il totale si arrotonda per eccesso al minuto. I tempi sono una stima di design di
+    Barbl, ricavata dai recuperi delle prescrizioni, dallo schema di riscaldamento e da sedute cronometrate
+    a mano, non da uno studio; la durata della ripetizione conta poco per i risultati (P-REP-DURATION),
+    quindi non serve stimarla con più precisione.'
+  en: 'A session''s duration is estimated exercise by exercise. An exercise in a single block costs, for
+    each set, the execution (about 45 seconds: 6 to 12 controlled reps plus the time to pick up the load)
+    and the rest of its role; on top, about half a minute beyond the rest to move to the next exercise
+    (equipment, load, position) and, if the exercise has a warm-up, about 3 minutes for the 2-3 ramp-up sets of
+    parameters/warmup. In a superset the rest counts once per round, not per exercise. The total is
+    rounded up to the minute. The times are a Barbl design estimate, derived from the prescriptions''
+    rests, the warm-up scheme and sessions timed by hand, not from a study; rep duration matters little
+    for results (P-REP-DURATION), so there is no need to estimate it more precisely.'
+evidence: design
+status: provisional
+reviewedBy: null
+feeds:
+- prescriptions
+- templates
+sources:
+- id: barbl-design
+  access: full_text

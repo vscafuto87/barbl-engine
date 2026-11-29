@@ -52,7 +52,16 @@ roles:
     - CORE-FINISHER
 supersetRestSeconds: 90
 timeBudget:
-  minutesPerSet: 3
+  # Stima per esercizio (P-TIME-ESTIMATE): esecuzione di una serie 45 s, serie di
+  # riscaldamento 180 s (2-3 serie di avvicinamento di parameters/warmup, P-WARMUP-HEAVY),
+  # cambio di esercizio 30 s oltre il recupero; i recuperi sono quelli dei ruoli.
+  # Con poco tempo un esercizio scende fino a 2 serie prima di uscire dalla seduta
+  # (P-SETS-MIN-2, P-TIME-TRIM); stesso minimo per le serie cedute all'enfasi.
+  minSetsPerExercise: 2
+  perExercise:
+    setSeconds: 45
+    warmupSeconds: 180
+    changeoverSeconds: 30
   techniqueMinutes:
     drop_set: 1
     myo_reps: 2
@@ -67,11 +76,13 @@ principles:
 - P-SETS-MIN-2
 - P-RIR-ACCURACY
 - P-REST-NEUTRAL
-- P-TIME-PER-SET
+- P-TIME-ESTIMATE
+- P-WARMUP-HEAVY
 notes:
   it: 'Livello avanzato (over_2_years), massa ed entrambi. Più esercizi e meno serie ciascuno (P-ADV-STRUCTURE):
     principale 3 × 6-8 (una serie in meno della prescrizione muscle_gain), complementari 3 × 8-12, isolamenti
     2 × 10-12 (almeno 2 serie, P-SETS-MIN-2; tetto a 12 per P-RIR-ACCURACY). Recuperi come muscle_gain
     (P-REST-NEUTRAL). Superset tra isolamenti di muscoli diversi con 90 s tra i giri (P-SUPERSET-ANTAGONIST).
-    Durata: 3 minuti per serie (P-TIME-PER-SET) più 1 minuto per un drop set o un blocco di myo-reps (P-TIME-TECHNIQUE);
+    Durata: stima per esercizio (P-TIME-ESTIMATE; nei superset il recupero conta una volta per giro) più 1 minuto
+    per un drop set e 2 per un blocco di myo-reps (P-TIME-TECHNIQUE);
     il cedimento non aggiunge tempo. Finisher degli addominali invariato.'

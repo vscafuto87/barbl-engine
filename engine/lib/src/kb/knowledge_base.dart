@@ -406,17 +406,15 @@ class KnowledgeBase {
     return v is List ? {for (final m in v) '$m'} : const {};
   }
 
-  /// Regole dello scambio dell'enfasi (`parameters/belowBand`,
-  /// `engineConstraints.emphasisTrade`, `P-EMPHASIS-TRADE`): serie minime per
-  /// esercizio e quota della fascia sotto cui un muscolo non cede serie;
-  /// nullo se manca (l'enfasi non scambia).
-  ({int minSetsPerExercise, double donorFloorShare})? get emphasisTrade {
+  /// Quota della fascia sotto cui un muscolo non cede serie all'enfasi
+  /// (`parameters/belowBand`, `engineConstraints.emphasisTrade.donorFloorShare`,
+  /// `P-EMPHASIS-TRADE`): la soglia è bandMin + quota × (tetto − bandMin).
+  /// Nulla se manca (l'enfasi non scambia).
+  double? get emphasisDonorFloorShare {
     final v = parameterGroups[bandGroup]?.engineConstraints[emphasisTradeKey];
     if (v is! Map) return null;
-    final sets = v['minSetsPerExercise'];
     final share = v['donorFloorShare'];
-    if (sets is! int || share is! num) return null;
-    return (minSetsPerExercise: sets, donorFloorShare: share.toDouble());
+    return share is num ? share.toDouble() : null;
   }
 
   /// Tetto di volume per il livello di esperienza [experience]:

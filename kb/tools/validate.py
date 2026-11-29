@@ -601,14 +601,21 @@ def check_golden(r, principles, exercises, templates, prescriptions, parameters,
 
         chosen: dict[str, dict] = {}
         weekly: dict[str, float] = {k: 0.0 for k in muscles}
-        emph_weekly: dict[str, float] = {k: 0.0 for k in muscles}
         max_rir = max(w["rirTarget"] for w in weeks if w["rirTarget"] is not None)
         max_minutes = profile["sessionDurationMin"]
-        per_set = pr["timeBudget"]["minutesPerSet"]
+        budget = pr["timeBudget"]
+        model = budget.get("perExercise")
+        technique_minutes = budget.get("techniqueMinutes", {})
+        band_values = parameters["belowBand"]["values"]
+        band_min = band_values["bandMin"]
+        excluded_muscles = set(band_values.get("excludedMuscles", []))
+        constraints = parameters["belowBand"].get("engineConstraints", {})
+        trade = constraints.get("emphasisTrade")
+        min_sets = budget.get("minSetsPerExercise")
 
-        def timed(role):
-            # Serie che contano nella durata stimata (countsTowardDuration, predefinito vero).
-            return role["sets"] if role.get("countsTowardDuration", True) else 0
+        def timed_role(role):
+            # Il ruolo conta nella durata stimata (countsTowardDuration, predefinito vero).
+            return role.get("countsTowardDuration", True)
 
         def available(ex, gym_):
             return set(ex["requires"]) <= set(gym_)
@@ -620,18 +627,10 @@ def check_golden(r, principles, exercises, templates, prescriptions, parameters,
             pool = loaded or pool
             return pool[0] if pool else None
 
-        def add_volume(pick, sets):
-            weekly[pick["muscles"]["primary"]] += sets * set_weights["primary"]
+        def add_volume(target, pick, sets):
+            target[pick["muscles"]["primary"]] += sets * set_weights["primary"]
             for sec in pick["muscles"]["secondary"]:
-                weekly[sec] += sets * set_weights["secondary"]
-
-        session_sets: dict[str, int] = {}
-        optional_sets: dict[str, int] = {}  # seduta -> serie del finisher facoltativo
-        optional_picks: dict[str, list] = {}  # seduta -> (esercizio, serie) del finisher
-        session_ids: dict[str, set] = {}
-        session_patterns: dict[str, set] = {}
-        technique_minutes = pr["timeBudget"].get("techniqueMinutes", {})
-        session_extra: dict[str, int] = {}  # seduta -> minuti delle tecniche dell'ultima serie
+                target[sec] += sets * set_weights["secondary"]
 
         def last_set_of(slot, pick):
             # Come effectiveLastSet del motore: niente tecnica su un multiarticolare pesante; con la
@@ -647,151 +646,267 @@ def check_golden(r, principles, exercises, templates, prescriptions, parameters,
                 return "failure"
             return last
 
+        def rest_of(focus, role, pick):
+            if focus == "upper_body":
+                return role["restSeconds"]["upper"]
+            if focus == "legs":
+                return role["restSeconds"]["lower"]
+            region = patterns[pick["pattern"]]["region"]
+            return role["restSeconds"]["upper" if region == "upper" else "lower"]
+
+        # Una seduta è una lista di blocchi {"type", "items": [{"slot", "pick", "sets", ...}]}, come
+        # i ChosenBlock del motore.
+        def minutes_of(focus, blocks):
+            # Come sessionMinutes del motore (P-TIME-ESTIMATE): per esercizio con perExercise, piatta
+            # con minutesPerSet.
+            seconds, flat, extra = 0, 0, 0
+            seen = set()
+            for b in blocks:
+                rounds = 0
+                for it in b["items"]:
+                    role = pr["roles"][it["slot"]["role"]]
+                    pick = it["pick"]
+                    first = pick["pattern"] not in seen
+                    seen.add(pick["pattern"])
+                    mode = role.get("warmup", False)
+                    warm = mode is True or (mode == "firstCompoundOfPattern" and first and pick["mechanics"] == "compound")
+                    if not timed_role(role):
+                        continue
+                    lst = last_set_of(it["slot"], pick)
+                    extra += technique_minutes.get(lst, 0) if lst else 0
+                    if model is None:
+                        flat += it["sets"]
+                        continue
+                    seconds += it["sets"] * model["setSeconds"] + model["changeoverSeconds"]
+                    if warm:
+                        seconds += model["warmupSeconds"]
+                    if b["type"] == "superset":
+                        rounds = max(rounds, it["sets"])
+                    else:
+                        seconds += it["sets"] * rest_of(focus, role, pick)
+                if model is not None and b["type"] == "superset":
+                    seconds += rounds * pr["supersetRestSeconds"]
+            if model is None:
+                return flat * budget["minutesPerSet"] + extra
+            return -(-seconds // 60) + extra
+
+        def is_optional_block(b):
+            return b["items"] and all(pr["roles"][it["slot"]["role"]].get("optional") for it in b["items"])
+
+        def before_tail(blocks, extra_blocks, drop_tail=False):
+            cut = len(blocks)
+            while cut > 0 and is_optional_block(blocks[cut - 1]):
+                cut -= 1
+            return blocks[:cut] + extra_blocks + ([] if drop_tail else blocks[cut:])
+
+        def with_extension(blocks, block, compound):
+            # Come insertExtensions: un multiarticolare prima del primo blocco con un ruolo che non lo è.
+            if not compound:
+                return before_tail(blocks, [block])
+            cut = next((i for i, b in enumerate(blocks) if any(it["slot"]["role"] not in ("main", "secondary") for it in b["items"])), None)
+            if cut is None:
+                cut = len(before_tail(blocks, []))
+            return blocks[:cut] + [block] + blocks[cut:]
+
+        def item(slot, pick, **kw):
+            return dict(slot=slot, pick=pick, sets=pr["roles"][slot["role"]]["sets"], **kw)
+
+        sessions_state: dict[str, list] = {}
+        focus_of = {sess["id"]: sess["focus"] for sess in t["sessions"]}
         removal_rank = {"core": 0, "accessory": 1, "secondary": 2}
         for sess in t["sessions"]:
-            session_ids[sess["id"]] = set()
-            session_patterns[sess["id"]] = set()
-            sets_in_session = 0
-            # Taglio per la durata (fitToDuration del motore, P-TIME-TRIM): si tolgono gli slot del ruolo
-            # più sacrificabile, l'ultimo nella seduta, finché serie e tecniche stanno nel tempo.
-            kept = [slot for block in sess["blocks"] for slot in block["slots"]]
-
-            def minutes_of(slots):
-                total = 0
-                for sl in slots:
-                    total += timed(pr["roles"][sl["role"]]) * per_set
-                    pk = pick_for(sl)
-                    lst = last_set_of(sl, pk) if pk else None
-                    total += technique_minutes.get(lst, 0) if lst else 0
-                return total
-
-            while minutes_of(kept) > max_minutes:
-                best = None
-                for i, sl in enumerate(kept):
-                    rank = removal_rank.get(sl["role"])
-                    if rank is None or not pr["roles"][sl["role"]].get("countsTowardDuration", True):
-                        continue
-                    if best is None or rank <= removal_rank[kept[best]["role"]]:
-                        best = i
-                if best is None:
-                    break
-                kept.pop(best)
-            kept_ids = {id(sl) for sl in kept}
-            extra = 0
-            # Slot facoltativi (ruolo con optional, il finisher di P-CORE-FINISHER). Un ruolo con
-            # countsTowardDuration falso non conta nel tempo ed entra sempre; altrimenti il motore lo toglie
-            # per primo quando la seduta non sta nel tempo (fitToDuration) e qui entra solo se ci sta.
-            # Solo gli slot rimasti dopo il taglio, come `kept`.
-            required_sets = sum(
-                timed(pr["roles"][slot["role"]])
-                for slot in kept
-                if not pr["roles"][slot["role"]].get("optional")
-            )
+            blocks = []
             for block in sess["blocks"]:
+                items = []
                 for slot in block["slots"]:
-                    if id(slot) not in kept_ids:
-                        continue
-                    role = pr["roles"][slot["role"]]
-                    if role.get("optional"):
-                        if (required_sets + optional_sets.get(sess["id"], 0) + timed(role)) * per_set > max_minutes:
-                            continue
                     pick = pick_for(slot)
                     if not pick:
                         r.error(where, f"{sess['id']}: nessun esercizio disponibile per lo slot {slot['pattern']}")
                         continue
-                    reps = slot.get("repsOverride", role["reps"])
-                    ceiling = pick.get("repsCeiling")  # P-HINGE-FLOOR, come il motore
-                    if ceiling and reps["max"] > ceiling["max"]:
-                        reps = ceiling
-                    chosen[pick["id"]] = {"role": slot["role"], "reps": reps}
-                    sets_in_session += timed(role)
-                    if role.get("optional"):
-                        optional_sets[sess["id"]] = optional_sets.get(sess["id"], 0) + timed(role)
-                        optional_picks.setdefault(sess["id"], []).append((pick, role["sets"]))
-                    add_volume(pick, role["sets"])
-                    session_ids[sess["id"]].add(pick["id"])
-                    session_patterns[sess["id"]].add(pick["pattern"])
-                    lst = last_set_of(slot, pick)
-                    if lst:
-                        extra += technique_minutes.get(lst, 0)
-            session_sets[sess["id"]] = sets_in_session
-            session_extra[sess["id"]] = extra
-        # Enfasi, come il motore: in ordine di profilo e di placement, uno slot entra solo se la seduta
-        # resta entro la durata (M3); altrimenti si salta.
+                    items.append(item(slot, pick))
+                if items:
+                    blocks.append({"type": block["type"], "items": items})
+            # Taglio per la durata (fitToDuration del motore, P-TIME-TRIM): prima una serie in meno,
+            # poi via gli slot, del ruolo più sacrificabile e l'ultimo nella seduta, finché la seduta
+            # sta nel tempo.
+            while minutes_of(sess["focus"], blocks) > max_minutes:
+                low = None
+                if min_sets is not None:
+                    for bi, b in enumerate(blocks):
+                        for ii, it in enumerate(b["items"]):
+                            rank = removal_rank.get(it["slot"]["role"])
+                            if rank is None or not timed_role(pr["roles"][it["slot"]["role"]]) or it["sets"] <= min_sets:
+                                continue
+                            if low is None or rank <= removal_rank[blocks[low[0]]["items"][low[1]]["slot"]["role"]]:
+                                low = (bi, ii)
+                if low is not None:
+                    blocks[low[0]]["items"][low[1]]["sets"] -= 1
+                    continue
+                best = None
+                for bi, b in enumerate(blocks):
+                    for ii, it in enumerate(b["items"]):
+                        rank = removal_rank.get(it["slot"]["role"])
+                        if rank is None or not timed_role(pr["roles"][it["slot"]["role"]]):
+                            continue
+                        if best is None or rank <= removal_rank[blocks[best[0]]["items"][best[1]]["slot"]["role"]]:
+                            best = (bi, ii)
+                if best is None:
+                    break
+                b = blocks[best[0]]
+                b["items"].pop(best[1])
+                if not b["items"]:
+                    blocks.pop(best[0])
+                elif b["type"] == "superset" and len(b["items"]) == 1:
+                    b["type"] = "single"
+            sessions_state[sess["id"]] = blocks
+
+        def all_items(sid):
+            return [it for b in sessions_state[sid] for it in b["items"]]
+
+        def week_volume():
+            vol = {k: 0.0 for k in muscles}
+            for sid in sessions_state:
+                for it in all_items(sid):
+                    add_volume(vol, it["pick"], it["sets"])
+            return vol
+
+        # Estensioni (P-TIME-EXTEND), come il motore ma col primo candidato disponibile, sul piano senza
+        # enfasi: entrano se la seduta resta nel tempo, non ha già il pattern e nessun muscolo
+        # dell'esercizio supera il tetto di belowBand.
+        cap = band_values["bandMax"]
+        cap = constraints.get("bandMaxByExperience", {}).get(profile.get("experience"), cap)
+        used_week = {it["pick"]["id"] for sid in sessions_state for it in all_items(sid)}
+        for ext in t.get("extensions", []):
+            sid, slot = ext["session"], ext["slot"]
+            role = pr["roles"].get(slot["role"])
+            if not role or sid not in sessions_state:
+                continue
+            ids = {it["pick"]["id"] for it in all_items(sid)}
+            patterns_in = {p for it in all_items(sid) for p in (it["slot"]["pattern"], it["pick"]["pattern"])}
+            if slot["pattern"] in patterns_in and not ext.get("allowRepeatPattern"):
+                continue
+            equipped = [exercises[c] for c in slot["candidates"] if c in exercises and available(exercises[c], gym)]
+            equipped = [x for x in equipped if not x.get("loadFallback")] or equipped
+            pool = [x for x in equipped if x["id"] not in ids]
+            if not pool:
+                continue
+            pick = next((x for x in pool if x["id"] not in used_week), pool[0])
+            block = {"type": "single", "items": [item(slot, pick)]}
+            arranged = with_extension(sessions_state[sid], block, slot["role"] in ("main", "secondary"))
+            if minutes_of(focus_of[sid], arranged) > max_minutes:
+                continue
+            trial = week_volume()
+            add_volume(trial, pick, role["sets"])
+            if any(trial[m] > cap for m in [pick["muscles"]["primary"], *pick["muscles"]["secondary"]]):
+                continue
+            sessions_state[sid] = arranged
+            used_week.add(pick["id"])
+
+        # Enfasi, come il motore: dopo le estensioni, in ordine di profilo e di posto. Uno slot entra se la
+        # seduta resta nel tempo; altrimenti senza il finisher facoltativo; altrimenti togliendo serie a
+        # chi resta nella fascia (P-EMPHASIS-TRADE); altrimenti con il minimo di serie; altrimenti si salta.
         applied: dict[str, list[str]] = {}  # seduta -> esercizi aggiunti per enfasi, in ordine
+        emphasised = {m for em_id in profile.get("emphasis", []) if em_id in emphases for m in emphases[em_id]["muscles"]}
+        base_volume = week_volume()
+
+        def give_one_set(sid, pending):
+            if not trade or min_sets is None:
+                return False
+            floor = band_min + trade["donorFloorShare"] * (cap - band_min)
+            vol = week_volume()
+            best, best_margin = None, float("-inf")
+            for bi, b in enumerate(sessions_state[sid]):
+                for ii, it in enumerate(b["items"]):
+                    role = pr["roles"][it["slot"]["role"]]
+                    pick = it["pick"]
+                    if it["slot"]["role"] == "main" or it.get("emphasis") or role.get("optional") or not timed_role(role):
+                        continue
+                    if pick["muscles"]["primary"] in emphasised:
+                        continue
+                    give = it["sets"] if it["sets"] - 1 < min_sets else 1
+                    if give == it["sets"] and b["type"] == "superset":
+                        continue
+                    after = dict(vol)
+                    add_volume(after, pick, -give)
+                    add_volume(after, pending["pick"], pending["sets"])
+                    ok = True
+                    for m in [pick["muscles"]["primary"], *pick["muscles"]["secondary"]]:
+                        if m in excluded_muscles:
+                            continue
+                        limit = base_volume[m] if m in emphasised else (floor if m == pick["muscles"]["primary"] else band_min)
+                        if after[m] + 1e-9 < limit:
+                            ok = False
+                    if not ok:
+                        continue
+                    margin = float("inf") if pick["muscles"]["primary"] in excluded_muscles else after[pick["muscles"]["primary"]] - floor
+                    if margin >= best_margin:
+                        best, best_margin = (bi, ii), margin
+            if best is None:
+                return False
+            b = sessions_state[sid][best[0]]
+            it = b["items"][best[1]]
+            if it["sets"] - 1 < min_sets:
+                b["items"].pop(best[1])
+                if not b["items"]:
+                    sessions_state[sid].pop(best[0])
+            else:
+                it["sets"] -= 1
+            return True
+
+        def snapshot(sid):
+            return [{"type": b["type"], "items": [dict(it) for it in b["items"]]} for b in sessions_state[sid]]
+
         for em_id in profile.get("emphasis", []):
             em = emphases.get(em_id)
             if not em:
                 r.error(where, f"enfasi senza file '{em_id}'")
                 continue
             for pl in em["placements"].get(t["id"], []):
-                pick = pick_for(pl["slot"])
-                if not pick or pl["session"] not in session_sets:
+                sid = pl["session"]
+                if sid not in sessions_state:
                     continue
-                sets = pr["roles"][pl["slot"]["role"]]["sets"]
-                if (session_sets[pl["session"]] + timed(pr["roles"][pl["slot"]["role"]])) * per_set + session_extra[pl["session"]] > max_minutes:
-                    # L'enfasi vince sul finisher facoltativo: se senza ci sta, il finisher salta.
-                    tail = optional_sets.get(pl["session"], 0)  # serie del finisher che contano nel tempo
-                    if not tail or (session_sets[pl["session"]] - tail + sets) * per_set + session_extra[pl["session"]] > max_minutes:
-                        continue
-                    session_sets[pl["session"]] -= tail
-                    optional_sets[pl["session"]] = 0
-                    for opick, osets in optional_picks.pop(pl["session"], []):
-                        add_volume(opick, -osets)  # osets: serie vere, per il volume
-                        session_ids[pl["session"]].discard(opick["id"])
-                        session_patterns[pl["session"]].discard(opick["pattern"])
-                session_sets[pl["session"]] += timed(pr["roles"][pl["slot"]["role"]])
-                add_volume(pick, sets)
-                # Come il motore: le serie dell'enfasi non contano nel tetto delle estensioni.
-                emph_weekly[pick["muscles"]["primary"]] += sets * set_weights["primary"]
-                for sec in pick["muscles"]["secondary"]:
-                    emph_weekly[sec] += sets * set_weights["secondary"]
-                session_ids[pl["session"]].add(pick["id"])
-                session_patterns[pl["session"]].add(pick["pattern"])
+                ids = {it["pick"]["id"] for it in all_items(sid)}
+                equipped = [exercises[c] for c in pl["slot"]["candidates"] if c in exercises and available(exercises[c], gym)]
+                equipped = [x for x in equipped if not x.get("loadFallback")] or equipped
+                pick = next((x for x in equipped if x["id"] not in ids), None)
+                if not pick:
+                    continue
+                new = item(pl["slot"], pick, emphasis=True)
+                block = {"type": "single", "items": [new]}
+                placed = None
+                if minutes_of(focus_of[sid], before_tail(sessions_state[sid], [block])) <= max_minutes:
+                    placed = before_tail(sessions_state[sid], [block])
+                elif any(not timed_role(pr["roles"][it["slot"]["role"]]) is False and pr["roles"][it["slot"]["role"]].get("optional") for it in all_items(sid)) and \
+                        minutes_of(focus_of[sid], before_tail(sessions_state[sid], [block], True)) <= max_minutes:
+                    placed = before_tail(sessions_state[sid], [block], True)
+                else:
+                    saved = snapshot(sid)
+                    while give_one_set(sid, new):
+                        if minutes_of(focus_of[sid], before_tail(sessions_state[sid], [block])) <= max_minutes:
+                            placed = before_tail(sessions_state[sid], [block])
+                            break
+                    if placed is None and min_sets is not None and min_sets < new["sets"]:
+                        reduced = {"type": "single", "items": [dict(new, sets=min_sets)]}
+                        if minutes_of(focus_of[sid], before_tail(sessions_state[sid], [reduced])) <= max_minutes:
+                            placed = before_tail(sessions_state[sid], [reduced])
+                    if placed is None:
+                        sessions_state[sid] = saved
+                if placed is None:
+                    continue
+                sessions_state[sid] = placed
                 chosen.setdefault(pick["id"], {"role": pl["slot"]["role"], "reps": pr["roles"][pl["slot"]["role"]]["reps"]})
-                applied.setdefault(pl["session"], []).append(pick["id"])
-        # Estensioni (P-TIME-EXTEND), come il motore ma col primo candidato disponibile: prima quelle dei
-        # distretti scelti, poi nell'ordine della KB; entrano se la seduta resta nel tempo, non ha già il
-        # pattern e nessun muscolo dell'esercizio supera il tetto di belowBand.
-        cap = parameters["belowBand"]["values"]["bandMax"]
-        cap = parameters["belowBand"].get("engineConstraints", {}).get("bandMaxByExperience", {}).get(profile.get("experience"), cap)
-        emphasised = {m for em_id in profile.get("emphasis", []) if em_id in emphases for m in emphases[em_id]["muscles"]}
+                applied.setdefault(sid, []).append(pick["id"])
 
-        def is_emphasised(ext):
-            first = exercises.get(ext["slot"]["candidates"][0])
-            return bool(first) and first["muscles"]["primary"] in emphasised
-
-        extensions = list(t.get("extensions", []))
-        extensions = [e for e in extensions if is_emphasised(e)] + [e for e in extensions if not is_emphasised(e)]
-        used_week = {x for ids in session_ids.values() for x in ids}
-        for ext in extensions:
-            sid, slot = ext["session"], ext["slot"]
-            role = pr["roles"].get(slot["role"])
-            if not role or sid not in session_sets:
-                continue
-            if (session_sets[sid] + timed(role)) * per_set + session_extra[sid] > max_minutes:
-                continue
-            if slot["pattern"] in session_patterns[sid] and not ext.get("allowRepeatPattern"):
-                continue
-            equipped = [exercises[c] for c in slot["candidates"] if c in exercises and available(exercises[c], gym)]
-            equipped = [x for x in equipped if not x.get("loadFallback")] or equipped
-            pool = [x for x in equipped if x["id"] not in session_ids[sid]]
-            if not pool:
-                continue
-            pick = next((x for x in pool if x["id"] not in used_week), pool[0])
-            trial = dict(weekly)
-            trial[pick["muscles"]["primary"]] += role["sets"] * set_weights["primary"]
-            for sec in pick["muscles"]["secondary"]:
-                trial[sec] += role["sets"] * set_weights["secondary"]
-            if any(trial[m] - emph_weekly[m] > cap for m in [pick["muscles"]["primary"], *pick["muscles"]["secondary"]]):
-                continue
-            weekly.update(trial)
-            session_sets[sid] += timed(role)
-            session_ids[sid].add(pick["id"])
-            session_patterns[sid].add(pick["pattern"])
-            used_week.add(pick["id"])
-        for sid, sets_in_session in session_sets.items():
-            minutes = sets_in_session * per_set + session_extra[sid]
+        for sid, blocks in sessions_state.items():
+            for it in [x for b in blocks for x in b["items"]]:
+                slot, pick = it["slot"], it["pick"]
+                reps = slot.get("repsOverride", pr["roles"][slot["role"]]["reps"])
+                ceiling = pick.get("repsCeiling")  # P-HINGE-FLOOR, come il motore
+                if ceiling and reps["max"] > ceiling["max"]:
+                    reps = ceiling
+                chosen.setdefault(pick["id"], {"role": slot["role"], "reps": reps})
+                add_volume(weekly, pick, it["sets"])
+            minutes = minutes_of(focus_of[sid], blocks)
             if minutes > max_minutes:
                 r.error(where, f"{sid}: circa {minutes} minuti, oltre i {max_minutes} del profilo")
         want_applied = exp.get("emphasisExercises")

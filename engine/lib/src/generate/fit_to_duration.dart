@@ -16,9 +16,12 @@ const Map<String, int> _removalOrder = {
 };
 
 /// Passo 2b: se una seduta supera `sessionDurationMin` secondo
-/// [sessionMinutes], toglie slot finché ci sta: prima il finisher facoltativo, poi gli isolamenti, poi i
-/// complementari, sempre l'ultimo della seduta (`P-TIME-TRIM`); gli esercizi
-/// principali restano. Un superset che resta con un solo slot diventa un
+/// [sessionMinutes], la accorcia finché ci sta (`P-TIME-TRIM`): prima toglie
+/// serie, una alla volta, agli esercizi non principali fino a
+/// `timeBudget.minSetsPerExercise` (`P-SETS-MIN-2`; senza il campo non ne
+/// toglie), poi toglie slot. In entrambi i casi nell'ordine dei ruoli: prima il
+/// finisher facoltativo, poi gli isolamenti, poi i complementari, sempre
+/// l'ultimo della seduta; gli esercizi principali restano interi. Un superset che resta con un solo slot diventa un
 /// blocco singolo; un blocco vuoto sparisce. Se anche così la seduta non ci
 /// sta, resta com'è e la prescrizione rifiuta il profilo per la durata.
 List<ChosenSession> fitToDuration(
@@ -56,7 +59,37 @@ ChosenSession _fit(
       kb,
     );
     if (minutes <= profile.sessionDurationMin) break;
-    // L'ultimo slot, nell'ordine della seduta, del ruolo più sacrificabile.
+    // Prima una serie in meno all'ultimo slot, nell'ordine della seduta, del
+    // ruolo più sacrificabile che ha ancora serie sopra il minimo.
+    final minSets = prescription.minSetsPerExercise;
+    if (minSets != null) {
+      int? lowBlock;
+      int? lowSlot;
+      var lowRank = 1 << 30;
+      for (var i = 0; i < blocks.length; i++) {
+        for (var j = 0; j < blocks[i].slots.length; j++) {
+          final slot = blocks[i].slots[j];
+          final rank = _removalOrder[slot.slot.role];
+          final role = prescription.roles[slot.slot.role];
+          if (rank == null || role == null || !role.countsTowardDuration) {
+            continue;
+          }
+          if ((slot.sets ?? role.sets) <= minSets) continue;
+          if (rank <= lowRank) {
+            lowRank = rank;
+            lowBlock = i;
+            lowSlot = j;
+          }
+        }
+      }
+      if (lowBlock != null && lowSlot != null) {
+        final slot = blocks[lowBlock].slots[lowSlot];
+        final sets = slot.sets ?? prescription.roles[slot.slot.role]!.sets;
+        blocks[lowBlock].slots[lowSlot] = slot.withSets(sets - 1);
+        continue;
+      }
+    }
+    // Poi l'ultimo slot, nell'ordine della seduta, del ruolo più sacrificabile.
     int? bestBlock;
     int? bestSlot;
     var bestRank = 1 << 30;

@@ -541,7 +541,7 @@ principles:
 - P-PATTERNS
 - P-VOL-MIN-10
 - P-RECOVERY-48H
-- P-TIME-PER-SET
+- P-TIME-ESTIMATE
 structureSources:
 - id: nippard-ppl-6x
   note: 'pp. 35-40, solo struttura: spinta, trazione e gambe ripetute due volte nella settimana'

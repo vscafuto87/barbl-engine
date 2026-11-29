@@ -1,13 +1,17 @@
 id: P-TIME-TRIM
 topic: structure
 statement:
-  it: 'Se una seduta non sta nel tempo dichiarato dalla persona, si tolgono slot invece di rifiutare il
-    profilo: prima gli isolamenti, poi i complementari, sempre l''ultimo della seduta; gli esercizi principali
-    restano. Con meno tempo il volume settimanale di alcuni muscoli può scendere sotto la soglia: è un
+  it: 'Se una seduta non sta nel tempo dichiarato dalla persona, la si accorcia invece di rifiutare il
+    profilo: prima si tolgono serie, una alla volta, agli esercizi non principali fino a 2 per esercizio
+    (P-SETS-MIN-2: oltre la seconda serie i benefici calano, quindi conviene tenere più esercizi e muscoli
+    con meno serie), poi si tolgono slot; in entrambi i casi prima gli isolamenti, poi i complementari,
+    sempre l''ultimo della seduta. Gli esercizi principali restano interi. Con meno tempo il volume settimanale di alcuni muscoli può scendere sotto la soglia: è un
     compromesso dichiarato (C-TIME-VOLUME), non una dimenticanza.'
-  en: 'When a session does not fit the time the person declared, slots are dropped instead of refusing
-    the profile: isolation exercises first, then secondary ones, always the last in the session; main
-    exercises stay. With less time the weekly volume of some muscles can fall below the threshold: it
+  en: 'When a session does not fit the time the person declared, it is shortened instead of refusing
+    the profile: first non-main exercises lose sets, one at a time, down to 2 per exercise (P-SETS-MIN-2:
+    beyond the second set benefits shrink, so it pays to keep more exercises and muscles with fewer sets),
+    then slots are dropped; in both cases isolation exercises first, then secondary ones, always the last
+    in the session. Main exercises stay whole. With less time the weekly volume of some muscles can fall below the threshold: it
     is a declared trade-off (C-TIME-VOLUME), not an oversight.'
 evidence: design
 status: provisional

@@ -709,6 +709,7 @@ class KbPrescription {
     required this.supersetRestSeconds,
     required this.minutesPerSet,
     this.perExercise,
+    this.minSetsPerExercise,
     this.experience = const [],
     this.techniqueMinutes = const {},
   });
@@ -740,6 +741,9 @@ class KbPrescription {
       minutesPerSet: budget['minutesPerSet'] == null
           ? null
           : intAt(budget, 'minutesPerSet', '$path.timeBudget'),
+      minSetsPerExercise: budget['minSetsPerExercise'] == null
+          ? null
+          : intAt(budget, 'minSetsPerExercise', '$path.timeBudget'),
       perExercise: budget['perExercise'] == null
           ? null
           : KbTimeModel.fromJson(
@@ -771,6 +775,11 @@ class KbPrescription {
   /// Stima per esercizio (`timeBudget.perExercise`, `P-TIME-ESTIMATE`); null =
   /// stima piatta con [minutesPerSet].
   final KbTimeModel? perExercise;
+
+  /// Serie minime di un esercizio quando la seduta si accorcia o cede serie
+  /// all'enfasi (`timeBudget.minSetsPerExercise`, `P-SETS-MIN-2`); null = gli
+  /// esercizi non perdono serie.
+  final int? minSetsPerExercise;
 
   /// Minuti in più per la tecnica dell'ultima serie di un esercizio, per
   /// valore di `lastSet` (`timeBudget.techniqueMinutes`); vuota se assente.

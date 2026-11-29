@@ -27,7 +27,7 @@ const String _roleMain = 'main';
 ///    muscolo primario che cede resta almeno al centro della fascia
 ///    (`donorFloorShare` tra `bandMin` e il tetto del livello) e nessun suo
 ///    muscolo scende sotto `bandMin`; un esercizio scende fino a
-///    `minSetsPerExercise` serie, poi esce. Cede per primo il muscolo con più
+///    `timeBudget.minSetsPerExercise` serie, poi esce. Cede per primo il muscolo con più
 ///    margine. Se anche così la seduta non ci sta, lo slot si salta e le
 ///    serie tolte tornano.
 ///
@@ -56,7 +56,8 @@ List<ChosenSession> applyEmphasis(
   final emphasised = <String>{
     for (final id in profile.emphasis) ...?kb.emphases[id]?.muscles,
   };
-  final trade = kb.emphasisTrade;
+  final floorShare = kb.emphasisDonorFloorShare;
+  final minSets = prescription.minSetsPerExercise;
   final bandMin = kb.weeklyVolumeMin;
   final cap = kb.weeklyVolumeCapFor(profile.experience);
   final excluded = kb.volumeExcludedMuscles;
@@ -84,8 +85,9 @@ List<ChosenSession> applyEmphasis(
   // margine della seduta [i], per far posto a [pending]; falso se nessuno può
   // cedere.
   bool giveOneSet(int i, ChosenSlot pending) {
-    if (trade == null || bandMin == null || cap == null) return false;
-    final floor = bandMin + trade.donorFloorShare * (cap - bandMin);
+    if (floorShare == null || minSets == null) return false;
+    if (bandMin == null || cap == null) return false;
+    final floor = bandMin + floorShare * (cap - bandMin);
     final volume = weeklyVolume(work, prescription, kb);
     final blocks = work[i].blocks;
     int? bestBlock;
@@ -109,7 +111,7 @@ List<ChosenSession> applyEmphasis(
         // resta almeno al piano senza enfasi.
         if (emphasised.contains(exercise.primaryMuscle)) continue;
         final sets = slot.sets ?? role.sets;
-        final give = sets - 1 < trade.minSetsPerExercise ? sets : 1;
+        final give = sets - 1 < minSets ? sets : 1;
         // Un superset perde serie ma non esercizi: resta un superset.
         if (give == sets && blocks[b].type == 'superset') continue;
         final after = Map<String, double>.of(volume);
@@ -149,7 +151,7 @@ List<ChosenSession> applyEmphasis(
     final slot = slots[bestSlot];
     final sets = slot.sets ?? prescription.roles[slot.slot.role]!.sets;
     traded.add('${work[i].session.id}|${slot.exercise.id}');
-    if (sets - 1 < trade.minSetsPerExercise) {
+    if (sets - 1 < minSets) {
       slots.removeAt(bestSlot);
     } else {
       slots[bestSlot] = slot.withSets(sets - 1);
@@ -234,9 +236,9 @@ List<ChosenSession> applyEmphasis(
       // Senza altre serie da prendere, l'esercizio dell'enfasi entra con il
       // minimo di serie per esercizio, se così ci sta.
       final roleSets = prescription.roles[placement.slot.role]!.sets;
-      if (!placed && trade != null && trade.minSetsPerExercise < roleSets) {
+      if (!placed && minSets != null && minSets < roleSets) {
         final reduced = ChosenBlock('single', null, [
-          block.slots.single.withSets(trade.minSetsPerExercise),
+          block.slots.single.withSets(minSets),
         ]);
         final candidate = insertBeforeOptionalTail(work[i].blocks, [
           reduced,

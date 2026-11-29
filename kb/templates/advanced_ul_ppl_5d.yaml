@@ -488,7 +488,7 @@ principles:
 - P-PATTERNS
 - P-VOL-MIN-10
 - P-RECOVERY-48H
-- P-TIME-PER-SET
+- P-TIME-ESTIMATE
 structureSources:
 - id: nippard-bodybuilding-transformation
   note: 'pp. 9-10 e 19: serie iniziali vicine al cedimento, ultima serie a cedimento e tecniche solo dopo

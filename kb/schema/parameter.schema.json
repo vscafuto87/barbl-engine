@@ -53,12 +53,11 @@
           }
         },
         "emphasisTrade": {
-          "description": "Solo per belowBand: scambio dell'enfasi (P-EMPHASIS-TRADE). Quando la seduta non ha tempo, l'esercizio dell'enfasi prende serie da altri esercizi della seduta, uno alla volta: mai sotto minSetsPerExercise serie per esercizio, mai dal muscolo primario sotto bandMin + donorFloorShare × (tetto − bandMin), mai un muscolo sotto bandMin.",
+          "description": "Solo per belowBand: scambio dell'enfasi (P-EMPHASIS-TRADE). Quando la seduta non ha tempo, l'esercizio dell'enfasi prende serie da altri esercizi della seduta, una alla volta: mai sotto timeBudget.minSetsPerExercise della prescrizione, mai dal muscolo primario sotto bandMin + donorFloorShare × (tetto − bandMin), mai un muscolo sotto bandMin.",
           "type": "object",
           "additionalProperties": false,
-          "required": ["minSetsPerExercise", "donorFloorShare"],
+          "required": ["donorFloorShare"],
           "properties": {
-            "minSetsPerExercise": {"type": "integer", "minimum": 1},
             "donorFloorShare": {"type": "number", "minimum": 0, "maximum": 1}
           }
         }

@@ -172,22 +172,27 @@ void main() {
   });
 
   test('due enfasi sulla stessa seduta: ordine del profilo e durata', () {
-    // Upper ha un posto per le spalle e uno per le braccia: a 60 minuti
-    // entrano facendo posto (P-EMPHASIS-TRADE), nell'ordine del profilo.
+    // Upper ha un posto per le spalle e uno per le braccia: a 60 minuti entra
+    // per primo quello del distretto che il profilo nomina per primo (facendo
+    // posto, P-EMPHASIS-TRADE); a 90 minuti entrano entrambi, nello stesso
+    // ordine.
     final a = plan(profile(emphasis: ['shoulders', 'arms']));
-    expect(emphasisExercises(a)['upper'], [
-      'dumbbell_rear_delt_fly',
-      'overhead_cable_triceps_extension',
-    ]);
-    // Con le braccia prima, i tricipiti prendono le serie che si possono
-    // togliere e le spalle non trovano più posto.
+    expect(emphasisExercises(a)['upper']!.first, 'dumbbell_rear_delt_fly');
     final b = plan(profile(emphasis: ['arms', 'shoulders']));
-    expect(emphasisExercises(b)['upper'], ['overhead_cable_triceps_extension']);
-    for (final p in [a, b]) {
+    expect(
+      emphasisExercises(b)['upper']!.first,
+      'overhead_cable_triceps_extension',
+    );
+    final c = plan(profile(minutes: 90, emphasis: ['arms', 'shoulders']));
+    expect(emphasisExercises(c)['upper'], [
+      'overhead_cable_triceps_extension',
+      'dumbbell_rear_delt_fly',
+    ]);
+    for (final (p, limit) in [(a, 60), (b, 60), (c, 90)]) {
       for (final s in p['sessions']! as List) {
         expect(
           (s as Map)['estimatedDurationMin'] as num,
-          lessThanOrEqualTo(60),
+          lessThanOrEqualTo(limit),
         );
       }
     }
