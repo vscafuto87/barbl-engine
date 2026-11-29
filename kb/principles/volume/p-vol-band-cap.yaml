@@ -1,10 +1,18 @@
 id: P-VOL-BAND-CAP
 topic: volume
 statement:
-  it: Il tetto della fascia di volume (16 serie) è sotto la soglia oltre cui i rendimenti calano ed è
-    scelto per contenere la durata delle sedute.
-  en: The volume band ceiling (16 sets) sits below the point of diminishing returns and is chosen to keep
-    sessions short.
+  it: 'Il tetto della fascia di volume dipende dall''esperienza. Per chi si allena da meno di due anni
+    resta a 16 serie settimanali per muscolo, sotto la soglia oltre cui i rendimenti calano, per tenere le
+    sedute corte. Per chi si allena da più di due anni sale a 20: nelle meta-regressioni di Pelland (2026)
+    la crescita continua ad aumentare fin verso 20 serie frazionarie, con rendimenti decrescenti ma senza
+    un tetto netto, e chi è avanzato ha bisogno di più stimolo per progredire. I valori 16 e 20 sono una
+    scelta di design di Barbl.'
+  en: 'The ceiling of the volume band depends on experience. For people training less than two years it
+    stays at 16 weekly sets per muscle, below the point of diminishing returns, to keep sessions short.
+    For people training more than two years it goes up to 20: in the Pelland (2026) meta-regressions
+    growth keeps rising up to about 20 fractional sets, with diminishing returns but no clear ceiling, and
+    advanced lifters need more stimulus to keep progressing. The values 16 and 20 are a Barbl design
+    choice.'
 evidence: design
 status: provisional
 reviewedBy: null
@@ -13,3 +21,6 @@ feeds:
 sources:
 - id: barbl-design
   access: full_text
+- id: pelland-2026-volume-frequency
+  access: full_text_preprint
+  note: crescita che continua a salire con rendimenti decrescenti fin verso 20 serie frazionarie

@@ -1,0 +1,29 @@
+id: P-EXTEND-REPEAT-PATTERN
+topic: volume
+statement:
+  it: 'Nei template avanzati alcune estensioni possono ripetere un pattern già presente nella seduta,
+    sempre con un esercizio diverso: una seconda spinta, un secondo rematore o una seconda trazione
+    dall''alto, una seconda flessione del ginocchio, un''estensione dei tricipiti sopra la testa. Servono
+    a portare petto, dorso, femorali e tricipiti verso il tetto della fascia di chi si allena da anni senza
+    aggiungere sedute: ripetere il pattern con una variante (inclinazione, presa, posizione del braccio) è
+    il modo più semplice per aggiungere serie a un muscolo grande. L''estensione sopra la testa dei
+    tricipiti allena il capo lungo in allungamento, che è cresciuto di più che con le distensioni a braccia
+    lungo il corpo (Maeo 2023). Quali estensioni lo possono fare è una scelta di design di Barbl.'
+  en: 'In the advanced templates some extensions may repeat a pattern already in the session, always with
+    a different exercise: a second press, a second row or pulldown, a second knee flexion, an overhead
+    triceps extension. They bring chest, back, hamstrings and triceps towards the band ceiling for people
+    with years of training without adding sessions: repeating the pattern with a variation (angle, grip,
+    arm position) is the simplest way to add sets to a large muscle. The overhead triceps extension trains
+    the long head in a stretched position, which grew more than with pushdowns with the arms at the sides
+    (Maeo 2023). Which extensions may do it is a Barbl design choice.'
+evidence: design
+status: provisional
+reviewedBy: null
+feeds:
+- templates
+sources:
+- id: barbl-design
+  access: full_text
+- id: maeo-2023-overhead-triceps
+  access: abstract_only
+  note: estensione dei tricipiti sopra la testa contro pushdown, più crescita del capo lungo

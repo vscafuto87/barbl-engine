@@ -240,6 +240,37 @@ List<ChosenBlock> insertBeforeOptionalTail(
   ];
 }
 
+/// Ruoli dei multiarticolari della seduta: un'estensione con uno di questi
+/// ruoli va prima degli isolamenti (`P-EXERCISE-ORDER`).
+const Set<String> compoundRoles = {'main', 'secondary'};
+
+/// I blocchi di [blocks] con [compound] subito prima del primo blocco che ha
+/// uno slot fuori da [compoundRoles] (isolamenti, accessori, finisher), e
+/// [isolation] prima della coda facoltativa (`P-EXERCISE-ORDER`).
+List<ChosenBlock> insertExtensions(
+  List<ChosenBlock> blocks,
+  List<ChosenBlock> compound,
+  List<ChosenBlock> isolation,
+  KbPrescription prescription,
+) {
+  final withIsolation = isolation.isEmpty
+      ? blocks
+      : insertBeforeOptionalTail(blocks, isolation, prescription);
+  if (compound.isEmpty) return withIsolation;
+  var cut = withIsolation.indexWhere(
+    (b) => b.slots.any((s) => !compoundRoles.contains(s.slot.role)),
+  );
+  if (cut < 0) {
+    cut =
+        withIsolation.length - optionalTailLength(withIsolation, prescription);
+  }
+  return [
+    ...withIsolation.sublist(0, cut),
+    ...compound,
+    ...withIsolation.sublist(cut),
+  ];
+}
+
 /// Serie della coda facoltativa di [blocks] che contano nella durata.
 int optionalTailSets(List<ChosenBlock> blocks, KbPrescription prescription) {
   var total = 0;

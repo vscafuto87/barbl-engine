@@ -1,6 +1,7 @@
 import '../contract/profile.dart';
 import '../kb/knowledge_base.dart';
-import '../kb/models.dart' show KbParameterGroup, intensityTechniquesGroup;
+import '../kb/models.dart'
+    show KbParameterGroup, bandGroup, bandMaxKey, intensityTechniquesGroup;
 
 const String _mesocycleGroup = 'mesocycle';
 const String _parametersTarget = 'parameters';
@@ -25,6 +26,7 @@ Object? deepCopy(Object? v) {
 Map<String, Object?> buildParameters(
   KnowledgeBase kb, {
   bool withTechniques = false,
+  Profile? profile,
 }) {
   final groups =
       kb.parameterGroups.values
@@ -43,6 +45,16 @@ Map<String, Object?> buildParameters(
         if (g.ruleId != null) 'ruleId': g.ruleId,
       },
   };
+  // Il tetto della fascia segue il livello di esperienza del profilo
+  // (`bandMaxByExperience`, `P-VOL-BAND-CAP`): lo stesso valore che limita le
+  // estensioni è quello che l'app mostra.
+  final band = out[bandGroup];
+  final cap = profile == null
+      ? null
+      : kb.weeklyVolumeCapFor(profile.experience);
+  if (band is Map<String, Object?> && cap != null && band[bandMaxKey] is num) {
+    band[bandMaxKey] = cap.toInt();
+  }
   if (withTechniques) {
     final g = kb.parameterGroups[intensityTechniquesGroup];
     if (g == null) {

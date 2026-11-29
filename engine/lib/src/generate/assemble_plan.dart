@@ -306,7 +306,11 @@ Map<String, Object?> assemblePlan({
     'schedule': _schedule(template, profile),
     'sessions': sessionsJson,
     'rationales': rationales,
-    'parameters': buildParameters(kb, withTechniques: hasLastSet),
+    'parameters': buildParameters(
+      kb,
+      withTechniques: hasLastSet,
+      profile: profile,
+    ),
   };
 
   _checkRules(plan, rationales);

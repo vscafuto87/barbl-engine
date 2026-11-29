@@ -24,6 +24,7 @@ const String technicalDemandHighValue = 'high';
 /// Gruppo di parametri e campo che dicono il volume massimo per muscolo.
 const String bandGroup = 'belowBand';
 const String bandMaxKey = 'bandMax';
+const String bandMaxByExperienceKey = 'bandMaxByExperience';
 
 /// Livello di esperienza del profilo a cui si applicano le regole per chi
 /// comincia (formato del contratto del profilo).
@@ -519,17 +520,26 @@ class KbTemplate {
 /// Posto di un'enfasi (o di un'estensione) in un template: la seduta e lo
 /// slot da aggiungere in coda.
 class KbEmphasisPlacement {
-  const KbEmphasisPlacement({required this.session, required this.slot});
+  const KbEmphasisPlacement({
+    required this.session,
+    required this.slot,
+    this.allowRepeatPattern = false,
+  });
 
   factory KbEmphasisPlacement.fromJson(Map<String, Object?> json, String path) {
     return KbEmphasisPlacement(
       session: stringAt(json, 'session', path),
       slot: KbSlot.fromJson(mapAt(json, 'slot', path), '$path.slot'),
+      allowRepeatPattern: boolOr(json, 'allowRepeatPattern', path, false),
     );
   }
 
   final String session;
   final KbSlot slot;
+
+  /// Solo per le estensioni: entra anche se la seduta ha già il pattern dello
+  /// slot, con un esercizio diverso (`P-EXTEND-REPEAT-PATTERN`).
+  final bool allowRepeatPattern;
 }
 
 /// Lavoro mirato su un distretto (`emphasis` del profilo): per id di template

@@ -473,6 +473,9 @@ sessions:
       - decline_sit_up
       - bicycle_crunch
 principles:
+- P-EXTEND-REPEAT-PATTERN
+- P-TIME-EXTEND
+- P-EXERCISE-ORDER
 - P-HINGE-FLOOR
 - P-ADV-STRUCTURE
 - P-ADV-FAILURE-LAST-SET
@@ -514,6 +517,7 @@ extensions:
     - bulgarian_split_squat
     - goblet_squat
 - session: push
+  allowRepeatPattern: true
   slot:
     pattern: chest_isolation
     role: accessory
@@ -541,7 +545,40 @@ extensions:
     - chest_supported_dumbbell_row
     - dumbbell_row
     - neutral_grip_pull_up
+- session: upper
+  allowRepeatPattern: true
+  slot:
+    pattern: horizontal_push
+    role: secondary
+    equivalent: 5
+    candidates:
+    - incline_dumbbell_press
+    - incline_machine_press
+    - smith_machine_incline_press
+    - incline_barbell_bench_press
+    - dumbbell_bench_press
+    - machine_chest_press
+    - dip
+    - dumbbell_floor_press
+    - push_up
+- session: pull
+  allowRepeatPattern: true
+  slot:
+    pattern: horizontal_pull
+    role: secondary
+    equivalent: 6
+    candidates:
+    - seated_cable_row
+    - chest_supported_dumbbell_row
+    - single_arm_cable_row
+    - chest_supported_t_bar_row
+    - elbows_out_cable_row
+    - meadows_row
+    - incline_bench_barbell_row
+    - dumbbell_row
+    - inverted_row
 - session: legs
+  allowRepeatPattern: true
   slot:
     pattern: hip_extension
     role: accessory
@@ -555,6 +592,7 @@ extensions:
     - back_extension_45
     - cable_glute_kickback
 - session: lower
+  allowRepeatPattern: true
   slot:
     pattern: knee_extension
     role: accessory
@@ -579,6 +617,7 @@ extensions:
     - donkey_calf_raise
     - seated_calf_raise
 - session: push
+  allowRepeatPattern: true
   slot:
     pattern: lateral_raise
     role: accessory
@@ -593,6 +632,7 @@ extensions:
     - machine_lateral_raise
     - cable_upright_row
 - session: legs
+  allowRepeatPattern: true
   slot:
     pattern: knee_flexion
     role: accessory
@@ -655,3 +695,39 @@ extensions:
     - dumbbell_wrist_extension
     - ez_bar_reverse_curl
     equivalent: 3
+- session: push
+  allowRepeatPattern: true
+  slot:
+    pattern: elbow_extension
+    role: accessory
+    equivalent: 3
+    candidates:
+    - overhead_cable_triceps_extension
+    - dumbbell_overhead_triceps_extension
+    - barbell_overhead_triceps_extension
+- session: lower
+  allowRepeatPattern: true
+  slot:
+    pattern: knee_flexion
+    role: accessory
+    equivalent: 4
+    candidates:
+    - seated_leg_curl
+    - leg_curl
+    - standing_leg_curl
+    - single_leg_curl
+    - dumbbell_leg_curl
+    - nordic_curl
+- session: pull
+  allowRepeatPattern: true
+  slot:
+    pattern: elbow_flexion
+    role: accessory
+    equivalent: 4
+    candidates:
+    - hammer_curl
+    - cable_curl
+    - dumbbell_curl
+    - concentration_curl
+    - spider_curl
+    - dumbbell_preacher_curl

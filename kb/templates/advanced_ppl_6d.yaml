@@ -524,6 +524,9 @@ sessions:
       - barbell_rollout
       - cable_pallof_press
 principles:
+- P-EXTEND-REPEAT-PATTERN
+- P-TIME-EXTEND
+- P-EXERCISE-ORDER
 - P-HINGE-FLOOR
 - P-SPLIT-PPL-6D
 - P-ADV-STRUCTURE
@@ -578,6 +581,51 @@ extensions:
     role: accessory
     equivalent: 2
     candidates: *knee_extension
+- session: push_b
+  allowRepeatPattern: true
+  slot:
+    pattern: horizontal_push
+    role: secondary
+    equivalent: 5
+    candidates:
+    - dumbbell_bench_press
+    - machine_chest_press
+    - dip
+    - smith_machine_bench_press
+    - barbell_bench_press
+    - dumbbell_floor_press
+    - push_up
+- session: pull_a
+  allowRepeatPattern: true
+  slot:
+    pattern: horizontal_pull
+    role: secondary
+    equivalent: 6
+    candidates:
+    - seated_cable_row
+    - chest_supported_dumbbell_row
+    - single_arm_cable_row
+    - chest_supported_t_bar_row
+    - elbows_out_cable_row
+    - meadows_row
+    - incline_bench_barbell_row
+    - dumbbell_row
+    - inverted_row
+- session: pull_b
+  allowRepeatPattern: true
+  slot:
+    pattern: vertical_pull
+    role: secondary
+    equivalent: 5
+    candidates:
+    - neutral_grip_pulldown
+    - single_arm_lat_pulldown
+    - lat_pulldown
+    - underhand_lat_pulldown
+    - machine_pulldown
+    - neutral_grip_pull_up
+    - chin_up
+    - pull_up
 - session: push_a
   slot:
     pattern: calf_raise
@@ -646,3 +694,101 @@ extensions:
     - dumbbell_wrist_curl
     - dumbbell_wrist_extension
     - ez_bar_reverse_curl
+- session: push_a
+  allowRepeatPattern: true
+  slot:
+    pattern: elbow_extension
+    role: accessory
+    equivalent: 3
+    candidates:
+    - overhead_cable_triceps_extension
+    - dumbbell_overhead_triceps_extension
+    - barbell_overhead_triceps_extension
+- session: legs_b
+  allowRepeatPattern: true
+  slot:
+    pattern: hip_extension
+    role: accessory
+    equivalent: 4
+    candidates:
+    - back_extension_45
+    - cable_glute_kickback
+    - dumbbell_hip_thrust
+    - single_leg_hip_thrust
+    - machine_hip_thrust
+    - barbell_hip_thrust
+- session: legs_a
+  allowRepeatPattern: true
+  slot:
+    pattern: knee_flexion
+    role: accessory
+    equivalent: 4
+    candidates:
+    - seated_leg_curl
+    - leg_curl
+    - standing_leg_curl
+    - single_leg_curl
+    - dumbbell_leg_curl
+    - nordic_curl
+- session: legs_a
+  allowRepeatPattern: true
+  slot:
+    pattern: hinge
+    role: secondary
+    equivalent: 3
+    candidates:
+    - romanian_deadlift
+    - dumbbell_romanian_deadlift
+    - stiff_leg_deadlift
+    - single_leg_dumbbell_romanian_deadlift
+- session: push_a
+  allowRepeatPattern: true
+  slot:
+    pattern: chest_isolation
+    role: accessory
+    equivalent: 4
+    candidates:
+    - cable_fly
+    - pec_deck_fly
+    - dumbbell_fly
+    - incline_dumbbell_fly
+    - low_to_high_cable_fly
+- session: pull_b
+  allowRepeatPattern: true
+  slot:
+    pattern: elbow_flexion
+    role: accessory
+    equivalent: 4
+    candidates:
+    - hammer_curl
+    - cable_curl
+    - dumbbell_curl
+    - concentration_curl
+    - spider_curl
+    - dumbbell_preacher_curl
+- session: push_b
+  allowRepeatPattern: true
+  slot:
+    pattern: elbow_extension
+    role: accessory
+    equivalent: 4
+    candidates:
+    - cable_triceps_pushdown
+    - lying_dumbbell_triceps_extension
+    - barbell_skull_crusher
+    - cable_triceps_kickback
+    - dumbbell_triceps_kickback
+- session: push_a
+  allowRepeatPattern: true
+  slot:
+    pattern: lateral_raise
+    role: accessory
+    equivalent: 5
+    candidates:
+    - cable_lateral_raise
+    - dumbbell_lateral_raise
+    - lying_incline_lateral_raise
+    - machine_lateral_raise
+    - lean_in_lateral_raise
+    - egyptian_lateral_raise
+    - cable_y_raise
