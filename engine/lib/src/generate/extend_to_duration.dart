@@ -47,11 +47,9 @@ List<ChosenSession> extendToDuration(
       ))
         i,
   };
-  // Il tetto vale per il piano di base: le serie aggiunte dall'enfasi stanno
-  // sopra e non tolgono posto alle estensioni (`P-TIME-EXTEND`), così chi
-  // chiede più spazio per un distretto non riceve meno serie di chi non lo
-  // chiede.
-  final volume = weeklyVolume(sessions, prescription, kb, skipEmphasis: true);
+  // Le estensioni vengono prima dell'enfasi: il volume è quello del piano di
+  // base (`P-TIME-EXTEND`).
+  final volume = weeklyVolume(sessions, prescription, kb);
   // Estensioni di isolamento (in coda) e multiarticolari (prima degli
   // isolamenti della seduta, `P-EXERCISE-ORDER`).
   final added = <int, List<ChosenBlock>>{};
@@ -90,24 +88,9 @@ List<ChosenSession> extendToDuration(
     };
   }
 
-  // Le estensioni dei distretti scelti dalla persona (`emphasis`) passano per
-  // prime, nell'ordine della KB: chi chiede più spazio per un distretto non
-  // deve ricevere meno lavoro per quel distretto di chi non lo chiede.
-  final emphasised = <String>{
-    for (final id in profile.emphasis) ...?kb.emphases[id]?.muscles,
-  };
-  bool isEmphasised(KbEmphasisPlacement e) {
-    final first = kb.exercises[e.slot.candidates.first];
-    return first != null && emphasised.contains(first.primaryMuscle);
-  }
-
-  final order = <int>[
-    for (var n = 0; n < template.extensions.length; n++)
-      if (isEmphasised(template.extensions[n])) n,
-    for (var n = 0; n < template.extensions.length; n++)
-      if (!isEmphasised(template.extensions[n])) n,
-  ];
-  for (final n in order) {
+  // Le estensioni non guardano l'enfasi del profilo: il piano di base è lo
+  // stesso con e senza enfasi, e l'enfasi viene dopo (`applyEmphasis`).
+  for (var n = 0; n < template.extensions.length; n++) {
     final extension = template.extensions[n];
     final i = indexById[extension.session];
     if (i == null || skip.contains(i)) continue;
@@ -127,18 +110,9 @@ List<ChosenSession> extendToDuration(
         if (!usedInWeek.contains(c.id)) c,
     ];
     final unused = fresh.isNotEmpty ? fresh : pool;
-    // Tra i candidati, quelli che allenano anche un distretto scelto dalla
-    // persona (`emphasis`) passano per primi: più tempo per le estensioni non
-    // deve dare a chi chiede un distretto meno lavoro per quel distretto.
-    final helpsEmphasis = [
-      for (final c in unused)
-        if ([c.primaryMuscle, ...c.secondaryMuscles].any(emphasised.contains))
-          c,
-    ];
-    final choices = helpsEmphasis.isNotEmpty ? helpsEmphasis : unused;
-    final width = equivalentWidth(extension.slot, profile, choices.length);
+    final width = equivalentWidth(extension.slot, profile, unused.length);
     final exercise = pickFromPool(
-      choices,
+      unused,
       width,
       // Senza la durata: con più tempo lo stesso profilo riceve le stesse
       // scelte e in più le estensioni che prima non entravano.

@@ -359,9 +359,14 @@ void main() {
     test(
       'se la durata non lascia spazio il piano non cambia: nessun posto',
       () {
-        final r = _suggest([
-          _obs(PhotoRegion.chest),
-        ], profile: 'profile-5d-45min.json');
+        // Dalla KB 0.40.0 l'enfasi fa posto togliendo serie a chi ha margine
+        // (P-EMPHASIS-TRADE): a 45 minuti con 3 giorni le braccia non
+        // trovano posto nemmeno così.
+        final r = _suggest(
+          [_obs(PhotoRegion.arms)],
+          profile: 'profile-3d.json',
+          minutes: 45,
+        );
         expect(_noChange(r), 'PHOTO-EMPHASIS-NO-ROOM');
         expect((r as NoChange).skipped.single.evidence.hasRoom, isFalse);
       },

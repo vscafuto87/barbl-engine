@@ -392,6 +392,33 @@ class KnowledgeBase {
     return v is num ? v.toDouble() : null;
   }
 
+  /// Soglia minima della fascia di volume (`parameters/belowBand`,
+  /// `bandMin`); nulla se manca.
+  double? get weeklyVolumeMin {
+    final v = parameterGroups[bandGroup]?.values[bandMinKey];
+    return v is num ? v.toDouble() : null;
+  }
+
+  /// Muscoli fuori dalla fascia di volume (`parameters/belowBand`,
+  /// `excludedMuscles`).
+  Set<String> get volumeExcludedMuscles {
+    final v = parameterGroups[bandGroup]?.values[excludedMusclesKey];
+    return v is List ? {for (final m in v) '$m'} : const {};
+  }
+
+  /// Regole dello scambio dell'enfasi (`parameters/belowBand`,
+  /// `engineConstraints.emphasisTrade`, `P-EMPHASIS-TRADE`): serie minime per
+  /// esercizio e quota della fascia sotto cui un muscolo non cede serie;
+  /// nullo se manca (l'enfasi non scambia).
+  ({int minSetsPerExercise, double donorFloorShare})? get emphasisTrade {
+    final v = parameterGroups[bandGroup]?.engineConstraints[emphasisTradeKey];
+    if (v is! Map) return null;
+    final sets = v['minSetsPerExercise'];
+    final share = v['donorFloorShare'];
+    if (sets is! int || share is! num) return null;
+    return (minSetsPerExercise: sets, donorFloorShare: share.toDouble());
+  }
+
   /// Tetto di volume per il livello di esperienza [experience]:
   /// `engineConstraints.bandMaxByExperience` di `parameters/belowBand` se ne
   /// dà uno, altrimenti [weeklyVolumeCap] (`P-VOL-BAND-CAP`).

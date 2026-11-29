@@ -16,6 +16,14 @@ const String emphasisRuleId = 'EMPHASIS';
 /// resta (estensioni dei template).
 const String extensionRuleId = 'TIME-EXTEND';
 
+/// Regola citata negli esercizi a cui l'enfasi ha tolto serie per far posto
+/// al distretto scelto (`P-EMPHASIS-TRADE`).
+const String emphasisTradeRuleId = 'EMPHASIS-TRADE';
+
+/// Regola citata quando l'enfasi di un distretto non trova posto in nessuna
+/// seduta (`P-EMPHASIS-TRADE`).
+const String emphasisNoRoomRuleId = 'EMPHASIS-NO-ROOM';
+
 /// Valori di `mechanics` e `technicalDemand` degli esercizi (formato della KB).
 const String mechanicsCompound = 'compound';
 const String mechanicsIsolation = 'isolation';
@@ -25,6 +33,9 @@ const String technicalDemandHighValue = 'high';
 const String bandGroup = 'belowBand';
 const String bandMaxKey = 'bandMax';
 const String bandMaxByExperienceKey = 'bandMaxByExperience';
+const String bandMinKey = 'bandMin';
+const String excludedMusclesKey = 'excludedMuscles';
+const String emphasisTradeKey = 'emphasisTrade';
 
 /// Livello di esperienza del profilo a cui si applicano le regole per chi
 /// comincia (formato del contratto del profilo).

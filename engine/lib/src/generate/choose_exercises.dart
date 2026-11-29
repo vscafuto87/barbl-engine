@@ -11,6 +11,7 @@ class ChosenSlot {
     this.fromEmphasis = false,
     this.fromExtension = false,
     this.sets,
+    this.rules = const [],
   });
 
   final KbSlot slot;
@@ -20,6 +21,9 @@ class ChosenSlot {
   /// scelto (`P-EMPHASIS-TRADE`); null = le serie del ruolo.
   final int? sets;
 
+  /// Regole in più da citare nell'esercizio (per esempio `EMPHASIS-TRADE`).
+  final List<String> rules;
+
   /// Lo stesso slot con [sets] serie.
   ChosenSlot withSets(int sets) => ChosenSlot(
     slot,
@@ -27,6 +31,7 @@ class ChosenSlot {
     fromEmphasis: fromEmphasis,
     fromExtension: fromExtension,
     sets: sets,
+    rules: rules,
   );
 
   /// Vero per gli slot aggiunti dall'enfasi del profilo.

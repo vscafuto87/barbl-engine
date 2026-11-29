@@ -1,0 +1,14 @@
+ruleId: EMPHASIS-NO-ROOM
+key: emphasis.noRoom
+level: session
+text:
+  it: Hai chiesto di dare più spazio a questo distretto, ma nel tempo che hai scelto non c'è posto per un
+    esercizio in più, nemmeno togliendo serie ai muscoli che ne hanno già abbastanza. Con sedute più lunghe
+    il piano lo aggiunge.
+  en: You asked to give this area more room, but within the time you chose there is no room for one more
+    exercise, not even by taking sets from muscles that already have enough. With longer sessions the plan
+    adds it.
+principles:
+- P-EMPHASIS-TRADE
+- P-EMPHASIS
+- P-VOL-DOSE-HYP

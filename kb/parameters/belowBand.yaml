@@ -18,6 +18,13 @@ engineConstraints:
   # motore lo scrive come bandMax del piano.
   bandMaxByExperience:
     over_2_years: 20
+  # Scambio dell'enfasi (P-EMPHASIS-TRADE): quando la seduta è piena, l'esercizio
+  # del distretto scelto prende serie da altri esercizi della seduta, mai sotto 2
+  # serie per esercizio (P-SETS-MIN-2) e mai da un muscolo che scenderebbe sotto
+  # il centro della fascia (quota 0,5 tra bandMin e il tetto del livello).
+  emphasisTrade:
+    minSetsPerExercise: 2
+    donorFloorShare: 0
 provisional: true
 principles:
 - P-VOL-MIN-10
@@ -25,3 +32,5 @@ principles:
 - P-VOL-BAND-CAP
 - P-VOL-DEFICIT-SHARE
 - P-VOL-INDIRECT-SMALL
+- P-SETS-MIN-2
+- P-EMPHASIS-TRADE

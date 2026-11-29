@@ -36,23 +36,25 @@ GenerationResult generatePlanForProfile(Profile profile, KnowledgeBase kb) {
   if (prescription is Rejected<KbPrescription>) return prescription.reason;
   final chosenPrescription = (prescription as Ok<KbPrescription>).value;
   final fitted = fitToDuration(chosenSessions, profile, chosenPrescription, kb);
-  final withEmphasis = applyEmphasis(
+  // Prima le estensioni sul piano di base, poi l'enfasi: le estensioni sono
+  // le stesse con e senza enfasi, e l'enfasi fa spazio solo togliendo serie a
+  // chi ha margine (`P-EMPHASIS-TRADE`).
+  final extended = extendToDuration(
     fitted,
     selected,
     profile,
     chosenPrescription,
     kb,
   );
-
-  final extended = extendToDuration(
-    withEmphasis,
+  final withEmphasis = applyEmphasis(
+    extended,
     selected,
     profile,
     chosenPrescription,
     kb,
   );
 
-  final prescribed = prescribe(extended, profile, kb);
+  final prescribed = prescribe(withEmphasis, profile, kb);
   if (prescribed is Rejected<List<PrescribedSession>>) return prescribed.reason;
   final sessions = (prescribed as Ok<List<PrescribedSession>>).value;
 

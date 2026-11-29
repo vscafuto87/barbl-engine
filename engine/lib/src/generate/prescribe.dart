@@ -165,7 +165,7 @@ Result<List<PrescribedSession>> prescribe(
             fromEmphasis: chosenSlot.fromEmphasis,
             fromExtension: chosenSlot.fromExtension,
             optional: role.optional,
-            ruleIds: role.ruleIds,
+            ruleIds: [...role.ruleIds, ...chosenSlot.rules],
             lastSet: effectiveLastSet(slot, chosenSlot.exercise, profile),
           ),
         );

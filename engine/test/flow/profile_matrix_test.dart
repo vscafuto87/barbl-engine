@@ -609,14 +609,51 @@ List<String> _emphasisViolations(
   final out = <String>[];
   final withEmphasis = _weeklySets(plan);
   final withoutEmphasis = _weeklySets(basePlan);
+  final cited = {
+    for (final e in _exercisesOf(plan))
+      for (final r in e['rules']! as List<Object?>) r! as String,
+  };
   for (final e in c.emphasis) {
+    var gained = 0.0;
     for (final m in _kb.emphases[e]!.muscles) {
+      gained += (withEmphasis[m] ?? 0) - (withoutEmphasis[m] ?? 0);
       if ((withEmphasis[m] ?? 0) + 1e-9 < (withoutEmphasis[m] ?? 0)) {
         out.add(
           'enfasi $e, $m: ${withEmphasis[m]} serie sotto le ${withoutEmphasis[m]} '
           'senza enfasi',
         );
       }
+    }
+    // Il distretto scelto ha più serie che senza enfasi, oppure il piano dice
+    // che non c'è posto (P-EMPHASIS-TRADE).
+    final template = _templateOf(c, plan);
+    final hasPlacements =
+        (_kb.emphases[e]!.placements[template] ?? const []).isNotEmpty;
+    if (hasPlacements &&
+        gained <= 1e-9 &&
+        !cited.contains(emphasisNoRoomRuleId)) {
+      out.add('enfasi $e: nessuna serie in più e nessun $emphasisNoRoomRuleId');
+    }
+  }
+  // Un esercizio con serie diverse dal suo ruolo è dell'enfasi o ha ceduto
+  // serie all'enfasi, e lo dice; non scende sotto il minimo per esercizio.
+  final minSets = _kb.emphasisTrade!.minSetsPerExercise;
+  for (final ex in _exercisesOf(plan)) {
+    final rules = ex['rules']! as List<Object?>;
+    final sets = ex['sets']! as int;
+    if (sets < minSets) out.add('${ex['exerciseId']}: $sets serie');
+    if (rules.contains(emphasisTradeRuleId) && rules.contains(emphasisRuleId)) {
+      out.add('${ex['exerciseId']}: enfasi che cede serie all\'enfasi');
+    }
+  }
+  // Nessun muscolo che ha ceduto serie scende sotto la soglia della fascia
+  // se senza enfasi ci stava.
+  for (final entry in withoutEmphasis.entries) {
+    final m = entry.key;
+    if (_kb.volumeExcludedMuscles.contains(m)) continue;
+    if (entry.value + 1e-9 >= _bandMin &&
+        (withEmphasis[m] ?? 0) + 1e-9 < _bandMin) {
+      out.add('$m: ${withEmphasis[m]} sotto la soglia $_bandMin per l\'enfasi');
     }
   }
   final template = _templateOf(c, plan);
@@ -760,25 +797,28 @@ List<String> _advancedViolations(_Combo c, Map<String, Object?> plan) {
 /// profili coperti della matrice dell'enfasi. Va cambiata solo di proposito,
 /// insieme alla KB (`kb/emphasis/`, template o prescrizioni).
 const Map<String, (int, int)> _expectedEmphasis = {
-  // 6 giorni, solo over_2_years (KB 0.33.0): oltre i 60 minuti i posti che
-  // restano non si applicano perché la seduta ha già l'esercizio o il tempo
-  // è finito (controllato da _emphasisViolations).
-  'advanced_ppl_6d 45': (46, 126),
-  'advanced_ppl_6d 60': (105, 126),
-  'advanced_ppl_6d 75': (105, 126),
-  'advanced_ppl_6d 90': (105, 126),
-  'full_body_3d 45': (0, 144),
-  'full_body_3d 60': (78, 144),
-  'full_body_3d 75': (135, 144),
-  'full_body_3d 90': (144, 144),
-  'upper_lower_4d 45': (0, 126),
-  'upper_lower_4d 60': (36, 126),
-  'upper_lower_4d 75': (95, 126),
-  'upper_lower_4d 90': (120, 126),
-  'ppl_ul_5d 45': (0, 126),
-  'ppl_ul_5d 60': (103, 126),
-  'ppl_ul_5d 75': (123, 126),
-  'ppl_ul_5d 90': (121, 126),
+  // Dalla KB 0.40.0 le estensioni vengono prima e l'enfasi fa posto togliendo
+  // serie solo a chi resta nella fascia (P-EMPHASIS-TRADE): a 45 minuti entra
+  // quasi sempre, da 60 minuti in su non prende il posto delle estensioni dei
+  // muscoli sotto la fascia. Un posto non applicato è spiegato dalla durata o
+  // dall'esercizio già nella seduta (controllato da _emphasisViolations), e un
+  // distretto senza serie in più cita EMPHASIS-NO-ROOM.
+  'advanced_ppl_6d 45': (40, 126),
+  'advanced_ppl_6d 60': (84, 126),
+  'advanced_ppl_6d 75': (100, 126),
+  'advanced_ppl_6d 90': (95, 126),
+  'full_body_3d 45': (81, 144),
+  'full_body_3d 60': (42, 144),
+  'full_body_3d 75': (87, 144),
+  'full_body_3d 90': (122, 144),
+  'upper_lower_4d 45': (121, 126),
+  'upper_lower_4d 60': (80, 126),
+  'upper_lower_4d 75': (96, 126),
+  'upper_lower_4d 90': (117, 126),
+  'ppl_ul_5d 45': (101, 126),
+  'ppl_ul_5d 60': (100, 126),
+  'ppl_ul_5d 75': (112, 126),
+  'ppl_ul_5d 90': (117, 126),
 };
 
 /// Conteggi dell'enfasi: posti applicati e totali per «template durata», e
@@ -999,7 +1039,7 @@ void main() {
       stats.all + stats.some + stats.none,
       _emphasisCombos.where((c) => _outcomes[c.key] is Generated).length,
     );
-    expect((stats.all, stats.some, stats.none), (583, 121, 304));
+    expect((stats.all, stats.some, stats.none), (606, 277, 125));
   });
 
   test('nessuno slot main dei template ha una tecnica dell\'ultima serie', () {

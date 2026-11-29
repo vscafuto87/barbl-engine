@@ -1,0 +1,11 @@
+ruleId: EMPHASIS-TRADE
+key: emphasis.traded
+level: session
+text:
+  it: Oggi questo esercizio ha una serie in meno per fare posto al distretto a cui hai chiesto di dare più
+    spazio. Il muscolo che allena resta comunque nella parte alta del volume utile della settimana.
+  en: Today this exercise has one set fewer to make room for the area you asked to give more room to. The
+    muscle it trains still stays in the upper part of the useful weekly volume.
+principles:
+- P-EMPHASIS-TRADE
+- P-VOL-DIMINISHING
