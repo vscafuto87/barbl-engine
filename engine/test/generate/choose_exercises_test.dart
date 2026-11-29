@@ -82,6 +82,7 @@ void _expectNoEquipment(Result<List<ChosenSession>> r) {
 
 void main() {
   _stableHashTests();
+  _loadFallbackTests();
   group('chooseExercises', () {
     test('sceglie il primo candidato disponibile', () {
       expect(_firstId(_choose({'barbell', 'rack', 'bench'})), 'squat');
@@ -318,6 +319,73 @@ void main() {
         'squat',
         'goblet',
       ]);
+    });
+  });
+}
+
+void _loadFallbackTests() {
+  group('loadFallback (P-PUSH-UP-LOW-LOAD)', () {
+    KnowledgeBase kb() {
+      final pushUp = {..._exercise('push_up', []), 'loadFallback': true};
+      return KnowledgeBase.fromJson(
+        minimalBundle(
+          exercises: {
+            'push_up': pushUp,
+            'db_squat': _exercise('db_squat', ['dumbbells']),
+          },
+          templates: {
+            't1': {
+              'id': 't1',
+              'split': 'upper_lower',
+              'daysPerWeek': 4,
+              'goals': ['muscle_gain'],
+              'defaultSchedule': {'mon': 'lower_a'},
+              'sessions': [
+                {
+                  'id': 'lower_a',
+                  'name': {'it': 'Lower A', 'en': 'Lower A'},
+                  'focus': 'legs',
+                  'blocks': [
+                    {
+                      'type': 'single',
+                      'slots': [
+                        {
+                          'pattern': 'squat',
+                          'role': 'secondary',
+                          'equivalent': 2,
+                          'candidates': ['push_up', 'db_squat'],
+                        },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+          },
+        ),
+      );
+    }
+
+    List<String> ids(Set<String> equipment) {
+      final k = kb();
+      final slot =
+          k.templates.single.sessions.single.blocks.single.slots.single;
+      return [
+        for (final e in availableCandidates(
+          slot,
+          testProfile(equipment: equipment),
+          k,
+        ))
+          e.id,
+      ];
+    }
+
+    test('con un candidato con carico esterno il piegamento non c\'è', () {
+      expect(ids({'dumbbells'}), ['db_squat']);
+    });
+
+    test('senza attrezzi resta il piegamento', () {
+      expect(ids({}), ['push_up']);
     });
   });
 }

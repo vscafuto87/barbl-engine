@@ -5,6 +5,7 @@ name:
 equipment: bodyweight
 requires: []
 pattern: horizontal_push
+loadFallback: true
 mechanics: compound
 muscles:
   primary: chest

@@ -601,7 +601,11 @@ def check_golden(r, principles, exercises, templates, prescriptions, parameters,
             return set(ex["requires"]) <= set(gym_)
 
         def pick_for(slot):
-            return next((exercises[c] for c in slot["candidates"] if c in exercises and set(exercises[c]["requires"]) <= set(gym)), None)
+            # Come il motore: un esercizio loadFallback (piegamenti) solo se lo slot non offre altro.
+            pool = [exercises[c] for c in slot["candidates"] if c in exercises and set(exercises[c]["requires"]) <= set(gym)]
+            loaded = [x for x in pool if not x.get("loadFallback")]
+            pool = loaded or pool
+            return pool[0] if pool else None
 
         def add_volume(pick, sets):
             weekly[pick["muscles"]["primary"]] += sets * set_weights["primary"]
@@ -747,10 +751,9 @@ def check_golden(r, principles, exercises, templates, prescriptions, parameters,
                 continue
             if slot["pattern"] in session_patterns[sid]:
                 continue
-            pool = [
-                exercises[c] for c in slot["candidates"]
-                if c in exercises and available(exercises[c], gym) and c not in session_ids[sid]
-            ]
+            equipped = [exercises[c] for c in slot["candidates"] if c in exercises and available(exercises[c], gym)]
+            equipped = [x for x in equipped if not x.get("loadFallback")] or equipped
+            pool = [x for x in equipped if x["id"] not in session_ids[sid]]
             if not pool:
                 continue
             pick = next((x for x in pool if x["id"] not in used_week), pool[0])

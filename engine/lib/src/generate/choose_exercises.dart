@@ -47,7 +47,8 @@ KbExercise? firstAvailable(KbSlot slot, Profile profile, KnowledgeBase kb) {
   return pool.isEmpty ? null : pool.first;
 }
 
-/// Candidati disponibili di [slot], nell'ordine del template. Per chi comincia
+/// Candidati disponibili di [slot], nell'ordine del template. Un esercizio
+/// `loadFallback` resta solo se non c'è altro (`P-PUSH-UP-LOW-LOAD`). Per chi comincia
 /// (`under_6_months`) gli esercizi tecnicamente impegnativi si escludono, a
 /// meno che l'attrezzatura non offra altro: allora restano tutti
 /// (`P-BEGINNER-SIMPLER`). Gli id in [exclude] (gli esercizi già scelti nella
@@ -60,11 +61,19 @@ List<KbExercise> availableCandidates(
   KnowledgeBase kb, {
   Set<String> exclude = const {},
 }) {
-  final all = [
+  final equipped = [
     for (final id in slot.candidates)
       if (kb.exercises[id] case final exercise?)
         if (exercise.requires.every(profile.equipment.contains)) exercise,
   ];
+  // Gli esercizi di riserva senza carico esterno (`loadFallback`, i
+  // piegamenti) restano solo se lo slot non offre altro con l'attrezzatura
+  // del profilo (`P-PUSH-UP-LOW-LOAD`).
+  final loaded = [
+    for (final e in equipped)
+      if (!e.loadFallback) e,
+  ];
+  final all = loaded.isNotEmpty ? loaded : equipped;
   List<KbExercise> fresh(List<KbExercise> pool) {
     final out = [
       for (final e in pool)

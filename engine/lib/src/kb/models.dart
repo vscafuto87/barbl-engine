@@ -74,6 +74,7 @@ class KbExercise {
     this.technicalDemandHigh = false,
     this.heavyCompound = false,
     this.noFailure = false,
+    this.loadFallback = false,
   });
 
   factory KbExercise.fromJson(Map<String, Object?> json, String path) {
@@ -97,6 +98,7 @@ class KbExercise {
           technicalDemandHighValue,
       heavyCompound: boolOr(json, 'heavyCompound', path, false),
       noFailure: boolOr(json, 'noFailure', path, false),
+      loadFallback: boolOr(json, 'loadFallback', path, false),
       technique: json['technique'] == null
           ? null
           : KbTechnique.fromJson(
@@ -128,6 +130,11 @@ class KbExercise {
   /// monopodalici in equilibrio, bilanciere sopra il viso): non riceve nessuna
   /// tecnica dell'ultima serie (`P-ADV-FAILURE-LAST-SET`).
   final bool noFailure;
+
+  /// Esercizio senza carico esterno che si sceglie solo se lo slot non offre,
+  /// con l'attrezzatura del profilo, un candidato che non lo è (i piegamenti
+  /// quando ci sono panca, manubri o macchine, `P-PUSH-UP-LOW-LOAD`).
+  final bool loadFallback;
 
   final String id;
   final String nameIt;
