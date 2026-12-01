@@ -583,13 +583,27 @@ class KbEmphasisPlacement {
     required this.session,
     required this.slot,
     this.allowRepeatPattern = false,
+    this.fillToMinimum,
   });
 
   factory KbEmphasisPlacement.fromJson(Map<String, Object?> json, String path) {
+    final fill = json['fillToMinimum'] == null
+        ? null
+        : mapAt(json, 'fillToMinimum', path);
+    final fpath = '$path.fillToMinimum';
     return KbEmphasisPlacement(
       session: stringAt(json, 'session', path),
       slot: KbSlot.fromJson(mapAt(json, 'slot', path), '$path.slot'),
       allowRepeatPattern: boolOr(json, 'allowRepeatPattern', path, false),
+      fillToMinimum: fill == null
+          ? null
+          : KbFillToMinimum(
+              fromDurationMin: intAt(fill, 'fromDurationMin', fpath),
+              sets: fill['sets'] == null ? null : intAt(fill, 'sets', fpath),
+              minSessions: fill['minSessions'] == null
+                  ? 0
+                  : intAt(fill, 'minSessions', fpath),
+            ),
     );
   }
 
@@ -599,6 +613,27 @@ class KbEmphasisPlacement {
   /// Solo per le estensioni: entra anche se la seduta ha già il pattern dello
   /// slot, con un esercizio diverso (`P-EXTEND-REPEAT-PATTERN`).
   final bool allowRepeatPattern;
+
+  /// Solo per le estensioni: estensione garantita finché il suo muscolo è
+  /// sotto il minimo della fascia (`P-SIDE-DELTS-FLOOR`); null = normale.
+  final KbFillToMinimum? fillToMinimum;
+}
+
+/// Estensione garantita (`fillToMinimum`): da [fromDurationMin] minuti in su
+/// entra prima delle altre, anche prendendo serie ai muscoli piccoli della
+/// seduta, finché il suo muscolo primario è sotto il minimo della fascia o
+/// la settimana ha meno di [minSessions] esercizi del suo pattern con [sets]
+/// serie (null = quelle del ruolo).
+class KbFillToMinimum {
+  const KbFillToMinimum({
+    required this.fromDurationMin,
+    this.sets,
+    this.minSessions = 0,
+  });
+
+  final int fromDurationMin;
+  final int? sets;
+  final int minSessions;
 }
 
 /// Lavoro mirato su un distretto (`emphasis` del profilo): per id di template

@@ -10,6 +10,7 @@ class ChosenSlot {
     this.exercise, {
     this.fromEmphasis = false,
     this.fromExtension = false,
+    this.guaranteed = false,
     this.sets,
     this.rules = const [],
   });
@@ -30,6 +31,7 @@ class ChosenSlot {
     exercise,
     fromEmphasis: fromEmphasis,
     fromExtension: fromExtension,
+    guaranteed: guaranteed,
     sets: sets,
     rules: rules,
   );
@@ -39,6 +41,10 @@ class ChosenSlot {
 
   /// Vero per gli slot aggiunti per usare il tempo che resta (estensioni).
   final bool fromExtension;
+
+  /// Vero per le estensioni garantite (`fillToMinimum`, `P-SIDE-DELTS-FLOOR`):
+  /// il taglio per la durata non le tocca.
+  final bool guaranteed;
 }
 
 /// Blocco con gli esercizi scelti.

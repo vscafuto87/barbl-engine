@@ -1,0 +1,33 @@
+id: P-SIDE-DELTS-FLOOR
+topic: volume
+statement:
+  it: 'Il deltoide laterale ha un minimo proprio di 8 serie frazionarie a settimana (il tetto resta
+    quello della fascia), perché riceve mezza serie da ogni distensione sopra la testa e le alzate
+    laterali sono il suo stimolo diretto. Da 60 minuti in su almeno due sedute a settimana hanno
+    un''alzata laterale da 3 serie: le estensioni delle alzate laterali entrano prima delle altre,
+    prendendo serie ai muscoli piccoli della seduta (braccia, polpacci) se serve, finché il deltoide
+    laterale è sotto il minimo; a 45 minuti c''è almeno un''alzata laterale nei template che non ne hanno
+    una fissa. È una scelta di design di Barbl (decisione di Vincenzo del 29 novembre 2026), da rivedere
+    con il coach.'
+  en: 'The side delt has its own minimum of 8 fractional sets a week (the cap stays that of the range),
+    because it gets half a set from every overhead press and lateral raises are its direct stimulus. From
+    60 minutes up at least two sessions a week have a 3-set lateral raise: the lateral raise extensions
+    go in before the others, taking sets from the small muscles of the session (arms, calves) if needed,
+    while the side delt is under the minimum; at 45 minutes there is at least one lateral raise in the
+    templates that have none in their sessions. This is a Barbl design choice (Vincenzo''s decision of
+    29 November 2026), to be reviewed with the coach.'
+evidence: design
+status: provisional
+reviewedBy: null
+feeds:
+- parameters/belowBand
+- templates
+sources:
+- id: barbl-design
+  access: full_text
+- id: larsen-2025-lateral-raise
+  access: full_text
+  note: Le alzate laterali come stimolo diretto del deltoide laterale.
+conflicts:
+- with: conflicts.yaml#C-SIDE-DELTS-BAND
+  status: resolved

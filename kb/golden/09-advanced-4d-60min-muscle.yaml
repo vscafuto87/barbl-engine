@@ -31,12 +31,12 @@ expect:
     counting: fractional
     values:
       chest: 10
-      back: 9
+      back: 8
       quadriceps: 10
       biceps: 10
-      triceps: 10
+      triceps: 8.5
       shoulders: 3
-      side_delts: 3.5
+      side_delts: 8
       hamstrings: 11
       glutes: 9.5
       calves: 6

@@ -69,23 +69,22 @@ const Map<int, List<String>> _extraVolumeMusclesByDays = {
 
 /// Capi del deltoide che hanno una distensione o un'alzata in ogni piano da
 /// 60 minuti in su (P-VOL-DELT-HEADS): nessuno a zero, per ogni obiettivo.
-/// Dalla KB 0.41.0 «spalle» non è più un solo muscolo e il deltoide laterale
-/// resta sotto la fascia (C-SIDE-DELTS-BAND, in [_knownDeficits]).
+/// Dalla KB 0.42.0 il capo anteriore (shoulders) riceve lavoro da tutte le
+/// spinte e non è mai a zero; il deltoide laterale ha le sue alzate laterali
+/// garantite (P-SIDE-DELTS-FLOOR).
 const List<String> _deltHeadsFrom60 = ['shoulders', 'side_delts'];
 
-/// Muscoli grandi che a 45 minuti possono restare a zero: il full body
-/// avanzato per la forza non ha posto per una distensione sopra la testa né
-/// per un'alzata laterale (C-TIME-VOLUME).
-const Set<String> _zeroAllowedAt45 = {'shoulders', 'side_delts'};
+/// Minimo del deltoide laterale da 60 minuti in su con massa o entrambi
+/// (P-SIDE-DELTS-FLOOR): il valore di `bandMinByMuscle`, letto dalla KB.
+const String _sideDelts = 'side_delts';
+
+/// Muscoli grandi che a 45 minuti possono restare a zero: nessuno dalla KB
+/// 0.42.0 (a 45 minuti c'è almeno un'alzata laterale, P-SIDE-DELTS-FLOOR).
+const Set<String> _zeroAllowedAt45 = {};
 
 /// Profili in cui il controllo dei femorali (almeno metà dei quadricipiti) ha
-/// un'eccezione nota, con il conflitto che la spiega. Nel full body avanzato
-/// per la forza da 60 minuti la seconda distensione sopra la testa resta,
-/// perché il capo anteriore conta solo le distensioni (shoulders, protetto dal
-/// taglio), e lo stacco rumeno delle estensioni non entra.
-const Map<String, String> _knownBalanceExceptions = {
-  '3d-strength-60min-full-over_2_years': 'C-FRONT-DELTS-COUNT',
-};
+/// un'eccezione nota, con il conflitto che la spiega.
+const Map<String, String> _knownBalanceExceptions = {};
 
 /// Obiettivi per cui si controlla la soglia di volume.
 const Set<String> _bandGoals = {'muscle_gain', 'both'};
@@ -96,9 +95,6 @@ const Map<String, String> _knownDeficits = {
   // Un solo esercizio da 3 serie a settimana nel template a 4 giorni, nessuno
   // slot in quello a 3 giorni, due esercizi (6 serie) in quello a 5 giorni.
   'calves': 'C-CALVES-BAND',
-  // Una o due alzate laterali a settimana: 3,5-9 serie frazionarie con massa
-  // o entrambi da 60 minuti (KB 0.41.0, P-VOL-DELT-HEADS).
-  'side_delts': 'C-SIDE-DELTS-BAND',
 };
 
 /// Combinazioni con una violazione nota: chiave del profilo -> motivo. Il test
@@ -570,6 +566,13 @@ List<String> _planViolations(
     for (final m in _deltHeadsFrom60) {
       if ((totals[m] ?? 0) <= 0) out.add('deltoide: $m a zero');
     }
+    // Il deltoide laterale al suo minimo con massa o entrambi
+    // (P-SIDE-DELTS-FLOOR).
+    final sideMin = _kb.weeklyVolumeMinFor(_sideDelts)!;
+    if (_bandGoals.contains(c.goal) &&
+        (totals[_sideDelts] ?? 0) + 1e-9 < sideMin) {
+      out.add('deltoide laterale: ${totals[_sideDelts]} sotto $sideMin');
+    }
   }
   // A 45 minuti con tre multiarticolari riscaldati per seduta il tempo non
   // basta sempre (C-TIME-VOLUME).
@@ -818,9 +821,36 @@ List<String> _emphasisViolations(
   for (final entry in withoutEmphasis.entries) {
     final m = entry.key;
     if (_kb.volumeExcludedMuscles.contains(m)) continue;
-    if (entry.value + 1e-9 >= _bandMin &&
-        (withEmphasis[m] ?? 0) + 1e-9 < _bandMin) {
-      out.add('$m: ${withEmphasis[m]} sotto la soglia $_bandMin per l\'enfasi');
+    // Il minimo del muscolo (`bandMinByMuscle`, P-SIDE-DELTS-FLOOR).
+    final min = _kb.weeklyVolumeMinFor(m)!;
+    if (entry.value + 1e-9 >= min && (withEmphasis[m] ?? 0) + 1e-9 < min) {
+      out.add('$m: ${withEmphasis[m]} sotto la soglia $min per l\'enfasi');
+    }
+  }
+  // Un muscolo grande che ha ceduto serie all'enfasi non scende sotto il
+  // muscolo piccolo (non scelto) che ne ha di più nel piano senza enfasi
+  // (P-EMPHASIS-TRADE).
+  final emphasised = {
+    for (final id in c.emphasis) ...?_kb.emphases[id]?.muscles,
+  };
+  var largestSmall = 0.0;
+  for (final e in withoutEmphasis.entries) {
+    if (_kb.trimProtectedMuscles.contains(e.key) ||
+        _kb.volumeExcludedMuscles.contains(e.key) ||
+        emphasised.contains(e.key)) {
+      continue;
+    }
+    if (e.value > largestSmall) largestSmall = e.value;
+  }
+  for (final ex in _exercisesOf(plan)) {
+    final rules = ex['rules']! as List<Object?>;
+    final m = (ex['muscles']! as List<Object?>).first! as String;
+    if (!rules.contains(emphasisTradeRuleId) ||
+        !_kb.trimProtectedMuscles.contains(m)) {
+      continue;
+    }
+    if ((withEmphasis[m] ?? 0) + 1e-9 < largestSmall) {
+      out.add('$m: ${withEmphasis[m]} sotto i muscoli piccoli ($largestSmall)');
     }
   }
   final template = _templateOf(c, plan);
@@ -992,20 +1022,20 @@ const Map<String, (int, int)> _expectedEmphasis = {
   // il deltoide laterale, contato a parte, è sotto la fascia
   // (P-VOL-DELT-HEADS, C-SIDE-DELTS-BAND), e nel full body da 75 minuti
   // entrano meno posti (da 84 a 56).
-  'advanced_ppl_6d 45': (57, 126),
-  'advanced_ppl_6d 60': (90, 126),
-  'advanced_ppl_6d 75': (103, 126),
+  'advanced_ppl_6d 45': (67, 126),
+  'advanced_ppl_6d 60': (76, 126),
+  'advanced_ppl_6d 75': (99, 126),
   'advanced_ppl_6d 90': (99, 126),
-  'full_body_3d 45': (0, 144),
-  'full_body_3d 60': (0, 144),
-  'full_body_3d 75': (56, 144),
-  'full_body_3d 90': (140, 144),
-  'upper_lower_4d 45': (5, 126),
-  'upper_lower_4d 60': (101, 126),
+  'full_body_3d 45': (18, 144),
+  'full_body_3d 60': (23, 144),
+  'full_body_3d 75': (81, 144),
+  'full_body_3d 90': (142, 144),
+  'upper_lower_4d 45': (10, 126),
+  'upper_lower_4d 60': (66, 126),
   'upper_lower_4d 75': (118, 126),
   'upper_lower_4d 90': (118, 126),
-  'ppl_ul_5d 45': (32, 126),
-  'ppl_ul_5d 60': (101, 126),
+  'ppl_ul_5d 45': (27, 126),
+  'ppl_ul_5d 60': (97, 126),
   'ppl_ul_5d 75': (117, 126),
   'ppl_ul_5d 90': (117, 126),
 };
@@ -1228,7 +1258,7 @@ void main() {
       stats.all + stats.some + stats.none,
       _emphasisCombos.where((c) => _outcomes[c.key] is Generated).length,
     );
-    expect((stats.all, stats.some, stats.none), (527, 194, 287));
+    expect((stats.all, stats.some, stats.none), (513, 228, 267));
   });
 
   test('nessuno slot main dei template ha una tecnica dell\'ultima serie', () {

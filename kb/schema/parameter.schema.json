@@ -58,6 +58,11 @@
           "items": {"type": "string"},
           "uniqueItems": true
         },
+        "bandMinByMuscle": {
+          "description": "Solo per belowBand: minimo della fascia per muscolo, solo per il motore (P-SIDE-DELTS-FLOOR); un muscolo assente usa bandMin. Il piano ha un solo bandMin.",
+          "type": "object",
+          "additionalProperties": {"type": "number", "minimum": 0}
+        },
         "capOnlyMuscles": {
           "description": "Solo per belowBand: muscoli di excludedMuscles che restano sotto il tetto della fascia e per il motore contano con il loro volume vero (P-VOL-FRONT-DELTS): fuori dal minimo, non dal tetto.",
           "type": "array",

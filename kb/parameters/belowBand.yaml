@@ -22,6 +22,12 @@ engineConstraints:
   # Il capo anteriore del deltoide riceve lavoro da tutte le spinte, orizzontali e sopra la testa.
   capOnlyMuscles:
   - shoulders
+  # Minimo della fascia per muscolo, solo per il motore (P-SIDE-DELTS-FLOOR, decisione di Vincenzo
+  # del 29/11/2026): il deltoide laterale si considera coperto da 8 serie frazionarie, perché riceve
+  # mezza serie da ogni distensione sopra la testa e le alzate laterali sono il suo stimolo diretto.
+  # Il piano ha un solo bandMin (10): la regola 8 dell'app continua a usare quello.
+  bandMinByMuscle:
+    side_delts: 8
   # Tetto della fascia per livello di esperienza (P-VOL-BAND-CAP): chi si allena da
   # più di due anni arriva a 20 serie frazionarie; gli altri restano a bandMax. Il
   # motore lo scrive come bandMax del piano.
@@ -59,3 +65,4 @@ principles:
 - P-TIME-TRIM
 - P-VOL-DELT-HEADS
 - P-VOL-FRONT-DELTS
+- P-SIDE-DELTS-FLOOR

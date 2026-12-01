@@ -284,11 +284,79 @@ void main() {
       }
     });
 
-    test('con 45 minuti non si aggiunge nulla: il piano è quello di prima', () {
+    test('con 45 minuti entra solo l\'alzata laterale garantita', () {
       final plan = _plan(
         _profile(goal: 'muscle_gain', gym: 'full', days: 4, minutes: 45),
       );
-      expect(_extensions(plan), 0);
+      // P-SIDE-DELTS-FLOOR: a 45 minuti un'alzata laterale (fillToMinimum).
+      expect(_extensions(plan), 1);
+    });
+  });
+
+  group('alzate laterali garantite (P-SIDE-DELTS-FLOOR)', () {
+    double sideDelts(Map<String, Object?> plan) {
+      var total = 0.0;
+      for (final s in plan['sessions']! as List) {
+        for (final b in (s as Map)['blocks'] as List) {
+          for (final e in (b as Map)['exercises'] as List) {
+            final m = (e as Map)['muscles'] as List;
+            final n = (e['sets'] as num).toDouble();
+            if (m.first == 'side_delts') total += n;
+            if (m.skip(1).contains('side_delts')) total += n / 2;
+          }
+        }
+      }
+      return total;
+    }
+
+    int lateralRaises(Map<String, Object?> plan, {int minSets = 1}) => [
+      for (final s in plan['sessions']! as List)
+        for (final b in (s as Map)['blocks'] as List)
+          for (final e in (b as Map)['exercises'] as List)
+            if (kb.exercises[(e as Map)['exerciseId']]!.pattern ==
+                    'lateral_raise' &&
+                (e['sets'] as num) >= minSets)
+              e,
+    ].length;
+
+    test('da 60 minuti il deltoide laterale è almeno al suo minimo', () {
+      final min = kb.weeklyVolumeMinFor('side_delts')!;
+      for (final days in const [3, 4, 5]) {
+        for (final minutes in const [60, 75, 90]) {
+          for (final gym in _gyms.keys) {
+            final plan = _plan(
+              _profile(
+                goal: 'muscle_gain',
+                gym: gym,
+                days: days,
+                minutes: minutes,
+              ),
+            );
+            final where = '$days giorni $minutes min $gym';
+            expect(sideDelts(plan), greaterThanOrEqualTo(min), reason: where);
+            expect(
+              lateralRaises(plan, minSets: 3),
+              greaterThanOrEqualTo(2),
+              reason: where,
+            );
+          }
+        }
+      }
+    });
+
+    test('a 45 minuti almeno un\'alzata laterale', () {
+      for (final days in const [3, 4, 5]) {
+        for (final goal in _goals) {
+          final plan = _plan(
+            _profile(goal: goal, gym: 'full', days: days, minutes: 45),
+          );
+          expect(
+            lateralRaises(plan),
+            greaterThanOrEqualTo(1),
+            reason: '$goal $days',
+          );
+        }
+      }
     });
   });
 

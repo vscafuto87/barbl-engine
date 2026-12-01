@@ -434,6 +434,7 @@ sessions:
       - barbell_rollout
       - cable_pallof_press
 principles:
+- P-SIDE-DELTS-FLOOR
 - P-STRENGTH-STRUCTURE
 - P-FREQ-STR
 - P-HINGE-FLOOR
@@ -499,6 +500,10 @@ extensions:
     - donkey_calf_raise
     - seated_calf_raise
 - session: full_b
+  fillToMinimum:
+    fromDurationMin: 45
+    sets: 3
+    minSessions: 1
   slot:
     pattern: lateral_raise
     role: accessory
@@ -541,6 +546,10 @@ extensions:
     - donkey_calf_raise
     - seated_calf_raise
 - session: full_a
+  fillToMinimum:
+    fromDurationMin: 60
+    sets: 3
+    minSessions: 2
   slot:
     pattern: lateral_raise
     role: accessory
@@ -618,6 +627,10 @@ extensions:
     - reverse_pec_deck
     equivalent: 3
 - session: full_c
+  fillToMinimum:
+    fromDurationMin: 60
+    sets: 3
+    minSessions: 2
   slot:
     pattern: lateral_raise
     role: accessory

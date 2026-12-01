@@ -7,6 +7,7 @@ import 'assign_loads.dart';
 import 'balance_heavy_share.dart';
 import 'choose_exercises.dart';
 import 'extend_to_duration.dart';
+import 'fill_to_minimum.dart';
 import 'fit_to_duration.dart';
 import 'prescribe.dart';
 import 'result.dart';
@@ -42,8 +43,17 @@ GenerationResult generatePlanForProfile(Profile profile, KnowledgeBase kb) {
   // chi ha margine (`P-EMPHASIS-TRADE`).
   // Per la forza, la quota di serie pesanti (P-STRENGTH-REP-ZONE).
   final balanced = balanceHeavyShare(fitted, chosenPrescription, kb);
-  final extended = extendToDuration(
+  // Le estensioni garantite (le alzate laterali, P-SIDE-DELTS-FLOOR), poi
+  // le altre.
+  final filled = fillToMinimum(
     balanced,
+    selected,
+    profile,
+    chosenPrescription,
+    kb,
+  );
+  final extended = extendToDuration(
+    filled,
     selected,
     profile,
     chosenPrescription,

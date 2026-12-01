@@ -120,12 +120,12 @@ void main() {
 
   test('5 giorni da 60 minuti, glutei e femorali più braccia', () {
     final p = plan(profile(emphasis: ['glutes_hamstrings', 'arms']));
-    // Dalla KB 0.41.0 l'estensione del gomito in Upper non trova posto: a
-    // cedere le serie era l'alzata laterale, e il deltoide laterale, contato a
-    // parte (side_delts, P-VOL-DELT-HEADS), è sotto la fascia e non cede.
+    // Dalla KB 0.42.0 l'estensione del gomito in Upper torna a entrare: il
+    // deltoide laterale ha le sue alzate garantite (P-SIDE-DELTS-FLOOR).
     expect(emphasisExercises(p), {
       'pull': ['dumbbell_curl'],
       'legs': ['barbell_hip_thrust'],
+      'upper': ['overhead_cable_triceps_extension'],
     });
     for (final s in p['sessions']! as List) {
       expect((s as Map)['estimatedDurationMin'] as num, lessThanOrEqualTo(60));
@@ -217,12 +217,12 @@ void main() {
           }
         }
       }
-      // Le braccia entrano togliendo serie a esercizi del dorso, che restano
-      // nella fascia (P-EMPHASIS-TRADE); il petto non trova posto e il piano lo
-      // dice.
-      expect(rules['EMPHASIS'], isNotEmpty);
-      expect(rules['EMPHASIS-TRADE'], isNotEmpty);
-      expect(rules['EMPHASIS-NO-ROOM'], isNotEmpty);
+      // Dalla KB 0.42.0 le sedute da 60 minuti hanno le alzate laterali
+      // garantite (P-SIDE-DELTS-FLOOR) e il dorso non cede serie alle braccia
+      // se scenderebbe sotto il muscolo piccolo che ne ha di più
+      // (P-EMPHASIS-TRADE): né il petto né le braccia trovano posto, e il
+      // piano lo dice per entrambi.
+      expect(rules['EMPHASIS-NO-ROOM'], hasLength(2));
       double sets(Map<String, Object?> plan, String muscle) {
         var total = 0.0;
         for (final s in plan['sessions']! as List) {
@@ -238,10 +238,10 @@ void main() {
         return total;
       }
 
-      expect(
-        sets(p, 'biceps') + sets(p, 'triceps'),
-        greaterThan(sets(base, 'biceps') + sets(base, 'triceps')),
-      );
+      // Nessun muscolo grande scende sotto il piano senza enfasi.
+      for (final m in ['chest', 'back']) {
+        expect(sets(p, m), greaterThanOrEqualTo(sets(base, m)), reason: m);
+      }
       expect(sets(p, 'back'), greaterThanOrEqualTo(10));
       for (final s in p['sessions']! as List) {
         expect(

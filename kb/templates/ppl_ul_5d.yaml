@@ -416,6 +416,7 @@ sessions:
       - decline_sit_up
       - bicycle_crunch
 principles:
+- P-SIDE-DELTS-FLOOR
 - P-STRENGTH-STRUCTURE
 - P-FREQ-STR
 - P-HINGE-FLOOR
@@ -521,6 +522,10 @@ extensions:
     - donkey_calf_raise
     - seated_calf_raise
 - session: push
+  fillToMinimum:
+    fromDurationMin: 60
+    sets: 3
+    minSessions: 2
   slot:
     pattern: lateral_raise
     role: accessory

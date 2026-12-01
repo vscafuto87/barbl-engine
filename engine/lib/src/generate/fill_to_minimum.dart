@@ -1,0 +1,168 @@
+import '../contract/profile.dart';
+import '../kb/knowledge_base.dart';
+import '../kb/models.dart';
+import 'choose_exercises.dart';
+import 'fit_to_duration.dart';
+import 'session_time.dart';
+import 'weekly_volume.dart';
+
+/// Vero se [extension] è un'estensione garantita (`fillToMinimum`) per la
+/// durata delle sedute di [profile].
+bool isGuaranteedFor(KbEmphasisPlacement extension, Profile profile) {
+  final fill = extension.fillToMinimum;
+  return fill != null && profile.sessionDurationMin >= fill.fromDurationMin;
+}
+
+/// Passo 2b-ter: le estensioni garantite del template (`fillToMinimum`,
+/// `P-SIDE-DELTS-FLOOR`), prima delle altre estensioni e nell'ordine del
+/// template. Un'estensione garantita per la durata del profilo entra se:
+///
+/// 1. il muscolo primario dell'esercizio scelto è sotto il suo minimo della
+///    fascia (`bandMinByMuscle` o `bandMin` di `parameters/belowBand`), o la
+///    settimana ha meno di `fillToMinimum.minSessions` esercizi del pattern
+///    con le serie dichiarate;
+/// 2. la seduta non ha già il pattern (salvo `allowRepeatPattern`) ed esiste
+///    un candidato disponibile che la seduta non ha già (la scelta è quella
+///    delle altre estensioni, `extendToDuration`);
+/// 3. nessun muscolo dell'esercizio supera il tetto del livello;
+/// 4. con l'esercizio in più il taglio per la durata ([fitToDuration], che
+///    non tocca le estensioni garantite) riporta ogni seduta nel tempo: il
+///    tempo si prende togliendo serie, con le regole del taglio, a chi ne ha
+///    di più.
+///
+/// La quota di serie pesanti della forza non la ferma: la ristabiliscono le
+/// serie di back-off (`addBackOffSets`). L'esercizio ha le serie di
+/// `fillToMinimum.sets` (o quelle del ruolo) finché la settimana non ha
+/// `minSessions` esercizi così, poi solo quelle che mancano al minimo, ma mai
+/// sotto `timeBudget.minSetsPerExercise`; non si toglie più per il tempo.
+/// Senza estensioni garantite restituisce [sessions].
+List<ChosenSession> fillToMinimum(
+  List<ChosenSession> sessions,
+  KbTemplate template,
+  Profile profile,
+  KbPrescription prescription,
+  KnowledgeBase kb,
+) {
+  final cap = kb.weeklyVolumeCapFor(profile.experience);
+  var work = sessions;
+  for (var n = 0; n < template.extensions.length; n++) {
+    final extension = template.extensions[n];
+    if (!isGuaranteedFor(extension, profile)) continue;
+    final i = work.indexWhere((s) => s.session.id == extension.session);
+    if (i < 0) continue;
+    final session = work[i];
+    if (session.blocks.any(
+      (b) => b.slots.any((s) => prescription.roles[s.slot.role] == null),
+    )) {
+      continue;
+    }
+    final role = prescription.roles[extension.slot.role];
+    if (role == null) continue;
+    final patterns = {
+      for (final b in session.blocks)
+        for (final s in b.slots) ...{s.slot.pattern, s.exercise.pattern},
+    };
+    if (!extension.allowRepeatPattern &&
+        patterns.contains(extension.slot.pattern)) {
+      continue;
+    }
+    final inSession = {
+      for (final b in session.blocks)
+        for (final s in b.slots) s.exercise.id,
+    };
+    final usedInWeek = {
+      for (final s in work)
+        for (final b in s.blocks)
+          for (final slot in b.slots) slot.exercise.id,
+    };
+    final pool = [
+      for (final c in availableCandidates(extension.slot, profile, kb))
+        if (!inSession.contains(c.id)) c,
+    ];
+    if (pool.isEmpty) continue;
+    final fresh = [
+      for (final c in pool)
+        if (!usedInWeek.contains(c.id)) c,
+    ];
+    final unused = fresh.isNotEmpty ? fresh : pool;
+    final exercise = pickFromPool(
+      unused,
+      equivalentWidth(extension.slot, profile, unused.length),
+      // La stessa chiave delle altre estensioni (`extendToDuration`).
+      '${variantKey(profile, withDuration: false)}|ext|'
+      '${session.session.id}|$n',
+    );
+    final volume = weeklyVolume(work, prescription, kb);
+    final fill = extension.fillToMinimum!;
+    final maxSets = fill.sets ?? role.sets;
+    // Esercizi della settimana con il pattern dell'estensione e almeno le
+    // serie dichiarate (le alzate laterali da 3 serie).
+    var full = 0;
+    for (final s in work) {
+      for (final b in s.blocks) {
+        for (final x in b.slots) {
+          if (x.exercise.pattern == extension.slot.pattern &&
+              (x.sets ?? prescription.roles[x.slot.role]?.sets ?? 0) >=
+                  maxSets) {
+            full++;
+          }
+        }
+      }
+    }
+    final floor = kb.weeklyVolumeMinFor(exercise.primaryMuscle);
+    final current = volume[exercise.primaryMuscle] ?? 0;
+    final below = floor != null && current + 1e-9 < floor;
+    final fewSessions = full < fill.minSessions;
+    if (!below && !fewSessions) continue;
+    // Le serie dichiarate finché la settimana non ha `minSessions` esercizi
+    // così; poi solo quelle che mancano al minimo, ma non sotto il minimo di
+    // serie per esercizio (`P-SETS-MIN-2`).
+    final missing = below
+        ? ((floor - current) / kb.primaryWeight - 1e-9).ceil()
+        : 0;
+    final minSets = prescription.minSetsPerExercise ?? maxSets;
+    final floorSets = minSets < maxSets ? minSets : maxSets;
+    final sets = fewSessions || missing >= maxSets
+        ? maxSets
+        : missing <= floorSets
+        ? floorSets
+        : missing;
+    if (cap != null) {
+      final next = Map<String, double>.of(volume);
+      addSets(next, exercise, sets, kb);
+      final muscles = [exercise.primaryMuscle, ...exercise.secondaryMuscles];
+      if (muscles.any((m) => (next[m] ?? 0) > cap)) continue;
+    }
+    final slot = ChosenSlot(
+      extension.slot,
+      exercise,
+      fromExtension: true,
+      guaranteed: true,
+      sets: sets,
+    );
+    final block = ChosenBlock('single', null, [slot]);
+    final compound = compoundRoles.contains(extension.slot.role);
+    final candidate = [
+      for (var k = 0; k < work.length; k++)
+        k == i
+            ? ChosenSession(
+                work[k].session,
+                insertExtensions(
+                  work[k].blocks,
+                  compound ? [block] : const [],
+                  compound ? const [] : [block],
+                  prescription,
+                ),
+              )
+            : work[k],
+    ];
+    final trimmed = fitToDuration(candidate, profile, prescription, kb);
+    final fits = trimmed.every(
+      (s) =>
+          chosenSessionMinutes(s, profile, prescription, kb) <=
+          profile.sessionDurationMin,
+    );
+    if (fits) work = trimmed;
+  }
+  return work;
+}

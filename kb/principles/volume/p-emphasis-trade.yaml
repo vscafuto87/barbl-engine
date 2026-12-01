@@ -3,24 +3,32 @@ topic: volume
 statement:
   it: 'Se la seduta non ha tempo per l''esercizio del distretto scelto dalla persona, l''esercizio prende
     serie da altri esercizi della stessa seduta, una alla volta, invece di rinunciare: mai da un esercizio
-    principale, dall''enfasi stessa o da un esercizio che allena un distretto scelto. Cede il muscolo con
-    più margine, e solo se resta almeno al centro della fascia di volume del suo livello e nessun muscolo
-    dell''esercizio scende sotto il minimo della fascia; un esercizio scende fino a 2 serie
-    (P-SETS-MIN-2), poi esce dalla seduta. Le estensioni del template si decidono prima, sul piano senza
-    enfasi, quindi l''enfasi non toglie lavoro a un muscolo che ne ha poco. Se nemmeno così c''è posto in
-    nessuna seduta, il piano lo dice. Il centro della fascia come soglia è una scelta di design di Barbl:
-    spostare serie da un muscolo con margine a uno scelto segue P-VOL-DOSE-HYP (più serie, più crescita
-    per quel muscolo) e P-VOL-DIMINISHING (le serie oltre il centro della fascia rendono meno).'
+    principale, dall''enfasi stessa, da un''estensione garantita (P-SIDE-DELTS-FLOOR) o da un esercizio
+    che allena un distretto scelto. Cede il muscolo con più margine, e solo se resta almeno alla soglia
+    della fascia di volume del suo livello (il minimo del muscolo più una quota fino al tetto, oggi 0) e
+    nessun muscolo dell''esercizio scende sotto il suo minimo. Dalla KB 0.42.0 (decisione di Vincenzo del
+    29 novembre 2026) un muscolo grande, protetto dal taglio per la durata, non cede se scenderebbe sotto
+    il muscolo piccolo che ne ha di più nel piano senza enfasi, con la stessa regola del taglio
+    (P-TIME-TRIM). Un esercizio scende fino a 2 serie (P-SETS-MIN-2), poi esce dalla seduta. Le estensioni
+    del template si decidono prima, sul piano senza enfasi, quindi l''enfasi non toglie lavoro a un muscolo
+    che ne ha poco. Se nemmeno così c''è posto in nessuna seduta, il piano lo dice. Le soglie sono una
+    scelta di design di Barbl: spostare serie da un muscolo con margine a uno scelto segue P-VOL-DOSE-HYP
+    (più serie, più crescita per quel muscolo) e P-VOL-DIMINISHING (le serie oltre il centro della fascia
+    rendono meno).'
   en: 'If the session has no time for the exercise of the area the person picked, the exercise takes sets
     from other exercises of the same session, one at a time, instead of giving up: never from a main lift,
-    from the emphasis itself or from an exercise that trains a picked area. The muscle with the most margin
-    gives first, and only if it stays at least at the middle of the volume band of its level and no muscle
-    of the exercise drops below the band minimum; an exercise goes down to 2 sets (P-SETS-MIN-2), then
-    leaves the session. The template extensions are decided first, on the plan without emphasis, so the
-    emphasis does not take work from a muscle that has little. If even so there is no room in any session,
-    the plan says so. Using the middle of the band as the threshold is a Barbl design choice: moving sets
-    from a muscle with margin to a picked one follows P-VOL-DOSE-HYP (more sets, more growth for that
-    muscle) and P-VOL-DIMINISHING (sets beyond the middle of the band return less).'
+    from the emphasis itself, from a guaranteed extension (P-SIDE-DELTS-FLOOR) or from an exercise that
+    trains a picked area. The muscle with the most margin gives first, and only if it stays at least at
+    the threshold of the volume band of its level (the minimum of the muscle plus a share up to the cap,
+    0 today) and no muscle of the exercise drops below its minimum. From KB 0.42.0 (Vincenzo''s decision
+    of 29 November 2026) a large muscle, protected by the duration trim, does not give sets if it would
+    drop below the small muscle that has the most in the plan without emphasis, with the same rule as
+    the trim (P-TIME-TRIM). An exercise goes down to 2 sets (P-SETS-MIN-2), then leaves the session. The
+    template extensions are decided first, on the plan without emphasis, so the emphasis does not take
+    work from a muscle that has little. If even so there is no room in any session, the plan says so. The
+    thresholds are a Barbl design choice: moving sets from a muscle with margin to a picked one follows
+    P-VOL-DOSE-HYP (more sets, more growth for that muscle) and P-VOL-DIMINISHING (sets beyond the middle
+    of the band return less).'
 evidence: design
 status: provisional
 reviewedBy: null

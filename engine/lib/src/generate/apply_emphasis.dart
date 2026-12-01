@@ -62,6 +62,7 @@ List<ChosenSession> applyEmphasis(
   final cap = kb.weeklyVolumeCapFor(profile.experience);
   final excluded = kb.volumeExcludedMuscles;
   final cedeFirst = kb.cedeFirstMuscles;
+  final protectedMuscles = kb.trimProtectedMuscles;
   // Volume del piano senza enfasi: un muscolo di un distretto scelto non
   // scende mai sotto questo valore.
   final base = weeklyVolume(work, prescription, kb);
@@ -88,7 +89,13 @@ List<ChosenSession> applyEmphasis(
   bool giveOneSet(int i, ChosenSlot pending) {
     if (floorShare == null || minSets == null) return false;
     if (bandMin == null || cap == null) return false;
-    final floor = bandMin + floorShare * (cap - bandMin);
+    // Soglia di chi cede: il minimo della fascia del muscolo
+    // (`bandMinByMuscle`) più la quota fino al tetto.
+    double floorOf(String m) {
+      final min = kb.weeklyVolumeMinFor(m) ?? bandMin;
+      return min + floorShare * (cap - min);
+    }
+
     final volume = weeklyVolume(work, prescription, kb);
     final blocks = work[i].blocks;
     int? bestBlock;
@@ -101,6 +108,7 @@ List<ChosenSession> applyEmphasis(
         if (role == null ||
             slot.slot.role == _roleMain ||
             slot.fromEmphasis ||
+            slot.guaranteed ||
             role.optional ||
             !role.countsTowardDuration) {
           continue;
@@ -132,16 +140,35 @@ List<ChosenSession> applyEmphasis(
           final limit = emphasised.contains(m)
               ? (base[m] ?? 0)
               : m == exercise.primaryMuscle
-              ? floor
-              : bandMin;
+              ? floorOf(m)
+              : (kb.weeklyVolumeMinFor(m) ?? bandMin);
           if ((after[m] ?? 0) + 1e-9 < limit) ok = false;
+        }
+        // Un muscolo grande (`trimProtectedMuscles`) non cede se scenderebbe
+        // sotto il muscolo piccolo che ne ha di più, come nel taglio per la
+        // durata (`P-EMPHASIS-TRADE`, `P-TIME-TRIM`). I muscoli piccoli si
+        // misurano sul piano senza enfasi: l'enfasi li fa crescere apposta,
+        // anche come secondari.
+        final primary = exercise.primaryMuscle;
+        if (ok && protectedMuscles.contains(primary)) {
+          var largestSmall = 0.0;
+          for (final e in base.entries) {
+            if (protectedMuscles.contains(e.key) ||
+                excluded.contains(e.key) ||
+                emphasised.contains(e.key)) {
+              continue;
+            }
+            if (e.value > largestSmall) largestSmall = e.value;
+          }
+          if ((after[primary] ?? 0) + 1e-9 < largestSmall) ok = false;
         }
         if (!ok) continue;
         // Un muscolo fuori dalla fascia cede per primo: non ha una soglia
         // (salvo quelli che contano con il volume vero, `capOnlyMuscles`).
         final margin = cedeFirst.contains(exercise.primaryMuscle)
             ? double.infinity
-            : (after[exercise.primaryMuscle] ?? 0) - floor;
+            : (after[exercise.primaryMuscle] ?? 0) -
+                  floorOf(exercise.primaryMuscle);
         // A parità di margine, l'ultimo esercizio della seduta.
         if (margin >= bestMargin) {
           bestMargin = margin;
@@ -342,6 +369,7 @@ ChosenSlot _withRules(ChosenSlot slot, List<String> rules) => rules.isEmpty
         slot.exercise,
         fromEmphasis: slot.fromEmphasis,
         fromExtension: slot.fromExtension,
+        guaranteed: slot.guaranteed,
         sets: slot.sets,
         rules: [...slot.rules, ...rules],
       );

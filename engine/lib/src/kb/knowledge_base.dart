@@ -401,6 +401,20 @@ class KnowledgeBase {
     return v is num ? v.toDouble() : null;
   }
 
+  /// Minimo della fascia per il muscolo [muscle]: `engineConstraints.
+  /// bandMinByMuscle` di `parameters/belowBand` se ne dà uno, altrimenti
+  /// [weeklyVolumeMin] (`P-SIDE-DELTS-FLOOR`). Solo il motore lo usa: il piano
+  /// ha un solo `bandMin`.
+  double? weeklyVolumeMinFor(String muscle) {
+    final byMuscle =
+        parameterGroups[bandGroup]?.engineConstraints['bandMinByMuscle'];
+    if (byMuscle is Map) {
+      final v = byMuscle[muscle];
+      if (v is num) return v.toDouble();
+    }
+    return weeklyVolumeMin;
+  }
+
   /// Muscoli fuori dalla fascia di volume (`parameters/belowBand`,
   /// `excludedMuscles`).
   Set<String> get volumeExcludedMuscles {

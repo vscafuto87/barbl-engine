@@ -31,6 +31,8 @@ expect:
     - barbell_hip_thrust
     pull:
     - dumbbell_curl
+    upper:
+    - overhead_cable_triceps_extension
   weeklySetsAtLeast:
     counting: fractional
     values:

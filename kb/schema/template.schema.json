@@ -303,6 +303,17 @@
             "type": "boolean",
             "description": "L'estensione entra anche se la seduta ha già il pattern dello slot, sempre con un esercizio diverso da quelli della seduta (P-EXTEND-REPEAT-PATTERN). Predefinito false."
           },
+          "fillToMinimum": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["fromDurationMin"],
+            "description": "Estensione garantita (P-SIDE-DELTS-FLOOR): da fromDurationMin minuti in su entra prima delle altre, prendendo serie ai muscoli piccoli della seduta se serve, finché il suo muscolo primario è sotto il minimo della fascia (bandMinByMuscle o bandMin); con sets serie, o quelle del ruolo.",
+            "properties": {
+              "fromDurationMin": {"type": "integer", "minimum": 1},
+              "sets": {"type": "integer", "minimum": 1},
+              "minSessions": {"type": "integer", "minimum": 0, "description": "Entra anche sopra il minimo finché la settimana ha meno di minSessions esercizi del suo pattern con sets serie. Predefinito 0."}
+            }
+          },
           "slot": {
             "type": "object",
             "required": [

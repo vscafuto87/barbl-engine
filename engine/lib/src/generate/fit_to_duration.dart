@@ -98,8 +98,12 @@ List<ChosenSession> fitToDuration(
           final slot = blocks[b].slots[j];
           final rank = _removalOrder[slot.slot.role];
           final role = prescription.roles[slot.slot.role];
-          // Uno slot che non conta nella durata non si toglie per il tempo.
-          if (rank == null || role == null || !role.countsTowardDuration) {
+          // Uno slot che non conta nella durata non si toglie per il tempo, e
+          // nemmeno un'estensione garantita (`P-SIDE-DELTS-FLOOR`).
+          if (rank == null ||
+              role == null ||
+              !role.countsTowardDuration ||
+              slot.guaranteed) {
             continue;
           }
           final m = slot.exercise.primaryMuscle;
