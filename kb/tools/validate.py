@@ -243,6 +243,16 @@ def main() -> int:
             for c, sids in sorted(heavy_floor.items()):
                 if len(sids) > 1:
                     r.error(where, f"{goal}: '{c}' è candidato in più sedute ({', '.join(sorted(sids))}): al più una (P-HINGE-FLOOR)")
+        # Coppie dei superset corti (P-SUPERSET-SHORT): sedute e pattern dei blocchi singoli del template.
+        for pair in t.get("shortSupersets", {}).get("pairs", []):
+            sess = next((s for s in t["sessions"] if s["id"] == pair["session"]), None)
+            if sess is None:
+                r.error(where, f"shortSupersets: seduta inesistente '{pair['session']}'")
+                continue
+            singles = {v["pattern"] for b in sess["blocks"] if b["type"] == "single" for base in b["slots"] for v in variants(base)}
+            for pat in pair["patterns"]:
+                if pat not in singles:
+                    r.error(where, f"shortSupersets {sess['id']}: nessun blocco singolo con il pattern '{pat}'")
         for sess in t["sessions"]:
             for bi, block in enumerate(sess["blocks"]):
                 if block["type"] == "single" and len(block["slots"]) != 1:
@@ -629,6 +639,10 @@ def check_golden(r, principles, exercises, templates, prescriptions, parameters,
         band_values = parameters["belowBand"]["values"]
         band_min = band_values["bandMin"]
         excluded_muscles = set(band_values.get("excludedMuscles", []))
+        constraints0 = parameters["belowBand"].get("engineConstraints", {})
+        # Fuori dal minimo ma non dal tetto (capOnlyMuscles, P-VOL-FRONT-DELTS): volume vero, come il motore.
+        cap_only = set(constraints0.get("capOnlyMuscles", []))
+        cede_first = excluded_muscles - cap_only
         constraints = parameters["belowBand"].get("engineConstraints", {})
         trade = constraints.get("emphasisTrade")
         min_sets = budget.get("minSetsPerExercise")
@@ -758,6 +772,23 @@ def check_golden(r, principles, exercises, templates, prescriptions, parameters,
                     items.append(item(slot, pick))
                 if items:
                     blocks.append({"type": block["type"], "items": items})
+            # Superset delle sedute corte (sessionLayout del motore, P-SUPERSET-SHORT).
+            short = t.get("shortSupersets")
+            if short and max_minutes <= short["upToDurationMin"]:
+                for pair in short["pairs"]:
+                    if pair["session"] != sess["id"]:
+                        continue
+                    def find(pattern):
+                        return next((i for i, b in enumerate(blocks) if b["type"] == "single" and len(b["items"]) == 1
+                                     and b["items"][0]["slot"]["pattern"] == pattern), None)
+                    a, b = find(pair["patterns"][0]), find(pair["patterns"][1])
+                    if a is None or b is None:
+                        continue
+                    lo, hi = min(a, b), max(a, b)
+                    if profile["goal"] == "strength" and any(blocks[x]["items"][0]["slot"]["role"] == "main" for x in (lo, hi)):
+                        continue
+                    blocks[lo] = {"type": "superset", "items": blocks[lo]["items"] + blocks[hi]["items"]}
+                    blocks.pop(hi)
             sessions_state[sess["id"]] = blocks
 
         def all_items(sid):
@@ -767,53 +798,68 @@ def check_golden(r, principles, exercises, templates, prescriptions, parameters,
         # sedute troppo lunghe, quello del muscolo primario con più serie frazionarie nella settimana (fuori
         # dalla fascia per primi), poi per ruolo, poi l'ultimo; una serie in meno fino al minimo, poi via.
         stuck: set = set()
-        while True:
-            over = [sid for sid, bl in sessions_state.items() if sid not in stuck and minutes_of(focus_of[sid], bl) > max_minutes]
-            if not over:
-                break
-            vol = {k: 0.0 for k in muscles}
-            for bl in sessions_state.values():
-                for b in bl:
-                    for it in b["items"]:
-                        add_volume(vol, it["pick"], it["sets"])
-            protected = set(constraints.get("trimProtectedMuscles", []))
-            smallest = max([v for m, v in vol.items() if m not in protected and m not in excluded_muscles] + [0])
-            share_t = pr.get("heavySetShare")
-            best, key = None, None
-            for sid in over:
-                supersets = sum(1 for b in sessions_state[sid] if b["type"] == "superset")
-                for bi, b in enumerate(sessions_state[sid]):
-                    for ii, it in enumerate(b["items"]):
-                        rank = removal_rank.get(it["slot"]["role"])
-                        if rank is None or not timed_role(pr["roles"][it["slot"]["role"]]):
-                            continue
-                        m = it["pick"]["muscles"]["primary"]
-                        v = float("inf") if m in excluded_muscles else vol[m]
-                        # Come il motore: un muscolo grande non scende sotto i piccoli, l'ultimo superset non
-                        # perde esercizi, con la forza il lavoro moderato cede prima.
-                        prot_ok = m not in protected or v - set_weights["primary"] >= smallest - 1e-9
-                        can_reduce = min_sets is not None and it["sets"] > min_sets
-                        ss_ok = b["type"] != "superset" or supersets > 1 or len(b["items"]) > 2 or can_reduce
-                        tier = (0 if prot_ok and ss_ok else 2 if ss_ok else 4 if prot_ok else 6)
-                        if share_t and reps_of(it)["max"] <= share_t["repsMax"]:
-                            tier += 1
-                        k = (-tier, v, 0 if can_reduce else -1, -rank)
-                        if key is None or k >= key:
-                            best, key = (sid, bi, ii), k
-            if best is None:
-                stuck.update(over)
-                continue
-            sid, bi, ii = best
-            b = sessions_state[sid][bi]
-            it = b["items"][ii]
-            if min_sets is not None and it["sets"] > min_sets:
-                it["sets"] -= 1
-                continue
-            b["items"].pop(ii)
-            if not b["items"]:
-                sessions_state[sid].pop(bi)
-            elif b["type"] == "superset" and len(b["items"]) == 1:
-                b["type"] = "single"
+        back_off = pr.get("backOffSets")
+
+        def is_back_off(it):
+            # isBackOffLift del motore: un pattern di patterns, o un ruolo di roles con un multiarticolare pesante.
+            if not back_off:
+                return False
+            return it["slot"]["pattern"] in back_off.get("patterns", []) or (
+                bool(it["pick"].get("heavyCompound")) and it["slot"]["role"] in back_off["roles"])
+
+        def trim():
+            while True:
+                over = [sid for sid, bl in sessions_state.items() if sid not in stuck and minutes_of(focus_of[sid], bl) > max_minutes]
+                if not over:
+                    break
+                vol = {k: 0.0 for k in muscles}
+                for bl in sessions_state.values():
+                    for b in bl:
+                        for it in b["items"]:
+                            add_volume(vol, it["pick"], it["sets"])
+                protected = set(constraints.get("trimProtectedMuscles", []))
+                smallest = max([v for m, v in vol.items() if m not in protected and m not in excluded_muscles] + [0])
+                share_t = pr.get("heavySetShare")
+                best, key = None, None
+                for sid in over:
+                    supersets = sum(1 for b in sessions_state[sid] if b["type"] == "superset")
+                    for bi, b in enumerate(sessions_state[sid]):
+                        for ii, it in enumerate(b["items"]):
+                            rank = removal_rank.get(it["slot"]["role"])
+                            if rank is None or not timed_role(pr["roles"][it["slot"]["role"]]) or it.get("guaranteed"):
+                                continue
+                            m = it["pick"]["muscles"]["primary"]
+                            v = float("inf") if m in cede_first else vol[m]
+                            # Come il motore: un'alzata di back-off (P-STRENGTH-BACKOFF) perde serie ma non esce.
+                            if is_back_off(it) and (min_sets is None or it["sets"] <= min_sets):
+                                continue
+                            # Come il motore: un muscolo grande non scende sotto i piccoli, l'ultimo superset non
+                            # perde esercizi, con la forza il lavoro moderato cede prima.
+                            prot_ok = m not in protected or v - set_weights["primary"] >= smallest - 1e-9
+                            can_reduce = min_sets is not None and it["sets"] > min_sets
+                            ss_ok = b["type"] != "superset" or supersets > 1 or len(b["items"]) > 2 or can_reduce
+                            tier = (0 if prot_ok and ss_ok else 2 if ss_ok else 4 if prot_ok else 6)
+                            if share_t and reps_of(it)["max"] <= share_t["repsMax"]:
+                                tier += 1
+                            k = (-tier, v, 0 if can_reduce else -1, -rank)
+                            if key is None or k >= key:
+                                best, key = (sid, bi, ii), k
+                if best is None:
+                    stuck.update(over)
+                    continue
+                sid, bi, ii = best
+                b = sessions_state[sid][bi]
+                it = b["items"][ii]
+                if min_sets is not None and it["sets"] > min_sets:
+                    it["sets"] -= 1
+                    continue
+                b["items"].pop(ii)
+                if not b["items"]:
+                    sessions_state[sid].pop(bi)
+                elif b["type"] == "superset" and len(b["items"]) == 1:
+                    b["type"] = "single"
+
+        trim()
 
         share = pr.get("heavySetShare")
 
@@ -859,6 +905,85 @@ def check_golden(r, principles, exercises, templates, prescriptions, parameters,
                 break
             best["sets"] -= 1
 
+        # Serie di back-off (addBackOffSets del motore, P-STRENGTH-BACKOFF): una serie alla volta all'alzata
+        # principale del muscolo con meno serie nella settimana, se la seduta ci sta e nessun muscolo supera
+        # il tetto, fino a maxSets.
+        if back_off:
+            bo_cap = constraints.get("bandMaxByExperience", {}).get(profile.get("experience"), band_values["bandMax"])
+            blocked = set()
+            while True:
+                vol = week_volume()
+                cands = [(vol[it["pick"]["muscles"]["primary"]], sid, it) for sid in sessions_state for it in all_items(sid)
+                         if is_back_off(it) and it["sets"] < back_off["maxSets"] and id(it) not in blocked]
+                if not cands:
+                    break
+                low = min(c[0] for c in cands)
+                _, sid, it = next(c for c in cands if c[0] == low)
+                it["sets"] += 1
+                trial_b = dict(vol)
+                add_volume(trial_b, it["pick"], 1)
+                over_cap = any(trial_b[m] > bo_cap for m in [it["pick"]["muscles"]["primary"], *it["pick"]["muscles"]["secondary"]])
+                if over_cap or minutes_of(focus_of[sid], sessions_state[sid]) > max_minutes:
+                    it["sets"] -= 1
+                    blocked.add(id(it))
+
+        min_by_muscle = constraints.get("bandMinByMuscle", {})
+
+        def guaranteed(ext):
+            f = ext.get("fillToMinimum")
+            return f is not None and max_minutes >= f["fromDurationMin"]
+
+        # Estensioni garantite (fillToMinimum del motore, P-SIDE-DELTS-FLOOR), prima delle altre e col
+        # primo candidato disponibile: entrano se il muscolo è sotto il suo minimo o mancano esercizi del
+        # pattern con le serie dichiarate; il taglio (che non le tocca) fa loro posto; se non basta, no.
+        fill_cap = constraints.get("bandMaxByExperience", {}).get(profile.get("experience"), band_values["bandMax"])
+        for ext in t.get("extensions", []):
+            if not guaranteed(ext):
+                continue
+            sid, slot, f = ext["session"], ext["slot"], ext["fillToMinimum"]
+            role = pr["roles"].get(slot["role"])
+            if not role or sid not in sessions_state:
+                continue
+            ids = {it["pick"]["id"] for it in all_items(sid)}
+            patterns_in = {p for it in all_items(sid) for p in (it["slot"]["pattern"], it["pick"]["pattern"])}
+            if slot["pattern"] in patterns_in and not ext.get("allowRepeatPattern"):
+                continue
+            equipped = [exercises[c] for c in slot["candidates"] if c in exercises and available(exercises[c], gym)]
+            equipped = [x for x in equipped if not x.get("loadFallback")] or equipped
+            pool = [x for x in equipped if x["id"] not in ids]
+            if not pool:
+                continue
+            used = {it["pick"]["id"] for s2 in sessions_state for it in all_items(s2)}
+            pick = next((x for x in pool if x["id"] not in used), pool[0])
+            max_sets = f.get("sets", role["sets"])
+            full = sum(1 for s2 in sessions_state for it in all_items(s2) if it["pick"]["pattern"] == slot["pattern"] and it["sets"] >= max_sets)
+            prim = pick["muscles"]["primary"]
+            vol = week_volume()
+            floor_m = min_by_muscle.get(prim, band_min)
+            below = vol[prim] + 1e-9 < floor_m
+            few = full < f.get("minSessions", 0)
+            if not below and not few:
+                continue
+            missing = math.ceil((floor_m - vol[prim]) / set_weights["primary"] - 1e-9) if below else 0
+            floor_sets = min(min_sets if min_sets is not None else max_sets, max_sets)
+            sets = max_sets if few or missing >= max_sets else (floor_sets if missing <= floor_sets else missing)
+            trial_v = dict(vol)
+            add_volume(trial_v, pick, sets)
+            if any(trial_v[m] > fill_cap for m in [prim, *pick["muscles"]["secondary"]]):
+                continue
+            if share and reps_of(dict(slot=slot, pick=pick))["max"] > share["repsMax"]:
+                heavy, total = heavy_counts()
+                if heavy < share["minShare"] * (total + sets):
+                    continue
+            saved_all = {k: [{"type": b["type"], "items": [dict(it) for it in b["items"]]} for b in bl] for k, bl in sessions_state.items()}
+            new_it = dict(slot=slot, pick=pick, sets=sets, guaranteed=True)
+            sessions_state[sid] = with_extension(sessions_state[sid], {"type": "single", "items": [new_it]}, slot["role"] in ("main", "secondary"))
+            stuck.clear()
+            trim()
+            if any(minutes_of(focus_of[k], bl) > max_minutes for k, bl in sessions_state.items()):
+                sessions_state.clear()
+                sessions_state.update(saved_all)
+
         # Estensioni (P-TIME-EXTEND), come il motore ma col primo candidato disponibile, sul piano senza
         # enfasi: entrano se la seduta resta nel tempo, non ha già il pattern e nessun muscolo
         # dell'esercizio supera il tetto di belowBand.
@@ -866,6 +991,8 @@ def check_golden(r, principles, exercises, templates, prescriptions, parameters,
         cap = constraints.get("bandMaxByExperience", {}).get(profile.get("experience"), cap)
         used_week = {it["pick"]["id"] for sid in sessions_state for it in all_items(sid)}
         for ext in t.get("extensions", []):
+            if guaranteed(ext):
+                continue
             sid, slot = ext["session"], ext["slot"]
             role = pr["roles"].get(slot["role"])
             if not role or sid not in sessions_state:
@@ -908,14 +1035,17 @@ def check_golden(r, principles, exercises, templates, prescriptions, parameters,
         def give_one_set(sid, pending):
             if not trade or min_sets is None:
                 return False
-            floor = band_min + trade["donorFloorShare"] * (cap - band_min)
+            def floor_of(m):
+                lo = min_by_muscle.get(m, band_min)
+                return lo + trade["donorFloorShare"] * (cap - lo)
+            protected_e = set(constraints.get("trimProtectedMuscles", []))
             vol = week_volume()
             best, best_margin = None, float("-inf")
             for bi, b in enumerate(sessions_state[sid]):
                 for ii, it in enumerate(b["items"]):
                     role = pr["roles"][it["slot"]["role"]]
                     pick = it["pick"]
-                    if it["slot"]["role"] == "main" or it.get("emphasis") or role.get("optional") or not timed_role(role):
+                    if it["slot"]["role"] == "main" or it.get("emphasis") or it.get("guaranteed") or role.get("optional") or not timed_role(role):
                         continue
                     if pick["muscles"]["primary"] in emphasised:
                         continue
@@ -927,14 +1057,20 @@ def check_golden(r, principles, exercises, templates, prescriptions, parameters,
                     add_volume(after, pending["pick"], pending["sets"])
                     ok = True
                     for m in [pick["muscles"]["primary"], *pick["muscles"]["secondary"]]:
-                        if m in excluded_muscles:
+                        if m in excluded_muscles and m not in emphasised:
                             continue
-                        limit = base_volume[m] if m in emphasised else (floor if m == pick["muscles"]["primary"] else band_min)
+                        limit = base_volume[m] if m in emphasised else (floor_of(m) if m == pick["muscles"]["primary"] else min_by_muscle.get(m, band_min))
                         if after[m] + 1e-9 < limit:
+                            ok = False
+                    # Un muscolo grande non scende sotto il piccolo che ne ha di più (P-EMPHASIS-TRADE).
+                    prim = pick["muscles"]["primary"]
+                    if ok and prim in protected_e:
+                        small = max([v for m, v in base_volume.items() if m not in protected_e and m not in excluded_muscles and m not in emphasised] + [0])
+                        if after[prim] + 1e-9 < small:
                             ok = False
                     if not ok:
                         continue
-                    margin = float("inf") if pick["muscles"]["primary"] in excluded_muscles else after[pick["muscles"]["primary"]] - floor
+                    margin = float("inf") if pick["muscles"]["primary"] in cede_first else after[pick["muscles"]["primary"]] - floor_of(pick["muscles"]["primary"])
                     if margin >= best_margin:
                         best, best_margin = (bi, ii), margin
             if best is None:

@@ -4,6 +4,7 @@ import '../kb/models.dart';
 import 'choose_exercises.dart';
 import 'balance_heavy_share.dart';
 import 'session_time.dart';
+import 'fill_to_minimum.dart';
 import 'weekly_volume.dart';
 
 /// Passo 2c: usa il tempo che resta. Ogni estensione del template, in ordine di
@@ -107,6 +108,9 @@ List<ChosenSession> extendToDuration(
   // stesso con e senza enfasi, e l'enfasi viene dopo (`applyEmphasis`).
   for (var n = 0; n < template.extensions.length; n++) {
     final extension = template.extensions[n];
+    // Le estensioni garantite per la durata del profilo le decide
+    // `fillToMinimum`, prima di questo passo.
+    if (isGuaranteedFor(extension, profile)) continue;
     final i = indexById[extension.session];
     if (i == null || skip.contains(i)) continue;
     final role = prescription.roles[extension.slot.role];
@@ -266,9 +270,9 @@ List<ChosenBlock>? _tradeForExtension(
         final current = slot.sets ?? role.sets;
         final give = current > minSets ? 1 : current;
         if (give == current && work[b].type == 'superset') continue;
-        final v = excluded.contains(m) ? double.infinity : (vol[m] ?? 0);
-        if (!excluded.contains(m) &&
-            v - give * kb.primaryWeight < targetAfter) {
+        final cedesFirst = kb.cedeFirstMuscles.contains(m);
+        final v = cedesFirst ? double.infinity : (vol[m] ?? 0);
+        if (!cedesFirst && v - give * kb.primaryWeight < targetAfter) {
           continue;
         }
         if (v >= bestVolume) {

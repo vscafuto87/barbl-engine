@@ -595,6 +595,7 @@ sessions:
       - barbell_rollout
       - cable_pallof_press
 principles:
+- P-SIDE-DELTS-FLOOR
 - P-STRENGTH-STRUCTURE
 - P-FREQ-STR
 - P-EXTEND-REPEAT-PATTERN
@@ -852,6 +853,10 @@ extensions:
     - cable_triceps_kickback
     - dumbbell_triceps_kickback
 - session: push_a
+  fillToMinimum:
+    fromDurationMin: 60
+    sets: 3
+    minSessions: 2
   allowRepeatPattern: true
   slot:
     pattern: lateral_raise

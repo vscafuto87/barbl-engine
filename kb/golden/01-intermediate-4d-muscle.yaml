@@ -35,8 +35,9 @@ expect:
       back: 10
       chest: 10
       quadriceps: 10
-      biceps: 10
-      triceps: 10
+      biceps: 9.5
+      triceps: 9.5
+      side_delts: 8
   validAgainst: contract/plan.schema.json
 origin:
   it: Caso d'oro 01 di docs/contratto/README.md dell'app. «Braccia» è letto come bicipiti e tricipiti,

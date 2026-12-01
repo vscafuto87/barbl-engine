@@ -13,7 +13,21 @@ values:
   - forearms
   - adductors
   - rear_delts
+  - shoulders
 engineConstraints:
+  # Muscoli fuori dal minimo della fascia ma non dal tetto (P-VOL-FRONT-DELTS, KB 0.42.0): stanno in
+  # excludedMuscles, così né il motore né la regola 8 dell'app aggiungono lavoro per portarli al
+  # minimo, ma per il motore contano con il loro volume vero (non cedono per primi al taglio per la
+  # durata o all'enfasi, come gli altri esclusi) e restano sotto il tetto delle estensioni.
+  # Il capo anteriore del deltoide riceve lavoro da tutte le spinte, orizzontali e sopra la testa.
+  capOnlyMuscles:
+  - shoulders
+  # Minimo della fascia per muscolo, solo per il motore (P-SIDE-DELTS-FLOOR, decisione di Vincenzo
+  # del 29/11/2026): il deltoide laterale si considera coperto da 8 serie frazionarie, perché riceve
+  # mezza serie da ogni distensione sopra la testa e le alzate laterali sono il suo stimolo diretto.
+  # Il piano ha un solo bandMin (10): la regola 8 dell'app continua a usare quello.
+  bandMinByMuscle:
+    side_delts: 8
   # Tetto della fascia per livello di esperienza (P-VOL-BAND-CAP): chi si allena da
   # più di due anni arriva a 20 serie frazionarie; gli altri restano a bandMax. Il
   # motore lo scrive come bandMax del piano.
@@ -31,11 +45,11 @@ engineConstraints:
   # (braccia, polpacci), che ricevono anche lavoro indiretto dai multiarticolari.
   # Dalla KB 0.41.0 anche il deltoide laterale, che di lavoro indiretto ne riceve poco
   # (P-VOL-DELT-HEADS); il deltoide posteriore è invece fuori dalla fascia (excludedMuscles),
-  # perché lavora come secondario in tutti i rematori.
+  # perché lavora come secondario in tutti i rematori. Dalla KB 0.42.0 il capo anteriore
+  # (shoulders) non è più protetto: è fuori dal minimo della fascia (capOnlyMuscles).
   trimProtectedMuscles:
   - chest
   - back
-  - shoulders
   - side_delts
   - quadriceps
   - hamstrings
@@ -50,3 +64,5 @@ principles:
 - P-EMPHASIS-TRADE
 - P-TIME-TRIM
 - P-VOL-DELT-HEADS
+- P-VOL-FRONT-DELTS
+- P-SIDE-DELTS-FLOOR

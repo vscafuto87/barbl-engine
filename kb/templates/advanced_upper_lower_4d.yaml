@@ -500,7 +500,21 @@ sessions:
       - roman_chair_leg_raise
       - barbell_rollout
       - cable_pallof_press
+# Superset antagonisti spinta e tirata nelle sedute corte (P-SUPERSET-SHORT): fino a 45 minuti
+# i due blocchi singoli con questi pattern diventano un superset, con il recupero del blocco tra
+# i giri; con la forza mai con un esercizio principale.
+shortSupersets:
+  upToDurationMin: 45
+  pairs:
+  - session: upper_a
+    patterns: [horizontal_push, horizontal_pull]
+  - session: upper_a
+    patterns: [vertical_push, vertical_pull]
+  - session: upper_b
+    patterns: [horizontal_push, horizontal_pull]
 principles:
+- P-SUPERSET-SHORT
+- P-SIDE-DELTS-FLOOR
 - P-STRENGTH-STRUCTURE
 - P-FREQ-STR
 - P-EXTEND-REPEAT-PATTERN
@@ -563,6 +577,10 @@ extensions:
     - back_extension_45
     - cable_glute_kickback
 - session: lower_a
+  fillToMinimum:
+    fromDurationMin: 45
+    sets: 3
+    minSessions: 1
   slot:
     pattern: lateral_raise
     role: accessory
@@ -649,6 +667,10 @@ extensions:
     - back_extension_45
     - cable_glute_kickback
 - session: upper_a
+  fillToMinimum:
+    fromDurationMin: 60
+    sets: 3
+    minSessions: 2
   slot:
     pattern: lateral_raise
     role: accessory

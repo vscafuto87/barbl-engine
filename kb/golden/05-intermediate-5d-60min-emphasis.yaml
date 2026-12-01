@@ -31,6 +31,8 @@ expect:
     - barbell_hip_thrust
     pull:
     - dumbbell_curl
+    upper:
+    - overhead_cable_triceps_extension
   weeklySetsAtLeast:
     counting: fractional
     values:
@@ -53,4 +55,6 @@ origin:
     è stimata per esercizio (P-TIME-ESTIMATE) e le sedute restano entro i 60 minuti. Glutei e bicipiti
     salgono rispetto al piano senza enfasi. Dalla KB 0.41.0 l'estensione del gomito in Upper non trova
     posto, perché a cedere le serie era l'alzata laterale e il deltoide laterale, ora contato a parte (side_delts,
-    P-VOL-DELT-HEADS), è sotto la fascia e non cede; i tricipiti restano come senza enfasi.
+    P-VOL-DELT-HEADS), è sotto la fascia e non cede; i tricipiti restano come senza enfasi. Dalla KB
+    0.42.0 l'estensione del gomito torna a entrare, perché l'alzata laterale della Push è garantita
+    (P-SIDE-DELTS-FLOOR) e il taglio fa posto prendendo serie altrove.

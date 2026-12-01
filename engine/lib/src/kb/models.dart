@@ -525,15 +525,43 @@ class KbTemplate {
     required this.sessions,
     this.extensions = const [],
     this.experience = const [],
+    this.shortSupersets,
   });
 
   factory KbTemplate.fromJson(Map<String, Object?> json, String path) {
     final schedule = mapAt(json, 'defaultSchedule', path);
+    final short = json['shortSupersets'] == null
+        ? null
+        : mapAt(json, 'shortSupersets', path);
+    final spath = '$path.shortSupersets';
+    final pairs = short == null
+        ? const <Object?>[]
+        : listAt(short, 'pairs', spath);
     final sessions = listAt(json, 'sessions', path);
     final extensions = json['extensions'] == null
         ? const <Object?>[]
         : listAt(json, 'extensions', path);
     return KbTemplate(
+      shortSupersets: short == null
+          ? null
+          : KbShortSupersets(
+              upToDurationMin: intAt(short, 'upToDurationMin', spath),
+              pairs: [
+                for (var i = 0; i < pairs.length; i++)
+                  (
+                    session: stringAt(
+                      asMap(pairs[i], '$spath.pairs[$i]'),
+                      'session',
+                      '$spath.pairs[$i]',
+                    ),
+                    patterns: stringsAt(
+                      asMap(pairs[i], '$spath.pairs[$i]'),
+                      'patterns',
+                      '$spath.pairs[$i]',
+                    ),
+                  ),
+              ],
+            ),
       extensions: [
         for (var i = 0; i < extensions.length; i++)
           KbEmphasisPlacement.fromJson(
@@ -574,6 +602,21 @@ class KbTemplate {
   /// tempo e il muscolo ha ancora posto (`extendToDuration`). Stesso formato
   /// dei posti di un'enfasi: la seduta e lo slot.
   final List<KbEmphasisPlacement> extensions;
+
+  /// Coppie di slot che diventano un superset quando le sedute sono corte
+  /// (`shortSupersets`, `P-SUPERSET-SHORT`); null = nessuna.
+  final KbShortSupersets? shortSupersets;
+}
+
+/// Superset delle sedute corte (`shortSupersets` del template,
+/// `P-SUPERSET-SHORT`): con sedute fino a [upToDurationMin] minuti, in ogni
+/// seduta di [pairs] i due blocchi singoli con i due pattern diventano un
+/// superset.
+class KbShortSupersets {
+  const KbShortSupersets({required this.upToDurationMin, required this.pairs});
+
+  final int upToDurationMin;
+  final List<({String session, List<String> patterns})> pairs;
 }
 
 /// Posto di un'enfasi (o di un'estensione) in un template: la seduta e lo
@@ -583,13 +626,27 @@ class KbEmphasisPlacement {
     required this.session,
     required this.slot,
     this.allowRepeatPattern = false,
+    this.fillToMinimum,
   });
 
   factory KbEmphasisPlacement.fromJson(Map<String, Object?> json, String path) {
+    final fill = json['fillToMinimum'] == null
+        ? null
+        : mapAt(json, 'fillToMinimum', path);
+    final fpath = '$path.fillToMinimum';
     return KbEmphasisPlacement(
       session: stringAt(json, 'session', path),
       slot: KbSlot.fromJson(mapAt(json, 'slot', path), '$path.slot'),
       allowRepeatPattern: boolOr(json, 'allowRepeatPattern', path, false),
+      fillToMinimum: fill == null
+          ? null
+          : KbFillToMinimum(
+              fromDurationMin: intAt(fill, 'fromDurationMin', fpath),
+              sets: fill['sets'] == null ? null : intAt(fill, 'sets', fpath),
+              minSessions: fill['minSessions'] == null
+                  ? 0
+                  : intAt(fill, 'minSessions', fpath),
+            ),
     );
   }
 
@@ -599,6 +656,27 @@ class KbEmphasisPlacement {
   /// Solo per le estensioni: entra anche se la seduta ha già il pattern dello
   /// slot, con un esercizio diverso (`P-EXTEND-REPEAT-PATTERN`).
   final bool allowRepeatPattern;
+
+  /// Solo per le estensioni: estensione garantita finché il suo muscolo è
+  /// sotto il minimo della fascia (`P-SIDE-DELTS-FLOOR`); null = normale.
+  final KbFillToMinimum? fillToMinimum;
+}
+
+/// Estensione garantita (`fillToMinimum`): da [fromDurationMin] minuti in su
+/// entra prima delle altre, anche prendendo serie ai muscoli piccoli della
+/// seduta, finché il suo muscolo primario è sotto il minimo della fascia o
+/// la settimana ha meno di [minSessions] esercizi del suo pattern con [sets]
+/// serie (null = quelle del ruolo).
+class KbFillToMinimum {
+  const KbFillToMinimum({
+    required this.fromDurationMin,
+    this.sets,
+    this.minSessions = 0,
+  });
+
+  final int fromDurationMin;
+  final int? sets;
+  final int minSessions;
 }
 
 /// Lavoro mirato su un distretto (`emphasis` del profilo): per id di template
@@ -774,6 +852,7 @@ class KbPrescription {
     this.heavySetShare,
     this.experience = const [],
     this.techniqueMinutes = const {},
+    this.backOffSets,
   });
 
   factory KbPrescription.fromJson(Map<String, Object?> json, String path) {
@@ -784,7 +863,18 @@ class KbPrescription {
       'techniqueMinutes',
       '$path.timeBudget',
     );
+    final backOff = json['backOffSets'] == null
+        ? null
+        : mapAt(json, 'backOffSets', path);
+    final bpath = '$path.backOffSets';
     final prescription = KbPrescription(
+      backOffSets: backOff == null
+          ? null
+          : KbBackOffSets(
+              maxSets: intAt(backOff, 'maxSets', bpath),
+              roles: stringsAt(backOff, 'roles', bpath),
+              patterns: stringsOrEmpty(backOff, 'patterns', bpath),
+            ),
       id: stringAt(json, 'id', path),
       appliesTo: stringsAt(json, 'appliesTo', path),
       experience: stringsOrEmpty(json, 'experience', path),
@@ -865,6 +955,24 @@ class KbPrescription {
   /// Minuti in più per la tecnica dell'ultima serie di un esercizio, per
   /// valore di `lastSet` (`timeBudget.techniqueMinutes`); vuota se assente.
   final Map<String, int> techniqueMinutes;
+
+  /// Serie di back-off delle alzate principali (`backOffSets`,
+  /// `P-STRENGTH-BACKOFF`); null = nessuna.
+  final KbBackOffSets? backOffSets;
+}
+
+/// Serie in più alle alzate principali quando la seduta ha tempo
+/// (`backOffSets` della prescrizione, `P-STRENGTH-BACKOFF`).
+class KbBackOffSets {
+  const KbBackOffSets({
+    required this.maxSets,
+    required this.roles,
+    this.patterns = const [],
+  });
+
+  final int maxSets;
+  final List<String> roles;
+  final List<String> patterns;
 }
 
 /// Gruppo del blocco `parameters` del contratto (o il mesociclo).

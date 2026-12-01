@@ -284,11 +284,190 @@ void main() {
       }
     });
 
-    test('con 45 minuti non si aggiunge nulla: il piano è quello di prima', () {
+    test('con 45 minuti entra solo l\'alzata laterale garantita', () {
       final plan = _plan(
         _profile(goal: 'muscle_gain', gym: 'full', days: 4, minutes: 45),
       );
-      expect(_extensions(plan), 0);
+      // P-SIDE-DELTS-FLOOR: a 45 minuti un'alzata laterale (fillToMinimum).
+      expect(_extensions(plan), 1);
+    });
+  });
+
+  group('alzate laterali garantite (P-SIDE-DELTS-FLOOR)', () {
+    double sideDelts(Map<String, Object?> plan) {
+      var total = 0.0;
+      for (final s in plan['sessions']! as List) {
+        for (final b in (s as Map)['blocks'] as List) {
+          for (final e in (b as Map)['exercises'] as List) {
+            final m = (e as Map)['muscles'] as List;
+            final n = (e['sets'] as num).toDouble();
+            if (m.first == 'side_delts') total += n;
+            if (m.skip(1).contains('side_delts')) total += n / 2;
+          }
+        }
+      }
+      return total;
+    }
+
+    int lateralRaises(Map<String, Object?> plan, {int minSets = 1}) => [
+      for (final s in plan['sessions']! as List)
+        for (final b in (s as Map)['blocks'] as List)
+          for (final e in (b as Map)['exercises'] as List)
+            if (kb.exercises[(e as Map)['exerciseId']]!.pattern ==
+                    'lateral_raise' &&
+                (e['sets'] as num) >= minSets)
+              e,
+    ].length;
+
+    test('da 60 minuti il deltoide laterale è almeno al suo minimo', () {
+      final min = kb.weeklyVolumeMinFor('side_delts')!;
+      for (final days in const [3, 4, 5]) {
+        for (final minutes in const [60, 75, 90]) {
+          for (final gym in _gyms.keys) {
+            final plan = _plan(
+              _profile(
+                goal: 'muscle_gain',
+                gym: gym,
+                days: days,
+                minutes: minutes,
+              ),
+            );
+            final where = '$days giorni $minutes min $gym';
+            expect(sideDelts(plan), greaterThanOrEqualTo(min), reason: where);
+            expect(
+              lateralRaises(plan, minSets: 3),
+              greaterThanOrEqualTo(2),
+              reason: where,
+            );
+          }
+        }
+      }
+    });
+
+    // Con la forza l'alzata laterale entra solo se la quota di serie pesanti
+    // resta (P-STRENGTH-REP-ZONE).
+    test('a 45 minuti almeno un\'alzata laterale con massa o entrambi', () {
+      for (final days in const [3, 4, 5]) {
+        for (final goal in const ['muscle_gain', 'both']) {
+          final plan = _plan(
+            _profile(goal: goal, gym: 'full', days: days, minutes: 45),
+          );
+          expect(
+            lateralRaises(plan),
+            greaterThanOrEqualTo(1),
+            reason: '$goal $days',
+          );
+        }
+      }
+    });
+  });
+
+  group('superset spinta e tirata a 45 minuti (P-SUPERSET-SHORT)', () {
+    List<List<String>> supersetPatterns(Map<String, Object?> plan) => [
+      for (final s in plan['sessions']! as List)
+        for (final b in (s as Map)['blocks'] as List)
+          if ((b as Map)['type'] == 'superset')
+            [
+              for (final e in b['exercises'] as List)
+                kb.exercises[(e as Map)['exerciseId']]!.pattern,
+            ],
+    ];
+    bool hasPushPull(List<String> patterns) =>
+        patterns.any((p) => p.endsWith('_push')) &&
+        patterns.any((p) => p.endsWith('_pull'));
+
+    test('a 45 minuti panca e rematore in superset, a 60 no', () {
+      for (final days in const [3, 4]) {
+        for (final experience in const ['under_6_months', '6_months_2_years']) {
+          final short = _plan(
+            _profile(
+              goal: 'muscle_gain',
+              gym: 'full',
+              days: days,
+              minutes: 45,
+              experience: experience,
+            ),
+          );
+          final long = _plan(
+            _profile(
+              goal: 'muscle_gain',
+              gym: 'full',
+              days: days,
+              minutes: 60,
+              experience: experience,
+            ),
+          );
+          final pairs = supersetPatterns(short).where(hasPushPull).length;
+          final pairsLong = supersetPatterns(long).where(hasPushPull).length;
+          expect(pairs, greaterThan(pairsLong), reason: '$days $experience');
+          for (final s in short['sessions']! as List) {
+            expect(
+              (s as Map)['estimatedDurationMin'] as num,
+              lessThanOrEqualTo(45),
+            );
+          }
+        }
+      }
+    });
+
+    test('con la forza un esercizio principale non va in superset', () {
+      for (final days in const [3, 4, 5]) {
+        final plan = _plan(
+          _profile(goal: 'strength', gym: 'full', days: days, minutes: 45),
+        );
+        for (final s in plan['sessions']! as List) {
+          for (final b in (s as Map)['blocks'] as List) {
+            if ((b as Map)['type'] != 'superset') continue;
+            for (final e in b['exercises'] as List) {
+              final id = (e as Map)['exerciseId'] as String;
+              expect(
+                const {'squat', 'barbell_bench_press', 'deadlift'}.contains(id),
+                isFalse,
+                reason: '$days ${s['id']} $id',
+              );
+            }
+          }
+        }
+      }
+    });
+  });
+
+  group('serie di back-off della forza (P-STRENGTH-BACKOFF)', () {
+    test('con tempo le alzate principali salgono fino a 5 serie', () {
+      for (final minutes in const [60, 75, 90]) {
+        final plan = _plan(
+          _profile(goal: 'strength', gym: 'full', days: 4, minutes: minutes),
+        );
+        var more = 0;
+        for (final s in plan['sessions']! as List) {
+          expect(
+            (s as Map)['estimatedDurationMin'] as num,
+            lessThanOrEqualTo(minutes),
+          );
+          for (final b in s['blocks'] as List) {
+            for (final e in (b as Map)['exercises'] as List) {
+              final sets = ((e as Map)['sets'] as num).toInt();
+              expect(sets, lessThanOrEqualTo(5));
+              final ex = kb.exercises[e['exerciseId']]!;
+              if (ex.heavyCompound && sets > 3) more++;
+            }
+          }
+        }
+        expect(more, greaterThan(0), reason: '$minutes min');
+      }
+    });
+
+    test('con massa nessuna serie di back-off', () {
+      final plan = _plan(
+        _profile(goal: 'muscle_gain', gym: 'full', days: 4, minutes: 90),
+      );
+      for (final s in plan['sessions']! as List) {
+        for (final b in (s as Map)['blocks'] as List) {
+          for (final e in (b as Map)['exercises'] as List) {
+            expect(((e as Map)['sets'] as num).toInt(), lessThanOrEqualTo(4));
+          }
+        }
+      }
     });
   });
 

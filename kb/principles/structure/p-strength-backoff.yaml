@@ -1,0 +1,25 @@
+id: P-STRENGTH-BACKOFF
+topic: structure
+statement:
+  it: 'Con l''obiettivo forza, se la seduta ha ancora tempo, le alzate principali pesanti (squat, panca,
+    stacco e la distensione sopra la testa) ricevono una o due serie in più, fino a 5 in tutto, prima che
+    entrino gli accessori: è la pratica delle serie di back-off dei programmi di forza, più lavoro sulle
+    alzate da migliorare (P-STRENGTH-SPECIFICITY, P-VOL-DOSE-STR) e una quota di serie pesanti più alta
+    (P-STRENGTH-REP-ZONE). Il piano ha un solo intervallo di ripetizioni per esercizio, quindi le serie in
+    più hanno le stesse ripetizioni delle altre e il carico lo propone l''app. È una scelta di design di
+    Barbl (decisione di Vincenzo del 29 novembre 2026), da rivedere con il coach.'
+  en: 'With the strength goal, if the session still has time, the heavy main lifts (squat, bench press,
+    deadlift and the overhead press) get one or two more sets, up to 5 in all, before accessories come in:
+    this is the back-off set practice of strength programs, more work on the lifts to improve
+    (P-STRENGTH-SPECIFICITY, P-VOL-DOSE-STR) and a higher share of heavy sets (P-STRENGTH-REP-ZONE). The
+    plan has a single rep range per exercise, so the extra sets have the same reps as the others and the
+    app proposes the load. This is a Barbl design choice (Vincenzo''s decision of 29 November 2026), to be
+    reviewed with the coach.'
+evidence: design
+status: provisional
+reviewedBy: null
+feeds:
+- prescriptions
+sources:
+- id: barbl-design
+  access: full_text

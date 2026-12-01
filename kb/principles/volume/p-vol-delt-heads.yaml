@@ -10,7 +10,9 @@ statement:
     e il taglio per la durata lo protegge come un muscolo grande, perché il lavoro indiretto che riceve è
     poco; il posteriore resta fuori dalla fascia, come gli altri distretti che lavorano molto nei
     multiarticolari (P-VOL-INDIRECT-SMALL), e cede per primo quando il tempo manca. La divisione e i pesi
-    sono una scelta di design di Barbl, da rivedere con il coach.'
+    sono una scelta di design di Barbl, da rivedere con il coach. Dalla KB 0.42.0 il capo anteriore conta
+    anche le spinte orizzontali ed è fuori dal minimo della fascia (P-VOL-FRONT-DELTS), e il laterale ha
+    un minimo proprio di 8 serie con le alzate laterali garantite (P-SIDE-DELTS-FLOOR).'
   en: 'The three heads of the deltoid count as separate muscles. Overhead presses mainly train the front
     head (shoulders) and the side head only as a secondary muscle (half a set, P-VOL-FRACTIONAL); the side
     head (side_delts) is trained directly by lateral raises (P-LATERAL-RAISE-EQUIVALENCE); the rear head
@@ -19,7 +21,9 @@ statement:
     a third of it. The side delt enters the volume range and the duration trim protects it like a large
     muscle, because it gets little indirect work; the rear delt stays out of the range, like the other
     areas that work a lot in compound lifts (P-VOL-INDIRECT-SMALL), and is the first to go when time is
-    short. The split and the weights are a Barbl design choice, to be reviewed with the coach.'
+    short. The split and the weights are a Barbl design choice, to be reviewed with the coach. From KB 0.42.0 the front head also counts the
+    horizontal presses and is out of the minimum of the range (P-VOL-FRONT-DELTS), and the side head has
+    its own minimum of 8 sets with guaranteed lateral raises (P-SIDE-DELTS-FLOOR).'
 evidence: design
 status: provisional
 reviewedBy: null
@@ -38,6 +42,6 @@ sources:
   note: Conteggio frazionario delle serie indirette, usato per i secondari dei capi del deltoide.
 conflicts:
 - with: conflicts.yaml#C-FRONT-DELTS-COUNT
-  status: deferred
+  status: resolved
 - with: conflicts.yaml#C-SIDE-DELTS-BAND
-  status: deferred
+  status: resolved

@@ -4,24 +4,26 @@ statement:
   it: 'Se una seduta non sta nel tempo dichiarato dalla persona, la si accorcia invece di rifiutare il
     profilo: a ogni passo cede l''esercizio non principale del muscolo che nella settimana ha più serie
     frazionarie, così il taglio pesa sui muscoli che hanno già più lavoro (spesso le braccia, che ricevono
-    anche lavoro indiretto dai multiarticolari); un muscolo grande (petto, dorso, spalle, quadricipiti,
-    femorali, glutei; dalla KB 0.41.0 anche il deltoide laterale, che riceve poco lavoro indiretto,
-    P-VOL-DELT-HEADS: parameters/belowBand, trimProtectedMuscles) cede solo se resta almeno al volume del
+    anche lavoro indiretto dai multiarticolari); un muscolo grande (petto, dorso, quadricipiti, femorali,
+    glutei; dalla KB 0.41.0 anche il deltoide laterale, che riceve poco lavoro indiretto,
+    P-VOL-DELT-HEADS; dalla KB 0.42.0 non più il capo anteriore del deltoide, fuori dal minimo della
+    fascia, P-VOL-FRONT-DELTS: parameters/belowBand, trimProtectedMuscles) cede solo se resta almeno al volume del
     muscolo piccolo che ne ha di più. L''esercizio scelto perde una serie fino a 2 (P-SETS-MIN-2: oltre
     la seconda serie i benefici calano) e poi esce; l''ultimo superset della seduta non perde esercizi;
     con la forza cede prima il lavoro moderato. Se resta tempo, un''estensione di un muscolo grande sotto
-    i muscoli piccoli prende serie da loro. Gli esercizi principali restano interi. Con meno tempo il volume settimanale di alcuni muscoli può scendere sotto la soglia: è un
+    i muscoli piccoli prende serie da loro. Gli esercizi principali e le estensioni garantite (P-SIDE-DELTS-FLOOR) restano interi. Con meno tempo il volume settimanale di alcuni muscoli può scendere sotto la soglia: è un
     compromesso dichiarato (C-TIME-VOLUME), non una dimenticanza.'
   en: 'When a session does not fit the time the person declared, it is shortened instead of refusing
     the profile: at each step the non-main exercise of the muscle with the most fractional sets in the week gives
     way, so the trim falls on muscles that already have more work (often the arms, which also get indirect
-    work from compound lifts); a large muscle (chest, back, shoulders, quadriceps, hamstrings, glutes;
-    from KB 0.41.0 also the side delt, which gets little indirect work, P-VOL-DELT-HEADS:
-    parameters/belowBand, trimProtectedMuscles) gives way only if it stays at least at the volume of the
+    work from compound lifts); a large muscle (chest, back, quadriceps, hamstrings, glutes; from KB
+    0.41.0 also the side delt, which gets little indirect work, P-VOL-DELT-HEADS; from KB 0.42.0 no longer
+    the front delt, out of the minimum of the band, P-VOL-FRONT-DELTS: parameters/belowBand,
+    trimProtectedMuscles) gives way only if it stays at least at the volume of the
     small muscle that has the most. The chosen exercise loses a set down to 2 (P-SETS-MIN-2) and then leaves;
     the last superset of a session keeps its exercises; with the strength goal moderate work goes first.
     If time is left, an extension for a large muscle below the small ones takes sets from them. Main
-    exercises stay whole. With less time the weekly volume of some muscles can fall below the threshold: it
+    exercises and guaranteed extensions (P-SIDE-DELTS-FLOOR) stay whole. With less time the weekly volume of some muscles can fall below the threshold: it
     is a declared trade-off (C-TIME-VOLUME), not an oversight.'
 evidence: design
 status: provisional

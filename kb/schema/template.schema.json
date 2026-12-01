@@ -14,6 +14,28 @@
     "principles"
   ],
   "properties": {
+    "shortSupersets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["upToDurationMin", "pairs"],
+      "description": "Superset antagonisti delle sedute corte (P-SUPERSET-SHORT): con sessionDurationMin fino a upToDurationMin, in ogni seduta di pairs i due blocchi singoli con i due pattern (dopo byGoal) diventano un superset al posto del primo; con l'obiettivo forza mai con uno slot main.",
+      "properties": {
+        "upToDurationMin": {"type": "integer", "minimum": 1},
+        "pairs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["session", "patterns"],
+            "properties": {
+              "session": {"type": "string"},
+              "patterns": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "string"}}
+            }
+          }
+        }
+      }
+    },
     "id": {
       "type": "string",
       "pattern": "^[a-z0-9][a-z0-9_-]*$"
@@ -302,6 +324,17 @@
           "allowRepeatPattern": {
             "type": "boolean",
             "description": "L'estensione entra anche se la seduta ha già il pattern dello slot, sempre con un esercizio diverso da quelli della seduta (P-EXTEND-REPEAT-PATTERN). Predefinito false."
+          },
+          "fillToMinimum": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["fromDurationMin"],
+            "description": "Estensione garantita (P-SIDE-DELTS-FLOOR): da fromDurationMin minuti in su entra prima delle altre, prendendo serie ai muscoli piccoli della seduta se serve, finché il suo muscolo primario è sotto il minimo della fascia (bandMinByMuscle o bandMin); con sets serie, o quelle del ruolo.",
+            "properties": {
+              "fromDurationMin": {"type": "integer", "minimum": 1},
+              "sets": {"type": "integer", "minimum": 1},
+              "minSessions": {"type": "integer", "minimum": 0, "description": "Entra anche sopra il minimo finché la settimana ha meno di minSessions esercizi del suo pattern con sets serie. Predefinito 0."}
+            }
           },
           "slot": {
             "type": "object",

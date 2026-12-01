@@ -259,7 +259,7 @@ conflicts:
       alcune con allowRepeatPattern (P-EXTEND-REPEAT-PATTERN). Con 6 giorni il tetto lega prima del tempo:
       a 90 minuti le sedute restano tra 53 e 76 minuti perché petto, dorso e glutei arrivano a 18-20.'
 - id: C-FRONT-DELTS-COUNT
-  status: deferred
+  status: resolved
   date: '2026-11-29'
   between:
   - P-VOL-DELT-HEADS
@@ -271,13 +271,13 @@ conflicts:
       vocabolario ha dalla KB 0.2.0. Lo stesso capo è contato su due id, e shoulders sembra più scoperto di
       quanto è.'
   resolution:
-    it: 'Rimandato a una decisione di Vincenzo, perché tocca i muscoli che l''app mostra per le spinte
-      orizzontali: unire front_delts in shoulders (i secondari delle spinte orizzontali diventano
-      shoulders) oppure lasciare i due id e trattarli insieme nel conteggio. Fino ad allora la regola 8
-      dell''app vede shoulders sotto la fascia e può aggiungere serie alla distensione sopra la testa, come
-      già faceva prima della divisione (allora shoulders era a 6 serie).'
+    it: 'Deciso da Vincenzo il 29 novembre 2026 (KB 0.42.0): front_delts è unito in shoulders (i secondari
+      delle spinte orizzontali diventano shoulders, senza doppioni) e il vocabolario non ha più front_delts.
+      shoulders esce dal minimo della fascia ma resta sotto il tetto (excludedMuscles e capOnlyMuscles di
+      parameters/belowBand, P-VOL-FRONT-DELTS): né il motore né la regola 8 dell''app aggiungono serie per
+      portarlo al minimo, e non è più tra i muscoli protetti dal taglio.'
 - id: C-SIDE-DELTS-BAND
-  status: deferred
+  status: resolved
   date: '2026-11-29'
   between:
   - P-VOL-DELT-HEADS
@@ -288,7 +288,26 @@ conflicts:
       posto per una o due alzate laterali a settimana: con massa o entrambi i piani gli danno 3,5-9 serie
       a 60 minuti e 5,5-9 da 75 minuti in su (mediana 7,5), sotto la soglia di P-VOL-MIN-10.'
   resolution:
-    it: 'Rimandato a Vincenzo, come per i polpacci (C-CALVES-BAND): accettare il deficit dichiarato oppure
-      dare alle sedute della parte alta un posto fisso per le alzate laterali, togliendo tempo ad altro.
-      Intanto la fascia vale anche per il deltoide laterale perché la regola 8 dell''app gli aggiunge fino
-      a 2 serie a settimana sull''alzata laterale, e il taglio per la durata lo protegge.'
+    it: 'Deciso da Vincenzo il 29 novembre 2026 (KB 0.42.0, P-SIDE-DELTS-FLOOR): il deltoide laterale ha
+      un minimo proprio di 8 serie frazionarie (bandMinByMuscle in engineConstraints di parameters/belowBand,
+      solo per il motore; il tetto resta quello della fascia). Le estensioni delle alzate laterali sono
+      garantite (fillToMinimum): da 60 minuti entrano prima delle altre finché il deltoide laterale è sotto
+      il minimo o la settimana ha meno di due alzate da 3 serie, facendo posto con il taglio per la durata;
+      a 45 minuti c''è almeno un''alzata laterale. Con massa o entrambi, da 60 minuti, il deltoide laterale
+      va da 9 a 10 serie frazionarie in tutti i profili. Il piano ha un solo bandMin (10): la regola 8
+      dell''app continua a vedere il deltoide laterale sotto la fascia e può aggiungere fino a 2 serie.'
+- id: C-SUPERSET-COMPOUND
+  status: resolved
+  date: '2026-11-29'
+  between:
+  - P-SUPERSET-ANTAGONIST
+  - P-SUPERSET-SHORT
+  summary:
+    it: P-SUPERSET-ANTAGONIST mette in superset solo isolamenti e complementari, mai i multiarticolari
+      pesanti (Helms e Nippard li tengono fuori dai superset); nei piani da 45 minuti panca e rematore o
+      distensione e trazione in superset farebbero entrare più serie.
+  resolution:
+    it: 'Deciso da Vincenzo il 29 novembre 2026 (KB 0.42.0): fino a 45 minuti le coppie spinta e tirata
+      dichiarate nei template (shortSupersets) si fanno in superset, anche con un esercizio principale e
+      anche per chi comincia; con l''obiettivo forza un esercizio principale resta da solo con il suo
+      recupero lungo. Da 60 minuti vale P-SUPERSET-ANTAGONIST come prima.'
