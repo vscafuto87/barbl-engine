@@ -1,0 +1,35 @@
+id: P-SUPERSET-SHORT
+topic: structure
+statement:
+  it: 'Nelle sedute corte (fino a 45 minuti) una spinta e una tirata della stessa seduta, come panca e
+    rematore o distensione sopra la testa e trazione dall''alto, si fanno in superset: si alternano senza
+    pausa e si recupera una volta per giro, con il recupero del superset della prescrizione. Così entrano
+    più serie nello stesso tempo senza perdere ripetizioni, perché i muscoli che lavorano sono diversi
+    (P-SUPERSET-ANTAGONIST). Vale anche per chi comincia. Quando possibile i due esercizi si scelgono vicini
+    (P-SUPERSET-NEARBY). Con l''obiettivo forza un esercizio principale non entra in superset: le alzate
+    pesanti tengono il loro recupero lungo (P-REST-MAIN-STR). È una scelta di design di Barbl (decisione
+    di Vincenzo del 29 novembre 2026), che estende ai multiarticolari dei piani corti quanto
+    P-SUPERSET-ANTAGONIST dice degli isolamenti (conflitto C-SUPERSET-COMPOUND).'
+  en: 'In short sessions (up to 45 minutes) a push and a pull of the same session, like bench press and
+    row or overhead press and pulldown, are done as a superset: you alternate them with no rest and rest
+    once per round, with the superset rest of the prescription. This fits more sets in the same time
+    without losing reps, because the working muscles are different (P-SUPERSET-ANTAGONIST). It also applies
+    to beginners. When possible the two exercises are picked close to each other (P-SUPERSET-NEARBY). With
+    the strength goal a main lift does not go into a superset: heavy lifts keep their long rest
+    (P-REST-MAIN-STR). This is a Barbl design choice (Vincenzo''s decision of 29 November 2026), which
+    extends to the compound lifts of short plans what P-SUPERSET-ANTAGONIST says about isolation work
+    (conflict C-SUPERSET-COMPOUND).'
+evidence: design
+status: provisional
+reviewedBy: null
+feeds:
+- templates
+sources:
+- id: zhang-2025-supersets
+  access: abstract_only
+  note: I superset tra muscoli diversi accorciano la seduta senza perdere volume.
+- id: barbl-design
+  access: full_text
+conflicts:
+- with: conflicts.yaml#C-SUPERSET-COMPOUND
+  status: resolved

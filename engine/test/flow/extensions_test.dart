@@ -360,6 +360,76 @@ void main() {
     });
   });
 
+  group('superset spinta e tirata a 45 minuti (P-SUPERSET-SHORT)', () {
+    List<List<String>> supersetPatterns(Map<String, Object?> plan) => [
+      for (final s in plan['sessions']! as List)
+        for (final b in (s as Map)['blocks'] as List)
+          if ((b as Map)['type'] == 'superset')
+            [
+              for (final e in b['exercises'] as List)
+                kb.exercises[(e as Map)['exerciseId']]!.pattern,
+            ],
+    ];
+    bool hasPushPull(List<String> patterns) =>
+        patterns.any((p) => p.endsWith('_push')) &&
+        patterns.any((p) => p.endsWith('_pull'));
+
+    test('a 45 minuti panca e rematore in superset, a 60 no', () {
+      for (final days in const [3, 4]) {
+        for (final experience in const ['under_6_months', '6_months_2_years']) {
+          final short = _plan(
+            _profile(
+              goal: 'muscle_gain',
+              gym: 'full',
+              days: days,
+              minutes: 45,
+              experience: experience,
+            ),
+          );
+          final long = _plan(
+            _profile(
+              goal: 'muscle_gain',
+              gym: 'full',
+              days: days,
+              minutes: 60,
+              experience: experience,
+            ),
+          );
+          final pairs = supersetPatterns(short).where(hasPushPull).length;
+          final pairsLong = supersetPatterns(long).where(hasPushPull).length;
+          expect(pairs, greaterThan(pairsLong), reason: '$days $experience');
+          for (final s in short['sessions']! as List) {
+            expect(
+              (s as Map)['estimatedDurationMin'] as num,
+              lessThanOrEqualTo(45),
+            );
+          }
+        }
+      }
+    });
+
+    test('con la forza un esercizio principale non va in superset', () {
+      for (final days in const [3, 4, 5]) {
+        final plan = _plan(
+          _profile(goal: 'strength', gym: 'full', days: days, minutes: 45),
+        );
+        for (final s in plan['sessions']! as List) {
+          for (final b in (s as Map)['blocks'] as List) {
+            if ((b as Map)['type'] != 'superset') continue;
+            for (final e in b['exercises'] as List) {
+              final id = (e as Map)['exerciseId'] as String;
+              expect(
+                const {'squat', 'barbell_bench_press', 'deadlift'}.contains(id),
+                isFalse,
+                reason: '$days ${s['id']} $id',
+              );
+            }
+          }
+        }
+      }
+    });
+  });
+
   group('riscaldamento sui multiarticolari', () {
     test('principale sempre; complementare solo il primo del pattern', () {
       for (final goal in _goals) {

@@ -1030,11 +1030,11 @@ const Map<String, (int, int)> _expectedEmphasis = {
   'full_body_3d 60': (23, 144),
   'full_body_3d 75': (81, 144),
   'full_body_3d 90': (142, 144),
-  'upper_lower_4d 45': (10, 126),
+  'upper_lower_4d 45': (14, 126),
   'upper_lower_4d 60': (66, 126),
   'upper_lower_4d 75': (118, 126),
   'upper_lower_4d 90': (118, 126),
-  'ppl_ul_5d 45': (27, 126),
+  'ppl_ul_5d 45': (33, 126),
   'ppl_ul_5d 60': (97, 126),
   'ppl_ul_5d 75': (117, 126),
   'ppl_ul_5d 90': (117, 126),
@@ -1258,7 +1258,7 @@ void main() {
       stats.all + stats.some + stats.none,
       _emphasisCombos.where((c) => _outcomes[c.key] is Generated).length,
     );
-    expect((stats.all, stats.some, stats.none), (513, 228, 267));
+    expect((stats.all, stats.some, stats.none), (515, 234, 259));
   });
 
   test('nessuno slot main dei template ha una tecnica dell\'ultima serie', () {

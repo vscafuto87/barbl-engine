@@ -528,7 +528,16 @@ sessions:
       - weighted_crunch
       - decline_sit_up
       - bicycle_crunch
+# Superset antagonisti spinta e tirata nelle sedute corte (P-SUPERSET-SHORT): fino a 45 minuti
+# i due blocchi singoli con questi pattern diventano un superset, con il recupero del blocco tra
+# i giri; con la forza mai con un esercizio principale.
+shortSupersets:
+  upToDurationMin: 45
+  pairs:
+  - session: upper
+    patterns: [horizontal_push, horizontal_pull]
 principles:
+- P-SUPERSET-SHORT
 - P-SIDE-DELTS-FLOOR
 - P-STRENGTH-STRUCTURE
 - P-FREQ-STR

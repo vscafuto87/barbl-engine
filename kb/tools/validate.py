@@ -243,6 +243,16 @@ def main() -> int:
             for c, sids in sorted(heavy_floor.items()):
                 if len(sids) > 1:
                     r.error(where, f"{goal}: '{c}' è candidato in più sedute ({', '.join(sorted(sids))}): al più una (P-HINGE-FLOOR)")
+        # Coppie dei superset corti (P-SUPERSET-SHORT): sedute e pattern dei blocchi singoli del template.
+        for pair in t.get("shortSupersets", {}).get("pairs", []):
+            sess = next((s for s in t["sessions"] if s["id"] == pair["session"]), None)
+            if sess is None:
+                r.error(where, f"shortSupersets: seduta inesistente '{pair['session']}'")
+                continue
+            singles = {v["pattern"] for b in sess["blocks"] if b["type"] == "single" for base in b["slots"] for v in variants(base)}
+            for pat in pair["patterns"]:
+                if pat not in singles:
+                    r.error(where, f"shortSupersets {sess['id']}: nessun blocco singolo con il pattern '{pat}'")
         for sess in t["sessions"]:
             for bi, block in enumerate(sess["blocks"]):
                 if block["type"] == "single" and len(block["slots"]) != 1:
@@ -762,6 +772,23 @@ def check_golden(r, principles, exercises, templates, prescriptions, parameters,
                     items.append(item(slot, pick))
                 if items:
                     blocks.append({"type": block["type"], "items": items})
+            # Superset delle sedute corte (sessionLayout del motore, P-SUPERSET-SHORT).
+            short = t.get("shortSupersets")
+            if short and max_minutes <= short["upToDurationMin"]:
+                for pair in short["pairs"]:
+                    if pair["session"] != sess["id"]:
+                        continue
+                    def find(pattern):
+                        return next((i for i, b in enumerate(blocks) if b["type"] == "single" and len(b["items"]) == 1
+                                     and b["items"][0]["slot"]["pattern"] == pattern), None)
+                    a, b = find(pair["patterns"][0]), find(pair["patterns"][1])
+                    if a is None or b is None:
+                        continue
+                    lo, hi = min(a, b), max(a, b)
+                    if profile["goal"] == "strength" and any(blocks[x]["items"][0]["slot"]["role"] == "main" for x in (lo, hi)):
+                        continue
+                    blocks[lo] = {"type": "superset", "items": blocks[lo]["items"] + blocks[hi]["items"]}
+                    blocks.pop(hi)
             sessions_state[sess["id"]] = blocks
 
         def all_items(sid):

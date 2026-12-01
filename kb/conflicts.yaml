@@ -296,3 +296,18 @@ conflicts:
       a 45 minuti c''è almeno un''alzata laterale. Con massa o entrambi, da 60 minuti, il deltoide laterale
       va da 9 a 10 serie frazionarie in tutti i profili. Il piano ha un solo bandMin (10): la regola 8
       dell''app continua a vedere il deltoide laterale sotto la fascia e può aggiungere fino a 2 serie.'
+- id: C-SUPERSET-COMPOUND
+  status: resolved
+  date: '2026-11-29'
+  between:
+  - P-SUPERSET-ANTAGONIST
+  - P-SUPERSET-SHORT
+  summary:
+    it: P-SUPERSET-ANTAGONIST mette in superset solo isolamenti e complementari, mai i multiarticolari
+      pesanti (Helms e Nippard li tengono fuori dai superset); nei piani da 45 minuti panca e rematore o
+      distensione e trazione in superset farebbero entrare più serie.
+  resolution:
+    it: 'Deciso da Vincenzo il 29 novembre 2026 (KB 0.42.0): fino a 45 minuti le coppie spinta e tirata
+      dichiarate nei template (shortSupersets) si fanno in superset, anche con un esercizio principale e
+      anche per chi comincia; con l''obiettivo forza un esercizio principale resta da solo con il suo
+      recupero lungo. Da 60 minuti vale P-SUPERSET-ANTAGONIST come prima.'

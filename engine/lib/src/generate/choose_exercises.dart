@@ -177,15 +177,13 @@ Result<List<ChosenSession>> chooseExercises(
 ) {
   final sessions = <ChosenSession>[];
   for (final session in template.sessions) {
-    var sessionSlotIndex = 0;
     final blocks = <ChosenBlock>[];
     final chosenInSession = <String>{};
-    for (final block in session.blocks) {
+    for (final block in sessionLayout(template, session, profile)) {
       final slots = <ChosenSlot>[];
-      for (final templateSlot in block.slots) {
+      for (final (templateSlot, slotIndex) in block.slots) {
         // Lo slot dell'obiettivo del profilo (`byGoal`, P-STRENGTH-STRUCTURE).
         final slot = templateSlot.forGoal(profile.goal);
-        final slotIndex = sessionSlotIndex++;
         // Un candidato già scelto nella seduta (di solito una riserva di un
         // altro pattern, come il goblet squat per la leg extension) si salta:
         // la stessa seduta non ripete un esercizio. Se non resta altro, vale
@@ -231,6 +229,84 @@ Result<List<ChosenSession>> chooseExercises(
     sessions.add(ChosenSession(session, blocks));
   }
   return Ok(sessions);
+}
+
+/// Blocco di una seduta prima della scelta degli esercizi: gli slot del
+/// template con la loro posizione nella seduta (che entra nella chiave della
+/// scelta, così un superset delle sedute corte sceglie gli stessi esercizi).
+typedef LayoutBlock = ({String type, String? label, List<(KbSlot, int)> slots});
+
+// Ruolo degli esercizi principali e obiettivo forza (formato del template e
+// del contratto).
+const String _roleMain = 'main';
+const String _goalStrength = 'strength';
+
+/// I blocchi di [session] per [profile]: quelli del template, salvo che con
+/// sedute fino a `shortSupersets.upToDurationMin` minuti ogni coppia di
+/// `shortSupersets.pairs` della seduta (due blocchi singoli con i due pattern,
+/// dopo le varianti per obiettivo) diventa un superset al posto del primo dei
+/// due (`P-SUPERSET-SHORT`). Con l'obiettivo forza una coppia con un esercizio
+/// principale resta separata. Se una coppia si forma, i superset della seduta
+/// si rinominano A, B, … nell'ordine.
+List<LayoutBlock> sessionLayout(
+  KbTemplate template,
+  KbSession session,
+  Profile profile,
+) {
+  var index = 0;
+  final blocks = <LayoutBlock>[
+    for (final b in session.blocks)
+      (
+        type: b.type,
+        label: b.label,
+        slots: [for (final s in b.slots) (s, index++)],
+      ),
+  ];
+  final short = template.shortSupersets;
+  if (short == null || profile.sessionDurationMin > short.upToDurationMin) {
+    return blocks;
+  }
+  var merged = false;
+  for (final pair in short.pairs) {
+    if (pair.session != session.id || pair.patterns.length != 2) continue;
+    int? find(String pattern) {
+      for (var i = 0; i < blocks.length; i++) {
+        final b = blocks[i];
+        if (b.type != 'single' || b.slots.length != 1) continue;
+        if (b.slots.single.$1.forGoal(profile.goal).pattern == pattern) {
+          return i;
+        }
+      }
+      return null;
+    }
+
+    final a = find(pair.patterns[0]);
+    final b = find(pair.patterns[1]);
+    if (a == null || b == null) continue;
+    final first = a < b ? a : b;
+    final second = a < b ? b : a;
+    if (profile.goal == _goalStrength &&
+        [blocks[first], blocks[second]].any(
+          (x) => x.slots.single.$1.forGoal(profile.goal).role == _roleMain,
+        )) {
+      continue;
+    }
+    blocks[first] = (
+      type: 'superset',
+      label: null,
+      slots: [...blocks[first].slots, ...blocks[second].slots],
+    );
+    blocks.removeAt(second);
+    merged = true;
+  }
+  if (!merged) return blocks;
+  var letter = 'A'.codeUnitAt(0);
+  return [
+    for (final b in blocks)
+      b.type == 'superset'
+          ? (type: b.type, label: String.fromCharCode(letter++), slots: b.slots)
+          : b,
+  ];
 }
 
 /// Vero se ogni slot di [block] ha un ruolo facoltativo nella prescrizione

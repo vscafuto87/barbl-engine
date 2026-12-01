@@ -525,15 +525,43 @@ class KbTemplate {
     required this.sessions,
     this.extensions = const [],
     this.experience = const [],
+    this.shortSupersets,
   });
 
   factory KbTemplate.fromJson(Map<String, Object?> json, String path) {
     final schedule = mapAt(json, 'defaultSchedule', path);
+    final short = json['shortSupersets'] == null
+        ? null
+        : mapAt(json, 'shortSupersets', path);
+    final spath = '$path.shortSupersets';
+    final pairs = short == null
+        ? const <Object?>[]
+        : listAt(short, 'pairs', spath);
     final sessions = listAt(json, 'sessions', path);
     final extensions = json['extensions'] == null
         ? const <Object?>[]
         : listAt(json, 'extensions', path);
     return KbTemplate(
+      shortSupersets: short == null
+          ? null
+          : KbShortSupersets(
+              upToDurationMin: intAt(short, 'upToDurationMin', spath),
+              pairs: [
+                for (var i = 0; i < pairs.length; i++)
+                  (
+                    session: stringAt(
+                      asMap(pairs[i], '$spath.pairs[$i]'),
+                      'session',
+                      '$spath.pairs[$i]',
+                    ),
+                    patterns: stringsAt(
+                      asMap(pairs[i], '$spath.pairs[$i]'),
+                      'patterns',
+                      '$spath.pairs[$i]',
+                    ),
+                  ),
+              ],
+            ),
       extensions: [
         for (var i = 0; i < extensions.length; i++)
           KbEmphasisPlacement.fromJson(
@@ -574,6 +602,21 @@ class KbTemplate {
   /// tempo e il muscolo ha ancora posto (`extendToDuration`). Stesso formato
   /// dei posti di un'enfasi: la seduta e lo slot.
   final List<KbEmphasisPlacement> extensions;
+
+  /// Coppie di slot che diventano un superset quando le sedute sono corte
+  /// (`shortSupersets`, `P-SUPERSET-SHORT`); null = nessuna.
+  final KbShortSupersets? shortSupersets;
+}
+
+/// Superset delle sedute corte (`shortSupersets` del template,
+/// `P-SUPERSET-SHORT`): con sedute fino a [upToDurationMin] minuti, in ogni
+/// seduta di [pairs] i due blocchi singoli con i due pattern diventano un
+/// superset.
+class KbShortSupersets {
+  const KbShortSupersets({required this.upToDurationMin, required this.pairs});
+
+  final int upToDurationMin;
+  final List<({String session, List<String> patterns})> pairs;
 }
 
 /// Posto di un'enfasi (o di un'estensione) in un template: la seduta e lo
