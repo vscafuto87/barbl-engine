@@ -5,11 +5,11 @@ muscles:
   - { id: chest,       name: { it: Petto,            en: Chest },          region: upper }
   - { id: back,        name: { it: Dorso,            en: Back },           region: upper }
   - { id: shoulders,   name: { it: Spalle,           en: Shoulders },      region: upper }
-  - { id: front_delts, name: { it: Deltoidi anteriori, en: Front delts },  region: upper }
   # Dalla KB 0.41.0 i tre capi del deltoide si contano a parte (P-VOL-DELT-HEADS): `shoulders`
-  # resta il deltoide anteriore delle distensioni sopra la testa (l'app lo chiama ancora «Spalle»,
-  # e `shoulders` resta il valore di enfasi e la regione delle foto del profilo); le alzate
-  # laterali allenano `side_delts`, le aperture posteriori e il face pull `rear_delts`.
+  # è il deltoide anteriore (l'app lo chiama ancora «Spalle», e `shoulders` resta il valore di
+  # enfasi e la regione delle foto del profilo); le alzate laterali allenano `side_delts`, le
+  # aperture posteriori e il face pull `rear_delts`. Dalla KB 0.42.0 non c'è più `front_delts`:
+  # il capo anteriore delle spinte orizzontali si conta su `shoulders` (C-FRONT-DELTS-COUNT).
   - { id: side_delts,  name: { it: Deltoidi laterali, en: Side delts },    region: upper }
   - { id: rear_delts,  name: { it: Deltoidi posteriori, en: Rear delts },  region: upper }
   - { id: triceps,     name: { it: Tricipiti,        en: Triceps },        region: upper }

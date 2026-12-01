@@ -266,8 +266,9 @@ List<ChosenBlock>? _tradeForExtension(
         final current = slot.sets ?? role.sets;
         final give = current > minSets ? 1 : current;
         if (give == current && work[b].type == 'superset') continue;
-        final v = excluded.contains(m) ? double.infinity : (vol[m] ?? 0);
-        if (!excluded.contains(m) &&
+        final cedesFirst = kb.cedeFirstMuscles.contains(m);
+        final v = cedesFirst ? double.infinity : (vol[m] ?? 0);
+        if (!cedesFirst &&
             v - give * kb.primaryWeight < targetAfter) {
           continue;
         }

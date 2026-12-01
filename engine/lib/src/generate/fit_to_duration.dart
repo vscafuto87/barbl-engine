@@ -20,7 +20,8 @@ const Map<String, int> _removalOrder = {
 /// [sessionMinutes], la accorcia finché ci sta (`P-TIME-TRIM`). A ogni passo,
 /// tra gli slot non principali delle sedute ancora troppo lunghe, sceglie
 /// quello il cui muscolo primario ha più serie frazionarie nella settimana (un
-/// muscolo fuori dalla fascia, `excludedMuscles`, prima di tutti): così il
+/// muscolo fuori dalla fascia, `excludedMuscles`, prima di tutti, salvo quelli
+/// che contano con il volume vero, `capOnlyMuscles`): così il
 /// taglio pesa sui muscoli che hanno già più lavoro, spesso le braccia che
 /// ricevono anche volume indiretto dai multiarticolari, e non lascia senza
 /// lavoro un muscolo grande. Un muscolo grande (`trimProtectedMuscles`) cede
@@ -55,6 +56,7 @@ List<ChosenSession> fitToDuration(
   final touched = <int>{};
   final stuck = <int>{};
   final excluded = kb.volumeExcludedMuscles;
+  final cedeFirst = kb.cedeFirstMuscles;
   final protectedMuscles = kb.trimProtectedMuscles;
   final share = prescription.heavySetShare;
   final minSets = prescription.minSetsPerExercise;
@@ -101,7 +103,7 @@ List<ChosenSession> fitToDuration(
             continue;
           }
           final m = slot.exercise.primaryMuscle;
-          final v = excluded.contains(m) ? double.infinity : (volume[m] ?? 0);
+          final v = cedeFirst.contains(m) ? double.infinity : (volume[m] ?? 0);
           final sets = slot.sets ?? role.sets;
           // Un muscolo grande non scende sotto i muscoli piccoli.
           final protectedOk =

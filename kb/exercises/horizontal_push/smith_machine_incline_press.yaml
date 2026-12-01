@@ -11,7 +11,7 @@ mechanics: compound
 muscles:
   primary: chest
   secondary:
-  - front_delts
+  - shoulders
   - triceps
 loading:
   stepKg: 2.5

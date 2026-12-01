@@ -629,6 +629,10 @@ def check_golden(r, principles, exercises, templates, prescriptions, parameters,
         band_values = parameters["belowBand"]["values"]
         band_min = band_values["bandMin"]
         excluded_muscles = set(band_values.get("excludedMuscles", []))
+        constraints0 = parameters["belowBand"].get("engineConstraints", {})
+        # Fuori dal minimo ma non dal tetto (capOnlyMuscles, P-VOL-FRONT-DELTS): volume vero, come il motore.
+        cap_only = set(constraints0.get("capOnlyMuscles", []))
+        cede_first = excluded_muscles - cap_only
         constraints = parameters["belowBand"].get("engineConstraints", {})
         trade = constraints.get("emphasisTrade")
         min_sets = budget.get("minSetsPerExercise")
@@ -788,7 +792,7 @@ def check_golden(r, principles, exercises, templates, prescriptions, parameters,
                         if rank is None or not timed_role(pr["roles"][it["slot"]["role"]]):
                             continue
                         m = it["pick"]["muscles"]["primary"]
-                        v = float("inf") if m in excluded_muscles else vol[m]
+                        v = float("inf") if m in cede_first else vol[m]
                         # Come il motore: un muscolo grande non scende sotto i piccoli, l'ultimo superset non
                         # perde esercizi, con la forza il lavoro moderato cede prima.
                         prot_ok = m not in protected or v - set_weights["primary"] >= smallest - 1e-9
@@ -927,14 +931,14 @@ def check_golden(r, principles, exercises, templates, prescriptions, parameters,
                     add_volume(after, pending["pick"], pending["sets"])
                     ok = True
                     for m in [pick["muscles"]["primary"], *pick["muscles"]["secondary"]]:
-                        if m in excluded_muscles:
+                        if m in excluded_muscles and m not in emphasised:
                             continue
                         limit = base_volume[m] if m in emphasised else (floor if m == pick["muscles"]["primary"] else band_min)
                         if after[m] + 1e-9 < limit:
                             ok = False
                     if not ok:
                         continue
-                    margin = float("inf") if pick["muscles"]["primary"] in excluded_muscles else after[pick["muscles"]["primary"]] - floor
+                    margin = float("inf") if pick["muscles"]["primary"] in cede_first else after[pick["muscles"]["primary"]] - floor
                     if margin >= best_margin:
                         best, best_margin = (bi, ii), margin
             if best is None:

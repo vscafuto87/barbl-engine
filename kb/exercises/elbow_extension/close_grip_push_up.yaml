@@ -10,7 +10,7 @@ muscles:
   primary: triceps
   secondary:
   - chest
-  - front_delts
+  - shoulders
 loading:
   whenLoadUnknown: manual
 substitutes:

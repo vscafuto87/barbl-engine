@@ -61,6 +61,7 @@ List<ChosenSession> applyEmphasis(
   final bandMin = kb.weeklyVolumeMin;
   final cap = kb.weeklyVolumeCapFor(profile.experience);
   final excluded = kb.volumeExcludedMuscles;
+  final cedeFirst = kb.cedeFirstMuscles;
   // Volume del piano senza enfasi: un muscolo di un distretto scelto non
   // scende mai sotto questo valore.
   final base = weeklyVolume(work, prescription, kb);
@@ -124,7 +125,10 @@ List<ChosenSession> applyEmphasis(
         );
         var ok = true;
         for (final m in muscles) {
-          if (excluded.contains(m)) continue;
+          // Un muscolo di un distretto scelto non scende sotto il piano senza
+          // enfasi, anche se è fuori dalla fascia (il capo anteriore e il
+          // posteriore del deltoide con l'enfasi delle spalle).
+          if (excluded.contains(m) && !emphasised.contains(m)) continue;
           final limit = emphasised.contains(m)
               ? (base[m] ?? 0)
               : m == exercise.primaryMuscle
@@ -133,8 +137,9 @@ List<ChosenSession> applyEmphasis(
           if ((after[m] ?? 0) + 1e-9 < limit) ok = false;
         }
         if (!ok) continue;
-        // Un muscolo fuori dalla fascia cede per primo: non ha una soglia.
-        final margin = excluded.contains(exercise.primaryMuscle)
+        // Un muscolo fuori dalla fascia cede per primo: non ha una soglia
+        // (salvo quelli che contano con il volume vero, `capOnlyMuscles`).
+        final margin = cedeFirst.contains(exercise.primaryMuscle)
             ? double.infinity
             : (after[exercise.primaryMuscle] ?? 0) - floor;
         // A parità di margine, l'ultimo esercizio della seduta.

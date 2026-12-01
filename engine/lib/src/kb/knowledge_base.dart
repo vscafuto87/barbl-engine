@@ -408,6 +408,20 @@ class KnowledgeBase {
     return v is List ? {for (final m in v) '$m'} : const {};
   }
 
+  /// Muscoli di [volumeExcludedMuscles] fuori dal minimo della fascia ma non
+  /// dal tetto (`parameters/belowBand`, `engineConstraints.capOnlyMuscles`,
+  /// `P-VOL-FRONT-DELTS`): per il motore contano con il loro volume vero.
+  Set<String> get capOnlyMuscles {
+    final v = parameterGroups[bandGroup]?.engineConstraints['capOnlyMuscles'];
+    return v is List ? {for (final m in v) '$m'} : const {};
+  }
+
+  /// Muscoli fuori dalla fascia che cedono per primi al taglio per la durata,
+  /// all'enfasi e alle estensioni dei muscoli grandi: [volumeExcludedMuscles]
+  /// senza [capOnlyMuscles].
+  Set<String> get cedeFirstMuscles =>
+      volumeExcludedMuscles.difference(capOnlyMuscles);
+
   /// Muscoli grandi protetti dal taglio per la durata (`parameters/belowBand`,
   /// `engineConstraints.trimProtectedMuscles`, `P-TIME-TRIM`); vuoto se manca.
   Set<String> get trimProtectedMuscles {
