@@ -344,9 +344,11 @@ void main() {
       }
     });
 
-    test('a 45 minuti almeno un\'alzata laterale', () {
+    // Con la forza l'alzata laterale entra solo se la quota di serie pesanti
+    // resta (P-STRENGTH-REP-ZONE).
+    test('a 45 minuti almeno un\'alzata laterale con massa o entrambi', () {
       for (final days in const [3, 4, 5]) {
-        for (final goal in _goals) {
+        for (final goal in const ['muscle_gain', 'both']) {
           final plan = _plan(
             _profile(goal: goal, gym: 'full', days: days, minutes: 45),
           );
@@ -424,6 +426,45 @@ void main() {
                 reason: '$days ${s['id']} $id',
               );
             }
+          }
+        }
+      }
+    });
+  });
+
+  group('serie di back-off della forza (P-STRENGTH-BACKOFF)', () {
+    test('con tempo le alzate principali salgono fino a 5 serie', () {
+      for (final minutes in const [60, 75, 90]) {
+        final plan = _plan(
+          _profile(goal: 'strength', gym: 'full', days: 4, minutes: minutes),
+        );
+        var more = 0;
+        for (final s in plan['sessions']! as List) {
+          expect(
+            (s as Map)['estimatedDurationMin'] as num,
+            lessThanOrEqualTo(minutes),
+          );
+          for (final b in s['blocks'] as List) {
+            for (final e in (b as Map)['exercises'] as List) {
+              final sets = ((e as Map)['sets'] as num).toInt();
+              expect(sets, lessThanOrEqualTo(5));
+              final ex = kb.exercises[e['exerciseId']]!;
+              if (ex.heavyCompound && sets > 3) more++;
+            }
+          }
+        }
+        expect(more, greaterThan(0), reason: '$minutes min');
+      }
+    });
+
+    test('con massa nessuna serie di back-off', () {
+      final plan = _plan(
+        _profile(goal: 'muscle_gain', gym: 'full', days: 4, minutes: 90),
+      );
+      for (final s in plan['sessions']! as List) {
+        for (final b in (s as Map)['blocks'] as List) {
+          for (final e in (b as Map)['exercises'] as List) {
+            expect(((e as Map)['sets'] as num).toInt(), lessThanOrEqualTo(4));
           }
         }
       }

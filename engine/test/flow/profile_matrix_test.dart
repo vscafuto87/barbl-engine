@@ -576,7 +576,13 @@ List<String> _planViolations(
   }
   // A 45 minuti con tre multiarticolari riscaldati per seduta il tempo non
   // basta sempre (C-TIME-VOLUME).
+  // Con l'enfasi sui quadricipiti la persona chiede più lavoro proprio lì:
+  // con la forza le serie di back-off degli squat (P-STRENGTH-BACKOFF) e
+  // l'enfasi insieme portano i quadricipiti oltre il doppio dei femorali.
+  final quadEmphasis =
+      c.goal == 'strength' && c.emphasis.contains('quadriceps');
   if (c.duration > _durations.first &&
+      !quadEmphasis &&
       !_knownBalanceExceptions.containsKey(c.key) &&
       (totals['hamstrings'] ?? 0) + 1e-9 < (totals['quadriceps'] ?? 0) / 2) {
     out.add(
@@ -1022,20 +1028,20 @@ const Map<String, (int, int)> _expectedEmphasis = {
   // il deltoide laterale, contato a parte, è sotto la fascia
   // (P-VOL-DELT-HEADS, C-SIDE-DELTS-BAND), e nel full body da 75 minuti
   // entrano meno posti (da 84 a 56).
-  'advanced_ppl_6d 45': (67, 126),
-  'advanced_ppl_6d 60': (76, 126),
-  'advanced_ppl_6d 75': (99, 126),
-  'advanced_ppl_6d 90': (99, 126),
+  'advanced_ppl_6d 45': (59, 126),
+  'advanced_ppl_6d 60': (75, 126),
+  'advanced_ppl_6d 75': (95, 126),
+  'advanced_ppl_6d 90': (95, 126),
   'full_body_3d 45': (18, 144),
-  'full_body_3d 60': (23, 144),
-  'full_body_3d 75': (81, 144),
-  'full_body_3d 90': (142, 144),
-  'upper_lower_4d 45': (14, 126),
-  'upper_lower_4d 60': (66, 126),
-  'upper_lower_4d 75': (118, 126),
+  'full_body_3d 60': (22, 144),
+  'full_body_3d 75': (49, 144),
+  'full_body_3d 90': (140, 144),
+  'upper_lower_4d 45': (9, 126),
+  'upper_lower_4d 60': (51, 126),
+  'upper_lower_4d 75': (114, 126),
   'upper_lower_4d 90': (118, 126),
-  'ppl_ul_5d 45': (33, 126),
-  'ppl_ul_5d 60': (97, 126),
+  'ppl_ul_5d 45': (31, 126),
+  'ppl_ul_5d 60': (87, 126),
   'ppl_ul_5d 75': (117, 126),
   'ppl_ul_5d 90': (117, 126),
 };
@@ -1258,7 +1264,7 @@ void main() {
       stats.all + stats.some + stats.none,
       _emphasisCombos.where((c) => _outcomes[c.key] is Generated).length,
     );
-    expect((stats.all, stats.some, stats.none), (515, 234, 259));
+    expect((stats.all, stats.some, stats.none), (479, 223, 306));
   });
 
   test('nessuno slot main dei template ha una tecnica dell\'ultima serie', () {

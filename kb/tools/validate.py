@@ -798,6 +798,14 @@ def check_golden(r, principles, exercises, templates, prescriptions, parameters,
         # sedute troppo lunghe, quello del muscolo primario con più serie frazionarie nella settimana (fuori
         # dalla fascia per primi), poi per ruolo, poi l'ultimo; una serie in meno fino al minimo, poi via.
         stuck: set = set()
+        back_off = pr.get("backOffSets")
+
+        def is_back_off(it):
+            # isBackOffLift del motore: un pattern di patterns, o un ruolo di roles con un multiarticolare pesante.
+            if not back_off:
+                return False
+            return it["slot"]["pattern"] in back_off.get("patterns", []) or (
+                bool(it["pick"].get("heavyCompound")) and it["slot"]["role"] in back_off["roles"])
 
         def trim():
             while True:
@@ -822,6 +830,9 @@ def check_golden(r, principles, exercises, templates, prescriptions, parameters,
                                 continue
                             m = it["pick"]["muscles"]["primary"]
                             v = float("inf") if m in cede_first else vol[m]
+                            # Come il motore: un'alzata di back-off (P-STRENGTH-BACKOFF) perde serie ma non esce.
+                            if is_back_off(it) and (min_sets is None or it["sets"] <= min_sets):
+                                continue
                             # Come il motore: un muscolo grande non scende sotto i piccoli, l'ultimo superset non
                             # perde esercizi, con la forza il lavoro moderato cede prima.
                             prot_ok = m not in protected or v - set_weights["primary"] >= smallest - 1e-9
@@ -894,6 +905,28 @@ def check_golden(r, principles, exercises, templates, prescriptions, parameters,
                 break
             best["sets"] -= 1
 
+        # Serie di back-off (addBackOffSets del motore, P-STRENGTH-BACKOFF): una serie alla volta all'alzata
+        # principale del muscolo con meno serie nella settimana, se la seduta ci sta e nessun muscolo supera
+        # il tetto, fino a maxSets.
+        if back_off:
+            bo_cap = constraints.get("bandMaxByExperience", {}).get(profile.get("experience"), band_values["bandMax"])
+            blocked = set()
+            while True:
+                vol = week_volume()
+                cands = [(vol[it["pick"]["muscles"]["primary"]], sid, it) for sid in sessions_state for it in all_items(sid)
+                         if is_back_off(it) and it["sets"] < back_off["maxSets"] and id(it) not in blocked]
+                if not cands:
+                    break
+                low = min(c[0] for c in cands)
+                _, sid, it = next(c for c in cands if c[0] == low)
+                it["sets"] += 1
+                trial_b = dict(vol)
+                add_volume(trial_b, it["pick"], 1)
+                over_cap = any(trial_b[m] > bo_cap for m in [it["pick"]["muscles"]["primary"], *it["pick"]["muscles"]["secondary"]])
+                if over_cap or minutes_of(focus_of[sid], sessions_state[sid]) > max_minutes:
+                    it["sets"] -= 1
+                    blocked.add(id(it))
+
         min_by_muscle = constraints.get("bandMinByMuscle", {})
 
         def guaranteed(ext):
@@ -938,6 +971,10 @@ def check_golden(r, principles, exercises, templates, prescriptions, parameters,
             add_volume(trial_v, pick, sets)
             if any(trial_v[m] > fill_cap for m in [prim, *pick["muscles"]["secondary"]]):
                 continue
+            if share and reps_of(dict(slot=slot, pick=pick))["max"] > share["repsMax"]:
+                heavy, total = heavy_counts()
+                if heavy < share["minShare"] * (total + sets):
+                    continue
             saved_all = {k: [{"type": b["type"], "items": [dict(it) for it in b["items"]]} for b in bl] for k, bl in sessions_state.items()}
             new_it = dict(slot=slot, pick=pick, sets=sets, guaranteed=True)
             sessions_state[sid] = with_extension(sessions_state[sid], {"type": "single", "items": [new_it]}, slot["role"] in ("main", "secondary"))

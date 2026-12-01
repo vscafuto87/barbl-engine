@@ -1,6 +1,7 @@
 import '../contract/profile.dart';
 import '../kb/knowledge_base.dart';
 import '../kb/models.dart';
+import 'balance_heavy_share.dart';
 import 'choose_exercises.dart';
 import 'fit_to_duration.dart';
 import 'session_time.dart';
@@ -30,8 +31,9 @@ bool isGuaranteedFor(KbEmphasisPlacement extension, Profile profile) {
 ///    tempo si prende togliendo serie, con le regole del taglio, a chi ne ha
 ///    di più.
 ///
-/// La quota di serie pesanti della forza non la ferma: la ristabiliscono le
-/// serie di back-off (`addBackOffSets`). L'esercizio ha le serie di
+/// Con una quota di serie pesanti (la forza) un esercizio moderato entra solo
+/// se la quota resta, contando le serie di back-off delle alzate principali
+/// (`addBackOffSets`, che viene prima). L'esercizio ha le serie di
 /// `fillToMinimum.sets` (o quelle del ruolo) finché la settimana non ha
 /// `minSessions` esercizi così, poi solo quelle che mancano al minimo, ma mai
 /// sotto `timeBudget.minSetsPerExercise`; non si toglie più per il tempo.
@@ -156,6 +158,13 @@ List<ChosenSession> fillToMinimum(
               )
             : work[k],
     ];
+    // Con una quota di serie pesanti (la forza, P-STRENGTH-REP-ZONE) un
+    // esercizio moderato entra solo se la quota resta.
+    final share = prescription.heavySetShare;
+    if (share != null && slotReps(slot, role).max > share.repsMax) {
+      final counts = heavySets(candidate, prescription, share.repsMax);
+      if (counts.heavy < share.minShare * counts.total) continue;
+    }
     final trimmed = fitToDuration(candidate, profile, prescription, kb);
     final fits = trimmed.every(
       (s) =>

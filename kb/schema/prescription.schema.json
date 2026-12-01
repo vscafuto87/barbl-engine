@@ -353,6 +353,17 @@
         "minShare": {"type": "number", "exclusiveMinimum": 0, "maximum": 1}
       }
     },
+    "backOffSets": {
+      "type": "object",
+      "description": "Serie in più alle alzate principali quando la seduta ha tempo (P-STRENGTH-BACKOFF): gli slot con un pattern di patterns, o con un ruolo di roles e un esercizio multiarticolare pesante (heavyCompound), ricevono una serie alla volta, a giro tra le alzate della seduta, fino a maxSets, prima delle estensioni.",
+      "additionalProperties": false,
+      "required": ["maxSets", "roles"],
+      "properties": {
+        "maxSets": {"type": "integer", "minimum": 1},
+        "roles": {"type": "array", "items": {"enum": ["main", "secondary", "accessory", "core"]}},
+        "patterns": {"type": "array", "items": {"type": "string"}}
+      }
+    },
     "supersetRestSeconds": {
       "type": "integer"
     },

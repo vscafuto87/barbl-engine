@@ -1,6 +1,7 @@
 import '../contract/profile.dart';
 import '../kb/knowledge_base.dart';
 import '../kb/models.dart';
+import 'add_back_off_sets.dart';
 import 'apply_emphasis.dart';
 import 'assemble_plan.dart';
 import 'assign_loads.dart';
@@ -43,10 +44,13 @@ GenerationResult generatePlanForProfile(Profile profile, KnowledgeBase kb) {
   // chi ha margine (`P-EMPHASIS-TRADE`).
   // Per la forza, la quota di serie pesanti (P-STRENGTH-REP-ZONE).
   final balanced = balanceHeavyShare(fitted, chosenPrescription, kb);
+  // Per la forza, le serie di back-off delle alzate principali
+  // (P-STRENGTH-BACKOFF), prima degli accessori.
+  final backedOff = addBackOffSets(balanced, profile, chosenPrescription, kb);
   // Le estensioni garantite (le alzate laterali, P-SIDE-DELTS-FLOOR), poi
   // le altre.
   final filled = fillToMinimum(
-    balanced,
+    backedOff,
     selected,
     profile,
     chosenPrescription,

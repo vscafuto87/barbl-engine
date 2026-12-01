@@ -57,6 +57,16 @@ roles:
 heavySetShare:
   repsMax: 6
   minShare: 0.67
+# Serie di back-off (P-STRENGTH-BACKOFF): se la seduta ha ancora tempo, le alzate principali pesanti
+# (squat, panca, stacco) e la distensione sopra la testa ricevono una serie alla volta, fino a 5 in
+# tutto, prima degli accessori delle estensioni. Le serie in più hanno lo stesso intervallo di
+# ripetizioni (il piano ha un solo intervallo per esercizio): l'app propone il carico.
+backOffSets:
+  maxSets: 5
+  roles:
+  - main
+  patterns:
+  - vertical_push
 supersetRestSeconds: 120
 timeBudget:
   # Stima per esercizio (P-TIME-ESTIMATE): esecuzione di una serie 15 s più 3 s per
@@ -73,6 +83,7 @@ timeBudget:
     changeoverSeconds: 30
 provisional: true
 principles:
+- P-STRENGTH-BACKOFF
 - P-CORE-FINISHER
 - P-STRENGTH-PRESCRIPTION
 - P-STRENGTH-REP-ZONE

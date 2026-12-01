@@ -852,6 +852,7 @@ class KbPrescription {
     this.heavySetShare,
     this.experience = const [],
     this.techniqueMinutes = const {},
+    this.backOffSets,
   });
 
   factory KbPrescription.fromJson(Map<String, Object?> json, String path) {
@@ -862,7 +863,18 @@ class KbPrescription {
       'techniqueMinutes',
       '$path.timeBudget',
     );
+    final backOff = json['backOffSets'] == null
+        ? null
+        : mapAt(json, 'backOffSets', path);
+    final bpath = '$path.backOffSets';
     final prescription = KbPrescription(
+      backOffSets: backOff == null
+          ? null
+          : KbBackOffSets(
+              maxSets: intAt(backOff, 'maxSets', bpath),
+              roles: stringsAt(backOff, 'roles', bpath),
+              patterns: stringsOrEmpty(backOff, 'patterns', bpath),
+            ),
       id: stringAt(json, 'id', path),
       appliesTo: stringsAt(json, 'appliesTo', path),
       experience: stringsOrEmpty(json, 'experience', path),
@@ -943,6 +955,24 @@ class KbPrescription {
   /// Minuti in più per la tecnica dell'ultima serie di un esercizio, per
   /// valore di `lastSet` (`timeBudget.techniqueMinutes`); vuota se assente.
   final Map<String, int> techniqueMinutes;
+
+  /// Serie di back-off delle alzate principali (`backOffSets`,
+  /// `P-STRENGTH-BACKOFF`); null = nessuna.
+  final KbBackOffSets? backOffSets;
+}
+
+/// Serie in più alle alzate principali quando la seduta ha tempo
+/// (`backOffSets` della prescrizione, `P-STRENGTH-BACKOFF`).
+class KbBackOffSets {
+  const KbBackOffSets({
+    required this.maxSets,
+    required this.roles,
+    this.patterns = const [],
+  });
+
+  final int maxSets;
+  final List<String> roles;
+  final List<String> patterns;
 }
 
 /// Gruppo del blocco `parameters` del contratto (o il mesociclo).

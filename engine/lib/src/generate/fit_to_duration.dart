@@ -1,6 +1,7 @@
 import '../contract/profile.dart';
 import '../kb/knowledge_base.dart';
 import '../kb/models.dart';
+import 'add_back_off_sets.dart';
 import 'choose_exercises.dart';
 import 'session_time.dart';
 import 'weekly_volume.dart';
@@ -109,6 +110,13 @@ List<ChosenSession> fitToDuration(
           final m = slot.exercise.primaryMuscle;
           final v = cedeFirst.contains(m) ? double.infinity : (volume[m] ?? 0);
           final sets = slot.sets ?? role.sets;
+          // Un'alzata principale della forza (`backOffSets`,
+          // `P-STRENGTH-BACKOFF`, come la distensione sopra la testa) perde
+          // serie fino al minimo ma non esce.
+          if (isBackOffLift(slot, prescription) &&
+              (minSets == null || sets <= minSets)) {
+            continue;
+          }
           // Un muscolo grande non scende sotto i muscoli piccoli.
           final protectedOk =
               !protectedMuscles.contains(m) ||
