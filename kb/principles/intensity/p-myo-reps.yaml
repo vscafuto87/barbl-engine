@@ -19,6 +19,15 @@ statement:
     length). The rest sits between the 5 seconds of Nippard and the 20-30 of Helms for rest-pause: it matches the 3-5
     deep breaths used by coaches and gives app users time to look at the timer and log the mini-set (a design
     choice).'
+howTo:
+  it:
+  - 'Serie di attivazione: {myoActivationRepsMin}-{myoActivationRepsMax} ripetizioni fino al cedimento.'
+  - 'Riposa {myoRestSeconds} secondi, il tempo di qualche respiro profondo, e fai una mini-serie da {myoMiniSetRepsMin}-{myoMiniSetRepsMax} ripetizioni con lo stesso carico.'
+  - 'Ripeti finché le ripetizioni non scendono sotto {myoStopWhenRepsBelow}, al massimo {myoMaxMiniSets} mini-serie: l''app ti dice quando fermarti.'
+  en:
+  - 'Activation set: {myoActivationRepsMin}-{myoActivationRepsMax} reps to failure.'
+  - 'Rest {myoRestSeconds} seconds, a few deep breaths, then do a mini-set of {myoMiniSetRepsMin}-{myoMiniSetRepsMax} reps with the same load.'
+  - 'Repeat until your reps drop below {myoStopWhenRepsBelow}, at most {myoMaxMiniSets} mini-sets: the app tells you when to stop.'
 evidence: low
 status: provisional
 reviewedBy: null

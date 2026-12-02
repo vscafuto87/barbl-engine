@@ -124,6 +124,33 @@
           }
         }
       }
+    },
+    "howTo": {
+      "description": "Passi brevi per eseguire la tecnica in seduta, letti dal foglio «Come si fa» dell'app. Parole nostre. Segnaposto {nome} presi da parameters.intensityTechniques (per gli intervalli nomeMin e nomeMax).",
+      "type": "object",
+      "required": [
+        "it",
+        "en"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "it": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "en": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
     }
   }
 }

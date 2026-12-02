@@ -2,6 +2,14 @@
 
 Versioni della knowledge base (`kb/VERSION`, semver). Ogni modifica che cambia un piano generato alza la versione. Il tag di rilascio ha la forma `vX.Y.Z` e coincide con `kb/VERSION`. Si crea con il workflow «Crea tag» (Actions, Run workflow), che controlla `kb/VERSION` e questa pagina; il workflow «Tag di rilascio» lo ricontrolla a tag creato.
 
+## 0.43.0 — 2026-12-02
+
+«Come si fa» delle tecniche di intensità (richiesta di Vincenzo; specifica nell'app, `docs/superpowers/specs/2026-12-02-come-si-fa-tecniche-design.md`). I piani generati e il contratto non cambiano.
+
+- Schema dei principi: campo facoltativo `howTo` (`it`, `en`: passi brevi, scritti con parole nostre), letto dal foglio «Come si fa» dell'app. I segnaposto `{nome}` vengono da `parameters.intensityTechniques` (`nomeMin` e `nomeMax` per gli intervalli).
+- `howTo` in `P-ADV-FAILURE-LAST-SET`, `P-DROP-SET` e `P-MYO-REPS`, riformulati dagli enunciati della KB.
+- Validatore: stesso numero di passi e stessi segnaposto nelle due lingue, segnaposto solo dai parametri delle tecniche.
+
 ## 0.42.0 — 2026-11-29
 
 Decisioni di Vincenzo su deltoidi, enfasi, sedute da 45 minuti e forza (specifica `docs/superpowers/specs/2026-11-29-decisioni-vincenzo-design.md`). Il contratto non cambia.
