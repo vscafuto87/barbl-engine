@@ -17,6 +17,15 @@ statement:
     not a requirement. Exercises that are risky close to failure, where form breaks down and the load ends
     in an awkward position, are also left out, such as bodyweight eccentrics, single-leg exercises that need
     balance, a barbell over the face (a design choice, noFailure on the exercises).
+howTo:
+  it:
+  - 'Fai l''ultima serie con lo stesso carico delle altre.'
+  - 'Vai avanti finché non riesci più a chiudere una ripetizione con la tecnica pulita: lì ti fermi. Se la tecnica cede prima, ti fermi prima.'
+  - 'Segna le ripetizioni che hai fatto: in questa serie il RIR è 0.'
+  en:
+  - 'Do the last set with the same load as the others.'
+  - 'Keep going until you can no longer finish a rep with clean form: stop there. If your form breaks down earlier, stop earlier.'
+  - 'Log the reps you did: on this set your RIR is 0.'
 evidence: medium
 status: provisional
 reviewedBy: null

@@ -129,6 +129,28 @@ def main() -> int:
     check_schema(r, load_schema("conflicts"), conflicts_doc, "conflicts.yaml")
     conflicts = {c["id"]: c for c in conflicts_doc.get("conflicts", [])}
 
+    # howTo dei principi: stessi passi nelle due lingue e segnaposto solo dai
+    # parametri delle tecniche (per gli intervalli nomeMin e nomeMax).
+    tech_values = (parameters.get("intensityTechniques") or {}).get("values", {})
+    tech_names = set()
+    for k, v in tech_values.items():
+        if isinstance(v, dict) and set(v) == {"min", "max"}:
+            tech_names |= {k + "Min", k + "Max"}
+        else:
+            tech_names.add(k)
+    for pid, d in principles.items():
+        how = d.get("howTo")
+        if not how:
+            continue
+        if len(how["it"]) != len(how["en"]):
+            r.error(d["_file"], "howTo: numero di passi diverso tra it ed en")
+        for i, (a, b) in enumerate(zip(how["it"], how["en"])):
+            pa, pb = set(re.findall(r"\{(\w+)\}", a)), set(re.findall(r"\{(\w+)\}", b))
+            if pa != pb:
+                r.error(d["_file"], f"howTo[{i}]: segnaposto diversi tra it ed en")
+            for name in pa - tech_names:
+                r.error(d["_file"], f"howTo[{i}]: segnaposto '{name}' non è in intensityTechniques")
+
     for kind, items, key in (("sources", sources, "id"), ("rationales", rationales, "ruleId")):
         for k, d in items.items():
             if Path(d["_file"]).stem != k:

@@ -9,6 +9,15 @@ statement:
     as well as traditional sets and takes less time. It belongs on the last set of isolation or machine exercises,
     where risk is low. Barbl uses a single reduction of about 25%: the sources point to reductions between
     20 and 30%.'
+howTo:
+  it:
+  - 'Porta l''ultima serie al cedimento.'
+  - 'Senza riposare, togli circa il {dropLoadReductionPct}% del carico: la riga sotto ti mostra quanto.'
+  - 'Riparti subito con il carico più leggero, arriva a un nuovo cedimento e segna le ripetizioni.'
+  en:
+  - 'Take the last set to failure.'
+  - 'Without resting, remove about {dropLoadReductionPct}% of the load: the row below shows how much.'
+  - 'Start again right away with the lighter load, reach failure again and log your reps.'
 evidence: medium
 status: provisional
 reviewedBy: null
