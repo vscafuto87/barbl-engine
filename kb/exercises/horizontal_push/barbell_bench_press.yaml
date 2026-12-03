@@ -24,6 +24,7 @@ substitutes:
 - incline_barbell_bench_press
 - close_grip_bench_press
 - larsen_press
+- decline_bench_press
 technique:
   setup:
   - it: Sdraiati sulla panca con gli occhi proprio sotto il bilanciere.

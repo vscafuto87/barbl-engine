@@ -1,0 +1,70 @@
+id: machine_triceps_extension
+name:
+  it: Estensione dei tricipiti alla macchina
+  en: Machine triceps extension
+equipment: machine
+requires:
+- machines
+pattern: elbow_extension
+mechanics: isolation
+muscles:
+  primary: triceps
+  secondary: []
+loading:
+  stepKg: 2.5
+  whenLoadUnknown: manual
+substitutes:
+- cable_triceps_pushdown
+- seated_machine_dip
+- overhead_cable_triceps_extension
+- lying_dumbbell_triceps_extension
+technique:
+  setup:
+  - it: 'Regola il sedile: i gomiti stanno in linea con il perno della macchina.'
+    en: Set the seat so your elbows line up with the machine pivot.
+  - it: Appoggia i gomiti sul cuscino e prendi le maniglie.
+    en: Rest your elbows on the pad and grab the handles.
+  - it: Schiena contro lo schienale, spalle basse.
+    en: Back against the backrest, shoulders down.
+  cues:
+  - it: Distendi i gomiti fino in fondo e stringi i tricipiti.
+    en: Straighten your elbows fully and squeeze your triceps.
+    focus:
+      part: elbow
+      at: contracted
+  - it: Torna piano finché gli avambracci si avvicinano ai bicipiti.
+    en: Come back slowly until your forearms near your biceps.
+    focus:
+      part: elbow
+      at: stretched
+  mistakes:
+  - what:
+      it: I gomiti si staccano dal cuscino.
+      en: Your elbows lift off the pad.
+    fix:
+      it: 'Tienili appoggiati: si muove solo l’avambraccio.'
+      en: Keep them on the pad; only your forearms move.
+  - what:
+      it: Spingi con le spalle e il busto.
+      en: You push with your shoulders and torso.
+    fix:
+      it: Riduci il carico e resta contro lo schienale.
+      en: Lower the load and stay against the backrest.
+    figure: torso_forward
+  - what:
+      it: Lavori solo nella parte alta del movimento.
+      en: You only work the top of the movement.
+    fix:
+      it: Lascia piegare i gomiti fino in fondo a ogni ripetizione.
+      en: Let your elbows bend all the way on every rep.
+    figure: half_range
+  sources:
+  - id: nippard-muscle-ladder
+    pages:
+    - 221
+    access: full_text
+  - id: barbl-design
+    access: summary
+    note: Errori comuni dalla pratica di coaching, da rivedere con il coach.
+  status: provisional
+  reviewedBy: null

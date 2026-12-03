@@ -1,0 +1,70 @@
+id: cross_body_cable_triceps_extension
+name:
+  it: Estensione dei tricipiti al cavo incrociata
+  en: Cross-body cable triceps extension
+equipment: cable
+requires:
+- cables
+pattern: elbow_extension
+mechanics: isolation
+muscles:
+  primary: triceps
+  secondary: []
+loading:
+  stepKg: 2.5
+  whenLoadUnknown: manual
+substitutes:
+- overhead_cable_triceps_extension
+- cable_triceps_pushdown
+- cable_triceps_kickback
+- dumbbell_overhead_triceps_extension
+technique:
+  setup:
+  - it: Carrucola all’altezza delle spalle, senza maniglia o con una maniglia singola.
+    en: Pulley at shoulder height, with no handle or a single handle.
+  - it: Mettiti di fianco al cavo e prendilo con la mano più lontana.
+    en: Stand side-on to the cable and take it with the far hand.
+  - it: Il cavo passa davanti al busto e il gomito punta verso la carrucola.
+    en: The cable crosses in front of your body, your elbow pointing at the pulley.
+  cues:
+  - it: Distendi il braccio di lato, lontano dal corpo.
+    en: Straighten your arm out to the side, away from your body.
+    focus:
+      part: elbow
+      at: contracted
+  - it: Il gomito resta fermo all’altezza della spalla.
+    en: Your elbow stays still at shoulder height.
+    focus:
+      part: shoulder
+      at: whole
+  mistakes:
+  - what:
+      it: Il gomito scende verso il fianco.
+      en: Your elbow drops toward your side.
+    fix:
+      it: Tienilo alto e fermo, si muove solo l’avambraccio.
+      en: Keep it high and still; only your forearm moves.
+  - what:
+      it: Ruoti il busto per aiutarti.
+      en: You twist your torso to help.
+    fix:
+      it: Piedi ben piantati e busto fermo di fronte.
+      en: Plant your feet and keep your torso square.
+  - what:
+      it: Ti fermi prima di distendere il braccio.
+      en: You stop before your arm is straight.
+    fix:
+      it: Arriva al braccio teso e stringi un attimo.
+      en: Reach a straight arm and squeeze for a moment.
+    figure: half_range
+  sources:
+  - id: nippard-ppl-6x
+    pages:
+    - 35
+    - 41
+    access: full_text
+  - id: barbl-design
+    access: summary
+    note: Errori comuni dalla pratica di coaching, da rivedere con il coach.
+  status: provisional
+  reviewedBy: null

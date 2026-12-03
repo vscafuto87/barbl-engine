@@ -21,6 +21,7 @@ substitutes:
 - deadlift
 - sumo_deadlift
 - rack_pull
+- smith_machine_romanian_deadlift
 technique:
   setup:
   - it: Posiziona il bilanciere all'altezza di metà coscia, per esempio nel rack.

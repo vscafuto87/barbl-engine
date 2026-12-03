@@ -1,0 +1,81 @@
+id: decline_bench_press
+name:
+  it: Panca declinata
+  en: Decline bench press
+equipment: barbell
+# La panca declinata con i suoi supporti c'è nelle palestre attrezzate, non a casa: finché il
+# profilo non ha una voce propria la chiediamo insieme alle macchine.
+requires:
+- barbell
+- bench
+- machines
+pattern: horizontal_push
+mechanics: compound
+heavyCompound: true
+muscles:
+  primary: chest
+  secondary:
+  - triceps
+  - shoulders
+loading:
+  stepKg: 2.5
+  whenLoadUnknown: manual
+substitutes:
+- barbell_bench_press
+- dip
+- machine_chest_press
+- dumbbell_bench_press
+- close_grip_bench_press
+technique:
+  setup:
+  - it: Panca declinata tra 15 e 30 gradi, piedi bloccati sotto i rulli.
+    en: Decline bench at 15 to 30 degrees, feet locked under the rollers.
+  - it: Occhi sotto la barra, scapole strette contro la panca.
+    en: Eyes under the bar, shoulder blades pinched into the bench.
+  - it: Presa poco più larga delle spalle; fatti passare la barra o staccala con cura.
+    en: Grip a little wider than your shoulders; get a hand-off or unrack carefully.
+  cues:
+  - it: Scendi fino a toccare la parte bassa del petto.
+    en: Lower the bar to touch your lower chest.
+    focus:
+      part: chest
+      at: stretched
+  - it: Spingi in alto sopra le spalle tenendo le scapole strette.
+    en: Press up over your shoulders, keeping your shoulder blades pinched.
+    focus:
+      part: chest
+      at: contracted
+  mistakes:
+  - what:
+      it: La barra scende verso il collo.
+      en: The bar comes down toward your neck.
+    fix:
+      it: Punta alla parte bassa del petto.
+      en: Aim for your lower chest.
+  - what:
+      it: 'Panca troppo inclinata: l’escursione diventa corta.'
+      en: The bench is too steep and the range gets short.
+    fix:
+      it: Resta tra 15 e 30 gradi.
+      en: Stay between 15 and 30 degrees.
+    figure: half_range
+  - what:
+      it: Rimbalzi la barra sul petto.
+      en: You bounce the bar off your chest.
+    fix:
+      it: Tocca il petto con controllo e poi spingi.
+      en: Touch your chest under control, then press.
+  sources:
+  - id: nippard-muscle-ladder
+    pages:
+    - 183
+    access: full_text
+  - id: nippard-high-frequency-full-body
+    pages:
+    - 54
+    access: full_text
+  - id: barbl-design
+    access: summary
+    note: Errori comuni dalla pratica di coaching, da rivedere con il coach.
+  status: provisional
+  reviewedBy: null

@@ -1,0 +1,73 @@
+id: cable_woodchop
+name:
+  it: Woodchop al cavo
+  en: Cable woodchop
+equipment: cable
+requires:
+- cables
+pattern: trunk_anti_rotation
+mechanics: isolation
+muscles:
+  primary: abs
+  secondary: []
+loading:
+  stepKg: 2.5
+  whenLoadUnknown: manual
+substitutes:
+- cable_pallof_press
+- bicycle_crunch
+- cable_crunch
+- dead_bug
+technique:
+  setup:
+  - it: Carrucola in alto e maniglia singola.
+    en: Pulley set high with a single handle.
+  - it: Mettiti di fianco al cavo, piedi alla larghezza delle spalle.
+    en: Stand side-on to the cable, feet shoulder-width apart.
+  - it: Prendi la maniglia con le due mani, braccia quasi tese.
+    en: Hold the handle with both hands, arms nearly straight.
+  cues:
+  - it: Porta la maniglia in diagonale verso il fianco opposto ruotando con il busto.
+    en: Pull the handle diagonally to the opposite hip, turning through your torso.
+    focus:
+      part: core
+      at: contracted
+  - it: 'Braccia quasi tese: il lavoro lo fa l’addome.'
+    en: Keep your arms nearly straight; your abs do the work.
+    focus:
+      part: core
+      at: whole
+  mistakes:
+  - what:
+      it: Tiri con le braccia piegando i gomiti.
+      en: You pull with your arms, bending your elbows.
+    fix:
+      it: Tieni le braccia quasi tese e ruota il busto.
+      en: Keep your arms nearly straight and turn your torso.
+  - what:
+      it: Torni indietro di scatto.
+      en: You snap back to the start.
+    fix:
+      it: Accompagna il cavo nel ritorno, lento.
+      en: Control the cable on the way back, slowly.
+  - what:
+      it: Ti pieghi in avanti invece di ruotare.
+      en: You bend forward instead of turning.
+    fix:
+      it: Busto alto, la rotazione parte dalle costole.
+      en: Stay tall; the turn starts from your ribs.
+    figure: torso_forward
+  sources:
+  - id: nippard-powerbuilding-2
+    pages:
+    - 77
+    access: full_text
+  - id: nippard-powerbuilding-2-6x
+    pages:
+    - 75
+    access: full_text
+  - id: barbl-design
+    access: summary
+    note: Errori comuni dalla pratica di coaching, da rivedere con il coach.
+  status: provisional
+  reviewedBy: null

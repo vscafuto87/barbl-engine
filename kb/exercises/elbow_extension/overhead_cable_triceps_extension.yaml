@@ -17,6 +17,7 @@ substitutes:
 - dumbbell_overhead_triceps_extension
 - cable_triceps_pushdown
 - cable_triceps_kickback
+- cross_body_cable_triceps_extension
 technique:
   setup:
   - it: Metti la puleggia in basso e attacca una barra dritta o EZ.

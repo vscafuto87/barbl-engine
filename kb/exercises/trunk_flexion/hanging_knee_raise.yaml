@@ -1,0 +1,72 @@
+id: hanging_knee_raise
+name:
+  it: Knee raise alla sbarra
+  en: Hanging knee raise
+equipment: bodyweight
+requires:
+- pull_up_bar
+pattern: trunk_flexion
+mechanics: isolation
+muscles:
+  primary: abs
+  secondary: []
+loading:
+  whenLoadUnknown: manual
+substitutes:
+- hanging_leg_raise
+- roman_chair_leg_raise
+- reverse_crunch
+- cable_crunch
+technique:
+  setup:
+  - it: Appenditi alla sbarra con le braccia tese.
+    en: Hang from the bar with straight arms.
+  - it: 'Spalle attive: spingi la sbarra verso il basso.'
+    en: 'Active shoulders: press the bar down.'
+  - it: Gambe ferme sotto di te, senza dondolare.
+    en: Legs still beneath you, no swinging.
+  cues:
+  - it: Porta le ginocchia verso il petto arrotolando il bacino.
+    en: Bring your knees to your chest, curling your pelvis up.
+    focus:
+      part: hip
+      at: contracted
+  - it: Scendi piano fino alle gambe sotto la sbarra.
+    en: Lower slowly until your legs are under the bar.
+    focus:
+      part: core
+      at: stretched
+  mistakes:
+  - what:
+      it: Dondoli per prendere slancio.
+      en: You swing for momentum.
+    fix:
+      it: Fermati sotto la sbarra prima di ogni ripetizione.
+      en: Settle under the bar before each rep.
+  - what:
+      it: Alzi le ginocchia ma il bacino resta fermo.
+      en: You lift your knees but your pelvis stays still.
+    fix:
+      it: Alla fine del movimento arrotola il bacino verso il petto.
+      en: At the top, curl your pelvis toward your chest.
+    figure: half_range
+  - what:
+      it: Lasci cadere le gambe.
+      en: You let your legs drop.
+    fix:
+      it: Accompagnale nella discesa.
+      en: Control them on the way down.
+  sources:
+  - id: nippard-muscle-ladder
+    pages:
+    - 238
+    access: full_text
+  - id: nippard-fundamentals
+    pages:
+    - 57
+    access: full_text
+  - id: barbl-design
+    access: summary
+    note: Errori comuni dalla pratica di coaching, da rivedere con il coach.
+  status: provisional
+  reviewedBy: null

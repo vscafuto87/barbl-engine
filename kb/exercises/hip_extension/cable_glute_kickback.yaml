@@ -17,6 +17,7 @@ substitutes:
 - cable_pull_through
 - dumbbell_hip_thrust
 - barbell_hip_thrust
+- machine_glute_kickback
 technique:
   setup:
   - it: Metti la carrucola in basso e aggancia la cavigliera.

@@ -33,6 +33,7 @@ sessions:
       - deficit_push_up
       - dumbbell_floor_press
       - close_grip_bench_press
+      - decline_bench_press
       - assisted_dip
       - incline_push_up
   - type: single
@@ -49,8 +50,10 @@ sessions:
       - single_arm_cable_row
       - inverted_row
       - chest_supported_t_bar_row
+      - machine_high_row
       - pendlay_row
       - meadows_row
+      - standing_t_bar_row
       - elbows_out_cable_row
   - type: single
     slots:
@@ -69,10 +72,11 @@ sessions:
     slots:
     - pattern: hinge
       role: secondary
-      equivalent: 6
+      equivalent: 7
       candidates:
       - romanian_deadlift
       - dumbbell_romanian_deadlift
+      - smith_machine_romanian_deadlift
       - good_morning
       - stiff_leg_deadlift
       - deadlift
@@ -82,6 +86,7 @@ sessions:
           candidates:
           - romanian_deadlift
           - dumbbell_romanian_deadlift
+          - smith_machine_romanian_deadlift
           - good_morning
           - stiff_leg_deadlift
           reason:
@@ -90,13 +95,15 @@ sessions:
     slots:
     - pattern: elbow_extension
       role: accessory
-      equivalent: 4
+      equivalent: 5
       candidates:
       - overhead_cable_triceps_extension
+      - cross_body_cable_triceps_extension
       - dumbbell_overhead_triceps_extension
       - barbell_overhead_triceps_extension
       - lying_dumbbell_triceps_extension
       - cable_triceps_pushdown
+      - machine_triceps_extension
       - barbell_skull_crusher
       - cable_triceps_kickback
       - dumbbell_triceps_kickback
@@ -136,6 +143,7 @@ sessions:
       - dip
       - dumbbell_floor_press
       - close_grip_bench_press
+      - decline_bench_press
       - assisted_dip
       - incline_push_up
       byGoal:
@@ -184,9 +192,10 @@ sessions:
     slots:
     - pattern: lunge
       role: secondary
-      equivalent: 6
+      equivalent: 7
       candidates:
       - bulgarian_split_squat
+      - smith_machine_bulgarian_split_squat
       - dumbbell_walking_lunge
       - dumbbell_reverse_lunge
       - smith_machine_split_squat
@@ -202,6 +211,7 @@ sessions:
           - sumo_deadlift
           - romanian_deadlift
           - dumbbell_romanian_deadlift
+          - smith_machine_romanian_deadlift
           equivalent: 1
           reason:
             it: Stacco da terra come principale, una volta a settimana, per la forza (P-STRENGTH-STRUCTURE, P-HINGE-FLOOR).
@@ -219,6 +229,7 @@ sessions:
       - single_leg_dumbbell_romanian_deadlift
       - leg_curl
       - dumbbell_romanian_deadlift
+      - smith_machine_romanian_deadlift
       - nordic_curl
       - sliding_leg_curl
   - type: single
@@ -237,6 +248,7 @@ sessions:
       - ez_bar_preacher_curl
       - zottman_curl
       - hammer_curl
+      - cable_rope_hammer_curl
       - barbell_curl
       - spider_curl
       - concentration_curl
@@ -259,8 +271,10 @@ sessions:
       - single_arm_cable_row
       - inverted_row
       - chest_supported_t_bar_row
+      - machine_high_row
       - pendlay_row
       - meadows_row
+      - standing_t_bar_row
       - elbows_out_cable_row
   - type: single
     slots:
@@ -278,6 +292,7 @@ sessions:
       - dip
       - dumbbell_floor_press
       - close_grip_bench_press
+      - decline_bench_press
       - assisted_dip
       - incline_push_up
   - type: single
@@ -310,13 +325,15 @@ sessions:
     slots:
     - pattern: elbow_extension
       role: accessory
-      equivalent: 4
+      equivalent: 5
       candidates:
       - overhead_cable_triceps_extension
+      - cross_body_cable_triceps_extension
       - dumbbell_overhead_triceps_extension
       - barbell_overhead_triceps_extension
       - lying_dumbbell_triceps_extension
       - cable_triceps_pushdown
+      - machine_triceps_extension
       - barbell_skull_crusher
       - cable_triceps_kickback
       - dumbbell_triceps_kickback
@@ -339,6 +356,7 @@ sessions:
       - ez_bar_preacher_curl
       - zottman_curl
       - hammer_curl
+      - cable_rope_hammer_curl
       - barbell_curl
       - spider_curl
       - concentration_curl
@@ -346,13 +364,15 @@ sessions:
     slots:
     - pattern: trunk_flexion
       role: core
-      equivalent: 5
+      equivalent: 7
       candidates:
       - hanging_leg_raise
+      - hanging_knee_raise
       - reverse_crunch
       - roman_chair_leg_raise
       - barbell_rollout
       - cable_pallof_press
+      - cable_woodchop
       - dead_bug
 # Superset antagonisti spinta e tirata nelle sedute corte (P-SUPERSET-SHORT): fino a 45 minuti
 # i due blocchi singoli con questi pattern diventano un superset, con il recupero del blocco tra
@@ -441,6 +461,7 @@ extensions:
     - single_leg_dumbbell_romanian_deadlift
     - leg_curl
     - dumbbell_romanian_deadlift
+    - smith_machine_romanian_deadlift
     - nordic_curl
     - sliding_leg_curl
 - session: full_c
@@ -457,6 +478,7 @@ extensions:
     - reverse_hyper
     - back_extension_45
     - cable_glute_kickback
+    - machine_glute_kickback
 - session: full_a
   slot:
     pattern: rear_delt_fly
@@ -500,6 +522,7 @@ extensions:
     - reverse_hyper
     - back_extension_45
     - cable_glute_kickback
+    - machine_glute_kickback
 - session: full_b
   slot:
     pattern: hip_abduction

@@ -37,6 +37,7 @@ sessions:
       - deficit_push_up
       - dumbbell_floor_press
       - close_grip_bench_press
+      - decline_bench_press
       - assisted_dip
       - incline_push_up
   - type: single
@@ -55,6 +56,7 @@ sessions:
       - dip
       - dumbbell_floor_press
       - close_grip_bench_press
+      - decline_bench_press
       - assisted_dip
       - incline_push_up
   - type: single
@@ -86,14 +88,16 @@ sessions:
       - high_to_low_cable_fly
     - pattern: elbow_extension
       role: accessory
-      equivalent: 4
+      equivalent: 5
       lastSet: failure
       candidates:
       - overhead_cable_triceps_extension
+      - cross_body_cable_triceps_extension
       - dumbbell_overhead_triceps_extension
       - barbell_overhead_triceps_extension
       - lying_dumbbell_triceps_extension
       - cable_triceps_pushdown
+      - machine_triceps_extension
       - barbell_skull_crusher
       - cable_triceps_kickback
       - dumbbell_triceps_kickback
@@ -120,6 +124,7 @@ sessions:
           role: secondary
           candidates:
           - close_grip_bench_press
+          - decline_bench_press
           - dumbbell_floor_press
           equivalent: 1
           lastSet: null
@@ -144,8 +149,10 @@ sessions:
       - single_arm_cable_row
       - inverted_row
       - chest_supported_t_bar_row
+      - machine_high_row
       - pendlay_row
       - meadows_row
+      - standing_t_bar_row
       - elbows_out_cable_row
   - type: single
     slots:
@@ -207,6 +214,7 @@ sessions:
       - ez_bar_preacher_curl
       - zottman_curl
       - hammer_curl
+      - cable_rope_hammer_curl
       - barbell_curl
       - spider_curl
       - concentration_curl
@@ -242,10 +250,11 @@ sessions:
     slots:
     - pattern: hinge
       role: secondary
-      equivalent: 6
+      equivalent: 7
       candidates:
       - romanian_deadlift
       - dumbbell_romanian_deadlift
+      - smith_machine_romanian_deadlift
       - good_morning
       - stiff_leg_deadlift
       - deadlift
@@ -258,6 +267,7 @@ sessions:
           - sumo_deadlift
           - romanian_deadlift
           - dumbbell_romanian_deadlift
+          - smith_machine_romanian_deadlift
           equivalent: 1
           reason:
             it: Stacco da terra come principale, una volta a settimana, per la forza (P-STRENGTH-STRUCTURE, P-HINGE-FLOOR).
@@ -265,9 +275,10 @@ sessions:
     slots:
     - pattern: lunge
       role: secondary
-      equivalent: 6
+      equivalent: 7
       candidates:
       - bulgarian_split_squat
+      - smith_machine_bulgarian_split_squat
       - dumbbell_walking_lunge
       - dumbbell_reverse_lunge
       - smith_machine_split_squat
@@ -287,6 +298,7 @@ sessions:
       - single_leg_leg_extension
       - sissy_squat
       - bulgarian_split_squat
+      - smith_machine_bulgarian_split_squat
       - goblet_squat
     - pattern: knee_flexion
       role: accessory
@@ -314,17 +326,20 @@ sessions:
       - reverse_hyper
       - back_extension_45
       - cable_glute_kickback
+      - machine_glute_kickback
   - type: single
     slots:
     - pattern: trunk_flexion
       role: core
-      equivalent: 5
+      equivalent: 7
       candidates:
       - hanging_leg_raise
+      - hanging_knee_raise
       - reverse_crunch
       - roman_chair_leg_raise
       - barbell_rollout
       - cable_pallof_press
+      - cable_woodchop
       - dead_bug
 - id: upper
   name:
@@ -348,6 +363,7 @@ sessions:
       - dip
       - dumbbell_floor_press
       - close_grip_bench_press
+      - decline_bench_press
       - assisted_dip
       - incline_push_up
       byGoal:
@@ -367,18 +383,20 @@ sessions:
     slots:
     - pattern: horizontal_pull
       role: secondary
-      equivalent: 7
+      equivalent: 8
       candidates:
       - seated_cable_row
       - chest_supported_dumbbell_row
       - incline_bench_barbell_row
       - single_arm_cable_row
       - chest_supported_t_bar_row
+      - machine_high_row
       - pendlay_row
       - elbows_out_cable_row
       - dumbbell_row
       - inverted_row
       - meadows_row
+      - standing_t_bar_row
   - type: single
     slots:
     - pattern: vertical_push
@@ -409,19 +427,22 @@ sessions:
       - ez_bar_preacher_curl
       - zottman_curl
       - hammer_curl
+      - cable_rope_hammer_curl
       - barbell_curl
       - spider_curl
       - concentration_curl
     - pattern: elbow_extension
       role: accessory
-      equivalent: 4
+      equivalent: 5
       lastSet: failure
       candidates:
       - overhead_cable_triceps_extension
+      - cross_body_cable_triceps_extension
       - dumbbell_overhead_triceps_extension
       - barbell_overhead_triceps_extension
       - lying_dumbbell_triceps_extension
       - cable_triceps_pushdown
+      - machine_triceps_extension
       - barbell_skull_crusher
       - cable_triceps_kickback
       - dumbbell_triceps_kickback
@@ -448,6 +469,7 @@ sessions:
           role: secondary
           candidates:
           - close_grip_bench_press
+          - decline_bench_press
           - dumbbell_floor_press
           equivalent: 1
           lastSet: null
@@ -490,9 +512,10 @@ sessions:
     slots:
     - pattern: hinge
       role: secondary
-      equivalent: 6
+      equivalent: 7
       candidates:
       - dumbbell_romanian_deadlift
+      - smith_machine_romanian_deadlift
       - romanian_deadlift
       - good_morning
       - stiff_leg_deadlift
@@ -512,6 +535,7 @@ sessions:
       - reverse_hyper
       - cable_pull_through
       - cable_glute_kickback
+      - machine_glute_kickback
   - type: superset
     label: A
     slots:
@@ -607,6 +631,7 @@ extensions:
     - single_leg_leg_extension
     - sissy_squat
     - bulgarian_split_squat
+    - smith_machine_bulgarian_split_squat
     - goblet_squat
 - session: push
   allowRepeatPattern: true
@@ -663,14 +688,16 @@ extensions:
   slot:
     pattern: horizontal_pull
     role: secondary
-    equivalent: 6
+    equivalent: 8
     candidates:
     - seated_cable_row
     - chest_supported_dumbbell_row
     - single_arm_cable_row
     - chest_supported_t_bar_row
+    - machine_high_row
     - elbows_out_cable_row
     - meadows_row
+    - standing_t_bar_row
     - incline_bench_barbell_row
     - dumbbell_row
     - inverted_row
@@ -689,6 +716,7 @@ extensions:
     - reverse_hyper
     - back_extension_45
     - cable_glute_kickback
+    - machine_glute_kickback
 - session: lower
   allowRepeatPattern: true
   slot:
@@ -701,6 +729,7 @@ extensions:
     - single_leg_leg_extension
     - sissy_squat
     - bulgarian_split_squat
+    - smith_machine_bulgarian_split_squat
     - goblet_squat
 - session: upper
   slot:
@@ -750,6 +779,7 @@ extensions:
     - single_leg_dumbbell_romanian_deadlift
     - leg_curl
     - dumbbell_romanian_deadlift
+    - smith_machine_romanian_deadlift
     - nordic_curl
     - sliding_leg_curl
 - session: pull
@@ -807,9 +837,10 @@ extensions:
   slot:
     pattern: elbow_extension
     role: accessory
-    equivalent: 3
+    equivalent: 4
     candidates:
     - overhead_cable_triceps_extension
+    - cross_body_cable_triceps_extension
     - dumbbell_overhead_triceps_extension
     - barbell_overhead_triceps_extension
 - session: lower
@@ -831,9 +862,10 @@ extensions:
   slot:
     pattern: elbow_flexion
     role: accessory
-    equivalent: 5
+    equivalent: 6
     candidates:
     - hammer_curl
+    - cable_rope_hammer_curl
     - cable_curl
     - dumbbell_curl
     - concentration_curl

@@ -1,0 +1,75 @@
+id: smith_machine_bulgarian_split_squat
+name:
+  it: Bulgaro al multipower
+  en: Smith machine Bulgarian split squat
+equipment: smith_machine
+requires:
+- smith_machine
+- bench
+pattern: lunge
+mechanics: compound
+muscles:
+  primary: quadriceps
+  secondary:
+  - glutes
+loading:
+  stepKg: 2.5
+  whenLoadUnknown: manual
+substitutes:
+- bulgarian_split_squat
+- smith_machine_split_squat
+- smith_machine_reverse_lunge
+- dumbbell_reverse_lunge
+technique:
+  setup:
+  - it: Metti una panca dietro il multipower, a circa un passo lungo.
+    en: Place a bench behind the Smith machine, about a long stride away.
+  - it: Barra sulla parte alta della schiena, piede dietro sulla panca.
+    en: Bar on your upper back, rear foot on the bench.
+  - it: Piede davanti un po’ avanti rispetto alla barra.
+    en: Front foot slightly ahead of the bar.
+  cues:
+  - it: Scendi dritto finché la coscia davanti è quasi parallela.
+    en: Lower straight down until your front thigh is about parallel.
+    focus:
+      part: knee
+      at: stretched
+  - it: Spingi con il piede davanti per tornare su.
+    en: Push through your front foot to come back up.
+    focus:
+      part: foot
+      at: contracted
+  mistakes:
+  - what:
+      it: Ti spingi su con la gamba dietro.
+      en: You push up with your rear leg.
+    fix:
+      it: Usala solo per l’equilibrio.
+      en: Use it only for balance.
+  - what:
+      it: Il ginocchio davanti cade verso l’interno.
+      en: Your front knee caves inward.
+    fix:
+      it: Tieni il ginocchio in linea con le dita del piede.
+      en: Keep your knee in line with your toes.
+  - what:
+      it: Scendi solo a metà.
+      en: You only go halfway down.
+    fix:
+      it: Scendi finché il ginocchio dietro è vicino a terra.
+      en: Lower until your rear knee is close to the floor.
+    figure: half_range
+  sources:
+  - id: nippard-muscle-ladder
+    pages:
+    - 118
+    - 119
+    access: full_text
+  - id: barbl-design
+    access: summary
+    note: Errori comuni dalla pratica di coaching, da rivedere con il coach.
+  status: provisional
+  reviewedBy: null
+repsFloor:
+  min: 8
+  max: 12
