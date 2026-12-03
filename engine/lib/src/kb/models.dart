@@ -251,7 +251,8 @@ enum KbMistakeFigure {
   torsoForward('torso_forward'),
   torsoBack('torso_back'),
   hipsSag('hips_sag'),
-  hipsPike('hips_pike');
+  hipsPike('hips_pike'),
+  behindHead('behind_head');
 
   const KbMistakeFigure(this.code);
 

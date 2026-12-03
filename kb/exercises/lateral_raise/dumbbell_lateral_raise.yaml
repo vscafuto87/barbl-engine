@@ -40,8 +40,8 @@ technique:
     focus:
       part: elbow
       at: whole
-  - it: Fermati all'altezza delle spalle.
-    en: Stop at shoulder height.
+  - it: Alza le braccia un po' davanti al busto, fino all'altezza delle spalle.
+    en: Raise your arms slightly in front of your torso, up to shoulder height.
     focus:
       part: elbow
       at: contracted

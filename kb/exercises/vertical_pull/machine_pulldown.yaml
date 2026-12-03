@@ -32,6 +32,11 @@ technique:
     focus:
       part: elbow
       at: contracted
+  - it: Le maniglie scendono davanti a te, verso la parte alta del petto.
+    en: The handles come down in front of you, toward your upper chest.
+    focus:
+      part: hand
+      at: contracted
   - it: Petto alto, risali lento.
     en: Chest up, return slowly.
     focus:

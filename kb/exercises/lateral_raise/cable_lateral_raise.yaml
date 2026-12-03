@@ -38,8 +38,8 @@ technique:
     focus:
       part: elbow
       at: whole
-  - it: Sali fino all'altezza della spalla.
-    en: Lift up to shoulder height.
+  - it: Sali un po' davanti al busto, fino all'altezza della spalla.
+    en: Lift slightly in front of your torso, up to shoulder height.
     focus:
       part: elbow
       at: contracted
@@ -73,6 +73,7 @@ technique:
   sources:
   - id: nippard-muscle-ladder
     pages:
+    - 203
     - 205
     - 206
     access: full_text
