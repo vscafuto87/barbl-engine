@@ -1,0 +1,86 @@
+id: sliding_leg_curl
+name:
+  it: Leg curl scivolato
+  en: Sliding leg curl
+equipment: bodyweight
+requires: []
+pattern: knee_flexion
+mechanics: isolation
+muscles:
+  primary: hamstrings
+  secondary:
+  - glutes
+loading:
+  whenLoadUnknown: manual
+substitutes:
+- nordic_curl
+- dumbbell_leg_curl
+- leg_curl
+- seated_leg_curl
+technique:
+  setup:
+  - it: Sdraiati a pancia in su con i talloni su due dischetti scivolosi o un asciugamano.
+    en: Lie on your back with your heels on two sliders or a towel.
+  - it: Ginocchia piegate, piedi vicini ai glutei.
+    en: Knees bent, feet close to your glutes.
+  - it: Solleva il bacino finché il corpo è dritto dalle spalle alle ginocchia.
+    en: Lift your hips until your body is straight from shoulders to knees.
+  cues:
+  - it: Bacino alto mentre i talloni scivolano via.
+    en: Hips high while your heels slide away.
+    focus:
+      part: hip
+      at: whole
+  - it: Tira i talloni verso i glutei con i femorali.
+    en: Pull your heels toward your glutes with your hamstrings.
+    focus:
+      part: knee
+      at: contracted
+  mistakes:
+  - what:
+      it: Il bacino cade quando allunghi le gambe.
+      en: Your hips drop as your legs straighten.
+    fix:
+      it: Allunga meno e tieni i glutei stretti.
+      en: Straighten less and keep your glutes tight.
+    figure: hips_sag
+  - what:
+      it: Allunghi le gambe di colpo.
+      en: You shoot your legs out fast.
+    fix:
+      it: Fai scivolare i talloni piano, per due secondi circa.
+      en: Slide your heels out slowly, about two seconds.
+  - what:
+      it: Spingi con la schiena invece che con le gambe.
+      en: You push with your back instead of your legs.
+    fix:
+      it: Tieni le costole basse e il peso sulle spalle.
+      en: Keep your ribs down and your weight on your shoulders.
+  sources:
+  - id: nippard-int-adv-ppl
+    pages:
+    - 99
+    - 100
+    - 101
+    access: full_text
+  - id: nippard-powerbuilding-2
+    pages:
+    - 57
+    access: full_text
+  - id: nippard-high-frequency-full-body
+    pages:
+    - 99
+    access: full_text
+  - id: nippard-upper-lower
+    pages:
+    - 15
+    access: full_text
+  - id: nippard-womens-specialization
+    pages:
+    - 44
+    access: full_text
+  - id: barbl-design
+    access: summary
+    note: Errori comuni dalla pratica di coaching, da rivedere con il coach.
+  status: provisional
+  reviewedBy: null

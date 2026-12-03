@@ -19,6 +19,7 @@ substitutes:
 - seated_leg_curl
 - standing_leg_curl
 - single_leg_curl
+- sliding_leg_curl
 technique:
   setup:
   - it: Sdraiati a pancia in giù sulla panca, ginocchia appena oltre il bordo.

@@ -18,6 +18,7 @@ substitutes:
 - pull_up
 - lat_pulldown
 - neutral_grip_pull_up
+- assisted_pull_up
 technique:
   setup:
   - it: Prendi la sbarra con i palmi verso di te, mani alla larghezza delle spalle.

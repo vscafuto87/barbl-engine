@@ -17,6 +17,7 @@ substitutes:
 - dumbbell_fly
 - incline_dumbbell_fly
 - low_to_high_cable_fly
+- high_to_low_cable_fly
 technique:
   setup:
   - it: Regola le pulegge all'altezza del petto e afferra le maniglie.

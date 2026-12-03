@@ -1,0 +1,81 @@
+id: smith_machine_reverse_lunge
+name:
+  it: Affondo indietro al multipower
+  en: Smith machine reverse lunge
+equipment: smith_machine
+requires:
+- smith_machine
+pattern: lunge
+mechanics: compound
+muscles:
+  primary: quadriceps
+  secondary:
+  - glutes
+loading:
+  stepKg: 2.5
+  whenLoadUnknown: manual
+substitutes:
+- dumbbell_reverse_lunge
+- smith_machine_split_squat
+- bulgarian_split_squat
+- barbell_lunge
+technique:
+  setup:
+  - it: Metti la barra del multipower sulla parte alta della schiena.
+    en: Set the Smith bar on your upper back.
+  - it: Piedi sotto la barra, alla larghezza delle anche.
+    en: Feet under the bar, hip-width apart.
+  - it: Sblocca la barra e trova l'equilibrio prima di partire.
+    en: Unrack the bar and get balanced before you start.
+  cues:
+  - it: Passo indietro e ginocchio dietro verso terra.
+    en: Step back and lower your back knee toward the floor.
+    focus:
+      part: knee
+      at: stretched
+  - it: Spingi con il piede davanti per tornare su.
+    en: Push through your front foot to come back up.
+    focus:
+      part: foot
+      at: contracted
+  mistakes:
+  - what:
+      it: Il passo è troppo corto e il ginocchio davanti spinge avanti.
+      en: Your step is too short and your front knee shoots forward.
+    fix:
+      it: Fai un passo più lungo, peso sul piede davanti.
+      en: Take a longer step, weight on your front foot.
+  - what:
+      it: Ti fermi a metà discesa.
+      en: You stop halfway down.
+    fix:
+      it: Scendi finché il ginocchio dietro sfiora terra.
+      en: Go down until your back knee nearly touches the floor.
+    figure: half_range
+  - what:
+      it: Ti spingi su con la gamba dietro.
+      en: You push up with your back leg.
+    fix:
+      it: Usala solo per l'equilibrio, lavora quella davanti.
+      en: Use it only for balance; work the front leg.
+  sources:
+  - id: nippard-int-adv-ppl
+    pages:
+    - 58
+    access: full_text
+  - id: nippard-pure-bodybuilding-2
+    pages:
+    - 8
+    access: full_text
+  - id: nippard-upper-lower
+    pages:
+    - 74
+    access: full_text
+  - id: barbl-design
+    access: summary
+    note: Errori comuni dalla pratica di coaching, da rivedere con il coach.
+  status: provisional
+  reviewedBy: null
+repsFloor:
+  min: 8
+  max: 12

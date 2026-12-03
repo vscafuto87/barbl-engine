@@ -1,0 +1,79 @@
+id: zottman_curl
+name:
+  it: Curl Zottman
+  en: Zottman curl
+equipment: dumbbell
+requires:
+- dumbbells
+pattern: elbow_flexion
+mechanics: isolation
+muscles:
+  primary: biceps
+  secondary:
+  - forearms
+loading:
+  stepKg: 2.5
+  whenLoadUnknown: manual
+substitutes:
+- hammer_curl
+- dumbbell_curl
+- ez_bar_reverse_curl
+technique:
+  setup:
+  - it: In piedi con un manubrio per mano, braccia lungo i fianchi.
+    en: Stand with a dumbbell in each hand, arms by your sides.
+  - it: Parti con i palmi rivolti verso le gambe, a martello.
+    en: Start with your palms facing your legs, in a hammer grip.
+  - it: Gomiti vicini al busto.
+    en: Elbows close to your torso.
+  cues:
+  - it: Sali a martello, poi ruota i palmi verso il basso in alto.
+    en: Curl up in a hammer grip, then turn your palms down at the top.
+    focus:
+      part: hand
+      at: contracted
+  - it: Scendi piano con i palmi in giù.
+    en: Lower slowly with your palms down.
+    focus:
+      part: elbow
+      at: stretched
+  mistakes:
+  - what:
+      it: I gomiti vanno in avanti mentre sali.
+      en: Your elbows drift forward as you curl.
+    fix:
+      it: Tienili fermi accanto ai fianchi.
+      en: Keep them still beside your hips.
+  - what:
+      it: Dondoli con il busto per salire.
+      en: You swing your torso to curl up.
+    fix:
+      it: Usa manubri più leggeri e tieni il busto fermo.
+      en: Use lighter dumbbells and keep your torso still.
+    figure: torso_back
+  - what:
+      it: Scendi di colpo con i palmi in giù.
+      en: You drop fast with your palms down.
+    fix:
+      it: Fai la discesa in due o tre secondi.
+      en: Take two to three seconds on the way down.
+  sources:
+  - id: nippard-min-max
+    pages:
+    - 21
+    - 28
+    access: full_text
+    note: nelle tabelle è la variante con la salita a martello e la discesa a palmi in giù
+  - id: nippard-powerbuilding-2
+    pages:
+    - 60
+    access: full_text
+  - id: nippard-essentials
+    pages:
+    - 54
+    access: full_text
+  - id: barbl-design
+    access: summary
+    note: Errori comuni dalla pratica di coaching, da rivedere con il coach.
+  status: provisional
+  reviewedBy: null

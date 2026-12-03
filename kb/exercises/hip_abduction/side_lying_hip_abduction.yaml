@@ -1,0 +1,69 @@
+id: side_lying_hip_abduction
+name:
+  it: Abduzione su un fianco
+  en: Side-lying hip abduction
+equipment: bodyweight
+requires: []
+pattern: hip_abduction
+mechanics: isolation
+muscles:
+  primary: glutes
+  secondary: []
+loading:
+  whenLoadUnknown: manual
+substitutes:
+- cable_hip_abduction
+- machine_hip_abduction
+technique:
+  setup:
+  - it: Sdraiati su un fianco, gambe tese e una sopra l'altra.
+    en: Lie on your side, legs straight and stacked.
+  - it: Appoggia la testa sul braccio di sotto.
+    en: Rest your head on your bottom arm.
+  - it: Porta la gamba di sopra un po' indietro, in linea con il busto.
+    en: Bring your top leg slightly back, in line with your torso.
+  cues:
+  - it: Sali con il tallone, punta del piede verso il basso.
+    en: Lead with your heel, toes pointing slightly down.
+    focus:
+      part: hip
+      at: contracted
+  - it: Scendi piano senza appoggiare.
+    en: Lower slowly without resting.
+    focus:
+      part: hip
+      at: stretched
+  mistakes:
+  - what:
+      it: Il busto ruota all'indietro mentre sali.
+      en: Your torso rolls back as you lift.
+    fix:
+      it: Tieni il bacino fermo, quasi in avanti.
+      en: Keep your pelvis still, tipped slightly forward.
+  - what:
+      it: La gamba va avanti, verso il petto.
+      en: Your leg drifts forward, toward your chest.
+    fix:
+      it: Tienila in linea con il busto o un poco dietro.
+      en: Keep it in line with your torso or a little behind.
+  - what:
+      it: Lanci la gamba in alto.
+      en: You swing your leg up.
+    fix:
+      it: Sali piano e tieni un istante in alto.
+      en: Lift slowly and hold briefly at the top.
+  sources:
+  - id: nippard-glute-hypertrophy
+    pages:
+    - 20
+    access: full_text
+    note: lavoro di abduzione a corpo libero per il gluteo medio
+  - id: nippard-womens-specialization
+    pages:
+    - 74
+    access: full_text
+  - id: barbl-design
+    access: summary
+    note: Errori comuni dalla pratica di coaching, da rivedere con il coach.
+  status: provisional
+  reviewedBy: null

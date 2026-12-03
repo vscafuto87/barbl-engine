@@ -19,6 +19,7 @@ substitutes:
 - dumbbell_hip_thrust
 - cable_glute_kickback
 - back_extension_45
+- reverse_hyper
 technique:
   setup:
   - it: Regola la puleggia in basso e aggancia la corda.

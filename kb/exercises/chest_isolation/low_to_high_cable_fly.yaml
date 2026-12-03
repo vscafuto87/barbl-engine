@@ -17,6 +17,7 @@ substitutes:
 - cable_fly
 - incline_dumbbell_fly
 - pec_deck_fly
+- high_to_low_cable_fly
 technique:
   setup:
   - it: Metti le carrucole nella posizione più bassa.

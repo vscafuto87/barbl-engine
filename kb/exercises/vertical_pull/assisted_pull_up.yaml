@@ -1,0 +1,87 @@
+id: assisted_pull_up
+name:
+  it: Trazioni assistite
+  en: Assisted pull-up
+equipment: bodyweight
+requires:
+- machines
+pattern: vertical_pull
+mechanics: compound
+muscles:
+  primary: back
+  secondary:
+  - biceps
+loading:
+  whenLoadUnknown: manual
+substitutes:
+- pull_up
+- chin_up
+- lat_pulldown
+- machine_pulldown
+technique:
+  setup:
+  - it: Scegli un contrappeso che ti lasci chiudere le ripetizioni previste, non di più.
+    en: Pick a counterweight that lets you finish the planned reps, and no more.
+  - it: Inginocchiati sulla pedana e prendi le maniglie larghe con i palmi in avanti.
+    en: Kneel on the pad and take the wide handles with your palms facing forward.
+  - it: Parti appeso a braccia tese, con le spalle che salgono verso le orecchie.
+    en: Start hanging with straight arms, letting your shoulders rise toward your ears.
+  cues:
+  - it: Petto verso le maniglie, gomiti giù verso i fianchi.
+    en: Chest toward the handles, elbows down to your sides.
+    focus:
+      part: elbow
+      at: contracted
+  - it: Scendi piano fino alle braccia tese.
+    en: Lower slowly until your arms are straight.
+    focus:
+      part: back
+      at: stretched
+  mistakes:
+  - what:
+      it: Ti fai spingere su dalla pedana senza tirare.
+      en: You let the pad push you up without pulling.
+    fix:
+      it: 'Togli un po'' di contrappeso: devi faticare nelle ultime ripetizioni.'
+      en: 'Take off some counterweight: the last reps should be hard.'
+  - what:
+      it: Ti fermi a metà salita.
+      en: You stop halfway up.
+    fix:
+      it: Sali finché il mento passa le maniglie.
+      en: Pull until your chin clears the handles.
+    figure: half_range
+  - what:
+      it: Molli di colpo in discesa.
+      en: You drop on the way down.
+    fix:
+      it: Accompagna la discesa per due secondi circa.
+      en: Control the descent for about two seconds.
+  sources:
+  - id: nippard-fundamentals
+    pages:
+    - 29
+    access: full_text
+  - id: nippard-int-adv-ppl
+    pages:
+    - 100
+    access: full_text
+  - id: nippard-muscle-ladder
+    pages:
+    - 66
+    - 155
+    - 156
+    access: full_text
+  - id: helms-pyramid-training-v2
+    pages:
+    - 249
+    access: full_text
+    note: trazioni assistite come gradino verso le trazioni libere
+  - id: barbl-design
+    access: summary
+    note: Errori comuni dalla pratica di coaching, da rivedere con il coach.
+  status: provisional
+  reviewedBy: null
+repsFloor:
+  min: 8
+  max: 12

@@ -1,0 +1,77 @@
+id: incline_push_up
+name:
+  it: Piegamenti inclinati
+  en: Incline push-up
+equipment: bodyweight
+requires:
+- bench
+pattern: horizontal_push
+loadFallback: true
+mechanics: compound
+muscles:
+  primary: chest
+  secondary:
+  - triceps
+  - shoulders
+loading:
+  whenLoadUnknown: manual
+substitutes:
+- push_up
+- dumbbell_bench_press
+- dumbbell_floor_press
+- close_grip_push_up
+technique:
+  setup:
+  - it: Appoggia le mani sul bordo di una panca, poco più larghe delle spalle.
+    en: Place your hands on the edge of a bench, a little wider than your shoulders.
+  - it: Porta i piedi indietro finché il corpo forma una linea dritta.
+    en: Walk your feet back until your body forms a straight line.
+  - it: Più la panca è alta, più l'esercizio è facile.
+    en: The higher the bench, the easier the exercise.
+  cues:
+  - it: Petto verso il bordo della panca, corpo rigido.
+    en: Chest toward the bench edge, body rigid.
+    focus:
+      part: chest
+      at: stretched
+  - it: Glutei e addome stretti per tutta la ripetizione.
+    en: Glutes and abs tight through the whole rep.
+    focus:
+      part: core
+      at: whole
+  mistakes:
+  - what:
+      it: Il bacino cede verso terra.
+      en: Your hips sag toward the floor.
+    fix:
+      it: Stringi glutei e addome, come in un plank.
+      en: Squeeze your glutes and abs, like in a plank.
+    figure: hips_sag
+  - what:
+      it: Il bacino sale e il corpo si piega.
+      en: Your hips rise and your body bends.
+    fix:
+      it: Abbassa il bacino in linea con spalle e caviglie.
+      en: Lower your hips in line with your shoulders and ankles.
+    figure: hips_pike
+  - what:
+      it: Scendi solo di qualche centimetro.
+      en: You only go down a few centimetres.
+    fix:
+      it: Porta il petto vicino alla panca a ogni ripetizione.
+      en: Bring your chest close to the bench every rep.
+    figure: half_range
+  sources:
+  - id: helms-pyramid-training-v2
+    pages:
+    - 249
+    access: full_text
+    note: versione inclinata come gradino verso i piegamenti a terra
+  - id: kikuchi-2017-push-up
+    access: abstract_only
+    note: piegamenti e panca danno una crescita simile del petto
+  - id: barbl-design
+    access: summary
+    note: Errori comuni dalla pratica di coaching, da rivedere con il coach.
+  status: provisional
+  reviewedBy: null

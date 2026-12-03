@@ -1,0 +1,74 @@
+id: frog_pump
+name:
+  it: Frog pump
+  en: Frog pump
+equipment: dumbbell
+requires:
+- dumbbells
+pattern: hip_extension
+mechanics: isolation
+muscles:
+  primary: glutes
+  secondary: []
+loading:
+  stepKg: 2.5
+  whenLoadUnknown: manual
+substitutes:
+- dumbbell_hip_thrust
+- barbell_glute_bridge
+- single_leg_hip_thrust
+- cable_glute_kickback
+technique:
+  setup:
+  - it: Sdraiati a pancia in su e unisci le piante dei piedi, ginocchia aperte.
+    en: Lie on your back and press the soles of your feet together, knees out.
+  - it: Porta i piedi vicino ai glutei.
+    en: Bring your feet close to your glutes.
+  - it: Tieni un manubrio sul bacino con le due mani.
+    en: Hold a dumbbell on your hips with both hands.
+  cues:
+  - it: Spingi il bacino in alto stringendo i glutei.
+    en: Drive your hips up by squeezing your glutes.
+    focus:
+      part: hip
+      at: contracted
+  - it: Ginocchia aperte per tutta la ripetizione.
+    en: Knees wide through the whole rep.
+    focus:
+      part: knee
+      at: whole
+  mistakes:
+  - what:
+      it: Inarchi la schiena in alto.
+      en: You arch your lower back at the top.
+    fix:
+      it: Fermati quando anca e busto sono in linea.
+      en: Stop when your hips are in line with your torso.
+  - what:
+      it: Le ginocchia si chiudono mentre sali.
+      en: Your knees close as you rise.
+    fix:
+      it: Spingile fuori, contro l'aria.
+      en: Push them out as you rise.
+  - what:
+      it: Ti fermi a metà salita.
+      en: You stop halfway up.
+    fix:
+      it: Sali fino all'anca distesa e tieni un istante.
+      en: Rise to full hip extension and hold for a moment.
+    figure: half_range
+  sources:
+  - id: nippard-glute-hypertrophy
+    pages:
+    - 8
+    - 10
+    access: full_text
+  - id: nippard-womens-specialization
+    pages:
+    - 45
+    access: full_text
+  - id: barbl-design
+    access: summary
+    note: Errori comuni dalla pratica di coaching, da rivedere con il coach.
+  status: provisional
+  reviewedBy: null

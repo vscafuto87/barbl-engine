@@ -1,0 +1,80 @@
+id: seated_machine_dip
+name:
+  it: Dip alla macchina da seduto
+  en: Seated machine dip
+equipment: machine
+requires:
+- machines
+pattern: elbow_extension
+mechanics: isolation
+muscles:
+  primary: triceps
+  secondary:
+  - chest
+  - shoulders
+loading:
+  stepKg: 2.5
+  whenLoadUnknown: manual
+substitutes:
+- cable_triceps_pushdown
+- close_grip_push_up
+- dip
+- assisted_dip
+technique:
+  setup:
+  - it: 'Regola il sedile: le maniglie partono all''altezza del petto o poco sotto.'
+    en: Set the seat so the handles start at chest height or a little below.
+  - it: Siediti con la schiena contro lo schienale e prendi le maniglie.
+    en: Sit with your back against the pad and take the handles.
+  - it: Gomiti vicini al busto e spalle basse.
+    en: Elbows close to your torso, shoulders down.
+  cues:
+  - it: Spingi giù fino alle braccia tese.
+    en: Press down until your arms are straight.
+    focus:
+      part: elbow
+      at: contracted
+  - it: Risali piano finché il tricipite si allunga.
+    en: Come back up slowly until your triceps stretch.
+    focus:
+      part: elbow
+      at: stretched
+  mistakes:
+  - what:
+      it: I gomiti si aprono di lato.
+      en: Your elbows flare out to the sides.
+    fix:
+      it: Tienili stretti, puntati indietro.
+      en: Keep them tucked, pointing back.
+  - what:
+      it: Le spalle salgono verso le orecchie.
+      en: Your shoulders shrug up toward your ears.
+    fix:
+      it: Abbassa le spalle prima di ogni ripetizione.
+      en: Pull your shoulders down before each rep.
+  - what:
+      it: Ti fermi prima delle braccia tese.
+      en: You stop before your arms are straight.
+    fix:
+      it: Chiudi del tutto il gomito in fondo.
+      en: Fully straighten your elbows at the bottom.
+    figure: half_range
+  sources:
+  - id: nippard-min-max
+    pages:
+    - 28
+    - 32
+    access: full_text
+  - id: nippard-int-adv-ppl
+    pages:
+    - 101
+    access: full_text
+  - id: nippard-powerbuilding-2
+    pages:
+    - 113
+    access: full_text
+  - id: barbl-design
+    access: summary
+    note: Errori comuni dalla pratica di coaching, da rivedere con il coach.
+  status: provisional
+  reviewedBy: null

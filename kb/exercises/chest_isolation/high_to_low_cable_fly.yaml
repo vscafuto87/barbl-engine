@@ -1,0 +1,73 @@
+id: high_to_low_cable_fly
+name:
+  it: Croci al cavo dall'alto in basso
+  en: High-to-low cable fly
+equipment: cable
+requires:
+- cables
+pattern: chest_isolation
+mechanics: isolation
+muscles:
+  primary: chest
+  secondary: []
+loading:
+  stepKg: 2.5
+  whenLoadUnknown: manual
+substitutes:
+- cable_fly
+- low_to_high_cable_fly
+- pec_deck_fly
+- dumbbell_fly
+technique:
+  setup:
+  - it: Metti le carrucole in alto, sopra la testa.
+    en: Set the pulleys high, above your head.
+  - it: Prendi una maniglia per mano e fai un passo avanti, un piede davanti all'altro.
+    en: Take one handle in each hand and step forward, one foot ahead of the other.
+  - it: Busto un po' in avanti, gomiti appena piegati.
+    en: Lean your torso slightly forward, elbows slightly bent.
+  cues:
+  - it: Porta le mani in basso, davanti ai fianchi.
+    en: Bring your hands down in front of your hips.
+    focus:
+      part: chest
+      at: contracted
+  - it: Apri finché senti allungare il petto, gomiti fermi.
+    en: Open until your chest stretches, elbows fixed.
+    focus:
+      part: chest
+      at: stretched
+  mistakes:
+  - what:
+      it: Pieghi e distendi i gomiti come in una spinta.
+      en: You bend and straighten your elbows like a press.
+    fix:
+      it: Tieni la stessa piega del gomito per tutta la ripetizione.
+      en: Keep the same elbow bend through the whole rep.
+  - what:
+      it: Le spalle salgono e vanno in avanti.
+      en: Your shoulders shrug up and forward.
+    fix:
+      it: Spalle basse e petto alto.
+      en: Shoulders down and chest up.
+  - what:
+      it: Apri poco e resti nella metà vicina.
+      en: You barely open and stay in the near half.
+    fix:
+      it: Lascia andare le braccia finché il petto si allunga.
+      en: Let your arms go back until your chest stretches.
+    figure: half_range
+  sources:
+  - id: nippard-muscle-ladder
+    pages:
+    - 191
+    access: full_text
+  - id: nippard-womens-specialization
+    pages:
+    - 19
+    access: full_text
+  - id: barbl-design
+    access: summary
+    note: Errori comuni dalla pratica di coaching, da rivedere con il coach.
+  status: provisional
+  reviewedBy: null

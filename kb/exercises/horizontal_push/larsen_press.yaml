@@ -1,0 +1,79 @@
+id: larsen_press
+name:
+  it: Larsen press
+  en: Larsen press
+equipment: barbell
+requires:
+- barbell
+- bench
+- rack
+pattern: horizontal_push
+mechanics: compound
+muscles:
+  primary: chest
+  secondary:
+  - triceps
+  - shoulders
+loading:
+  stepKg: 2.5
+  whenLoadUnknown: manual
+substitutes:
+- barbell_bench_press
+- close_grip_bench_press
+- dumbbell_bench_press
+- smith_machine_bench_press
+technique:
+  setup:
+  - it: Sdraiati sulla panca come nella panca piana, occhi sotto il bilanciere.
+    en: Lie on the bench as for a bench press, eyes under the bar.
+  - it: Solleva i piedi da terra e tieni le gambe tese o piegate in aria.
+    en: Lift your feet off the floor and hold your legs straight or bent in the air.
+  - it: 'Usa un carico più leggero della panca normale: senza gambe sei meno stabile.'
+    en: 'Use a lighter load than your regular bench: without your legs you are less stable.'
+  cues:
+  - it: Scapole strette e ferme contro la panca.
+    en: Shoulder blades squeezed and fixed on the bench.
+    focus:
+      part: back
+      at: whole
+  - it: Tocca il petto e spingi senza girare il bacino.
+    en: Touch your chest and press without twisting your hips.
+    focus:
+      part: chest
+      at: stretched
+  mistakes:
+  - what:
+      it: Il bacino si inclina da un lato.
+      en: Your hips tilt to one side.
+    fix:
+      it: Stringi glutei e addome e scala il carico.
+      en: Squeeze your glutes and abs and lower the load.
+  - what:
+      it: Inarchi troppo per spingere.
+      en: You arch hard to press.
+    fix:
+      it: 'Qui l''arco resta piccolo: lavora il petto.'
+      en: 'Keep the arch small here: let your chest do the work.'
+  - what:
+      it: Rimbalzi la barra sul petto.
+      en: You bounce the bar off your chest.
+    fix:
+      it: Toccalo appena, poi spingi.
+      en: Touch lightly, then press.
+  sources:
+  - id: nippard-powerbuilding-2
+    pages:
+    - 60
+    - 66
+    access: full_text
+  - id: schoenfeld-hypertrophy-2e
+    pages:
+    - 276
+    access: full_text
+    note: le varianti dell'esercizio come stimolo diverso per lo stesso muscolo
+  - id: barbl-design
+    access: summary
+    note: Errori comuni dalla pratica di coaching, da rivedere con il coach.
+  status: provisional
+  reviewedBy: null
+heavyCompound: true

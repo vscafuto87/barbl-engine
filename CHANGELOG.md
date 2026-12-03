@@ -2,6 +2,18 @@
 
 Versioni della knowledge base (`kb/VERSION`, semver). Ogni modifica che cambia un piano generato alza la versione. Il tag di rilascio ha la forma `vX.Y.Z` e coincide con `kb/VERSION`. Si crea con il workflow «Crea tag» (Actions, Run workflow), che controlla `kb/VERSION` e questa pagina; il workflow «Tag di rilascio» lo ricontrolla a tag creato.
 
+## 0.45.0 — 2026-12-03
+
+Catalogo da 153 a 171 esercizi (scelta di Vincenzo «A e B», proposta nel Claude Doc «Nuovi esercizi per la KB»). Il contratto non cambia; cambiano alcuni piani generati.
+
+- Esercizi nuovi (A, 14): trazioni assistite, dip assistiti, dip alla macchina da seduto, piegamenti inclinati, leg curl scivolato, frog pump, abduzione su un fianco, dead bug, leg extension a una gamba, croci al cavo dall'alto, curl Zottman, affondo indietro al multipower, reverse hyper, calf da seduto con manubrio. Varianti di forza (B, 4): squat con fermo, Larsen press, stacco da deficit, rack pull. Ogni esercizio ha la scheda tecnica (provvisoria), scritta con parole nostre.
+- Fonti nuove (7, uso interno): Nippard, Fundamentals, Intermediate-Advanced PPL, Glute Hypertrophy, Squat Specialization, Back Hypertrophy, High Frequency Full Body; Israetel, Scientific Principles of Strength Training.
+- Dove entrano: croci al cavo dall'alto, Zottman, leg extension a una gamba, reverse hyper e affondo indietro al multipower tra gli intercambiabili dei loro slot in palestra completa; piegamenti inclinati, leg curl scivolato, calf da seduto con manubrio, abduzione su un fianco, dead bug, trazioni e dip assistiti e dip alla macchina in coda ai loro gruppi (riserve per casa e soli manubri). Il frog pump resta solo tra le alternative di Sostituisci (in coda al gruppo degli hip thrust toglieva serie ai femorali con l'enfasi dei quadricipiti). Sostituti reciproci in 31 esercizi.
+- Forza: principio nuovo `P-STRENGTH-VARIATION` (design): nei template avanzati la seconda seduta di squat e panca della forza può usare lo squat con fermo e la Larsen press; stacco da deficit e rack pull restano tra le alternative di Sostituisci.
+- Trazioni e dip assistiti alla macchina sono `bodyweight` (la progressione aggiunge ripetizioni, non regola il contrappeso).
+- Motore: un'estensione non sceglie più un candidato che porterebbe un suo muscolo oltre il tetto settimanale, ma un equivalente che ci sta (prima saltava; a casa con 5 giorni da 90 minuti si avevano meno serie che a 75). Enfasi: profili con tutti/alcuni/nessun posto applicato da 479/223/306 a 486/223/299.
+- Test della matrice: squat con fermo e Larsen press contano come squat e panca nella frequenza della forza.
+
 ## 0.44.0 — 2026-12-03
 
 Verifica della tecnica disegnata (richiesta di Vincenzo: la lat machine sembrava tirata dietro la testa). I piani generati e il contratto non cambiano.

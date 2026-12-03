@@ -19,6 +19,7 @@ substitutes:
 - lying_dumbbell_triceps_extension
 - cable_triceps_kickback
 - close_grip_push_up
+- seated_machine_dip
 technique:
   setup:
   - it: Regola la puleggia all'altezza degli occhi o appena sopra.

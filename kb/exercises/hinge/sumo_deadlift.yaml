@@ -20,6 +20,7 @@ loading:
 substitutes:
 - deadlift
 - romanian_deadlift
+- deficit_deadlift
 technique:
   setup:
   - it: Piedi larghi, punte in fuori, barra sopra la metà del piede.
