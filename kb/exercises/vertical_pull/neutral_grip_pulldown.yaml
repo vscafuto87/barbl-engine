@@ -32,16 +32,16 @@ technique:
     en: Sit with your thighs locked firmly under the pads.
   - it: Allunga le braccia e senti la schiena stirarsi.
     en: Extend your arms and feel your back stretch.
-  - it: Inarca appena la schiena e alza il petto.
-    en: Arch your back slightly and lift your chest.
+  - it: Alza il petto e inclina il busto appena indietro, di 10-20 gradi, così la maniglia scende davanti al viso.
+    en: Lift your chest and lean back just a little, 10-20 degrees, so the handle comes down in front of your face.
   cues:
   - it: Porta i gomiti giù e vicini ai fianchi.
     en: Drive your elbows down and in toward your sides.
     focus:
       part: elbow
       at: contracted
-  - it: Vai incontro alla maniglia con il petto.
-    en: Meet the handle with your chest.
+  - it: Porta la maniglia davanti al viso fino alla parte alta del petto.
+    en: Bring the handle down in front of your face to your upper chest.
     focus:
       part: chest
       at: contracted

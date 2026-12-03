@@ -2,6 +2,14 @@
 
 Versioni della knowledge base (`kb/VERSION`, semver). Ogni modifica che cambia un piano generato alza la versione. Il tag di rilascio ha la forma `vX.Y.Z` e coincide con `kb/VERSION`. Si crea con il workflow «Crea tag» (Actions, Run workflow), che controlla `kb/VERSION` e questa pagina; il workflow «Tag di rilascio» lo ricontrolla a tag creato.
 
+## 0.44.0 — 2026-12-03
+
+Verifica della tecnica disegnata (richiesta di Vincenzo: la lat machine sembrava tirata dietro la testa). I piani generati e il contratto non cambiano.
+
+- Schede tecniche delle cinque lat machine: la barra (o la maniglia) scende davanti al viso fino alla parte alta del petto, con il busto inclinato appena indietro (10-20 gradi); l'errore «Tiri la barra dietro la testa» ha la figura nuova `behind_head`. Fonte: Nippard, The Muscle Ladder, pp. 159-160 e 297 (la lat machine dietro la nuca carica la spalla senza vantaggi).
+- Alzate laterali con manubri, al cavo, lean-in ed egiziane: cue nuovo «braccia un po' davanti al busto, non dritte di lato» (piano della scapola). Fonte: Nippard, The Muscle Ladder, p. 203.
+- Schema degli esercizi e motore: `mistakes[].figure` accetta `behind_head` (`KbMistakeFigure.behindHead`).
+
 ## 0.43.0 — 2026-12-02
 
 «Come si fa» delle tecniche di intensità (richiesta di Vincenzo; specifica nell'app, `docs/superpowers/specs/2026-12-02-come-si-fa-tecniche-design.md`). I piani generati e il contratto non cambiano.

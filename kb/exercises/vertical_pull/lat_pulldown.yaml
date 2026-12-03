@@ -34,16 +34,16 @@ technique:
     en: Sit with your thighs locked firmly under the pads.
   - it: Allunga le braccia e senti la schiena stirarsi.
     en: Extend your arms and feel your back stretch.
-  - it: Inarca appena la parte alta della schiena e alza il petto.
-    en: Arch your upper back slightly and lift your chest.
+  - it: Alza il petto e inclina il busto appena indietro, di 10-20 gradi, così la barra scende davanti al viso.
+    en: Lift your chest and lean back just a little, 10-20 degrees, so the bar comes down in front of your face.
   cues:
   - it: Porta i gomiti verso i fianchi.
     en: Drive your elbows down toward your hips.
     focus:
       part: elbow
       at: contracted
-  - it: Vai incontro alla barra con il petto.
-    en: Meet the bar with your chest.
+  - it: Tira la barra davanti al viso fino alla parte alta del petto.
+    en: Pull the bar down in front of your face to your upper chest.
     focus:
       part: chest
       at: contracted
@@ -66,6 +66,7 @@ technique:
     fix:
       it: Portala davanti, fino alla parte alta del petto.
       en: Bring it down in front, to your upper chest.
+    figure: behind_head
   - what:
       it: Le spalle salgono verso le orecchie e le braccia fanno tutto.
       en: Your shoulders rise and your arms do all the work.
@@ -90,6 +91,7 @@ technique:
     pages:
     - 159
     - 160
+    - 297
     access: full_text
   - id: barbl-design
     access: summary

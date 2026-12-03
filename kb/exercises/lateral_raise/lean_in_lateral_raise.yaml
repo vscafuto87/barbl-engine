@@ -28,8 +28,8 @@ technique:
   - it: Busto inclinato, braccio libero davanti alla coscia.
     en: Torso tilted, free arm hanging in front of your thigh.
   cues:
-  - it: Alza il braccio di lato fino all'altezza della spalla.
-    en: Raise your arm out to the side up to shoulder height.
+  - it: Alza il braccio di lato, un po' davanti al busto, fino all'altezza della spalla.
+    en: Raise your arm out to the side, slightly in front of your torso, up to shoulder height.
     focus:
       part: elbow
       at: contracted
@@ -58,6 +58,10 @@ technique:
       it: Guida con il gomito.
       en: Lead with your elbow.
   sources:
+  - id: nippard-muscle-ladder
+    pages:
+    - 203
+    access: full_text
   - id: nippard-ultimate-exercise-guide
     pages:
     - 6

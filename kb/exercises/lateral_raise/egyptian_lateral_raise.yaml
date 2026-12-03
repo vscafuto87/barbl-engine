@@ -26,8 +26,8 @@ technique:
   - it: Prendi la maniglia con la mano lontana, braccio davanti al corpo.
     en: Take the handle with your far hand, arm across your body.
   cues:
-  - it: Alza il braccio di lato fino all'altezza della spalla.
-    en: Raise your arm out to the side up to shoulder height.
+  - it: Alza il braccio di lato, un po' davanti al busto, fino all'altezza della spalla.
+    en: Raise your arm out to the side, slightly in front of your torso, up to shoulder height.
     focus:
       part: elbow
       at: contracted
@@ -61,6 +61,10 @@ technique:
       it: Tieni fissa l'inclinazione.
       en: Hold the lean steady.
   sources:
+  - id: nippard-muscle-ladder
+    pages:
+    - 203
+    access: full_text
   - id: nippard-powerbuilding-2
     pages:
     - 40
