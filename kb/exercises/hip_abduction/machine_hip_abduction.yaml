@@ -15,6 +15,7 @@ loading:
   whenLoadUnknown: manual
 substitutes:
 - cable_hip_abduction
+- side_lying_hip_abduction
 technique:
   setup:
   - it: Siediti con la schiena appoggiata o inclinata in avanti.

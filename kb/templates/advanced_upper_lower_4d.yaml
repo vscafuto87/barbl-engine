@@ -36,6 +36,8 @@ sessions:
       - deficit_push_up
       - dumbbell_floor_press
       - close_grip_bench_press
+      - assisted_dip
+      - incline_push_up
   - type: single
     slots:
     - pattern: horizontal_pull
@@ -79,6 +81,7 @@ sessions:
       - chin_up
       - chest_supported_dumbbell_row
       - neutral_grip_pull_up
+      - assisted_pull_up
   - type: superset
     label: A
     slots:
@@ -96,9 +99,10 @@ sessions:
       - cable_triceps_kickback
       - dumbbell_triceps_kickback
       - close_grip_push_up
+      - seated_machine_dip
     - pattern: elbow_flexion
       role: accessory
-      equivalent: 8
+      equivalent: 9
       lastSet: failure
       candidates:
       - incline_dumbbell_curl
@@ -109,6 +113,7 @@ sessions:
       - machine_preacher_curl
       - ez_bar_curl
       - ez_bar_preacher_curl
+      - zottman_curl
       - hammer_curl
       - barbell_curl
       - spider_curl
@@ -117,7 +122,7 @@ sessions:
     slots:
     - pattern: chest_isolation
       role: accessory
-      equivalent: 5
+      equivalent: 6
       lastSet: failure
       candidates: &id001
       - cable_fly
@@ -125,6 +130,7 @@ sessions:
       - pec_deck_fly
       - incline_dumbbell_fly
       - low_to_high_cable_fly
+      - high_to_low_cable_fly
       byGoal:
         strength:
           pattern: horizontal_push
@@ -151,6 +157,7 @@ sessions:
       - single_leg_dumbbell_calf_raise
       - donkey_calf_raise
       - seated_calf_raise
+      - seated_dumbbell_calf_raise
 - id: lower_a
   name:
     it: Lower A
@@ -184,24 +191,26 @@ sessions:
     slots:
     - pattern: lunge
       role: secondary
-      equivalent: 5
+      equivalent: 6
       candidates:
       - bulgarian_split_squat
       - dumbbell_walking_lunge
       - dumbbell_reverse_lunge
       - smith_machine_split_squat
       - barbell_lunge
+      - smith_machine_reverse_lunge
       - dumbbell_step_up
   - type: superset
     label: A
     slots:
     - pattern: knee_extension
       role: accessory
-      equivalent: 2
+      equivalent: 3
       lastSet: failure
       candidates: &id003
       - leg_extension
       - reverse_nordic
+      - single_leg_leg_extension
       - sissy_squat
       - bulgarian_split_squat
       - goblet_squat
@@ -215,6 +224,7 @@ sessions:
       - dumbbell_leg_curl
       - single_leg_curl
       - leg_curl
+      - sliding_leg_curl
   - type: single
     slots:
     - pattern: calf_raise
@@ -229,6 +239,7 @@ sessions:
       - single_leg_dumbbell_calf_raise
       - donkey_calf_raise
       - seated_calf_raise
+      - seated_dumbbell_calf_raise
   - type: single
     slots:
     - pattern: trunk_flexion
@@ -268,17 +279,21 @@ sessions:
       - deficit_push_up
       - dumbbell_floor_press
       - close_grip_bench_press
+      - assisted_dip
+      - incline_push_up
       byGoal:
         strength:
           role: main
           candidates:
+          - larsen_press
           - barbell_bench_press
           - dumbbell_bench_press
           - machine_chest_press
           - push_up
+          - incline_push_up
           equivalent: 1
           reason:
-            it: Seconda panca della settimana per la forza (P-STRENGTH-STRUCTURE, P-FREQ-STR).
+            it: Seconda panca della settimana per la forza (P-STRENGTH-STRUCTURE, P-FREQ-STR, P-STRENGTH-VARIATION).
           repsOverride: null
   - type: single
     slots:
@@ -311,12 +326,13 @@ sessions:
       - chin_up
       - dumbbell_row
       - neutral_grip_pull_up
+      - assisted_pull_up
   - type: superset
     label: A
     slots:
     - pattern: chest_isolation
       role: accessory
-      equivalent: 5
+      equivalent: 6
       lastSet: failure
       candidates: *id001
     - pattern: rear_delt_fly
@@ -334,7 +350,7 @@ sessions:
     slots:
     - pattern: elbow_flexion
       role: accessory
-      equivalent: 8
+      equivalent: 9
       lastSet: failure
       candidates:
       - incline_dumbbell_curl
@@ -345,6 +361,7 @@ sessions:
       - machine_preacher_curl
       - ez_bar_curl
       - ez_bar_preacher_curl
+      - zottman_curl
       - hammer_curl
       - barbell_curl
       - spider_curl
@@ -363,6 +380,7 @@ sessions:
       - cable_triceps_kickback
       - dumbbell_triceps_kickback
       - close_grip_push_up
+      - seated_machine_dip
   - type: single
     slots:
     - pattern: lateral_raise
@@ -435,6 +453,7 @@ sessions:
         strength:
           role: main
           candidates:
+          - pause_squat
           - squat
           - front_squat
           - smith_machine_squat
@@ -442,7 +461,7 @@ sessions:
           - leg_press
           equivalent: 1
           reason:
-            it: Secondo squat della settimana per la forza (P-STRENGTH-STRUCTURE, P-FREQ-STR).
+            it: Secondo squat della settimana per la forza (P-STRENGTH-STRUCTURE, P-FREQ-STR, P-STRENGTH-VARIATION).
   - type: superset
     label: A
     slots:
@@ -453,20 +472,21 @@ sessions:
       candidates: *id002
     - pattern: knee_extension
       role: accessory
-      equivalent: 2
+      equivalent: 3
       lastSet: failure
       candidates: *id003
   - type: single
     slots:
     - pattern: hip_extension
       role: accessory
-      equivalent: 5
+      equivalent: 6
       candidates:
       - barbell_hip_thrust
       - dumbbell_hip_thrust
       - machine_hip_thrust
       - smith_machine_hip_thrust
       - single_leg_hip_thrust
+      - reverse_hyper
       - back_extension_45
       - cable_glute_kickback
       byGoal:
@@ -489,6 +509,7 @@ sessions:
       - single_leg_dumbbell_calf_raise
       - donkey_calf_raise
       - seated_calf_raise
+      - seated_dumbbell_calf_raise
   - type: single
     slots:
     - pattern: trunk_flexion
@@ -500,6 +521,7 @@ sessions:
       - roman_chair_leg_raise
       - barbell_rollout
       - cable_pallof_press
+      - dead_bug
 # Superset antagonisti spinta e tirata nelle sedute corte (P-SUPERSET-SHORT): fino a 45 minuti
 # i due blocchi singoli con questi pattern diventano un superset, con il recupero del blocco tra
 # i giri; con la forza mai con un esercizio principale.
@@ -563,17 +585,19 @@ extensions:
     - dumbbell_triceps_kickback
     - jm_press
     - close_grip_push_up
+    - seated_machine_dip
 - session: lower_a
   slot:
     pattern: hip_extension
     role: accessory
-    equivalent: 5
+    equivalent: 6
     candidates:
     - barbell_hip_thrust
     - dumbbell_hip_thrust
     - machine_hip_thrust
     - smith_machine_hip_thrust
     - single_leg_hip_thrust
+    - reverse_hyper
     - back_extension_45
     - cable_glute_kickback
 - session: lower_a
@@ -610,6 +634,8 @@ extensions:
     - dip
     - dumbbell_floor_press
     - push_up
+    - assisted_dip
+    - incline_push_up
 - session: upper_b
   allowRepeatPattern: true
   slot:
@@ -626,6 +652,8 @@ extensions:
     - dip
     - dumbbell_floor_press
     - push_up
+    - assisted_dip
+    - incline_push_up
 - session: upper_b
   allowRepeatPattern: true
   slot:
@@ -657,13 +685,14 @@ extensions:
   slot:
     pattern: hip_extension
     role: accessory
-    equivalent: 5
+    equivalent: 6
     candidates:
     - barbell_hip_thrust
     - dumbbell_hip_thrust
     - machine_hip_thrust
     - smith_machine_hip_thrust
     - single_leg_hip_thrust
+    - reverse_hyper
     - back_extension_45
     - cable_glute_kickback
 - session: upper_a
@@ -699,13 +728,14 @@ extensions:
   slot:
     pattern: hip_extension
     role: accessory
-    equivalent: 5
+    equivalent: 6
     candidates:
     - barbell_hip_thrust
     - dumbbell_hip_thrust
     - machine_hip_thrust
     - smith_machine_hip_thrust
     - single_leg_hip_thrust
+    - reverse_hyper
     - back_extension_45
     - cable_glute_kickback
 - session: upper_a
@@ -718,8 +748,10 @@ extensions:
     - pec_deck_fly
     - incline_dumbbell_fly
     - low_to_high_cable_fly
+    - high_to_low_cable_fly
     - push_up
-    equivalent: 5
+    - incline_push_up
+    equivalent: 6
 - session: upper_a
   slot:
     pattern: calf_raise
@@ -733,6 +765,7 @@ extensions:
     - single_leg_dumbbell_calf_raise
     - donkey_calf_raise
     - seated_calf_raise
+    - seated_dumbbell_calf_raise
 - session: upper_b
   slot:
     pattern: calf_raise
@@ -746,6 +779,7 @@ extensions:
     - single_leg_dumbbell_calf_raise
     - donkey_calf_raise
     - seated_calf_raise
+    - seated_dumbbell_calf_raise
 - session: lower_a
   slot:
     pattern: hip_abduction
@@ -753,6 +787,7 @@ extensions:
     candidates:
     - machine_hip_abduction
     - cable_hip_abduction
+    - side_lying_hip_abduction
     equivalent: 2
 - session: lower_b
   slot:
@@ -785,7 +820,7 @@ extensions:
   slot:
     pattern: elbow_flexion
     role: accessory
-    equivalent: 8
+    equivalent: 9
     candidates:
     - incline_dumbbell_curl
     - dumbbell_preacher_curl
@@ -795,6 +830,7 @@ extensions:
     - machine_preacher_curl
     - ez_bar_curl
     - ez_bar_preacher_curl
+    - zottman_curl
     - hammer_curl
     - barbell_curl
     - spider_curl
@@ -822,6 +858,7 @@ extensions:
     - single_leg_curl
     - dumbbell_leg_curl
     - nordic_curl
+    - sliding_leg_curl
 - session: lower_b
   allowRepeatPattern: true
   slot:
@@ -835,3 +872,4 @@ extensions:
     - single_leg_curl
     - dumbbell_leg_curl
     - nordic_curl
+    - sliding_leg_curl

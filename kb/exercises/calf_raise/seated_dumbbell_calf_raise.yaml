@@ -1,0 +1,79 @@
+id: seated_dumbbell_calf_raise
+name:
+  it: Calf da seduto con manubrio
+  en: Seated dumbbell calf raise
+equipment: dumbbell
+requires:
+- dumbbells
+- bench
+pattern: calf_raise
+mechanics: isolation
+muscles:
+  primary: calves
+  secondary: []
+loading:
+  stepKg: 2.5
+  whenLoadUnknown: manual
+substitutes:
+- seated_calf_raise
+- dumbbell_calf_raise
+- single_leg_dumbbell_calf_raise
+technique:
+  setup:
+  - it: Siediti sul bordo della panca con le punte su un rialzo, un disco o uno step.
+    en: Sit on the edge of a bench with the balls of your feet on a raised plate or step.
+  - it: Appoggia un manubrio sopra le ginocchia e tienilo con le mani.
+    en: Rest a dumbbell on top of your knees and hold it with your hands.
+  - it: Ginocchia piegate a 90 gradi, sopra le caviglie.
+    en: Knees bent to 90 degrees, over your ankles.
+  cues:
+  - it: Scendi con i talloni finché il polpaccio si allunga bene.
+    en: Drop your heels until your calves stretch well.
+    focus:
+      part: foot
+      at: stretched
+  - it: Sali sulle punte più in alto che puoi.
+    en: Rise onto your toes as high as you can.
+    focus:
+      part: foot
+      at: contracted
+  mistakes:
+  - what:
+      it: Rimbalzi in basso.
+      en: You bounce at the bottom.
+    fix:
+      it: Fermati un istante con il tallone giù.
+      en: Pause briefly with your heels down.
+  - what:
+      it: Fai solo la metà alta del movimento.
+      en: You only do the top half of the movement.
+    fix:
+      it: 'Scendi del tutto: il lavoro migliore è con il polpaccio allungato.'
+      en: 'Go all the way down: the best work is with the calf stretched.'
+    figure: half_range
+  - what:
+      it: Spingi il manubrio con le braccia.
+      en: You push the dumbbell up with your arms.
+    fix:
+      it: Le mani tengono il peso fermo, sale solo il tallone.
+      en: Your hands only steady the weight; just your heels rise.
+  sources:
+  - id: nippard-ultimate-exercise-guide
+    pages:
+    - 22
+    access: full_text
+  - id: nippard-muscle-ladder
+    pages:
+    - 152
+    access: full_text
+  - id: kinoshita-2023-calf-raise
+    access: abstract_only
+    note: il calf da seduto fa crescere soprattutto il soleo
+  - id: kassiano-2023-calf-partial
+    access: abstract_only
+    note: la parte allungata del movimento fa crescere di più
+  - id: barbl-design
+    access: summary
+    note: Errori comuni dalla pratica di coaching, da rivedere con il coach.
+  status: provisional
+  reviewedBy: null

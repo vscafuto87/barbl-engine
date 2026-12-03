@@ -1,0 +1,81 @@
+id: reverse_hyper
+name:
+  it: Reverse hyper
+  en: Reverse hyperextension
+equipment: machine
+requires:
+- machines
+pattern: hip_extension
+mechanics: isolation
+muscles:
+  primary: glutes
+  secondary:
+  - hamstrings
+loading:
+  stepKg: 2.5
+  whenLoadUnknown: manual
+substitutes:
+- back_extension_45
+- cable_pull_through
+- dumbbell_hip_thrust
+- barbell_hip_thrust
+technique:
+  setup:
+  - it: Sdraiati a pancia in giù sul cuscino, il bacino sul bordo.
+    en: Lie face down on the pad with your hips at the edge.
+  - it: Aggancia le caviglie alla cinghia o al rullo.
+    en: Hook your ankles into the strap or under the roller.
+  - it: Tieni forte le maniglie, gambe a penzoloni.
+    en: Grip the handles tight, legs hanging down.
+  cues:
+  - it: Solleva le gambe con i glutei fino all'anca distesa.
+    en: Lift your legs with your glutes until your hips are straight.
+    focus:
+      part: hip
+      at: contracted
+  - it: Scendi piano senza far oscillare il peso.
+    en: Lower slowly without letting the weight swing.
+    focus:
+      part: hip
+      at: stretched
+  mistakes:
+  - what:
+      it: Lanci le gambe e il peso oscilla.
+      en: You swing your legs and the weight sways.
+    fix:
+      it: Fermati un istante in alto e in basso.
+      en: Pause briefly at the top and the bottom.
+  - what:
+      it: Sali oltre la linea del busto inarcando la schiena.
+      en: You lift past your torso and arch your back.
+    fix:
+      it: Fermati con le gambe in linea con il busto.
+      en: Stop with your legs in line with your torso.
+  - what:
+      it: Pieghi molto le ginocchia.
+      en: You bend your knees a lot.
+    fix:
+      it: Tienile appena piegate e ferme.
+      en: Keep them slightly bent and still.
+  sources:
+  - id: nippard-squat-specialization
+    pages:
+    - 29
+    access: full_text
+  - id: nippard-upper-lower
+    pages:
+    - 15
+    access: full_text
+  - id: nippard-womens-specialization
+    pages:
+    - 33
+    access: full_text
+  - id: nippard-muscle-ladder
+    pages:
+    - 255
+    access: full_text
+  - id: barbl-design
+    access: summary
+    note: Errori comuni dalla pratica di coaching, da rivedere con il coach.
+  status: provisional
+  reviewedBy: null

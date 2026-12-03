@@ -1,0 +1,81 @@
+id: pause_squat
+name:
+  it: Squat con fermo
+  en: Pause squat
+equipment: barbell
+requires:
+- barbell
+- rack
+pattern: squat
+mechanics: compound
+muscles:
+  primary: quadriceps
+  secondary:
+  - glutes
+loading:
+  stepKg: 2.5
+  whenLoadUnknown: manual
+substitutes:
+- squat
+- front_squat
+- smith_machine_squat
+- leg_press
+technique:
+  setup:
+  - it: Prepara il bilanciere come nello squat, sulla parte alta della schiena.
+    en: Set up as for a regular squat, bar on your upper back.
+  - it: 'Usa un carico più leggero dello squat normale: il fermo lo rende più duro.'
+    en: 'Use a lighter load than your regular squat: the pause makes it harder.'
+  - it: Esci dal rack, piedi alla larghezza delle spalle.
+    en: Step out with your feet shoulder-width apart.
+  cues:
+  - it: Fermati in buca circa due secondi, senza mollare.
+    en: Hold the bottom for about two seconds without relaxing.
+    focus:
+      part: hip
+      at: stretched
+  - it: Risali spingendo con tutto il piede, busto alto.
+    en: Drive up through your whole foot, chest tall.
+    focus:
+      part: foot
+      at: whole
+  mistakes:
+  - what:
+      it: Ti rilassi durante il fermo e la schiena si arrotonda.
+      en: You relax during the pause and your back rounds.
+    fix:
+      it: 'Resta in tensione: fiato trattenuto e addome stretto.'
+      en: 'Stay tight: hold your breath and brace your abs.'
+  - what:
+      it: Rimbalzi invece di fermarti.
+      en: You bounce instead of pausing.
+    fix:
+      it: Conta il fermo ad alta voce o nella testa.
+      en: Count the pause out loud or in your head.
+  - what:
+      it: Il busto cade in avanti in risalita.
+      en: Your torso tips forward on the way up.
+    fix:
+      it: Spingi la schiena contro il bilanciere uscendo dalla buca.
+      en: Push your upper back into the bar as you rise.
+    figure: torso_forward
+  sources:
+  - id: nippard-squat-specialization
+    pages:
+    - 21
+    - 29
+    access: full_text
+  - id: helms-pyramid-training-v2
+    pages:
+    - 160
+    access: full_text
+  - id: israetel-scientific-principles-strength
+    pages:
+    - 262
+    access: full_text
+  - id: barbl-design
+    access: summary
+    note: Errori comuni dalla pratica di coaching, da rivedere con il coach.
+  status: provisional
+  reviewedBy: null
+heavyCompound: true

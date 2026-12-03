@@ -1,0 +1,80 @@
+id: single_leg_leg_extension
+name:
+  it: Leg extension a una gamba
+  en: Single-leg leg extension
+equipment: machine
+requires:
+- machines
+pattern: knee_extension
+mechanics: isolation
+muscles:
+  primary: quadriceps
+  secondary: []
+loading:
+  stepKg: 2.5
+  whenLoadUnknown: manual
+substitutes:
+- leg_extension
+- sissy_squat
+- reverse_nordic
+- bulgarian_split_squat
+technique:
+  setup:
+  - it: 'Regola lo schienale: il ginocchio è all''altezza del perno della macchina.'
+    en: Adjust the back pad so your knee lines up with the machine's pivot.
+  - it: Metti il rullo sopra la caviglia di una sola gamba.
+    en: Place the roller above the ankle of one leg only.
+  - it: Tieni le maniglie e il bacino fermo sul sedile.
+    en: Hold the handles and keep your hips on the seat.
+  cues:
+  - it: Distendi il ginocchio fino in fondo e tieni un istante.
+    en: Straighten your knee fully and hold for a moment.
+    focus:
+      part: knee
+      at: contracted
+  - it: Torna giù piano, fino al ginocchio ben piegato.
+    en: Lower slowly until your knee is well bent.
+    focus:
+      part: knee
+      at: stretched
+  mistakes:
+  - what:
+      it: Il bacino si solleva dal sedile.
+      en: Your hips lift off the seat.
+    fix:
+      it: Usa meno peso e tira le maniglie verso il basso.
+      en: Use less weight and pull down on the handles.
+  - what:
+      it: Ti fermi prima della gamba tesa.
+      en: You stop short of a straight leg.
+    fix:
+      it: Chiudi del tutto il ginocchio in alto.
+      en: Fully straighten your knee at the top.
+    figure: half_range
+  - what:
+      it: Lasci cadere il peso in discesa.
+      en: You let the weight drop on the way down.
+    fix:
+      it: Accompagna la discesa per due secondi.
+      en: Control the descent for two seconds.
+  sources:
+  - id: nippard-fundamentals
+    pages:
+    - 49
+    access: full_text
+  - id: nippard-int-adv-ppl
+    pages:
+    - 13
+    access: full_text
+  - id: nippard-upper-lower
+    pages:
+    - 51
+    access: full_text
+  - id: kassiano-2025-unilateral-bilateral
+    access: abstract_only
+    note: una gamba alla volta fa crescere come le due insieme
+  - id: barbl-design
+    access: summary
+    note: Errori comuni dalla pratica di coaching, da rivedere con il coach.
+  status: provisional
+  reviewedBy: null

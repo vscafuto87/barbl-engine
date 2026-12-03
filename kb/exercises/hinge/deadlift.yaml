@@ -20,6 +20,8 @@ substitutes:
 - romanian_deadlift
 - sumo_deadlift
 - good_morning
+- deficit_deadlift
+- rack_pull
 technique:
   setup:
   - it: Bilanciere a terra sopra la metà del piede, piedi alla larghezza dei fianchi.

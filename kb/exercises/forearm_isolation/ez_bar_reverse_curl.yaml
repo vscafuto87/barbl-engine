@@ -18,6 +18,7 @@ substitutes:
 - dumbbell_wrist_extension
 - hammer_curl
 - dumbbell_wrist_curl
+- zottman_curl
 technique:
   setup:
   - it: In piedi, prendi la barra EZ con i palmi verso il basso.

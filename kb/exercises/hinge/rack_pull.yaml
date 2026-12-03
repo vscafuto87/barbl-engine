@@ -1,0 +1,81 @@
+id: rack_pull
+name:
+  it: Rack pull
+  en: Rack pull
+equipment: barbell
+requires:
+- barbell
+- rack
+pattern: hinge
+mechanics: compound
+muscles:
+  primary: glutes
+  secondary:
+  - hamstrings
+  - back
+loading:
+  stepKg: 2.5
+  whenLoadUnknown: manual
+substitutes:
+- deadlift
+- romanian_deadlift
+- deficit_deadlift
+- good_morning
+technique:
+  setup:
+  - it: Metti il bilanciere sui fermi del rack all'altezza del ginocchio o poco sotto.
+    en: Set the bar on the rack pins at knee height or just below.
+  - it: Piedi alla larghezza delle anche, bilanciere vicino alle gambe.
+    en: Feet hip-width apart, bar close to your legs.
+  - it: Piegati in avanti dalle anche e prendi la barra a braccia tese.
+    en: Hinge forward at the hips and take the bar with straight arms.
+  cues:
+  - it: Schiena neutra, spalle sopra o poco davanti alla barra.
+    en: Neutral back, shoulders over or just ahead of the bar.
+    focus:
+      part: back
+      at: stretched
+  - it: Spingi le anche in avanti fino a stare dritto.
+    en: Drive your hips forward until you stand tall.
+    focus:
+      part: hip
+      at: contracted
+  mistakes:
+  - what:
+      it: Strappi la barra dai fermi.
+      en: You jerk the bar off the pins.
+    fix:
+      it: Metti in tensione la barra prima di sollevarla.
+      en: Take the slack out of the bar before you lift.
+  - what:
+      it: In alto ti butti indietro inarcando la schiena.
+      en: You lean back and arch at the top.
+    fix:
+      it: Fermati in piedi dritto, glutei stretti.
+      en: Stop standing tall with your glutes squeezed.
+    figure: torso_back
+  - what:
+      it: Lasci cadere la barra sui fermi.
+      en: You drop the bar onto the pins.
+    fix:
+      it: Riaccompagnala giù con la schiena ferma.
+      en: Lower it back under control with a still back.
+  sources:
+  - id: nippard-back-hypertrophy
+    pages:
+    - 5
+    - 7
+    access: full_text
+  - id: israetel-scientific-principles-strength
+    pages:
+    - 268
+    access: full_text
+  - id: barbl-design
+    access: summary
+    note: Errori comuni dalla pratica di coaching, da rivedere con il coach.
+  status: provisional
+  reviewedBy: null
+heavyCompound: true
+repsCeiling:
+  min: 5
+  max: 8

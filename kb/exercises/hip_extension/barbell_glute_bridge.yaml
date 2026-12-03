@@ -18,6 +18,7 @@ substitutes:
 - barbell_hip_thrust
 - dumbbell_hip_thrust
 - single_leg_hip_thrust
+- frog_pump
 technique:
   setup:
   - it: Sdraiati sulla schiena a terra con le ginocchia piegate.

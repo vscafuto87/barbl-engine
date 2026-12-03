@@ -1,0 +1,47 @@
+id: P-STRENGTH-VARIATION
+topic: structure
+statement:
+  it: 'Nei piani di forza per avanzati la seconda seduta della settimana di squat e panca usa una variante vicina
+    dello stesso movimento: lo squat con un fermo in buca e la panca con i piedi sollevati (Larsen press). La
+    prima seduta resta con l''alzata da gara. La variante allena lo stesso schema con un carico un po'' più basso
+    e insiste sul punto più difficile (la buca, la stabilità del busto), come fanno i programmi di powerbuilding
+    che alternano un giorno pesante e uno di variante. Le varianti dello stacco (da deficit, dal rack) restano tra
+    le alternative di Sostituisci.'
+  en: 'In advanced strength plans the second weekly squat and bench session uses a close variant of the same
+    movement: the squat with a pause in the hole and the bench press with the feet up (Larsen press). The first
+    session keeps the competition lift. The variant trains the same pattern with a slightly lower load and
+    stresses the hardest point (the hole, torso stability), as powerbuilding programs that alternate a heavy day
+    and a variant day do. Deadlift variants (deficit, rack pull) stay among the Swap alternatives.'
+evidence: design
+status: provisional
+reviewedBy: null
+feeds:
+- templates
+sources:
+- id: barbl-design
+  access: full_text
+- id: nippard-powerbuilding-2
+  pages:
+  - 60
+  - 66
+  access: full_text
+  note: Larsen press come secondo giorno di panca
+- id: nippard-squat-specialization
+  pages:
+  - 21
+  - 29
+  access: full_text
+  note: squat con fermo come variante dello squat
+- id: helms-pyramid-training-v2
+  pages:
+  - 160
+  access: full_text
+  note: varianti delle alzate nei piani di forza
+- id: israetel-scientific-principles-strength
+  pages:
+  - 34
+  - 56
+  - 262
+  - 268
+  access: full_text
+  note: varianti con fermo, da deficit e parziali come esercizi di supporto

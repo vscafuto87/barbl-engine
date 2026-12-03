@@ -18,6 +18,7 @@ substitutes:
 - bicycle_crunch
 - barbell_rollout
 - cable_crunch
+- dead_bug
 technique:
   setup:
   - it: Cavo all'altezza del petto; stai di fianco alla carrucola.

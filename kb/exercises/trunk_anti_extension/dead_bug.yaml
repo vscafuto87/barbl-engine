@@ -1,0 +1,66 @@
+id: dead_bug
+name:
+  it: Dead bug
+  en: Dead bug
+equipment: bodyweight
+requires: []
+pattern: trunk_anti_extension
+mechanics: isolation
+muscles:
+  primary: abs
+  secondary: []
+loading:
+  whenLoadUnknown: manual
+substitutes:
+- barbell_rollout
+- reverse_crunch
+- cable_pallof_press
+technique:
+  setup:
+  - it: Sdraiati a pancia in su con le braccia tese verso il soffitto.
+    en: Lie on your back with your arms straight up toward the ceiling.
+  - it: Porta le ginocchia sopra le anche, piegate a 90 gradi.
+    en: Bring your knees over your hips, bent to 90 degrees.
+  - it: Schiaccia la zona lombare contro il pavimento.
+    en: Press your lower back into the floor.
+  cues:
+  - it: Allunga braccio e gamba opposti, schiena sempre a terra.
+    en: Reach the opposite arm and leg out, back always on the floor.
+    focus:
+      part: core
+      at: stretched
+  - it: Espira mentre allunghi.
+    en: Breathe out as you reach.
+    focus:
+      part: core
+      at: whole
+  mistakes:
+  - what:
+      it: La zona lombare si stacca da terra.
+      en: Your lower back lifts off the floor.
+    fix:
+      it: 'Allunga meno: scendi solo finché resta giù.'
+      en: 'Reach less: go only as far as it stays down.'
+  - what:
+      it: Vai veloce, quasi rimbalzando.
+      en: You go fast, almost bouncing.
+    fix:
+      it: Conta due secondi in andata e due al ritorno.
+      en: Count two seconds out and two back.
+  - what:
+      it: Trattieni il fiato.
+      en: You hold your breath.
+    fix:
+      it: Espira lentamente a ogni allungamento.
+      en: Breathe out slowly on every reach.
+  sources:
+  - id: nippard-essentials
+    pages:
+    - 53
+    - 57
+    access: full_text
+  - id: barbl-design
+    access: summary
+    note: Errori comuni dalla pratica di coaching, da rivedere con il coach.
+  status: provisional
+  reviewedBy: null

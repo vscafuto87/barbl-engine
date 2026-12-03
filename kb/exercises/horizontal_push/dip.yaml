@@ -20,6 +20,8 @@ substitutes:
 - dumbbell_bench_press
 - machine_chest_press
 - close_grip_push_up
+- assisted_dip
+- seated_machine_dip
 technique:
   setup:
   - it: Prendi le parallele con una presa comoda, poco più larga delle spalle.

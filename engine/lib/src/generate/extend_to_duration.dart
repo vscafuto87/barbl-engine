@@ -119,9 +119,21 @@ List<ChosenSession> extendToDuration(
         patternsInSession[i]!.contains(extension.slot.pattern)) {
       continue;
     }
+    // Un candidato che porterebbe un suo muscolo oltre il tetto settimanale
+    // non entra nel gruppo: così l'estensione prende un esercizio
+    // equivalente che ci sta invece di saltare (il controllo finale resta).
+    bool overCap(KbExercise c) {
+      final next = Map<String, double>.of(volume);
+      addSets(next, c, role.sets, kb);
+      return [
+        c.primaryMuscle,
+        ...c.secondaryMuscles,
+      ].any((m) => (next[m] ?? 0) > cap);
+    }
+
     final pool = [
       for (final c in availableCandidates(extension.slot, profile, kb))
-        if (!inSession[i]!.contains(c.id)) c,
+        if (!inSession[i]!.contains(c.id) && !overCap(c)) c,
     ];
     if (pool.isEmpty) continue;
     final fresh = [

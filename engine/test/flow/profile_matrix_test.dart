@@ -610,8 +610,10 @@ List<String> _planViolations(
 
 /// Esercizi che contano come squat e panca con il bilanciere per la
 /// frequenza della forza (P-STRENGTH-STRUCTURE): nomi della KB.
-const Set<String> _barbellSquats = {'squat', 'front_squat'};
-const Set<String> _barbellBench = {'barbell_bench_press'};
+/// Con le varianti della seconda seduta (P-STRENGTH-VARIATION): squat con
+/// fermo e Larsen press contano come squat e panca.
+const Set<String> _barbellSquats = {'squat', 'front_squat', 'pause_squat'};
+const Set<String> _barbellBench = {'barbell_bench_press', 'larsen_press'};
 
 /// Quota minima di serie pesanti controllata nei piani forza: sotto i due
 /// terzi di `heavySetShare` perché i template della forza tengono isolamenti
@@ -1030,13 +1032,13 @@ const Map<String, (int, int)> _expectedEmphasis = {
   // entrano meno posti (da 84 a 56).
   'advanced_ppl_6d 45': (59, 126),
   'advanced_ppl_6d 60': (75, 126),
-  'advanced_ppl_6d 75': (95, 126),
-  'advanced_ppl_6d 90': (95, 126),
+  'advanced_ppl_6d 75': (105, 126),
+  'advanced_ppl_6d 90': (103, 126),
   'full_body_3d 45': (18, 144),
   'full_body_3d 60': (22, 144),
   'full_body_3d 75': (49, 144),
   'full_body_3d 90': (140, 144),
-  'upper_lower_4d 45': (9, 126),
+  'upper_lower_4d 45': (7, 126),
   'upper_lower_4d 60': (51, 126),
   'upper_lower_4d 75': (114, 126),
   'upper_lower_4d 90': (118, 126),
@@ -1264,7 +1266,7 @@ void main() {
       stats.all + stats.some + stats.none,
       _emphasisCombos.where((c) => _outcomes[c.key] is Generated).length,
     );
-    expect((stats.all, stats.some, stats.none), (479, 223, 306));
+    expect((stats.all, stats.some, stats.none), (486, 223, 299));
   });
 
   test('nessuno slot main dei template ha una tecnica dell\'ultima serie', () {

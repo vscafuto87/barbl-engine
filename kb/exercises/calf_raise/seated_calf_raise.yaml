@@ -16,6 +16,7 @@ loading:
 substitutes:
 - standing_calf_raise
 - dumbbell_calf_raise
+- seated_dumbbell_calf_raise
 technique:
   setup:
   - it: 'Regola i cuscini dei ginocchi: devono premere bene sulle gambe.'

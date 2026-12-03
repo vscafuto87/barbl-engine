@@ -18,6 +18,7 @@ substitutes:
 - barbell_hip_thrust
 - cable_pull_through
 - dumbbell_hip_thrust
+- reverse_hyper
 technique:
   setup:
   - it: Regola il cuscino così che arrivi alla parte alta delle cosce.

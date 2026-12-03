@@ -1,0 +1,80 @@
+id: assisted_dip
+name:
+  it: Dip assistiti
+  en: Assisted dip
+equipment: bodyweight
+requires:
+- machines
+pattern: horizontal_push
+mechanics: compound
+muscles:
+  primary: chest
+  secondary:
+  - triceps
+  - shoulders
+loading:
+  whenLoadUnknown: manual
+substitutes:
+- dip
+- seated_machine_dip
+- push_up
+- machine_chest_press
+technique:
+  setup:
+  - it: Scegli un contrappeso che ti lasci fare tutte le ripetizioni senza fermarti.
+    en: Pick a counterweight that lets you do every rep without stopping.
+  - it: Inginocchiati sulla pedana e prendi le maniglie a braccia tese.
+    en: Kneel on the pad and hold the handles with straight arms.
+  - it: Busto un po' in avanti, spalle basse e lontane dalle orecchie.
+    en: Lean your torso slightly forward, shoulders down and away from your ears.
+  cues:
+  - it: Scendi finché senti allungare il petto.
+    en: Go down until you feel a stretch in your chest.
+    focus:
+      part: chest
+      at: stretched
+  - it: Spingi fino alle braccia quasi tese.
+    en: Push up until your arms are almost straight.
+    focus:
+      part: elbow
+      at: contracted
+  mistakes:
+  - what:
+      it: Scendi troppo e la spalla va in avanti.
+      en: You go too deep and your shoulder rolls forward.
+    fix:
+      it: Fermati quando il braccio è parallelo a terra.
+      en: Stop when your upper arm is level with the floor.
+  - what:
+      it: Ti fermi a metà discesa.
+      en: You stop halfway down.
+    fix:
+      it: Scendi almeno fino al gomito a 90 gradi.
+      en: Go down at least until your elbows reach 90 degrees.
+    figure: half_range
+  - what:
+      it: Usi così tanto contrappeso che non fatichi.
+      en: You use so much counterweight it is not hard.
+    fix:
+      it: Toglilo un poco alla volta, appena chiudi tutte le ripetizioni.
+      en: Remove a little at a time once you finish every rep.
+  sources:
+  - id: nippard-fundamentals
+    pages:
+    - 29
+    - 33
+    - 35
+    access: full_text
+  - id: nippard-squat-specialization
+    pages:
+    - 49
+    access: full_text
+  - id: nippard-muscle-ladder
+    pages:
+    - 188
+    access: full_text
+  - id: barbl-design
+    access: summary
+    note: Errori comuni dalla pratica di coaching, da rivedere con il coach.
+  status: provisional
+  reviewedBy: null
