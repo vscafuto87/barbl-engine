@@ -19,6 +19,7 @@ substitutes:
 - barbell_rollout
 - cable_pallof_press
 - cable_crunch
+- hanging_knee_raise
 technique:
   setup:
   - it: Appenditi alla sbarra con presa salda, braccia tese.

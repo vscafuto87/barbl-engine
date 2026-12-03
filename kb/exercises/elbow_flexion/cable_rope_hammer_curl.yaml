@@ -1,0 +1,79 @@
+id: cable_rope_hammer_curl
+name:
+  it: Curl a martello con la corda al cavo
+  en: Cable rope hammer curl
+equipment: cable
+requires:
+- cables
+pattern: elbow_flexion
+mechanics: isolation
+muscles:
+  primary: biceps
+  secondary:
+  - forearms
+loading:
+  stepKg: 2.5
+  whenLoadUnknown: manual
+substitutes:
+- hammer_curl
+- cable_curl
+- ez_bar_reverse_curl
+- zottman_curl
+technique:
+  setup:
+  - it: Aggancia la corda alla carrucola bassa.
+    en: Clip the rope to the low pulley.
+  - it: Prendi i due capi con i palmi uno verso l’altro.
+    en: Hold both ends with your palms facing each other.
+  - it: In piedi vicino al cavo, gomiti lungo i fianchi.
+    en: Stand close to the cable, elbows by your sides.
+  cues:
+  - it: Porta le mani verso le spalle tenendo i palmi uno verso l’altro.
+    en: Curl your hands toward your shoulders, palms still facing each other.
+    focus:
+      part: elbow
+      at: contracted
+  - it: Scendi piano fino alle braccia tese.
+    en: Lower slowly until your arms are straight.
+    focus:
+      part: elbow
+      at: stretched
+  mistakes:
+  - what:
+      it: I gomiti vanno avanti mentre sali.
+      en: Your elbows drift forward as you curl.
+    fix:
+      it: Tienili attaccati ai fianchi.
+      en: Keep them pinned to your sides.
+  - what:
+      it: Dondoli con il busto.
+      en: You swing your torso.
+    fix:
+      it: Scegli un carico che sollevi stando fermo.
+      en: Pick a load you can lift standing still.
+    figure: torso_back
+  - what:
+      it: Non distendi del tutto le braccia in basso.
+      en: You don’t fully straighten your arms at the bottom.
+    fix:
+      it: Arriva alle braccia tese a ogni ripetizione.
+      en: Reach straight arms on every rep.
+    figure: half_range
+  sources:
+  - id: nippard-int-adv-ppl
+    pages:
+    - 99
+    access: full_text
+  - id: nippard-upper-lower
+    pages:
+    - 77
+    access: full_text
+  - id: nippard-pure-bodybuilding-2
+    pages:
+    - 33
+    access: full_text
+  - id: barbl-design
+    access: summary
+    note: Errori comuni dalla pratica di coaching, da rivedere con il coach.
+  status: provisional
+  reviewedBy: null

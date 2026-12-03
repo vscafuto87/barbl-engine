@@ -18,6 +18,7 @@ substitutes:
 - romanian_deadlift
 - good_morning
 - stiff_leg_deadlift
+- smith_machine_romanian_deadlift
 technique:
   setup:
   - it: Tieni un manubrio per mano, davanti alle cosce.

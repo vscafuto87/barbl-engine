@@ -1043,8 +1043,8 @@ const Map<String, (int, int)> _expectedEmphasis = {
   'upper_lower_4d 75': (114, 126),
   'upper_lower_4d 90': (118, 126),
   'ppl_ul_5d 45': (31, 126),
-  'ppl_ul_5d 60': (87, 126),
-  'ppl_ul_5d 75': (117, 126),
+  'ppl_ul_5d 60': (85, 126),
+  'ppl_ul_5d 75': (119, 126),
   'ppl_ul_5d 90': (117, 126),
 };
 

@@ -19,6 +19,7 @@ substitutes:
 - barbell_rollout
 - cable_crunch
 - dead_bug
+- cable_woodchop
 technique:
   setup:
   - it: Cavo all'altezza del petto; stai di fianco alla carrucola.

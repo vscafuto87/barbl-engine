@@ -20,6 +20,7 @@ substitutes:
 - behind_the_body_cable_curl
 - ez_bar_curl
 - machine_preacher_curl
+- cable_rope_hammer_curl
 technique:
   setup:
   - it: Aggancia una maniglia al cavo basso.

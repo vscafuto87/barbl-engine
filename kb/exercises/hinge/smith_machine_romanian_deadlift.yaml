@@ -1,0 +1,71 @@
+id: smith_machine_romanian_deadlift
+name:
+  it: Stacco rumeno al multipower
+  en: Smith machine Romanian deadlift
+equipment: smith_machine
+requires:
+- smith_machine
+pattern: hinge
+mechanics: compound
+muscles:
+  primary: hamstrings
+  secondary:
+  - glutes
+loading:
+  stepKg: 2.5
+  whenLoadUnknown: manual
+substitutes:
+- romanian_deadlift
+- dumbbell_romanian_deadlift
+- good_morning
+- stiff_leg_deadlift
+technique:
+  setup:
+  - it: Fissa i fermi del multipower poco sotto le ginocchia.
+    en: Set the Smith safeties just below your knees.
+  - it: Piedi sotto la barra, alla larghezza delle anche.
+    en: Feet under the bar, hip-width apart.
+  - it: Sblocca la barra in piedi, braccia tese e ginocchia appena piegate.
+    en: Unrack the bar standing tall, arms straight and knees soft.
+  cues:
+  - it: Spingi le anche indietro e lascia scendere la barra lungo le gambe.
+    en: Push your hips back and let the bar slide down your legs.
+    focus:
+      part: hip
+      at: stretched
+  - it: Torna su stringendo i glutei.
+    en: Stand up by squeezing your glutes.
+    focus:
+      part: hip
+      at: contracted
+  mistakes:
+  - what:
+      it: La schiena si arrotonda per scendere di più.
+      en: Your back rounds to go lower.
+    fix:
+      it: Scendi solo finché la schiena resta dritta.
+      en: Go only as low as your back stays flat.
+  - what:
+      it: Pieghi troppo le ginocchia e diventa uno squat.
+      en: You bend your knees too much and it turns into a squat.
+    fix:
+      it: Ginocchia quasi ferme, il movimento è dell’anca.
+      en: Knees nearly still; the movement comes from your hips.
+  - what:
+      it: Ti fermi appena la barra lascia le cosce.
+      en: You stop as soon as the bar leaves your thighs.
+    fix:
+      it: Scendi finché senti tirare i femorali.
+      en: Go down until you feel your hamstrings stretch.
+    figure: half_range
+  sources:
+  - id: nippard-muscle-ladder
+    pages:
+    - 141
+    - 142
+    access: full_text
+  - id: barbl-design
+    access: summary
+    note: Errori comuni dalla pratica di coaching, da rivedere con il coach.
+  status: provisional
+  reviewedBy: null

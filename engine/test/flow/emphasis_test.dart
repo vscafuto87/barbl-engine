@@ -333,8 +333,8 @@ void main() {
       profile(days: 4, minutes: 90, goal: 'strength', emphasis: ['arms']),
     );
     expect(emphasisExercises(p), {
-      'upper_a': ['cable_curl'],
-      'upper_b': ['overhead_cable_triceps_extension'],
+      'upper_a': ['barbell_curl'],
+      'upper_b': ['barbell_skull_crusher'],
     });
     final accessory = kb.prescriptions
         .singleWhere((x) => x.id == 'strength')

@@ -22,6 +22,7 @@ substitutes:
 - smith_machine_split_squat
 - barbell_lunge
 - single_leg_press
+- smith_machine_bulgarian_split_squat
 technique:
   setup:
   - it: Tieni un manubrio per mano, oppure uno solo contro il petto.

@@ -21,6 +21,7 @@ substitutes:
 - incline_bench_barbell_row
 - inverted_row
 - pendlay_row
+- standing_t_bar_row
 technique:
   setup:
   - it: Metti il bilanciere a metà coscia, all'altezza dello stacco.

@@ -1,0 +1,75 @@
+id: machine_glute_kickback
+name:
+  it: Kickback dei glutei alla macchina
+  en: Machine glute kickback
+equipment: machine
+requires:
+- machines
+pattern: hip_extension
+mechanics: isolation
+muscles:
+  primary: glutes
+  secondary:
+  - hamstrings
+loading:
+  stepKg: 2.5
+  whenLoadUnknown: manual
+substitutes:
+- cable_glute_kickback
+- machine_hip_thrust
+- cable_pull_through
+- dumbbell_hip_thrust
+technique:
+  setup:
+  - it: 'Regola la macchina: il cuscino o la pedana sta sotto la pianta o dietro il ginocchio.'
+    en: Set the machine so the pad or plate sits under your foot or behind your knee.
+  - it: Appoggia il busto e le mani sui supporti.
+    en: Rest your torso and hands on the supports.
+  - it: Addome contratto, schiena neutra.
+    en: Abs braced, back neutral.
+  cues:
+  - it: Spingi indietro con il tallone finché l’anca è distesa.
+    en: Push back through your heel until your hip is extended.
+    focus:
+      part: hip
+      at: contracted
+  - it: Torna avanti lento portando il ginocchio verso il petto.
+    en: Come back slowly, bringing your knee toward your chest.
+    focus:
+      part: hip
+      at: stretched
+  mistakes:
+  - what:
+      it: Inarchi la schiena per spingere più indietro.
+      en: You arch your back to push further.
+    fix:
+      it: Fermati quando l’anca è distesa, schiena ferma.
+      en: Stop when your hip is extended, back still.
+  - what:
+      it: Il bacino ruota verso l’esterno.
+      en: Your pelvis twists outward.
+    fix:
+      it: Tieni il bacino dritto verso la macchina.
+      en: Keep your hips square to the machine.
+  - what:
+      it: Ripetizioni corte e veloci.
+      en: Short, quick reps.
+    fix:
+      it: Fai tutta l’escursione con un ritmo controllato.
+      en: Use the full range at a controlled pace.
+    figure: half_range
+  sources:
+  - id: nippard-int-adv-ppl
+    pages:
+    - 15
+    - 98
+    access: full_text
+  - id: nippard-womens-specialization
+    pages:
+    - 32
+    access: full_text
+  - id: barbl-design
+    access: summary
+    note: Errori comuni dalla pratica di coaching, da rivedere con il coach.
+  status: provisional
+  reviewedBy: null

@@ -2,6 +2,16 @@
 
 Versioni della knowledge base (`kb/VERSION`, semver). Ogni modifica che cambia un piano generato alza la versione. Il tag di rilascio ha la forma `vX.Y.Z` e coincide con `kb/VERSION`. Si crea con il workflow «Crea tag» (Actions, Run workflow), che controlla `kb/VERSION` e questa pagina; il workflow «Tag di rilascio» lo ricontrolla a tag creato.
 
+## 0.46.0 — 2026-12-03
+
+Catalogo da 171 a 182 esercizi, soprattutto per la palestra completa (scelta di Vincenzo «A e B»). Il contratto non cambia; cambiano alcuni piani generati e le alternative di Sostituisci.
+
+- Macchine e cavi (A, 7): high row alla macchina, estensione dei tricipiti alla macchina, estensione dei tricipiti al cavo incrociata, curl a martello con la corda al cavo, kickback dei glutei alla macchina, woodchop al cavo, knee raise alla sbarra. Bilanciere e multipower (B, 4): T-bar row in piedi, stacco rumeno al multipower, bulgaro al multipower, panca declinata. Ogni esercizio ha la scheda tecnica (provvisoria), scritta con parole nostre; dove i libri non lo trattano la scheda è una scelta di design da rivedere con il coach.
+- Perché: macchine e pesi liberi danno la stessa ipertrofia (Haugen 2023, già nella KB), e la variazione aiuta se è pianificata, non casuale (Kassiano 2022): gli esercizi nuovi entrano nei gruppi intercambiabili degli slot, non a rotazione.
+- Dove entrano: dopo l'esercizio più simile di ogni lista di candidati (high row dopo la T-bar con il petto appoggiato, T-bar in piedi dopo il Meadows row, ecc.); il gruppo intercambiabile si allarga solo se l'esercizio vicino ne faceva già parte. Negli slot principali stanno fuori dal gruppo (riserve). Sostituti reciproci in 17 esercizi.
+- La panca declinata chiede `machines` oltre a bilanciere e panca: la panca declinata con i supporti c'è nelle palestre attrezzate, non a casa.
+- Enfasi: profili con tutti/alcuni/nessun posto applicato invariati (486/223/299).
+
 ## 0.45.0 — 2026-12-03
 
 Catalogo da 153 a 171 esercizi (scelta di Vincenzo «A e B», proposta nel Claude Doc «Nuovi esercizi per la KB»). Il contratto non cambia; cambiano alcuni piani generati.

@@ -19,6 +19,7 @@ substitutes:
 - dumbbell_reverse_lunge
 - dumbbell_walking_lunge
 - smith_machine_reverse_lunge
+- smith_machine_bulgarian_split_squat
 technique:
   setup:
   - it: Metti il bilanciere del multipower sulle spalle.

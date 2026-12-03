@@ -21,6 +21,7 @@ substitutes:
 - single_arm_cable_row
 - chest_supported_t_bar_row
 - elbows_out_cable_row
+- machine_high_row
 technique:
   setup:
   - it: Regola il sedile in modo che il petto tocchi l'imbottitura.

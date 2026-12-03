@@ -1,0 +1,81 @@
+id: machine_high_row
+name:
+  it: High row alla macchina
+  en: Machine high row
+equipment: machine
+requires:
+- machines
+pattern: horizontal_pull
+mechanics: compound
+muscles:
+  primary: back
+  secondary:
+  - biceps
+  - rear_delts
+loading:
+  stepKg: 2.5
+  whenLoadUnknown: manual
+substitutes:
+- machine_row
+- chest_supported_t_bar_row
+- seated_cable_row
+- lat_pulldown
+- elbows_out_cable_row
+technique:
+  setup:
+  - it: 'Regola il sedile: le maniglie arrivano poco sopra le spalle.'
+    en: Set the seat so the handles sit just above your shoulders.
+  - it: Petto contro il cuscino, piedi ben appoggiati.
+    en: Chest against the pad, feet planted.
+  - it: Prendi le maniglie con le braccia distese in avanti e in alto.
+    en: Grab the handles with your arms reaching forward and up.
+  cues:
+  - it: Tira i gomiti in basso e indietro, verso i fianchi.
+    en: Drive your elbows down and back toward your hips.
+    focus:
+      part: elbow
+      at: contracted
+  - it: Lascia salire le spalle in allungamento, senza staccare il petto.
+    en: Let your shoulders rise into the stretch without lifting your chest off the pad.
+    focus:
+      part: shoulder
+      at: stretched
+  mistakes:
+  - what:
+      it: Il petto si stacca dal cuscino e usi lo slancio.
+      en: Your chest leaves the pad and you use momentum.
+    fix:
+      it: Tieni il petto appoggiato per tutta la serie.
+      en: Keep your chest on the pad for the whole set.
+    figure: torso_back
+  - what:
+      it: Tiri con le mani e i gomiti restano avanti.
+      en: You pull with your hands and your elbows stay forward.
+    fix:
+      it: Pensa a portare i gomiti dietro il busto.
+      en: Think of bringing your elbows behind your torso.
+  - what:
+      it: Torni su solo a metà.
+      en: You only come halfway back.
+    fix:
+      it: Distendi le braccia finché senti tirare i dorsali.
+      en: Extend your arms until you feel your lats stretch.
+    figure: half_range
+  sources:
+  - id: nippard-int-adv-ppl
+    pages:
+    - 18
+    access: full_text
+  - id: nippard-upper-lower
+    pages:
+    - 19
+    access: full_text
+  - id: nippard-squat-specialization
+    pages:
+    - 50
+    access: full_text
+  - id: barbl-design
+    access: summary
+    note: Errori comuni dalla pratica di coaching, da rivedere con il coach.
+  status: provisional
+  reviewedBy: null

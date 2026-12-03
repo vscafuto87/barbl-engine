@@ -19,6 +19,7 @@ loading:
 substitutes:
 - dumbbell_row
 - single_arm_cable_row
+- standing_t_bar_row
 technique:
   setup:
   - it: Un'estremità del bilanciere in un angolo o in un landmine, l'altra carica.
