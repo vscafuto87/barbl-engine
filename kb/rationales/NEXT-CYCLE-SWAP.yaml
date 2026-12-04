@@ -1,0 +1,11 @@
+ruleId: NEXT-CYCLE-SWAP
+key: progression.nextCycleSwap
+level: session
+text:
+  it: 'Questo esercizio era fermo da qualche seduta: lo cambiamo con uno equivalente per dare uno stimolo
+    nuovo.'
+  en: 'This exercise had stalled for a few sessions: we swap it for an equivalent one to give a fresh stimulus.'
+principles:
+- P-NEXT-CYCLE-STALE
+- P-NEXT-CYCLE-ROTATION
+- P-EXERCISE-VARIATION

@@ -327,6 +327,116 @@ void _checkEmphasisExercises(
   }
 }
 
+/// `nextCycleExercises: {keep: {seduta: [id]}, swap: {seduta: [id]}}`: gli
+/// esercizi che citano le regole del mesociclo successivo (`keepRuleId` e
+/// `swapRuleId` di `parameters.nextCycle`), seduta per seduta e in ordine.
+/// Senza la chiave nessun esercizio le cita.
+void _checkNextCycleExercises(
+  Map<String, Object?> plan,
+  Map<String, Object?> expect,
+  List<String> failures,
+) {
+  final group = (plan['parameters'] as Map)['nextCycle'];
+  final rules = <String, String>{
+    if (group is Map && group['keepRuleId'] is String)
+      'keep': group['keepRuleId'] as String,
+    if (group is Map && group['swapRuleId'] is String)
+      'swap': group['swapRuleId'] as String,
+  };
+  Map<String, List<String>> actualFor(String rule) {
+    final out = <String, List<String>>{};
+    for (final s in plan['sessions'] as List) {
+      final session = s as Map;
+      for (final b in session['blocks'] as List) {
+        for (final e in (b as Map)['exercises'] as List) {
+          final m = e as Map;
+          if ((m['rules'] as List).contains(rule)) {
+            out
+                .putIfAbsent(session['id'] as String, () => <String>[])
+                .add(m['exerciseId'] as String);
+          }
+        }
+      }
+    }
+    return out;
+  }
+
+  final raw = expect['nextCycleExercises'];
+  if (raw != null && raw is! Map) {
+    failures.add('expect.nextCycleExercises: forma non valida');
+    return;
+  }
+  if (raw is Map) {
+    _unknownKeys(
+      raw,
+      const {'keep', 'swap'},
+      'expect.nextCycleExercises',
+      failures,
+    );
+  }
+  for (final kind in const ['keep', 'swap']) {
+    final rule = rules[kind];
+    final actual = rule == null ? <String, List<String>>{} : actualFor(rule);
+    final wantedRaw = raw is Map ? raw[kind] : null;
+    if (wantedRaw != null && wantedRaw is! Map) {
+      failures.add('expect.nextCycleExercises.$kind: forma non valida');
+      continue;
+    }
+    final wanted = <String, List<String>>{
+      if (wantedRaw is Map)
+        for (final e in wantedRaw.entries)
+          e.key.toString(): [
+            if (e.value is List)
+              for (final x in e.value as List) x.toString(),
+          ],
+    };
+    final sessions = {...actual.keys, ...wanted.keys}.toList()..sort();
+    for (final id in sessions) {
+      final a = (actual[id] ?? const <String>[]).join(',');
+      final w = (wanted[id] ?? const <String>[]).join(',');
+      if (a != w) {
+        failures.add(
+          'nextCycleExercises.$kind.$id: atteso [$w], ottenuto [$a]',
+        );
+      }
+    }
+  }
+}
+
+/// `sessionExercises: {seduta: [id]}`: gli esercizi di quelle sedute, in
+/// ordine.
+void _checkSessionExercises(
+  Map<String, Object?> plan,
+  Map<String, Object?> expect,
+  List<String> failures,
+) {
+  final raw = expect['sessionExercises'];
+  if (raw == null) return;
+  if (raw is! Map) {
+    failures.add('expect.sessionExercises: forma non valida');
+    return;
+  }
+  final byId = {
+    for (final s in plan['sessions'] as List)
+      (s as Map)['id'] as String: [
+        for (final b in s['blocks'] as List)
+          for (final e in (b as Map)['exercises'] as List)
+            (e as Map)['exerciseId'] as String,
+      ],
+  };
+  for (final e in raw.entries) {
+    final wanted = e.value is List
+        ? [for (final x in e.value as List) x.toString()].join(',')
+        : null;
+    final actual = byId[e.key.toString()]?.join(',');
+    if (wanted != actual) {
+      failures.add(
+        'sessionExercises.${e.key}: atteso [$wanted], ottenuto [$actual]',
+      );
+    }
+  }
+}
+
 int? _int(Object? v) => v is int ? v : null;
 
 /// `notCovered: <motivo>`: il profilo non è coperto, con quel
@@ -570,6 +680,8 @@ const Set<String> _knownKeys = {
   'initialLoad',
   'weeklySetsAtLeast',
   'emphasisExercises',
+  'nextCycleExercises',
+  'sessionExercises',
   'validAgainst',
 };
 
@@ -620,6 +732,8 @@ EvalCase _runCase(File file, Directory kbDir, KnowledgeBase kb) {
     _checkInitialLoad(plan, expectRaw, failures);
     _checkWeeklySets(plan, expectRaw, kb, failures);
     _checkEmphasisExercises(plan, expectRaw, failures);
+    _checkNextCycleExercises(plan, expectRaw, failures);
+    _checkSessionExercises(plan, expectRaw, failures);
     _checkAdvanced(plan, expectRaw, profileJson, kb, failures);
     _checkConsecutiveDays(plan, expectRaw, failures);
     final schemaPath = expectRaw['validAgainst'];

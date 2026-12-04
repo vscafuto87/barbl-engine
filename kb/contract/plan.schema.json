@@ -684,6 +684,41 @@
             }
           }
         },
+        "nextCycle": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "loadRuleId",
+            "keepRuleId",
+            "swapRuleId",
+            "pauseDays",
+            "provisional"
+          ],
+          "description": "Mesociclo successivo (piano 3.4). Facoltativo: senza il blocco il piano non descrive il ciclo dopo",
+          "properties": {
+            "loadRuleId": {
+              "type": "string",
+              "description": "Motivazione del carico di ripartenza più leggero"
+            },
+            "keepRuleId": {
+              "type": "string",
+              "description": "Motivazione di un esercizio tenuto perché è salito"
+            },
+            "swapRuleId": {
+              "type": "string",
+              "description": "Motivazione di un esercizio cambiato perché era fermo"
+            },
+            "pauseDays": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Giorni di pausa dopo i quali il ciclo nuovo riparte da un carico più leggero"
+            },
+            "provisional": {
+              "type": "boolean",
+              "description": "true = valore provvisorio, da confermare con la knowledge base"
+            }
+          }
+        },
         "workoutEnergy": {
           "type": "object",
           "additionalProperties": false,
@@ -795,7 +830,7 @@
   },
   "properties": {
     "schemaVersion": {
-      "enum": ["3.0", "3.1", "3.2", "3.3"]
+      "enum": ["3.0", "3.1", "3.2", "3.3", "3.4"]
     },
     "id": {
       "type": "string"

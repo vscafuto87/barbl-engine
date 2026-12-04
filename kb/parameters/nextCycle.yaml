@@ -1,0 +1,13 @@
+group: nextCycle
+target: parameters
+values:
+  loadRuleId: NEXT-CYCLE-LOAD
+  keepRuleId: NEXT-CYCLE-KEEP
+  swapRuleId: NEXT-CYCLE-SWAP
+  pauseDays: 7
+provisional: true
+principles:
+- P-NEXT-CYCLE-LOAD
+- P-NEXT-CYCLE-ROTATION
+- P-NEXT-CYCLE-STALE
+- P-NEXT-CYCLE-PAUSE

@@ -29,11 +29,11 @@ void main() {
     final result = buildBundle(Directory('../kb'));
     expect(result.errors, isEmpty);
     final kb = KnowledgeBase.fromJson(result.json);
-    expect(kb.rulesVersion, '0.46.0');
+    expect(kb.rulesVersion, '0.47.0');
     expect(kb.exercises, hasLength(182));
     expect(kb.templates, hasLength(7));
-    expect(kb.parameterGroups, hasLength(13));
-    expect(kb.rationales, hasLength(29));
+    expect(kb.parameterGroups, hasLength(14));
+    expect(kb.rationales, hasLength(32));
     expect(kb.emphases.keys, [
       'arms',
       'back',

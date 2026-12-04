@@ -8,6 +8,7 @@ Profile testProfile({
   int sessionDurationMin = 60,
   List<String> emphasis = const [],
   String experience = 'over_2_years',
+  PreviousCycle? previousCycle,
 }) => Profile(
   goal: goal,
   gymType: 'full',
@@ -19,6 +20,7 @@ Profile testProfile({
   experience: experience,
   knownLoads: const {},
   emphasis: emphasis,
+  previousCycle: previousCycle,
 );
 
 /// Profilo JSON del contratto, valido per la KB minima.

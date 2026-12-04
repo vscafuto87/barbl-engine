@@ -1,0 +1,9 @@
+ruleId: NEXT-CYCLE-KEEP
+key: progression.nextCycleKeep
+level: session
+text:
+  it: 'Nel ciclo scorso questo esercizio è salito: lo teniamo per continuare a progredire.'
+  en: 'This exercise went up last cycle: we keep it so you keep progressing.'
+principles:
+- P-NEXT-CYCLE-ROTATION
+- P-EXERCISE-VARIATION

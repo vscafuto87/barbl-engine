@@ -260,6 +260,58 @@ void main() {
     expect((r as ProfileErrors).errors.length, greaterThanOrEqualTo(4));
   });
 
+  group('previousCycle (profilo 1.7)', () {
+    test('assente vale null', () {
+      expect(
+        (readProfile(example()) as ProfileOk).profile.previousCycle,
+        isNull,
+      );
+    });
+
+    test('si legge con keep e avoid nell\'ordine del profilo', () {
+      final m = example()
+        ..['schemaVersion'] = '1.7'
+        ..['previousCycle'] = {
+          'keep': ['squat', 'barbell_bench_press'],
+          'avoid': ['cable_row'],
+        };
+      final p = (readProfile(m) as ProfileOk).profile;
+      expect(p.previousCycle!.keep, ['squat', 'barbell_bench_press']);
+      expect(p.previousCycle!.avoid, ['cable_row']);
+      expect(p.withEmphasis(const []).previousCycle, same(p.previousCycle));
+    });
+
+    test('liste vuote ammesse', () {
+      final m = example()..['previousCycle'] = {'keep': [], 'avoid': []};
+      expect(readProfile(m), isA<ProfileOk>());
+    });
+
+    test(
+      'campi mancanti, sconosciuti, doppioni e non stringhe sono errori',
+      () {
+        final missing = example()..['previousCycle'] = {'keep': []};
+        expect((readProfile(missing) as ProfileErrors).errors, [
+          'previousCycle.avoid: campo obbligatorio mancante',
+        ]);
+        final bad = example()
+          ..['previousCycle'] = {
+            'keep': ['a', 'a'],
+            'avoid': [3],
+            'extra': true,
+          };
+        expect((readProfile(bad) as ProfileErrors).errors, [
+          'previousCycle.extra: campo sconosciuto',
+          'previousCycle.keep[1]: duplicato (a)',
+          'previousCycle.avoid[0]: deve essere una stringa',
+        ]);
+        final notMap = example()..['previousCycle'] = ['a'];
+        expect((readProfile(notMap) as ProfileErrors).errors, [
+          'previousCycle: deve essere un oggetto',
+        ]);
+      },
+    );
+  });
+
   group('weekdays (profilo 1.5)', () {
     test('assente vale lista vuota', () {
       final p = (readProfile(example()) as ProfileOk).profile;

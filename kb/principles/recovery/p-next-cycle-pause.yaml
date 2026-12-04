@@ -1,0 +1,23 @@
+id: P-NEXT-CYCLE-PAUSE
+topic: recovery
+statement:
+  it: 'Una settimana senza allenamento tra un ciclo e l''altro non fa perdere i progressi fatti: chi
+    vuole una pausa la può prendere, e il ciclo nuovo riparte comunque da un carico più leggero. La
+    durata di sette giorni è una scelta di design, provvisoria.'
+  en: 'A week without training between one cycle and the next does not undo the progress made: whoever
+    wants a break can take it, and the new cycle restarts from a lighter load anyway. The length of seven
+    days is a design choice, provisional.'
+evidence: design
+status: provisional
+reviewedBy: null
+feeds:
+- parameters/nextCycle
+sources:
+- id: nippard-muscle-ladder
+  pages:
+  - 482
+  access: full_text
+  note: Una settimana di stop, per esempio in vacanza, non toglie i risultati. Pagina del PDF.
+- id: barbl-design
+  access: full_text
+  note: Pausa di 7 giorni offerta alla fine del ciclo.
