@@ -1,0 +1,33 @@
+id: P-NEXT-CYCLE-STALE
+topic: structure
+statement:
+  it: 'Un programma si può ripetere finché porta progressi; quando un esercizio smette di salire per
+    più sedute, nel ciclo dopo conviene cambiarlo con uno equivalente, oppure, se va tenuto (le alzate
+    principali della forza), ripartire più leggeri. «Fermo» vuol dire che la regola di stallo è scattata
+    nel ciclo o che le ultime sedute sono state sotto le ripetizioni previste: la definizione è una scelta
+    di design, provvisoria.'
+  en: 'A program can be repeated as long as it brings progress; when an exercise stops going up for several
+    sessions, it pays to swap it for an equivalent one in the next cycle or, if it has to be kept (the
+    main lifts of the strength goal), to restart lighter. "Stalled" means the stall rule fired during
+    the cycle or the last sessions fell short of the target reps: the definition is a design choice,
+    provisional.'
+evidence: low
+status: provisional
+reviewedBy: null
+feeds:
+- parameters/nextCycle
+- rationales
+sources:
+- id: nippard-bodybuilding-transformation
+  pages:
+  - 50
+  access: full_text
+  note: Il programma si rifà finché si progredisce e si cambia quando diventa stantio. Pagina del PDF.
+- id: helms-pyramid-training-v2
+  pages:
+  - 244
+  access: full_text
+  note: Cosa fare quando un esercizio non progredisce più. Pagina del PDF.
+- id: barbl-design
+  access: full_text
+  note: Definizione di «fermo» e di «salito» (e1RM della prima e dell'ultima seduta del ciclo).

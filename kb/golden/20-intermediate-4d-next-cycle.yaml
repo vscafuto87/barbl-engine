@@ -1,0 +1,37 @@
+id: golden-20
+name:
+  it: Intermedio, 4 giorni da 60 minuti, massa, mesociclo successivo
+profile: golden/profile-example-next-cycle.json
+expect:
+  split: upper_lower
+  sessions: 4
+  nextCycleExercises:
+    keep:
+      upper_a:
+      - barbell_bench_press
+      - barbell_row
+    swap:
+      upper_a:
+      - underhand_lat_pulldown
+      - hammer_curl
+      lower_a:
+      - reverse_nordic
+      upper_b:
+      - underhand_lat_pulldown
+  sessionExercises:
+    upper_a:
+    - barbell_bench_press
+    - barbell_row
+    - military_press
+    - underhand_lat_pulldown
+    - overhead_cable_triceps_extension
+    - hammer_curl
+    - cable_y_raise
+  validAgainst: contract/plan.schema.json
+origin:
+  it: Caso di Barbl. Lo stesso profilo del caso 01 con previousCycle (profilo 1.7). Il rematore con
+    bilanciere è salito nel ciclo scorso ed è tenuto anche se è terzo tra i candidati e lo slot ne
+    scambia solo due (P-NEXT-CYCLE-ROTATION); la panca, tenuta, resta solo in Upper A e non prende il
+    posto della distensione inclinata di Upper B, dove è una riserva. Lat machine a un braccio, curl
+    Zottman e leg extension erano fermi e passano a un equivalente (P-NEXT-CYCLE-STALE); Lower B e il
+    resto non cambiano.

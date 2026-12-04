@@ -77,10 +77,12 @@ List<ChosenSession> fillToMinimum(
         for (final b in s.blocks)
           for (final slot in b.slots) slot.exercise.id,
     };
-    final pool = [
+    // Gli esercizi fermi del ciclo scorso si evitano finché resta altro
+    // (`previousCycle.avoid`).
+    final pool = withoutAvoided([
       for (final c in availableCandidates(extension.slot, profile, kb))
         if (!inSession.contains(c.id)) c,
-    ];
+    ], profile);
     if (pool.isEmpty) continue;
     final fresh = [
       for (final c in pool)

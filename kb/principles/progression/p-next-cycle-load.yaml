@@ -1,0 +1,43 @@
+id: P-NEXT-CYCLE-LOAD
+topic: progression
+statement:
+  it: 'All''inizio di un mesociclo nuovo non si riparte dal carico più duro di quello prima. Dopo lo
+    scarico la prima settimana chiede più ripetizioni di riserva della settimana più impegnativa, quindi
+    il carico va scelto per quel RIR: si stima il massimale dall''ultima serie che conta (carico,
+    ripetizioni e riserva, come per un carico noto) e lo si riconverte con le ripetizioni minime e il RIR
+    della prima settimana, arrotondando per difetto e senza mai superare l''ultimo carico fatto. Se
+    l''esercizio era fermo e si tiene, si riparte almeno un po'' più leggeri del carico su cui ci si
+    era bloccati. Gli autori indicano di ripartire più leggeri dopo uno scarico o uno stallo; la
+    conversione con la formula è una scelta di design, provvisoria.'
+  en: 'A new mesocycle does not restart from the hardest load of the previous one. After the deload the
+    first week asks for more reps in reserve than the hardest week, so the load is chosen for that RIR:
+    the max is estimated from the last set that counts (load, reps and reserve, as for a known load) and
+    converted back with the minimum reps and the first week''s RIR, rounded down and never above the last
+    load lifted. If the exercise had stalled and is kept, it restarts at least a little lighter than the
+    load where it stalled. The authors advise restarting lighter after a deload or a stall; the conversion
+    with the formula is a design choice, provisional.'
+evidence: design
+status: provisional
+reviewedBy: null
+feeds:
+- parameters/nextCycle
+- rationales
+sources:
+- id: helms-pyramid-training-v2
+  pages:
+  - 112
+  - 113
+  - 244
+  access: full_text
+  note: Dopo lo scarico si riparte da un punto più facile e si risale (doppia progressione, pp. 112-113);
+    dopo uno stallo il ciclo seguente parte più leggero del carico di stallo (p. 244, valore già nella KB
+    come stall.dropPct). Pagine del PDF.
+- id: israetel-scientific-principles-strength
+  pages:
+  - 177
+  access: full_text
+  note: Ripartire dopo lo scarico allo stesso livello di fatica di prima porta presto a un altro scarico.
+    Pagina del PDF.
+- id: barbl-design
+  access: full_text
+  note: Conversione con Epley e RIR (come la serie di prova e i carichi noti) e il tetto all'ultimo carico.

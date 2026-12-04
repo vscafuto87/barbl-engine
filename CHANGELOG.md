@@ -2,6 +2,17 @@
 
 Versioni della knowledge base (`kb/VERSION`, semver). Ogni modifica che cambia un piano generato alza la versione. Il tag di rilascio ha la forma `vX.Y.Z` e coincide con `kb/VERSION`. Si crea con il workflow «Crea tag» (Actions, Run workflow), che controlla `kb/VERSION` e questa pagina; il workflow «Tag di rilascio» lo ricontrolla a tag creato.
 
+## 0.47.0 — 2026-12-04
+
+Mesocicli successivi che progrediscono (richiesta di Vincenzo, scelta A «ripartenza intelligente»; specifica nell'app, `docs/superpowers/specs/2026-12-03-mesocicli-successivi-design.md`). Contratto 3.4 (piano) e 1.7 (profilo).
+
+- Profilo 1.7: `previousCycle` facoltativo, `{keep, avoid}` con gli id degli esercizi saliti e di quelli fermi nel ciclo concluso (li calcola l'app). Senza il campo i piani generati sono gli stessi di prima, esercizio per esercizio.
+- Scelta degli esercizi (`chooseExercises`): negli slot `main` e `secondary` un esercizio di `keep` disponibile si sceglie anche fuori dai primi `equivalent`, ma solo nello slot del piano in cui sta più avanti tra i candidati (la panca tenuta non prende il posto della distensione inclinata dove è una riserva); se la scelta solita è in `avoid` si sceglie tra gli altri candidati, finché ne resta uno. Negli altri slot vale solo `avoid`. Con l'obiettivo forza principale e complementari non cambiano (`P-STRENGTH-SPECIFICITY`). Un id non disponibile con l'attrezzatura, o un `avoid` che svuoterebbe lo slot, lascia la scelta di prima. Anche estensioni, estensioni garantite ed enfasi evitano gli esercizi di `avoid` finché resta un'alternativa.
+- Motivazioni nuove: `NEXT-CYCLE-KEEP` e `NEXT-CYCLE-SWAP` (livello `session`, in `rules` dell'esercizio tenuto o cambiato; il testo di `NEXT-CYCLE-SWAP` è neutro, perché vale anche quando l'utente chiede esercizi nuovi) e `NEXT-CYCLE-LOAD` (livello `set`, valori `kg` e `fromKg`, usata dall'app per il carico della prima seduta del ciclo nuovo). Testi uguali a quelli del contratto dell'app.
+- Gruppo nuovo `parameters.nextCycle` (`loadRuleId`, `keepRuleId`, `swapRuleId`, `pauseDays` 7, provvisorio) in ogni piano, che passa a `schemaVersion` `3.4`. Il calo dopo uno stallo resta `stall.dropPct`.
+- Principi nuovi (provvisori, parole nostre): `P-NEXT-CYCLE-LOAD` (Helms, Pyramid pp. 112-113 e 244; Israetel, SPST p. 177; conversione con Epley e RIR di design), `P-NEXT-CYCLE-ROTATION` (Nippard, Intermediate-Advanced PPL p. 88 e Ultimate PPL 4x p. 94; Kassiano 2022), `P-NEXT-CYCLE-STALE` (Nippard, BTS p. 50; Helms p. 244), `P-NEXT-CYCLE-PAUSE` (Nippard, The Muscle Ladder p. 482; 7 giorni di design). Fonte nuova `nippard-ppl-4x`.
+- Validatore: gli id delle regole scritti come valori dei parametri (`...RuleId`) devono avere la loro motivazione. Eval: chiavi nuove `nextCycleExercises` (esercizi che citano keep e swap; senza la chiave nessuno) e `sessionExercises`; casi d'oro 20 (massa, keep fuori dagli equivalenti e tre esercizi fermi cambiati) e 21 (forza, panca e squat in `avoid` restano).
+
 ## 0.46.0 — 2026-12-03
 
 Catalogo da 171 a 182 esercizi, soprattutto per la palestra completa (scelta di Vincenzo «A e B»). Il contratto non cambia; cambiano alcuni piani generati e le alternative di Sostituisci.

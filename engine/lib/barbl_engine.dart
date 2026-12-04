@@ -6,6 +6,7 @@ export 'src/kb/models.dart';
 export 'src/contract/profile.dart'
     show
         Profile,
+        PreviousCycle,
         ProfileRead,
         ProfileOk,
         ProfileErrors,

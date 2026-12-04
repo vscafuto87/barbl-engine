@@ -167,7 +167,7 @@ void main() {
             _profile(goal: goal, gym: gym, duration: duration),
           );
           expect(planSchemaErrors(plan, _planSchema), isEmpty);
-          expect(plan['schemaVersion'], '3.3');
+          expect(plan['schemaVersion'], '3.4');
           expect(plan['id'], '$_templateId-$gym');
           expect(plan['split'], 'push_pull_legs');
           expect([for (final s in _sessions(plan)) s['id']], _sessionIds);

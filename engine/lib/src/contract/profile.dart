@@ -13,6 +13,7 @@ const Set<String> _profileSchemaVersions = {
   '1.4',
   '1.5',
   '1.6',
+  '1.7',
 };
 const Set<String> _equipmentValues = {
   'barbell',
@@ -70,7 +71,13 @@ const Set<String> _topKeys = {
   'experience',
   'knownLoads',
 };
-const Set<String> _optionalTopKeys = {'emphasis', 'variantSeed', 'weekdays'};
+const Set<String> _optionalTopKeys = {
+  'emphasis',
+  'variantSeed',
+  'weekdays',
+  'previousCycle',
+};
+const Set<String> _previousCycleKeys = {'keep', 'avoid'};
 const int _variantSeedMax = 2147483647;
 const Set<String> _gymKeys = {
   'type',
@@ -80,6 +87,18 @@ const Set<String> _gymKeys = {
   'dumbbellsKg',
 };
 const Set<String> _knownLoadKeys = {'exerciseId', 'kg', 'reps'};
+
+/// Esito del mesociclo precedente (`previousCycle`, profilo 1.7): esercizi
+/// da tenere e da evitare nella scelta del ciclo nuovo.
+class PreviousCycle {
+  const PreviousCycle({required this.keep, required this.avoid});
+
+  /// Id degli esercizi saliti, in ordine di profilo.
+  final List<String> keep;
+
+  /// Id degli esercizi fermi, in ordine di profilo.
+  final List<String> avoid;
+}
 
 /// Profilo dell'utente, già validato.
 class Profile {
@@ -98,6 +117,7 @@ class Profile {
     this.emphasis = const [],
     this.variantSeed,
     this.weekdays = const [],
+    this.previousCycle,
   });
 
   final String goal;
@@ -134,6 +154,9 @@ class Profile {
   /// template.
   final List<String> weekdays;
 
+  /// Esito del mesociclo precedente; assente = scelta come al primo ciclo.
+  final PreviousCycle? previousCycle;
+
   /// Lo stesso profilo con `emphasis` sostituita (per provare una scelta).
   Profile withEmphasis(List<String> emphasis) => Profile(
     goal: goal,
@@ -150,6 +173,7 @@ class Profile {
     emphasis: emphasis,
     variantSeed: variantSeed,
     weekdays: weekdays,
+    previousCycle: previousCycle,
   );
 }
 
@@ -211,8 +235,8 @@ ProfileRead readProfile(Map<String, Object?> json) {
   if (json.containsKey('schemaVersion') &&
       !_profileSchemaVersions.contains(json['schemaVersion'])) {
     errors.add(
-      'schemaVersion: deve essere "1.0", "1.1", "1.2", "1.3", "1.4", "1.5" o '
-      '"1.6", '
+      'schemaVersion: deve essere "1.0", "1.1", "1.2", "1.3", "1.4", "1.5", '
+      '"1.6" o "1.7", '
       'trovato ${_describe(json['schemaVersion'])}',
     );
   }
@@ -477,6 +501,47 @@ ProfileRead readProfile(Map<String, Object?> json) {
     }
   }
 
+  PreviousCycle? previousCycle;
+  if (json.containsKey('previousCycle')) {
+    final v = json['previousCycle'];
+    if (v is! Map) {
+      errors.add('previousCycle: deve essere un oggetto');
+    } else {
+      _checkKeys(v, _previousCycleKeys, 'previousCycle', errors);
+      List<String> ids(String key) {
+        final path = 'previousCycle.$key';
+        final out = <String>[];
+        if (!v.containsKey(key)) {
+          errors.add('$path: campo obbligatorio mancante');
+          return out;
+        }
+        final list = v[key];
+        if (list is! List) {
+          errors.add('$path: deve essere una lista');
+          return out;
+        }
+        for (var i = 0; i < list.length; i++) {
+          final item = list[i];
+          if (item is! String) {
+            errors.add('$path[$i]: deve essere una stringa');
+          } else if (out.contains(item)) {
+            errors.add('$path[$i]: duplicato ($item)');
+          } else {
+            out.add(item);
+          }
+        }
+        return out;
+      }
+
+      final keep = ids('keep');
+      final avoid = ids('avoid');
+      previousCycle = PreviousCycle(
+        keep: List.unmodifiable(keep),
+        avoid: List.unmodifiable(avoid),
+      );
+    }
+  }
+
   if (errors.isNotEmpty) return ProfileErrors(List.unmodifiable(errors));
 
   return ProfileOk(
@@ -495,6 +560,7 @@ ProfileRead readProfile(Map<String, Object?> json) {
       emphasis: List.unmodifiable(emphasis),
       variantSeed: variantSeed,
       weekdays: List.unmodifiable(weekdays),
+      previousCycle: previousCycle,
     ),
   );
 }

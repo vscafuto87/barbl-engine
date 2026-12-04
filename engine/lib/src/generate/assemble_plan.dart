@@ -11,9 +11,9 @@ import 'session_time.dart';
 import 'rationales.dart';
 
 // Costanti di formato del contratto del piano.
-/// Ogni piano ha il gruppo `stall` (contratto 3.3, che contiene anche i campi
-/// della 3.2 del livello avanzato): una sola versione per tutti.
-const String _planSchemaVersion = '3.3';
+/// Ogni piano ha i gruppi `stall` e `nextCycle` (contratto 3.4, che contiene i campi
+/// della 3.2 del livello avanzato e della 3.3): una sola versione per tutti.
+const String _planSchemaVersion = '3.4';
 const String _trialRuleId = 'TRIAL-LOAD';
 
 // Motivazioni del livello avanzato (identificativi della KB).

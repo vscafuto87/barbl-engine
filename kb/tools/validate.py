@@ -505,6 +505,11 @@ def main() -> int:
 
     # Motivazioni
     rule_ids = {p["ruleId"] for p in parameters.values() if "ruleId" in p}
+    # Gli identificativi delle regole scritti come valori (nextCycle, stall).
+    for p in parameters.values():
+        for f, v in p["values"].items():
+            if f.endswith("RuleId") and isinstance(v, str):
+                rule_ids.add(v)
     for rid in sorted(rule_ids):
         if rid not in rationales:
             r.error("rationales/", f"manca la motivazione di '{rid}'")

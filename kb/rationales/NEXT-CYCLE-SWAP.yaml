@@ -1,0 +1,12 @@
+ruleId: NEXT-CYCLE-SWAP
+key: progression.nextCycleSwap
+level: session
+text:
+  it: 'Nel ciclo nuovo questo esercizio cambia con uno equivalente: uno stimolo diverso aiuta a continuare
+    a progredire.'
+  en: 'In the new cycle this exercise is swapped for an equivalent one: a different stimulus helps you keep
+    progressing.'
+principles:
+- P-NEXT-CYCLE-STALE
+- P-NEXT-CYCLE-ROTATION
+- P-EXERCISE-VARIATION

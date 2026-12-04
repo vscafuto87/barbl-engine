@@ -1,0 +1,14 @@
+ruleId: NEXT-CYCLE-LOAD
+key: progression.nextCycleLoad
+level: set
+text:
+  it: 'Ciclo nuovo: riparti da {kg} kg invece di {fromKg} kg, per ritrovare il RIR della prima settimana
+    e risalire da lì.'
+  en: 'New cycle: you restart at {kg} kg instead of {fromKg} kg, to get back to week one''s RIR and build
+    up from there.'
+exampleValues:
+  kg: 77.5
+  fromKg: 80
+principles:
+- P-NEXT-CYCLE-LOAD
+- P-EPLEY
