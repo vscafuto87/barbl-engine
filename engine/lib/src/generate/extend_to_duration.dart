@@ -131,10 +131,12 @@ List<ChosenSession> extendToDuration(
       ].any((m) => (next[m] ?? 0) > cap);
     }
 
-    final pool = [
+    // Gli esercizi fermi del ciclo scorso si evitano finché resta altro
+    // (`previousCycle.avoid`).
+    final pool = withoutAvoided([
       for (final c in availableCandidates(extension.slot, profile, kb))
         if (!inSession[i]!.contains(c.id) && !overCap(c)) c,
-    ];
+    ], profile);
     if (pool.isEmpty) continue;
     final fresh = [
       for (final c in pool)

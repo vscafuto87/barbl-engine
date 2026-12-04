@@ -211,17 +211,17 @@ List<ChosenSession> applyEmphasis(
         for (final block in work[i].blocks)
           for (final slot in block.slots) slot.exercise.id,
       };
-      KbExercise? exercise;
-      for (final candidate in availableCandidates(
-        placement.slot,
-        profile,
-        kb,
-      )) {
-        if (!used.contains(candidate.id)) {
-          exercise = candidate;
-          break;
-        }
-      }
+      // Tra questi, un esercizio fermo del ciclo scorso solo se non c'è
+      // altro (`previousCycle.avoid`).
+      final fresh = withoutAvoided([
+        for (final candidate in availableCandidates(
+          placement.slot,
+          profile,
+          kb,
+        ))
+          if (!used.contains(candidate.id)) candidate,
+      ], profile);
+      final exercise = fresh.isEmpty ? null : fresh.first;
       if (exercise == null) continue;
       final block = ChosenBlock('single', null, [
         ChosenSlot(placement.slot, exercise, fromEmphasis: true),

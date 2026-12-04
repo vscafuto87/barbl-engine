@@ -255,6 +255,20 @@ Result<List<ChosenSession>> chooseExercises(
   return Ok(sessions);
 }
 
+/// [pool] senza gli esercizi di `previousCycle.avoid` del profilo, finché ne
+/// resta uno (`P-NEXT-CYCLE-STALE`); senza `previousCycle`, o se togliendoli
+/// non resterebbe nulla, [pool] com'è. Lo usano estensioni, estensioni
+/// garantite ed enfasi; gli slot del template passano da [_NextCycle].
+List<KbExercise> withoutAvoided(List<KbExercise> pool, Profile profile) {
+  final avoid = profile.previousCycle?.avoid;
+  if (avoid == null || avoid.isEmpty) return pool;
+  final kept = [
+    for (final e in pool)
+      if (!avoid.contains(e.id)) e,
+  ];
+  return kept.isEmpty ? pool : kept;
+}
+
 /// Gruppo dei parametri del mesociclo successivo e i suoi campi (formato del
 /// contratto 3.4).
 const String nextCycleGroup = 'nextCycle';
@@ -356,6 +370,9 @@ class _NextCycle {
     // (P-STRENGTH-SPECIFICITY): né tenuti né tolti.
     if (compound && profile.goal == _goalStrength) return null;
     if (compound) {
+      // Regola del «posto» di un esercizio tenuto: vale solo nello slot in cui
+      // sta più avanti tra i candidati del piano ([home]), così non prende
+      // il posto di un altro esercizio dove è solo una riserva della lista.
       // La posizione nel pool completo dello slot, come in [home] (il pool
       // di [pool] non ha gli esercizi già scelti nella seduta).
       final full = [
@@ -367,8 +384,9 @@ class _NextCycle {
         }
       }
     }
-    // La scelta solita resta se non è da evitare: togliere gli altri non
-    // deve spostare la scelta del seme.
+    // SWAP solo quando la scelta solita (con il seme di questo profilo) è un
+    // esercizio di `avoid`: se non lo è resta quella, perché togliere gli
+    // altri candidati non deve spostare la scelta del seme.
     if (!avoid.contains(usual.id)) return null;
     final kept = [
       for (final e in pool)
