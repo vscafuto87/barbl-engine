@@ -29,8 +29,8 @@ technique:
     en: Grab the bars with a comfortable grip, a bit wider than your shoulders.
   - it: Sali a braccia tese, perpendicolari al pavimento.
     en: Lift yourself up with straight arms, perpendicular to the floor.
-  - it: Gambe dritte o incrociate, busto appena inclinato in avanti.
-    en: Legs straight or crossed, torso leaning slightly forward.
+  - it: Ginocchia piegate e piedi incrociati dietro, busto appena inclinato in avanti.
+    en: Knees bent and feet crossed behind you, torso leaning slightly forward.
   cues:
   - it: Scendi finché senti allungare il petto.
     en: Lower until you feel your chest stretch.
@@ -59,8 +59,9 @@ technique:
       it: Scendi di colpo e rimbalzi.
       en: You drop fast and bounce.
     fix:
-      it: Scendi in due secondi circa e riparti senza rimbalzo.
-      en: Lower over about two seconds and press without bouncing.
+      it: Scendi controllando e riparti senza rimbalzo.
+      en: Lower under control and press without bouncing.
+
   sources:
   - id: nippard-muscle-ladder
     pages:

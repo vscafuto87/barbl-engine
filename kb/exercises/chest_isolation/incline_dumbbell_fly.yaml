@@ -20,8 +20,9 @@ substitutes:
 - low_to_high_cable_fly
 technique:
   setup:
-  - it: Inclina lo schienale di circa 30 gradi.
-    en: Set the backrest to about 30 degrees.
+  - it: Inclina lo schienale di circa 30-45 gradi.
+    en: Set the backrest to about 30 to 45 degrees.
+
   - it: Sdraiati con i manubri sopra il petto, palmi uno verso l'altro.
     en: Lie back with the dumbbells over your chest, palms facing.
   - it: Piega appena i gomiti e tienili così.

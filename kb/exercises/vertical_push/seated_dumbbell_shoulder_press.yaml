@@ -25,7 +25,8 @@ substitutes:
 technique:
   setup:
   - it: Siediti sulla panca con i manubri sulle cosce, vicino alle ginocchia.
-    en: Sit at the end of the bench, dumbbells resting on your thighs.
+    en: Sit on the bench with the dumbbells on your thighs, near your knees.
+
   - it: Aiutati con le ginocchia e porta un manubrio alla volta alle spalle.
     en: Push each dumbbell up with a knee, one at a time, to shoulder height.
   - it: Gomiti dove ti senti più comodo, sotto i manubri.
@@ -57,6 +58,7 @@ technique:
     fix:
       it: Appoggia la schiena e riduci il carico.
       en: Keep your back on the pad and lower the load.
+    figure: torso_back
   - what:
       it: I manubri vanno troppo avanti rispetto alle spalle.
       en: The dumbbells drift too far in front of your shoulders.

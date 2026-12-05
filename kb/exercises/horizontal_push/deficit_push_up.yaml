@@ -43,12 +43,14 @@ technique:
     fix:
       it: Stringi glutei e addome.
       en: Squeeze your glutes and abs.
+    figure: hips_sag
   - what:
       it: Non sfrutti il deficit e scendi poco.
       en: You don't use the deficit and stay high.
     fix:
       it: Scendi finché senti allungare il petto.
       en: Go down until your chest stretches.
+    figure: half_range
   - what:
       it: Rialzi instabili.
       en: Unstable raises.
