@@ -55,8 +55,8 @@ technique:
       it: Lasci cadere il peso in discesa.
       en: You let the weight drop on the way down.
     fix:
-      it: Accompagna la discesa per due secondi.
-      en: Control the descent for two seconds.
+      it: Accompagna il peso per tutta la discesa.
+      en: Control the weight all the way down.
   sources:
   - id: nippard-fundamentals
     pages:

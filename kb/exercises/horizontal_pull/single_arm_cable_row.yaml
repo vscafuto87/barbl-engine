@@ -58,6 +58,7 @@ technique:
     fix:
       it: Distendi del tutto a ogni ripetizione.
       en: Straighten fully on every rep.
+    figure: half_range
   sources:
   - id: barbl-design
     access: summary

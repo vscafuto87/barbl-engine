@@ -44,6 +44,7 @@ technique:
     fix:
       it: Riduci il peso e resta dritto.
       en: Use less weight and stand tall.
+    figure: torso_back
   - what:
       it: I gomiti vanno avanti in alto.
       en: Your elbows drift forward at the top.
@@ -56,6 +57,7 @@ technique:
     fix:
       it: Scendi a braccia tese a ogni ripetizione.
       en: Straighten your arms every rep.
+    figure: half_range
   sources:
   - id: nippard-arm-hypertrophy
     pages:

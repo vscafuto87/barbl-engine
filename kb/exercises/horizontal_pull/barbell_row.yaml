@@ -24,8 +24,8 @@ substitutes:
 - standing_t_bar_row
 technique:
   setup:
-  - it: Metti il bilanciere a metà coscia, all'altezza dello stacco.
-    en: Set the bar at mid-thigh height, like a deadlift.
+  - it: Metti il bilanciere sul rack a metà coscia.
+    en: Set the bar in the rack at mid-thigh height.
   - it: Impugna con presa prona, un po' più larga delle spalle.
     en: Grip it overhand, a little wider than your shoulders.
   - it: Solleva il bilanciere e fai due o tre passi indietro.
@@ -35,8 +35,8 @@ technique:
   - it: Tieni la schiena piatta e le braccia tese verso il basso.
     en: Keep your back flat and your arms hanging straight down.
   cues:
-  - it: Porta il bilanciere verso l'ombelico.
-    en: Pull the bar toward your belly button.
+  - it: Porta il bilanciere verso la parte alta dell'addome.
+    en: Pull the bar toward your upper stomach.
     focus:
       part: hand
       at: contracted

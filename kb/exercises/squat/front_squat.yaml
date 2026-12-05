@@ -28,6 +28,8 @@ technique:
     en: Rest it on your upper chest with your elbows high and forward.
   - it: Esci dal rack, piedi alla larghezza delle spalle.
     en: Step out with your feet shoulder-width apart.
+  - it: Prendi aria e contrai l'addome prima di scendere.
+    en: Take a breath and brace your abs before you go down.
   cues:
   - it: Busto alto, scendi tra le ginocchia.
     en: Chest tall, sit down between your knees.
@@ -52,6 +54,7 @@ technique:
     fix:
       it: Scendi meno o rialza un po' i talloni.
       en: Go less deep or raise your heels slightly.
+    figure: torso_forward
   - what:
       it: I polsi fanno male nella presa.
       en: Your wrists hurt in the rack position.

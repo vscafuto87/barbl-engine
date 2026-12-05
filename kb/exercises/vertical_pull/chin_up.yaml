@@ -51,6 +51,7 @@ technique:
     fix:
       it: Torna sempre a braccia tese in basso.
       en: Always return to straight arms at the bottom.
+    figure: half_range
   - what:
       it: Le spalle salgono verso le orecchie in basso.
       en: Your shoulders creep up to your ears at the bottom.

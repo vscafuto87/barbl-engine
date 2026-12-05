@@ -46,6 +46,7 @@ technique:
     fix:
       it: Riduci il carico e tieni fermo il busto.
       en: Use less weight and keep your torso still.
+    figure: torso_back
   - what:
       it: La schiena si arrotonda.
       en: Your back rounds.

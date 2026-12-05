@@ -65,8 +65,8 @@ technique:
       it: Lasci cadere il manubrio in basso.
       en: You drop the dumbbell at the bottom.
     fix:
-      it: Controlla la discesa in circa due secondi.
-      en: Control the lowering for about two seconds.
+      it: Scendi piano e controlla il manubrio fino in fondo.
+      en: Lower slowly and control the dumbbell all the way down.
   sources:
   - id: nippard-muscle-ladder
     pages:

@@ -37,7 +37,7 @@ technique:
     en: Push through your front foot to come back up.
     focus:
       part: foot
-      at: contracted
+      at: whole
   mistakes:
   - what:
       it: Il passo è troppo corto e il ginocchio davanti spinge avanti.

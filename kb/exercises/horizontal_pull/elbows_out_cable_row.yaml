@@ -27,8 +27,8 @@ technique:
   - it: Presa prona, mani più larghe delle spalle.
     en: Overhand grip, hands wider than your shoulders.
   cues:
-  - it: Tira i gomiti indietro e in fuori, a circa 45 gradi dal busto.
-    en: Pull your elbows back and out, about 45 degrees from your torso.
+  - it: Tira i gomiti indietro e larghi, quasi all'altezza delle spalle.
+    en: Pull your elbows back and wide, close to shoulder height.
     focus:
       part: elbow
       at: contracted
@@ -44,6 +44,7 @@ technique:
     fix:
       it: 'Busto fermo: si muovono solo le braccia.'
       en: 'Torso still: only your arms move.'
+    figure: torso_back
   - what:
       it: I gomiti scendono vicino ai fianchi.
       en: Your elbows drop to your sides.

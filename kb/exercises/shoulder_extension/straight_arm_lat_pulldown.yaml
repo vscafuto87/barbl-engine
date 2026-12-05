@@ -23,16 +23,16 @@ technique:
     en: High cable with a bar or rope.
   - it: Fai un passo indietro e piegati un poco in avanti.
     en: Step back and lean forward slightly.
-  - it: Braccia tese davanti, gomiti appena piegati.
-    en: Arms out in front, elbows slightly bent.
+  - it: Braccia tese in alto davanti a te, gomiti appena piegati.
+    en: Arms straight up in front of you, elbows slightly bent.
   cues:
   - it: Spingi la barra verso le cosce con le braccia dritte.
     en: Sweep the bar down to your thighs with straight arms.
     focus:
       part: hand
       at: whole
-  - it: Lascia salire le braccia fino a sentire i dorsali allungati.
-    en: Let your arms rise until your lats stretch.
+  - it: Lascia salire le braccia finché sono in linea con il busto, sopra la testa.
+    en: Let your arms rise until they line up with your torso, overhead.
     focus:
       part: hand
       at: stretched
@@ -54,7 +54,7 @@ technique:
       en: Short range at the top.
     fix:
       it: Accompagna le braccia fino sopra la testa.
-      en: Let your arms travel up to head height.
+      en: Let your arms travel up overhead.
   sources:
   - id: nippard-muscle-ladder
     pages:

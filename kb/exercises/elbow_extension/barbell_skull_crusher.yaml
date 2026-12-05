@@ -20,8 +20,8 @@ substitutes:
 - jm_press
 technique:
   setup:
-  - it: Sdraiati sulla panca con il bilanciere EZ in mano, presa stretta.
-    en: Lie on the bench holding the bar with a narrow grip.
+  - it: Sdraiati sulla panca con il bilanciere (dritto o EZ) in mano, presa stretta.
+    en: Lie on the bench holding the barbell (straight or EZ) with a narrow grip.
   - it: Portalo sopra il petto con le braccia tese.
     en: Hold it over your chest with straight arms.
   - it: Piedi a terra, testa e schiena appoggiate.

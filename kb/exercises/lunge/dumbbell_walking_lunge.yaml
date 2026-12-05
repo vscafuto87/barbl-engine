@@ -64,6 +64,7 @@ technique:
     fix:
       it: Guarda avanti e tieni il petto alto.
       en: Look ahead and keep your chest up.
+    figure: torso_forward
   sources:
   - id: nippard-muscle-ladder
     pages:

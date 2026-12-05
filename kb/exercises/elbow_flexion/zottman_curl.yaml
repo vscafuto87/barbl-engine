@@ -55,8 +55,8 @@ technique:
       it: Scendi di colpo con i palmi in giù.
       en: You drop fast with your palms down.
     fix:
-      it: Fai la discesa in due o tre secondi.
-      en: Take two to three seconds on the way down.
+      it: Scendi piano, con i palmi in giù fino in fondo.
+      en: Lower slowly, palms down all the way.
   sources:
   - id: nippard-min-max
     pages:

@@ -38,7 +38,7 @@ technique:
     en: Push through your front foot to come back up.
     focus:
       part: foot
-      at: contracted
+      at: whole
   mistakes:
   - what:
       it: Ti spingi su con la gamba dietro.

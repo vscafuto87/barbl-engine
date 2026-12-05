@@ -45,12 +45,14 @@ technique:
     fix:
       it: 'Stringi glutei e addome: corpo a tavola.'
       en: 'Squeeze glutes and abs: body like a plank.'
+    figure: hips_sag
   - what:
       it: Arrivi solo a metà.
       en: You only get halfway up.
     fix:
       it: Alza la barra o piega le ginocchia per arrivare al petto.
       en: Raise the bar or bend your knees to reach your chest.
+    figure: half_range
   - what:
       it: Tiri con il collo in avanti.
       en: You reach forward with your neck.

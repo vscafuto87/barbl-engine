@@ -52,6 +52,7 @@ technique:
     fix:
       it: Petto alto e passo un po' più lungo.
       en: Chest up and a slightly longer step.
+    figure: torso_forward
   - what:
       it: Il ginocchio davanti cade verso l'interno.
       en: Your front knee caves in.

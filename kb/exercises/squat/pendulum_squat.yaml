@@ -44,6 +44,7 @@ technique:
     fix:
       it: Usa meno peso e cerca tutta l'ampiezza.
       en: Use less weight and aim for full depth.
+    figure: half_range
   - what:
       it: I talloni si staccano dalla pedana.
       en: Your heels lift off the platform.
