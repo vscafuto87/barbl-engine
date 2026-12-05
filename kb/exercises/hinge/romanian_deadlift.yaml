@@ -33,8 +33,8 @@ technique:
   - it: Piedi larghi come le spalle, punte in avanti o appena in fuori.
     en: Feet shoulder-width apart, toes forward or slightly out.
   cues:
-  - it: Porta i fianchi indietro, come per chiudere una porta.
-    en: Push your hips back, as if closing a door.
+  - it: Porta i fianchi indietro, come per chiudere una porta con i glutei.
+    en: Push your hips back, as if closing a door with your glutes.
     focus:
       part: hip
       at: whole
@@ -71,8 +71,8 @@ technique:
       it: Scendi oltre dove senti l'allungamento dietro le cosce.
       en: You go past the point where you feel the back-of-thigh stretch.
     fix:
-      it: Fermati quando la schiena sta per perdere la posizione.
-      en: Stop when your back is about to lose its position.
+      it: Fermati quando senti l'allungamento, prima che la schiena si arrotondi.
+      en: Stop at the stretch, before your back starts to round.
   sources:
   - id: nippard-muscle-ladder
     pages:

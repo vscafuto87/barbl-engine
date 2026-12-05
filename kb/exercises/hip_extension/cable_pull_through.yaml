@@ -31,8 +31,8 @@ technique:
   - it: Piedi larghi come le spalle, ginocchia appena piegate.
     en: Feet shoulder-width apart, knees slightly bent.
   cues:
-  - it: Porta i fianchi indietro, come per chiudere una porta.
-    en: Push your hips back, as if closing a door.
+  - it: Porta i fianchi indietro, come per chiudere una porta con i glutei.
+    en: Push your hips back, as if closing a door with your glutes.
     focus:
       part: hip
       at: whole
@@ -66,6 +66,7 @@ technique:
     fix:
       it: Fermati in piedi dritto e stringi i glutei.
       en: Stop standing tall and squeeze your glutes.
+    figure: torso_back
   sources:
   - id: nippard-powerbuilding-2
     pages:

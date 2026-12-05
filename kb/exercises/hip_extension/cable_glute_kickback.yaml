@@ -20,10 +20,10 @@ substitutes:
 - machine_glute_kickback
 technique:
   setup:
-  - it: Metti la carrucola in basso e aggancia la cavigliera.
-    en: Set the pulley low and attach an ankle strap.
-  - it: Allaccia la cavigliera e mettiti di fronte al cavo.
-    en: Strap it on and face the cable.
+  - it: Carrucola in basso, cavigliera allacciata; mettiti di fronte al cavo.
+    en: Pulley low, ankle strap on; stand facing the cable.
+  - it: Piedi sotto i fianchi, la gamba d'appoggio con il ginocchio morbido.
+    en: Feet under your hips, a soft bend in your standing knee.
   - it: Tieniti alla macchina e piega un po' il busto in avanti.
     en: Hold the machine and lean slightly forward.
   cues:

@@ -46,7 +46,7 @@ technique:
       it: La schiena si arrotonda quando la barra si stacca.
       en: Your back rounds as the bar leaves the floor.
     fix:
-      it: Tendi le braccia e porta il petto in alto prima di tirare.
+      it: Togli il gioco alla barra tirandola finché è tesa, poi porta il petto in alto.
       en: Pull the slack out and lift your chest before you pull.
   - what:
       it: I fianchi salgono prima delle spalle.
@@ -54,6 +54,7 @@ technique:
     fix:
       it: Spingi con le gambe e fai salire fianchi e spalle insieme.
       en: Drive with your legs so hips and shoulders rise together.
+    figure: hips_pike
   - what:
       it: La barra si allontana dal corpo.
       en: The bar drifts away from your body.

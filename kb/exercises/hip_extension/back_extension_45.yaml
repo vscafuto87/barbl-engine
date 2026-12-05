@@ -51,6 +51,7 @@ technique:
     fix:
       it: Fermati con il corpo in linea retta.
       en: Stop with your body in a straight line.
+    figure: torso_back
   - what:
       it: Arrotondi la schiena in basso.
       en: You round your back at the bottom.

@@ -28,8 +28,8 @@ technique:
     en: Put the bar on the floor in front of a low bench, anchored to a wall.
   - it: Avvolgi un cuscino attorno al bilanciere per proteggere le ossa del bacino.
     en: Wrap a pad around the bar to cushion your hip bones.
-  - it: Scivola sotto il bilanciere e portalo sul bacino.
-    en: Slide under the bar and roll it onto your hips.
+  - it: Appoggia la parte alta della schiena, sotto le scapole, sul bordo della panca e porta il bilanciere sul bacino.
+    en: Rest your upper back, just below the shoulder blades, on the edge of the bench and roll the bar onto your hips.
   - it: Piedi larghi come i fianchi, punte appena in fuori.
     en: Feet hip-width apart, toes slightly out.
   - it: Tieni il mento verso il petto e le mani sul bilanciere.
@@ -64,12 +64,6 @@ technique:
     fix:
       it: Fermati in basso, riparti e spingi in modo controllato.
       en: Stop at the bottom, reset and push under control.
-  - what:
-      it: Il bilanciere ti fa male sul bacino.
-      en: The bar hurts your hips.
-    fix:
-      it: Metti un cuscino spesso e prova una posizione più comoda.
-      en: Add a thick pad and try a more comfortable spot.
   sources:
   - id: nippard-muscle-ladder
     pages:
