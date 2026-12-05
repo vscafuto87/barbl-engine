@@ -2,6 +2,14 @@
 
 Versioni della knowledge base (`kb/VERSION`, semver). Ogni modifica che cambia un piano generato alza la versione. Il tag di rilascio ha la forma `vX.Y.Z` e coincide con `kb/VERSION`. Si crea con il workflow «Crea tag» (Actions, Run workflow), che controlla `kb/VERSION` e questa pagina; il workflow «Tag di rilascio» lo ricontrolla a tag creato.
 
+## 0.48.0 — 2026-12-05
+
+Riscaldamento sul primo esercizio della seduta (segnalazione di Vincenzo: rematore con manubrio senza riscaldamento come primo esercizio, lat machine con il riscaldamento come secondo). Il contratto non cambia; cambia `parameters.warmup` dei piani generati.
+
+- Il motore metteva già `warmup: true` sul primo esercizio di ogni seduta (verificato su 1008 sedute della matrice). A toglierlo era la soglia `minLoadKg` di 40 kg, che l'app confronta con il carico per mano dei manubri: con 30 kg di rematore il riscaldamento spariva, con 45 kg di lat machine restava.
+- `parameters/warmup.yaml`: `minLoadKg` da 40 a 0, cioè nessuna soglia in chili. Il riscaldamento lo decidono il ruolo e il pattern (`P-WARMUP-SPECIFIC`); l'app salta solo le serie che non sarebbero più leggere del carico di lavoro o della barra vuota.
+- Principio nuovo `P-WARMUP-ANY-LOAD` (design, provvisorio, con Ribeiro 2021).
+
 ## 0.47.0 — 2026-12-04
 
 Mesocicli successivi che progrediscono (richiesta di Vincenzo, scelta A «ripartenza intelligente»; specifica nell'app, `docs/superpowers/specs/2026-12-03-mesocicli-successivi-design.md`). Contratto 3.4 (piano) e 1.7 (profilo).
