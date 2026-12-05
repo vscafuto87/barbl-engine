@@ -1,0 +1,28 @@
+id: P-WARMUP-ANY-LOAD
+topic: warmup
+statement:
+  it: Il riscaldamento specifico non dipende da quanti chili si sollevano ma da dove sta l'esercizio
+    nella seduta. Lo fa il primo multiarticolare di ogni pattern, quindi sempre il primo esercizio della
+    seduta, qualunque sia il carico, perché le serie di avvicinamento servono in proporzione al carico di
+    lavoro di chi si allena. Una soglia fissa in chili non vale per tutti gli attrezzi (con i manubri il
+    carico è per mano, con le macchine dipende dalla macchina) e toglieva il riscaldamento proprio al primo
+    esercizio. Restano fuori solo le serie che non sarebbero più leggere del carico di lavoro o della
+    barra vuota. Scelta di design di Barbl, da rivedere con un coach.
+  en: The specific warm-up does not depend on how many kilos are lifted but on where the exercise sits in
+    the session. The first compound lift of each pattern does it, so always the first exercise of the
+    session, whatever the load, because ramp-up sets work in proportion to the lifter's working load. A
+    fixed threshold in kilos does not fit every kind of equipment (with dumbbells the load is per hand, on
+    machines it depends on the machine) and it removed the warm-up from the very first exercise. Only the
+    sets that would be no lighter than the working load or the empty bar are left out. A Barbl design
+    choice, to review with a coach.
+evidence: design
+status: provisional
+reviewedBy: null
+feeds:
+- parameters/warmup
+sources:
+- id: barbl-design
+  access: full_text
+- id: ribeiro-2021-warmup-review
+  access: abstract_only
+  note: il riscaldamento specifico serve di più quando si avvicina al carico di lavoro, quindi in proporzione al carico e non sopra una soglia assoluta

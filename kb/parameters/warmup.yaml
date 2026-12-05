@@ -2,7 +2,10 @@ group: warmup
 target: parameters
 ruleId: WARMUP
 values:
-  minLoadKg: 40
+  # Nessuna soglia di carico (P-WARMUP-ANY-LOAD): il riscaldamento lo decide il piano
+  # per esercizio. Fino alla 0.47.0 era 40 kg, che con i manubri (carico per mano)
+  # toglieva il riscaldamento al primo esercizio della seduta.
+  minLoadKg: 0
   scheme:
   - - 0.5
     - 8
@@ -16,3 +19,4 @@ provisional: true
 principles:
 - P-WARMUP-HEAVY
 - P-WARMUP-SPECIFIC
+- P-WARMUP-ANY-LOAD
