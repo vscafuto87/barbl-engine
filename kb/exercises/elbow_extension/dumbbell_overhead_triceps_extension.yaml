@@ -5,6 +5,7 @@ name:
 equipment: dumbbell
 requires:
 - dumbbells
+- bench
 pattern: elbow_extension
 mechanics: isolation
 muscles:

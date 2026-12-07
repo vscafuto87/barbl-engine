@@ -5,6 +5,7 @@ name:
 equipment: barbell
 requires:
 - barbell
+- bench
 pattern: elbow_extension
 mechanics: isolation
 muscles:
