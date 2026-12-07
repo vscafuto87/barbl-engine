@@ -47,6 +47,7 @@ technique:
     fix:
       it: Resta quasi verticale, con una leggera inclinazione.
       en: Stay nearly upright with only a slight lean.
+    figure: torso_back
   - what:
       it: Tiri solo con le braccia e senti poco la schiena.
       en: You pull only with your arms and barely feel your back.

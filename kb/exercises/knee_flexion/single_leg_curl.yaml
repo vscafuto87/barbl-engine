@@ -57,6 +57,7 @@ technique:
     fix:
       it: Arriva in fondo e torna quasi a gamba tesa.
       en: Curl all the way and return nearly straight.
+    figure: half_range
   sources:
   - id: nippard-powerbuilding-2
     pages:

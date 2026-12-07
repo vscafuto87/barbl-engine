@@ -49,12 +49,13 @@ technique:
     fix:
       it: 'Scendi fino in fondo: l''allungamento conta.'
       en: 'Go all the way down: the stretch matters.'
+    figure: half_range
   - what:
       it: Ne fai tante facili.
       en: You do lots of easy reps.
     fix:
-      it: Se superi il range, aggiungi peso con una cintura.
-      en: If you pass the range, add weight with a belt.
+      it: Se superi le ripetizioni previste, aggiungi peso con una cintura.
+      en: If you go above your rep range, add weight with a belt.
   sources:
   - id: nippard-ultimate-exercise-guide
     pages:

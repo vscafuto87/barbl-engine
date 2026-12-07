@@ -31,11 +31,16 @@ technique:
     focus:
       part: shoulder
       at: contracted
-  - it: Fermati in alto e scendi fino a sentire l'allungamento.
-    en: Pause at the top and lower until you feel a stretch.
+  - it: Fermati un attimo in alto.
+    en: Pause briefly at the top.
     focus:
       part: shoulder
       at: contracted
+  - it: Scendi fino a sentire l'allungamento.
+    en: Lower until you feel a stretch.
+    focus:
+      part: shoulder
+      at: stretched
   mistakes:
   - what:
       it: Ruoti le spalle in cerchio.

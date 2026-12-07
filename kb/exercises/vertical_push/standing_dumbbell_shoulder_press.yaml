@@ -45,6 +45,7 @@ technique:
     fix:
       it: Stringi i glutei e tieni le costole basse.
       en: Squeeze your glutes and keep your ribs down.
+    figure: torso_back
   - what:
       it: Ti aiuti con un piegamento delle gambe.
       en: You dip your knees to help.

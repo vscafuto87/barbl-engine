@@ -55,6 +55,7 @@ technique:
     fix:
       it: Lascia salire le braccia fin dove le spalle restano comode.
       en: Let your arms rise as far as your shoulders stay comfortable.
+    figure: half_range
   sources:
   - id: nippard-muscle-ladder
     pages:

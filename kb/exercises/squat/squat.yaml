@@ -42,7 +42,12 @@ technique:
   - it: Tieni il bilanciere sopra metà piede.
     en: Keep the bar above your mid-foot.
     focus:
-      part: hand
+      part: shoulder
+      at: whole
+  - it: Prendi aria e contrai l'addome prima di scendere.
+    en: Take a breath and brace your abs before you go down.
+    focus:
+      part: core
       at: whole
   mistakes:
   - what:

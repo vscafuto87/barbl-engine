@@ -44,12 +44,13 @@ technique:
     fix:
       it: Tieni i glutei contratti per tutta la ripetizione.
       en: Keep your glutes squeezed through the rep.
+    figure: hips_pike
   - what:
-      it: Le ginocchia sono troppo indietro sul cuscino.
-      en: Your knees are too far back on the pad.
+      it: Le ginocchia sono troppo dietro il cuscino, che preme a metà coscia.
+      en: Your knees sit too far behind the pad, which presses mid-thigh.
     fix:
-      it: Avvicina la pedana finché il cuscino è sotto le cosce.
-      en: Move the footplate so the pad sits under your thighs.
+      it: Avvicina la pedana finché il cuscino è appena sopra le ginocchia.
+      en: Move the footplate in until the pad sits just above your knees.
   - what:
       it: Scendi poco per paura di non risalire.
       en: You barely lower for fear of not getting back up.

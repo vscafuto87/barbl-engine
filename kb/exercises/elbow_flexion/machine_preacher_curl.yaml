@@ -21,8 +21,8 @@ technique:
   setup:
   - it: 'Regola il sedile: ascelle sul bordo alto del cuscino.'
     en: Set the seat so your armpits rest on the top of the pad.
-  - it: Braccia distese sul cuscino, gomiti in linea con il perno.
-    en: Arms flat on the pad, elbows lined up with the pivot.
+  - it: Parte alta delle braccia appoggiata al cuscino, gomiti in linea con il perno.
+    en: Upper arms flat on the pad, elbows lined up with the pivot.
   - it: Prendi le maniglie con i palmi in alto.
     en: Grip the handles palms up.
   cues:
@@ -47,8 +47,8 @@ technique:
       it: Lasci cadere il peso in basso.
       en: You let the weight drop at the bottom.
     fix:
-      it: Controlla la discesa per due o tre secondi.
-      en: Control the descent for two or three seconds.
+      it: Scendi piano e controlla il peso fino in fondo.
+      en: Lower slowly and control the weight all the way down.
   - what:
       it: Ti alzi dal sedile per finire.
       en: You rise off the seat to finish.

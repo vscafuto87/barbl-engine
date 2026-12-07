@@ -41,6 +41,11 @@ technique:
     focus:
       part: knee
       at: whole
+  - it: Distendi le gambe senza bloccare le ginocchia.
+    en: Extend your legs without locking your knees.
+    focus:
+      part: knee
+      at: contracted
   mistakes:
   - what:
       it: In basso il bacino si stacca e la schiena si arrotonda.

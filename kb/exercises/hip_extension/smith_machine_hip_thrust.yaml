@@ -54,8 +54,8 @@ technique:
       it: Risalita a strappi.
       en: Jerky lockout.
     fix:
-      it: Fermati un secondo in alto.
-      en: Hold the top for one second.
+      it: Fermati un istante in alto.
+      en: Pause briefly at the top.
   sources:
   - id: nippard-womens-specialization
     pages:

@@ -37,6 +37,11 @@ technique:
     focus:
       part: elbow
       at: contracted
+  - it: A fine corsa pugni indietro, accanto alle orecchie.
+    en: At the end, fists back beside your ears.
+    focus:
+      part: hand
+      at: contracted
   mistakes:
   - what:
       it: Ti butti indietro con il busto.

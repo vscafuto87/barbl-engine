@@ -52,8 +52,8 @@ technique:
       it: Braccia troppo dritte davanti.
       en: Arms raised straight in front.
     fix:
-      it: Apri le braccia a circa 30 gradi dal corpo.
-      en: Open your arms about 30 degrees out from your body.
+      it: Apri le braccia a Y, circa 30 gradi davanti alla linea delle spalle.
+      en: Open into a Y, about 30 degrees in front of your shoulder line.
   sources:
   - id: nippard-mens-shoulder
     pages:

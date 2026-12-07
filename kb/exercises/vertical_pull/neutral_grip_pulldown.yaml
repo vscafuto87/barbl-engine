@@ -57,6 +57,7 @@ technique:
     fix:
       it: Riduci il peso e inclinati solo un po'.
       en: Lower the weight and lean back only a little.
+    figure: torso_back
   - what:
       it: Tiri con le braccia e senti poco la schiena.
       en: You pull with your arms and feel little in your back.
@@ -75,6 +76,7 @@ technique:
     fix:
       it: Lascia salire la maniglia finché le braccia sono tese.
       en: Let the handle rise until your arms are straight.
+    figure: half_range
   sources:
   - id: nippard-muscle-ladder
     pages:

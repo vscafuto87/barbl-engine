@@ -33,7 +33,7 @@ technique:
     en: Come back up by pressing your shins into the floor.
     focus:
       part: knee
-      at: contracted
+      at: whole
   mistakes:
   - what:
       it: Pieghi i fianchi mentre vai indietro.
@@ -51,8 +51,8 @@ technique:
       it: Ti lasci cadere indietro.
       en: You fall back quickly.
     fix:
-      it: Scendi in tre secondi.
-      en: Take about three seconds on the way back.
+      it: Vai indietro piano, sempre controllato.
+      en: Lean back slowly, always in control.
   sources:
   - id: nippard-min-max
     pages:

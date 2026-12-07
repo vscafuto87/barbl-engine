@@ -58,6 +58,7 @@ technique:
     fix:
       it: Lascia allungare la schiena prima di ripartire.
       en: Let your back stretch before the next rep.
+    figure: half_range
   sources:
   - id: nippard-muscle-ladder
     pages:

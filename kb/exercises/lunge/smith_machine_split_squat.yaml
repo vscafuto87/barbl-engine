@@ -22,8 +22,8 @@ substitutes:
 - smith_machine_bulgarian_split_squat
 technique:
   setup:
-  - it: Metti il bilanciere del multipower sulle spalle.
-    en: Put the Smith machine bar across your shoulders.
+  - it: Metti il bilanciere del multipower sulla parte alta della schiena.
+    en: Rest the Smith bar on your upper back.
   - it: 'Fai un passo lungo: un piede avanti, l''altro dietro sulla punta.'
     en: 'Take a long stance: one foot forward, the other back on its toes.'
   - it: Sblocca la barra e trova l'equilibrio.
@@ -58,6 +58,7 @@ technique:
     fix:
       it: Scendi fino a sfiorare terra con il ginocchio.
       en: Lower until your knee nearly touches the floor.
+    figure: half_range
   sources:
   - id: nippard-muscle-ladder
     pages:

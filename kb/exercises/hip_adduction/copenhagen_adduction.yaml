@@ -38,14 +38,15 @@ technique:
       at: stretched
   mistakes:
   - what:
-      it: Il bacino cade all'indietro.
-      en: Your hips sag back.
+      it: Il bacino scende verso terra.
+      en: Your hips sink toward the floor.
     fix:
       it: Corpo in linea dalla testa ai piedi.
       en: Body in one line from head to feet.
+    figure: hips_sag
   - what:
-      it: Parti dalla caviglia e senti dolore al ginocchio.
-      en: You start from the ankle and feel knee pain.
+      it: Parti dalla caviglia e senti fastidio al ginocchio.
+      en: You start from the ankle and your knee feels uncomfortable.
     fix:
       it: Usa la versione con il ginocchio sulla panca.
       en: Use the knee-on-bench version.

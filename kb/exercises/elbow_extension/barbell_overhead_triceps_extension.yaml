@@ -5,6 +5,7 @@ name:
 equipment: barbell
 requires:
 - barbell
+- bench
 pattern: elbow_extension
 mechanics: isolation
 muscles:
@@ -26,8 +27,6 @@ technique:
     en: Press the bar overhead with straight arms.
   - it: Piedi a terra, glutei e schiena appoggiati.
     en: Feet flat, hips and back on the seat.
-  - it: Piega i gomiti e porta il bilanciere dietro la testa.
-    en: Bend your elbows and lower the bar behind your head.
   cues:
   - it: Muovi solo gli avambracci, i gomiti restano fermi.
     en: Move only your forearms; your elbows stay still.
@@ -38,7 +37,7 @@ technique:
     en: Elbows pointing up, close to your head.
     focus:
       part: elbow
-      at: contracted
+      at: whole
   - it: Senti un buon allungamento in basso, poi stendi.
     en: Feel a good stretch at the bottom, then extend.
     focus:

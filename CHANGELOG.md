@@ -2,6 +2,15 @@
 
 Versioni della knowledge base (`kb/VERSION`, semver). Ogni modifica che cambia un piano generato alza la versione. Il tag di rilascio ha la forma `vX.Y.Z` e coincide con `kb/VERSION`. Si crea con il workflow «Crea tag» (Actions, Run workflow), che controlla `kb/VERSION` e questa pagina; il workflow «Tag di rilascio» lo ricontrolla a tag creato.
 
+## 0.48.1 — 2026-12-07
+
+Revisione della tecnica di tutti gli esercizi (richiesta di Vincenzo del 4 dicembre), insieme ai disegni animati dell'app. Il contratto non cambia e i piani generati restano gli stessi.
+
+- Schede tecniche corrette in tutte le famiglie: testi italiani e inglesi allineati, momenti dei cue (`focus.at`) rivisti, tempi in secondi per ripetizione tolti (restano solo le pause, come nello squat con fermo), setup coerenti con il disegno (dip con le ginocchia piegate, Meadows row con il piede lontano davanti, hip thrust con la schiena sotto le scapole, rematori e pullover).
+- Scelte di Vincenzo: pec deck con le maniglie; estensioni dei tricipiti sopra la testa (bilanciere e manubrio) da seduti, con `bench` in `requires` (ogni tipo di palestra ha la panca, quindi nessun piano cambia); stacco a gambe tese da terra; curl al cavo descritto di fronte al blocco (la versione dietro il corpo è `behind_the_body_cable_curl`).
+- Errori disegnati (`figure`) nuovi su 50 errori comuni (`half_range`, `torso_back`, `torso_forward`, `hips_sag`, `hips_pike`).
+- Punti lasciati a un coach, invariati: muscolo primario della panca a presa stretta, avambracci secondari nel curl a martello, elastico o macchina assistita suggeriti solo nelle trazioni a presa neutra.
+
 ## 0.48.0 — 2026-12-05
 
 Riscaldamento sul primo esercizio della seduta (segnalazione di Vincenzo: rematore con manubrio senza riscaldamento come primo esercizio, lat machine con il riscaldamento come secondo). Il contratto non cambia; cambia `parameters.warmup` dei piani generati.

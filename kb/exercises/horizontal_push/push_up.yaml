@@ -24,13 +24,14 @@ substitutes:
 technique:
   setup:
   - it: Mani a terra, appena fuori dalle spalle, dita aperte.
-    en: Place your palms flat on the floor, a little wider than your shoulders.
+    en: Place your palms flat on the floor, a little wider than your shoulders, fingers spread.
   - it: Braccia tese, peso su mani e punte dei piedi.
     en: Arms straight, weight on your hands and toes.
   - it: 'Ruota le mani come per avvitarle nel pavimento: le scapole si stabilizzano.'
     en: Twist your hands as if screwing them into the floor to set your shoulder blades.
-  - it: 'Stringi glutei e addome: il corpo è una linea dal collo alle caviglie.'
-    en: Squeeze your glutes and abs so your body is a line from neck to ankles.
+  - it: 'Stringi glutei e addome: il corpo è una linea dalla testa alle caviglie.'
+    en: Squeeze your glutes and abs so your body is a line from head to ankles.
+
   cues:
   - it: Il corpo è una tavola dritta.
     en: Your body is one straight plank.

@@ -48,6 +48,7 @@ technique:
     fix:
       it: Usa meno peso e scendi del tutto.
       en: Use less weight and go all the way down.
+    figure: half_range
   - what:
       it: Ginocchia molto piegate.
       en: Knees bent a lot.

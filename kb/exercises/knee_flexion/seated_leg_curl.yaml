@@ -39,15 +39,15 @@ technique:
     focus:
       part: foot
       at: contracted
-  - it: Risali piano fino ad allungare le cosce.
-    en: Rise slowly until your legs are stretched.
+  - it: Lascia risalire piano le gambe fino a quasi tese.
+    en: Let your legs come back up slowly until nearly straight.
     focus:
       part: knee
       at: stretched
   - it: Se vuoi più allungamento, porta il busto un po' in avanti sopra il cuscino delle cosce.
     en: For a deeper stretch, lean your torso slightly forward over the thigh pad.
     focus:
-      part: back
+      part: hip
       at: stretched
   mistakes:
   - what:

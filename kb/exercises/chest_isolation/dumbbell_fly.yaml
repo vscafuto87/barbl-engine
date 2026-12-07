@@ -69,7 +69,8 @@ technique:
       en: Your hips and back lift off the bench.
     fix:
       it: Tieni il corpo fermo e i piedi nel pavimento.
-      en: Keep your body still and your feet in the floor.
+      en: Keep your body still and your feet planted on the floor.
+
   sources:
   - id: nippard-muscle-ladder
     pages:

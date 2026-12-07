@@ -19,8 +19,8 @@ substitutes:
 - ez_bar_reverse_curl
 technique:
   setup:
-  - it: Inginocchiati accanto alla panca o siediti.
-    en: Kneel beside the bench or sit.
+  - it: Inginocchiati accanto alla panca oppure siediti con l'avambraccio appoggiato sulla coscia.
+    en: Kneel beside the bench or sit with your forearm resting on your thigh.
   - it: Avambraccio sulla panca, palmo in basso, polso oltre il bordo.
     en: Forearm on the bench, palm down, wrist past the edge.
   - it: Manubrio leggero in mano.

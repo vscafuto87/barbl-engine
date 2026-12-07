@@ -26,8 +26,8 @@ technique:
     en: Upright bench under the Smith machine.
   - it: La barra deve scendere davanti al viso, all'altezza del mento.
     en: The bar should come down in front of your face, to chin height.
-  - it: Presa poco più larga delle spalle.
-    en: Grip a little wider than shoulder-width.
+  - it: Presa poco più larga delle spalle, schiena appoggiata e piedi a terra.
+    en: Grip a little wider than shoulder-width, back on the pad and feet on the floor.
   cues:
   - it: Scendi fino al mento tenendo tensione sulle spalle.
     en: Lower to your chin keeping tension on your shoulders.
@@ -49,9 +49,11 @@ technique:
   - what:
       it: Ampiezza corta.
       en: Short range.
+
     fix:
       it: Scendi almeno fino al mento.
       en: Go down to at least chin height.
+    figure: half_range
   - what:
       it: Panca troppo avanti o indietro.
       en: Bench too far forward or back.

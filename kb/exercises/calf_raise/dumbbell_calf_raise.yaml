@@ -19,14 +19,14 @@ substitutes:
 - seated_dumbbell_calf_raise
 technique:
   setup:
-  - it: Prendi un manubrio per mano e stai in piedi, con le braccia lungo i fianchi.
-    en: Hold a dumbbell in each hand and stand with your arms at your sides.
+  - it: Prendi un manubrio in una mano e tieniti a un sostegno con l'altra.
+    en: Hold a dumbbell in one hand and a support with the other.
   - it: Metti la parte anteriore dei piedi su un gradino o un disco.
     en: Place the balls of your feet on a step or a plate.
   - it: Lascia i talloni fuori dal bordo, per poterli abbassare.
     en: Leave your heels off the edge so they can drop.
-  - it: Appoggiati con una mano a un sostegno per restare in equilibrio.
-    en: Hold a support with one hand to stay balanced.
+  - it: Stai dritto, con il braccio del manubrio lungo il fianco.
+    en: Stand tall, with the dumbbell arm at your side.
   cues:
   - it: Scendi con i talloni e senti l'allungamento.
     en: Drop your heels and feel the stretch.
@@ -45,6 +45,7 @@ technique:
     fix:
       it: Scendi più in basso e fermati un secondo nell'allungamento.
       en: Lower further and pause for a second in the stretch.
+    figure: half_range
   - what:
       it: Rimbalzi in basso e usi lo slancio per risalire.
       en: You bounce at the bottom and use momentum to come up.

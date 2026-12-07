@@ -63,8 +63,9 @@ technique:
       it: Tieni le scapole indietro e in basso per tutta la serie.
       en: Keep your shoulder blades back and down all set.
   - what:
-      it: Il cavo perde tensione a fine corsa.
-      en: The cable goes slack at the start.
+      it: Il cavo perde tensione all'inizio, con le braccia aperte.
+      en: The cable goes slack at the start, arms open.
+
     fix:
       it: Fai un passo avanti per sentire tensione fin dall'inizio.
       en: Step forward so you feel tension from the start.

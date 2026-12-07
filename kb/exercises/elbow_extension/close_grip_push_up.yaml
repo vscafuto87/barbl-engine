@@ -50,12 +50,14 @@ technique:
     fix:
       it: Stringi glutei e addome.
       en: Squeeze your glutes and abs.
+    figure: hips_sag
   - what:
       it: Mezze ripetizioni veloci.
       en: Fast half reps.
     fix:
       it: Petto vicino a terra e ritmo controllato.
       en: Chest near the floor and a controlled pace.
+    figure: half_range
   sources:
   - id: nippard-essentials
     pages:

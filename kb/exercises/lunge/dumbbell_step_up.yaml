@@ -45,7 +45,7 @@ technique:
       en: You push with the leg left on the floor.
     fix:
       it: Appoggia a terra solo la punta e spingi con la gamba sul box.
-      en: Barely touch the floor and push with the leg on the box.
+      en: Keep only your toes on the floor and push with the leg on the box.
   - what:
       it: Il ginocchio cade verso l'interno.
       en: Your knee caves inward.
@@ -62,8 +62,8 @@ technique:
       it: Ti lasci cadere in discesa.
       en: You drop down on the way back.
     fix:
-      it: Scendi in due o tre secondi, sempre controllato.
-      en: Lower over two or three seconds, in control.
+      it: Scendi piano, sempre controllato, fino a toccare terra.
+      en: Lower slowly and in control until your foot touches the floor.
   sources:
   - id: nippard-muscle-ladder
     pages:

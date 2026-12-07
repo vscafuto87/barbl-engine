@@ -49,6 +49,7 @@ technique:
     fix:
       it: Scendi fino in fondo a ogni ripetizione.
       en: Go all the way down every rep.
+    figure: half_range
   - what:
       it: Spingi sulle punte.
       en: You push through your toes.

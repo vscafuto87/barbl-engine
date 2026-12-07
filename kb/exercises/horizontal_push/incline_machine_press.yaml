@@ -58,6 +58,7 @@ technique:
     fix:
       it: Torna indietro finché senti allungare il petto.
       en: Come back until you feel your chest stretch.
+    figure: half_range
   sources:
   - id: nippard-muscle-ladder
     pages:

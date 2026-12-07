@@ -26,8 +26,8 @@ technique:
     en: Bench at 30 to 45 degrees under the Smith machine.
   - it: La barra deve scendere sulla parte alta del petto.
     en: The bar should come down to your upper chest.
-  - it: Presa poco più larga delle spalle, scapole indietro.
-    en: Grip a little wider than shoulders, shoulder blades back.
+  - it: Presa poco più larga delle spalle, scapole indietro, piedi piantati a terra.
+    en: Grip a little wider than shoulders, shoulder blades back, feet planted on the floor.
   cues:
   - it: Scendi controllando fino a sfiorare il petto.
     en: Lower under control until the bar brushes your chest.
@@ -48,12 +48,13 @@ technique:
       en: Move the bench until it lands on your upper chest.
   - what:
       it: I gomiti si aprono del tutto.
-      en: Your elbows flare fully.
+      en: Your elbows flare all the way out.
     fix:
       it: Tienili un po' sotto la linea delle spalle.
       en: Keep them a little below shoulder line.
   - what:
-      it: Blocchi le sicure troppo in alto.
+      it: Le sicure sono troppo in alto.
+
       en: Safeties set too high.
     fix:
       it: Regolale appena sotto il punto più basso.
