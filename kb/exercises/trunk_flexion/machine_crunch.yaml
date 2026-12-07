@@ -49,8 +49,8 @@ technique:
       it: Movimento a strappi.
       en: Jerky reps.
     fix:
-      it: Due secondi in discesa e due in risalita.
-      en: Two seconds down and two up.
+      it: Scendi e risali piano, senza strappi.
+      en: Go down and up slowly, no jerks.
   - what:
       it: Ampiezza ridotta.
       en: Short range.

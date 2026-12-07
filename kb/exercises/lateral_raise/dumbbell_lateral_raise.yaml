@@ -30,8 +30,8 @@ technique:
   - it: Gomiti appena piegati, palmi verso il corpo.
     en: Elbows slightly bent, palms facing your body.
   cues:
-  - it: Versa l'acqua da due brocche ai lati.
-    en: Pour water out of two jugs to your sides.
+  - it: Mignolo e pollice alla stessa altezza.
+    en: Keep pinky and thumb level.
     focus:
       part: hand
       at: whole

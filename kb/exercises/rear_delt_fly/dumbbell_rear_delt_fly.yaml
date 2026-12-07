@@ -24,6 +24,8 @@ technique:
     en: Soften your knees and tilt your torso near parallel to the floor.
   - it: Lascia i manubri appesi sotto le spalle, palmi uno di fronte all'altro.
     en: Let the dumbbells hang under your shoulders, palms facing each other.
+  - it: Schiena piatta e collo in linea con il busto.
+    en: Flat back, neck in line with your torso.
   - it: Porta le scapole indietro e in basso.
     en: Draw your shoulder blades back and down.
   cues:
@@ -31,7 +33,7 @@ technique:
     en: Open your arms like wings, out to the sides.
     focus:
       part: hand
-      at: stretched
+      at: whole
   - it: Braccia quasi tese, gomiti fermi.
     en: Arms nearly straight, elbows fixed.
     focus:
@@ -44,6 +46,7 @@ technique:
     fix:
       it: Riduci il peso e tieni il busto fermo.
       en: Lower the weight and hold your torso still.
+    figure: torso_back
   - what:
       it: Pieghi i gomiti e tiri i manubri come in un rematore.
       en: You bend your elbows and row the dumbbells.

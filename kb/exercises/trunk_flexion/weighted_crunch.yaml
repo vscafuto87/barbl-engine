@@ -40,8 +40,8 @@ technique:
       at: stretched
   mistakes:
   - what:
-      it: Tiri la testa con le mani o con il collo.
-      en: You pull your head with your hands or neck.
+      it: Spingi la testa in avanti con il collo.
+      en: You crank your head forward with your neck.
     fix:
       it: Sguardo in alto e mento leggermente chiuso.
       en: Eyes up and chin slightly tucked.

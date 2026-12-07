@@ -39,8 +39,8 @@ technique:
       at: contracted
   mistakes:
   - what:
-      it: Sali oltre le spalle con le mani sopra la testa.
-      en: You go past shoulder height, hands overhead.
+      it: I gomiti salgono sopra le spalle.
+      en: Your elbows go above your shoulders.
     fix:
       it: Fermati con i gomiti alla linea delle spalle.
       en: Stop with your elbows level with your shoulders.

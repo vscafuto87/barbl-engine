@@ -22,8 +22,8 @@ substitutes:
 - cable_upright_row
 technique:
   setup:
-  - it: Metti la puleggia all'altezza del polso e attacca una maniglia.
-    en: Set the pulley at wrist height and attach a handle.
+  - it: Metti la puleggia nella posizione più bassa e attacca una maniglia.
+    en: Set the pulley at its lowest position and attach a handle.
   - it: Mettiti di fianco ai pesi, in piedi e stabile.
     en: Stand sideways to the stack, steady on your feet.
   - it: Afferra la maniglia con la mano lontana, davanti ai fianchi.

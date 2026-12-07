@@ -50,12 +50,14 @@ technique:
     fix:
       it: Accorcia l'escursione e allungala con le settimane.
       en: Shorten the range and lengthen it over the weeks.
+    figure: hips_sag
   - what:
       it: Spingi i fianchi indietro per tornare.
       en: You push your hips back to return.
     fix:
       it: Busto e cosce restano in linea per tutta la ripetizione.
       en: Torso and thighs stay in line for the whole rep.
+    figure: hips_pike
   - what:
       it: Braccia piegate durante la discesa.
       en: Arms bending on the way out.

@@ -54,8 +54,8 @@ technique:
       it: Scendi di colpo e rimbalzi.
       en: You drop down and bounce.
     fix:
-      it: Controlla la discesa per due secondi.
-      en: Control the way down for two seconds.
+      it: Scendi piano, senza strappi.
+      en: Go down slowly, no jerks.
   - what:
       it: Tieni il peso lontano dal petto.
       en: You hold the weight away from your chest.
