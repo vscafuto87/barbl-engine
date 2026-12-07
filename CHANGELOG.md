@@ -2,7 +2,7 @@
 
 Versioni della knowledge base (`kb/VERSION`, semver). Ogni modifica che cambia un piano generato alza la versione. Il tag di rilascio ha la forma `vX.Y.Z` e coincide con `kb/VERSION`. Si crea con il workflow «Crea tag» (Actions, Run workflow), che controlla `kb/VERSION` e questa pagina; il workflow «Tag di rilascio» lo ricontrolla a tag creato.
 
-## 0.47.1 — 2026-12-07
+## 0.48.1 — 2026-12-07
 
 Revisione della tecnica di tutti gli esercizi (richiesta di Vincenzo del 4 dicembre), insieme ai disegni animati dell'app. Il contratto non cambia e i piani generati restano gli stessi.
 
@@ -10,6 +10,14 @@ Revisione della tecnica di tutti gli esercizi (richiesta di Vincenzo del 4 dicem
 - Scelte di Vincenzo: pec deck con le maniglie; estensioni dei tricipiti sopra la testa (bilanciere e manubrio) da seduti, con `bench` in `requires` (ogni tipo di palestra ha la panca, quindi nessun piano cambia); stacco a gambe tese da terra; curl al cavo descritto di fronte al blocco (la versione dietro il corpo è `behind_the_body_cable_curl`).
 - Errori disegnati (`figure`) nuovi su 50 errori comuni (`half_range`, `torso_back`, `torso_forward`, `hips_sag`, `hips_pike`).
 - Punti lasciati a un coach, invariati: muscolo primario della panca a presa stretta, avambracci secondari nel curl a martello, elastico o macchina assistita suggeriti solo nelle trazioni a presa neutra.
+
+## 0.48.0 — 2026-12-05
+
+Riscaldamento sul primo esercizio della seduta (segnalazione di Vincenzo: rematore con manubrio senza riscaldamento come primo esercizio, lat machine con il riscaldamento come secondo). Il contratto non cambia; cambia `parameters.warmup` dei piani generati.
+
+- Il motore metteva già `warmup: true` sul primo esercizio di ogni seduta (verificato su 1008 sedute della matrice). A toglierlo era la soglia `minLoadKg` di 40 kg, che l'app confronta con il carico per mano dei manubri: con 30 kg di rematore il riscaldamento spariva, con 45 kg di lat machine restava.
+- `parameters/warmup.yaml`: `minLoadKg` da 40 a 0, cioè nessuna soglia in chili. Il riscaldamento lo decidono il ruolo e il pattern (`P-WARMUP-SPECIFIC`); l'app salta solo le serie che non sarebbero più leggere del carico di lavoro o della barra vuota.
+- Principio nuovo `P-WARMUP-ANY-LOAD` (design, provvisorio, con Ribeiro 2021).
 
 ## 0.47.0 — 2026-12-04
 
