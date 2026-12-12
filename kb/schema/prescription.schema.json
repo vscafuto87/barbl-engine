@@ -254,6 +254,51 @@
                   ]
                 }
               ]
+            },
+            "repsByMuscle": {
+              "description": "Ripetizioni per muscolo primario dell'esercizio (vocab/muscles.yaml), al posto di reps: per esempio i polpacci a 12-15 (P-REPS-BY-MUSCLE).",
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "required": [
+                  "min",
+                  "max"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "min": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "max": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            },
+            "repsRotation": {
+              "description": "Fasce di ripetizioni che gli isolamenti senza repsByMuscle alternano nella settimana: la n-esima volta che un muscolo primario torna in un isolamento prende la fascia n modulo la lunghezza (P-REPS-ROTATION).",
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "type": "object",
+                "required": [
+                  "min",
+                  "max"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "min": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "max": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
             }
           }
         },

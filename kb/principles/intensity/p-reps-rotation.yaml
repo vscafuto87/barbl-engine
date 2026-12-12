@@ -1,0 +1,49 @@
+id: P-REPS-ROTATION
+topic: intensity
+statement:
+  it: 'Gli altri isolamenti dei programmi per la massa (braccia, deltoidi, femorali, quadricipiti, petto,
+    glutei)
+    alternano due fasce nella settimana: la prima volta che un muscolo torna in un isolamento lavora a
+    8-12 ripetizioni, la seconda a 10-15, la terza di nuovo a 8-12. Gli esercizi principali non cambiano.
+    L''alternanza aggiunge varietà senza cambiare l''esercizio, così la progressione su ciascuno resta
+    leggibile; le fasce restano dentro quelle che danno un''ipertrofia simile. La stima della durata usa
+    la fascia di ogni esercizio, quindi le due fasce si compensano e il volume della settimana non cambia. Non è una periodizzazione
+    ondulata che promette più crescita: le revisioni non trovano un vantaggio costante della variazione
+    sistematica, quindi la scelta è di varietà, non di efficacia.'
+  en: 'The other isolation exercises of muscle-gain programs (arms, delts, hamstrings, quads, chest,
+    glutes)
+    alternate two ranges through the week: the first time a muscle comes back in an isolation exercise it
+    works at 8-12 reps, the second at 10-15, the third at 8-12 again. Main lifts do not change. The
+    alternation adds variety without changing the exercise, so progression on each one stays readable; the
+    ranges stay within those that give similar hypertrophy. It is not undulating periodization promising
+    more growth: reviews find no consistent advantage of systematic variation, so this is a variety choice,
+    not an efficacy one.'
+evidence: low
+status: provisional
+reviewedBy: null
+feeds:
+- prescriptions
+sources:
+- id: lopez-2021-load-hypertrophy
+  access: abstract_only
+  note: ipertrofia simile tra fasce di carico diverse con serie vicine al cedimento.
+- id: nippard-ppl-6x
+  pages:
+  - 36
+  - 39
+  access: full_text
+  note: lo stesso distretto lavora a fasce diverse nei due giorni della settimana (per esempio curl a 6-8
+    e a 10-12); solo la struttura, nessun testo ripreso.
+- id: schoenfeld-hypertrophy-2e
+  pages:
+  - 109
+  access: full_text
+  note: fascia larga di ripetizioni per l'ipertrofia.
+- id: acsm-2026-resistance-training
+  pages:
+  - 863
+  access: full_text
+  note: la variazione sistematica non cambia in modo costante i risultati; la scelta resta di varietà.
+conflicts:
+- with: conflicts.yaml#C-ISOLATION-REPS
+  status: resolved

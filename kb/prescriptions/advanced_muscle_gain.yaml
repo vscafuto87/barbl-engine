@@ -35,6 +35,19 @@ roles:
       lower: 90
     rirFollowsMesocycle: true
     warmup: false
+    # Isolamenti dei polpacci a 12-15 (P-REPS-BY-MUSCLE), gli altri isolamenti
+    # alternano 8-12 e 10-15 nella settimana (P-REPS-ROTATION).
+    # Oltre il tetto di 12 di P-RIR-ACCURACY: conflitto C-ISOLATION-REPS, scelta
+    # di Vincenzo del 12/12/2026.
+    repsByMuscle:
+      calves:
+        min: 12
+        max: 15
+    repsRotation:
+    - min: 8
+      max: 12
+    - min: 10
+      max: 15
   core:
     sets: 2
     reps:
@@ -77,6 +90,8 @@ principles:
 - P-VOL-MIN-10
 - P-SETS-MIN-2
 - P-RIR-ACCURACY
+- P-REPS-BY-MUSCLE
+- P-REPS-ROTATION
 - P-REPS-FLOOR
 - P-REST-NEUTRAL
 - P-TIME-ESTIMATE

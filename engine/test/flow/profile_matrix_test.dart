@@ -1032,6 +1032,10 @@ const Map<String, (int, int)> _expectedEmphasis = {
   // entrano meno posti (da 84 a 56). Dalla KB 0.49.0 la stessa settimana
   // preferisce esercizi diversi tra quelli equivalenti (P-WEEK-VARIATION): in
   // qualche seduta l'esercizio dell'enfasi c'è già, e il posto non serve.
+  // Dalla KB 0.50.0 gli isolamenti alternano 8-12 e 10-15 ripetizioni
+  // (P-REPS-ROTATION): le sedute con la fascia 10-15 durano un po' di più e
+  // nell'upper/lower da 60 minuti entrano meno posti (da 51 a 39), mentre le
+  // serie totali della settimana non scendono in nessuna durata.
   'advanced_ppl_6d 45': (59, 126),
   'advanced_ppl_6d 60': (71, 126),
   'advanced_ppl_6d 75': (99, 126),
@@ -1039,9 +1043,9 @@ const Map<String, (int, int)> _expectedEmphasis = {
   'full_body_3d 45': (18, 144),
   'full_body_3d 60': (22, 144),
   'full_body_3d 75': (49, 144),
-  'full_body_3d 90': (140, 144),
-  'upper_lower_4d 45': (7, 126),
-  'upper_lower_4d 60': (51, 126),
+  'full_body_3d 90': (142, 144),
+  'upper_lower_4d 45': (9, 126),
+  'upper_lower_4d 60': (39, 126),
   'upper_lower_4d 75': (114, 126),
   'upper_lower_4d 90': (118, 126),
   'ppl_ul_5d 45': (29, 126),
@@ -1268,7 +1272,7 @@ void main() {
       stats.all + stats.some + stats.none,
       _emphasisCombos.where((c) => _outcomes[c.key] is Generated).length,
     );
-    expect((stats.all, stats.some, stats.none), (478, 229, 301));
+    expect((stats.all, stats.some, stats.none), (476, 225, 307));
   });
 
   test('nessuno slot main dei template ha una tecnica dell\'ultima serie', () {

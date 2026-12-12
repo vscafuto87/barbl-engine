@@ -758,11 +758,22 @@ class KbRole {
     this.optional = false,
     this.countsTowardDuration = true,
     this.ruleIds = const [],
+    this.repsByMuscle = const {},
+    this.repsRotation = const [],
   });
 
   factory KbRole.fromJson(Map<String, Object?> json, String path) {
     final reps = mapAt(json, 'reps', path);
     final rest = mapAt(json, 'restSeconds', path);
+    ({int min, int max}) range(Object? raw, String at) {
+      final m = asMap(raw, at);
+      return (min: intAt(m, 'min', at), max: intAt(m, 'max', at));
+    }
+
+    final byMuscle = mapOrEmpty(json, 'repsByMuscle', path);
+    final rotation = json['repsRotation'] == null
+        ? const <Object?>[]
+        : listAt(json, 'repsRotation', path);
     return KbRole(
       sets: intAt(json, 'sets', path),
       repsMin: intAt(reps, 'min', '$path.reps'),
@@ -776,6 +787,14 @@ class KbRole {
       ruleIds: json.containsKey('rules')
           ? stringsAt(json, 'rules', path)
           : const [],
+      repsByMuscle: {
+        for (final e in byMuscle.entries)
+          e.key: range(e.value, '$path.repsByMuscle.${e.key}'),
+      },
+      repsRotation: [
+        for (var i = 0; i < rotation.length; i++)
+          range(rotation[i], '$path.repsRotation[$i]'),
+      ],
     );
   }
 
@@ -800,6 +819,14 @@ class KbRole {
 
   /// Regole che il piano aggiunge agli esercizi di questo ruolo.
   final List<String> ruleIds;
+
+  /// Ripetizioni per muscolo primario dell'esercizio, al posto di quelle del
+  /// ruolo (`P-REPS-BY-MUSCLE`); vuota = quelle del ruolo per tutti.
+  final Map<String, ({int min, int max})> repsByMuscle;
+
+  /// Fasce che gli isolamenti senza [repsByMuscle] alternano nella settimana
+  /// (`P-REPS-ROTATION`); vuota = quelle del ruolo.
+  final List<({int min, int max})> repsRotation;
 }
 
 /// Tempi della stima per esercizio della durata (`timeBudget.perExercise`).

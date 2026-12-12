@@ -1,0 +1,40 @@
+id: P-REPS-BY-MUSCLE
+topic: intensity
+statement:
+  it: 'Gli isolamenti per i polpacci usano una fascia più alta, da 12 a 15 ripetizioni, al posto della
+    fascia del ruolo. Con serie vicine al cedimento l''ipertrofia è simile in una fascia larga di carichi;
+    i polpacci lavorano con un''escursione corta e reggono molte ripetizioni, e le ripetizioni alte
+    permettono di arrivare vicino al cedimento senza carichi troppo pesanti per la tecnica. I programmi di
+    autori evidence-based danno ai polpacci fasce fino a 15-20. La fascia resta a 15, e i deltoidi restano
+    nella rotazione di P-REPS-ROTATION, perché fasce fisse più alte allungano le sedute e, misurate sulla
+    matrice dei profili, toglievano serie ad altri esercizi, anche ai principali. Costo accettato: sopra le
+    12 ripetizioni il RIR si stima peggio (P-RIR-ACCURACY).'
+  en: 'Calf isolation exercises use a higher range, 12 to 15 reps, instead of the role''s range. With sets
+    close to failure hypertrophy is similar across a wide range of loads; the calves work through a short
+    range of motion and tolerate many reps, and higher reps let the set get close to failure without loads
+    too heavy for good technique. Programs by evidence-based authors give the calves ranges up to 15-20. The
+    range stops at 15, and the delts stay in the P-REPS-ROTATION alternation, because higher fixed ranges
+    lengthen the sessions and, measured on the profile matrix, took sets away from other exercises, main
+    lifts included. Accepted cost: above 12 reps RIR is estimated less accurately (P-RIR-ACCURACY).'
+evidence: low
+status: provisional
+reviewedBy: null
+feeds:
+- prescriptions
+sources:
+- id: lopez-2021-load-hypertrophy
+  access: abstract_only
+  note: ipertrofia simile tra carichi leggeri, moderati e pesanti con serie vicine al cedimento.
+- id: schoenfeld-hypertrophy-2e
+  pages:
+  - 109
+  access: full_text
+  note: per l'ipertrofia consiglia una fascia larga di ripetizioni, anche oltre 20, accanto a quella media.
+- id: nippard-ppl-6x
+  pages:
+  - 40
+  access: full_text
+  note: polpacci a 15-20 (solo la fascia, nessun testo ripreso).
+conflicts:
+- with: conflicts.yaml#C-ISOLATION-REPS
+  status: resolved

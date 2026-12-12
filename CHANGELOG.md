@@ -2,6 +2,15 @@
 
 Versioni della knowledge base (`kb/VERSION`, semver). Ogni modifica che cambia un piano generato alza la versione. Il tag di rilascio ha la forma `vX.Y.Z` e coincide con `kb/VERSION`. Si crea con il workflow «Crea tag» (Actions, Run workflow), che controlla `kb/VERSION` e questa pagina; il workflow «Tag di rilascio» lo ricontrolla a tag creato.
 
+## 0.50.0 — 2026-12-12
+
+Ripetizioni diverse per esercizio (proposta A della verifica di KB e motore, scelta di Vincenzo del 12 dicembre). Il contratto non cambia; cambiano le ripetizioni dei piani per la massa (`muscle_gain` e `both`, anche avanzati). Forza e principali invariati.
+
+- Polpacci a 12-15 ripetizioni negli isolamenti (`P-REPS-BY-MUSCLE`, principio nuovo, provvisorio; `repsByMuscle` del ruolo `accessory`). La proposta diceva 12-20 anche per deltoidi laterali e posteriori: sulla matrice dei profili una fascia fissa più alta allungava le sedute e toglieva serie ad altri esercizi, anche ai principali, quindi resta solo per i polpacci e solo fino a 15.
+- Gli altri isolamenti alternano 8-12 e 10-15 nella settimana (`P-REPS-ROTATION`, principio nuovo, provvisorio; `repsRotation`): la prima volta che un muscolo primario torna in un isolamento lavora a 8-12, la seconda a 10-15, e così via. La stima della durata usa la fascia scritta nel piano, quindi niente sedute più lunghe del dichiarato.
+- Conflitto `C-ISOLATION-REPS` con `P-RIR-ACCURACY` (tetto di 12 ripetizioni), chiuso dalla scelta di Vincenzo. Fonti: Lopez 2021, Schoenfeld (p. 109), un programma PPL a 6 giorni (pp. 36-40), ACSM 2026 (p. 863: la variazione sistematica non cambia in modo costante i risultati, quindi la rotazione è una scelta di varietà).
+- Sulla matrice (240 profili per la massa): fasce di ripetizioni diverse nella settimana da 4,1 a 5,4 in media; serie totali della settimana invariate o in aumento (+0,25 in media, nessun profilo con meno serie); i 21 casi d'oro passano. Nell'upper/lower da 60 minuti l'enfasi trova meno posti (da 51 a 39 su 126) ma le serie totali non scendono.
+
 ## 0.49.0 — 2026-12-12
 
 Sedute più varie ed efficaci, dalla verifica di KB e motore chiesta da Vincenzo il 12 dicembre. Il contratto non cambia; cambiano alcuni piani generati.
