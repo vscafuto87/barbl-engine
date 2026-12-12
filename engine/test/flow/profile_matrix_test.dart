@@ -1029,10 +1029,12 @@ const Map<String, (int, int)> _expectedEmphasis = {
   // alzate laterali e le distensioni sopra la testa non cedono più serie:
   // il deltoide laterale, contato a parte, è sotto la fascia
   // (P-VOL-DELT-HEADS, C-SIDE-DELTS-BAND), e nel full body da 75 minuti
-  // entrano meno posti (da 84 a 56).
+  // entrano meno posti (da 84 a 56). Dalla KB 0.49.0 la stessa settimana
+  // preferisce esercizi diversi tra quelli equivalenti (P-WEEK-VARIATION): in
+  // qualche seduta l'esercizio dell'enfasi c'è già, e il posto non serve.
   'advanced_ppl_6d 45': (59, 126),
-  'advanced_ppl_6d 60': (75, 126),
-  'advanced_ppl_6d 75': (105, 126),
+  'advanced_ppl_6d 60': (71, 126),
+  'advanced_ppl_6d 75': (99, 126),
   'advanced_ppl_6d 90': (103, 126),
   'full_body_3d 45': (18, 144),
   'full_body_3d 60': (22, 144),
@@ -1042,9 +1044,9 @@ const Map<String, (int, int)> _expectedEmphasis = {
   'upper_lower_4d 60': (51, 126),
   'upper_lower_4d 75': (114, 126),
   'upper_lower_4d 90': (118, 126),
-  'ppl_ul_5d 45': (31, 126),
+  'ppl_ul_5d 45': (29, 126),
   'ppl_ul_5d 60': (85, 126),
-  'ppl_ul_5d 75': (119, 126),
+  'ppl_ul_5d 75': (117, 126),
   'ppl_ul_5d 90': (117, 126),
 };
 
@@ -1266,7 +1268,7 @@ void main() {
       stats.all + stats.some + stats.none,
       _emphasisCombos.where((c) => _outcomes[c.key] is Generated).length,
     );
-    expect((stats.all, stats.some, stats.none), (486, 223, 299));
+    expect((stats.all, stats.some, stats.none), (478, 229, 301));
   });
 
   test('nessuno slot main dei template ha una tecnica dell\'ultima serie', () {

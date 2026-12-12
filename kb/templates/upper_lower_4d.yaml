@@ -481,6 +481,8 @@ shortSupersets:
   - session: upper_b
     patterns: [horizontal_push, horizontal_pull]
 principles:
+- P-WEEK-VARIATION
+- P-EXTEND-REPEAT-PATTERN
 - P-SUPERSET-SHORT
 - P-SIDE-DELTS-FLOOR
 - P-STRENGTH-STRUCTURE
@@ -684,3 +686,33 @@ extensions:
     - egyptian_lateral_raise
     - machine_lateral_raise
     - cable_upright_row
+- session: lower_a
+  allowRepeatPattern: true
+  slot:
+    pattern: calf_raise
+    role: accessory
+    equivalent: 6
+    candidates:
+    - standing_calf_raise
+    - dumbbell_calf_raise
+    - leg_press_calf_raise
+    - smith_machine_calf_raise
+    - single_leg_dumbbell_calf_raise
+    - donkey_calf_raise
+    - seated_calf_raise
+    - seated_dumbbell_calf_raise
+- session: lower_b
+  allowRepeatPattern: true
+  slot:
+    pattern: calf_raise
+    role: accessory
+    equivalent: 6
+    candidates:
+    - standing_calf_raise
+    - dumbbell_calf_raise
+    - leg_press_calf_raise
+    - smith_machine_calf_raise
+    - single_leg_dumbbell_calf_raise
+    - donkey_calf_raise
+    - seated_calf_raise
+    - seated_dumbbell_calf_raise

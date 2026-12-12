@@ -392,6 +392,44 @@ void _loadFallbackTests() {
 }
 
 void _stableHashTests() {
+  group('pickFresh (P-WEEK-VARIATION)', () {
+    final kb = KnowledgeBase.fromJson(
+      minimalBundle(
+        exercises: {
+          for (final id in ['a', 'b', 'c', 'd']) id: _exercise(id, const []),
+        },
+      ),
+    );
+    final pool = [
+      for (final id in ['a', 'b', 'c', 'd']) kb.exercises[id]!,
+    ];
+
+    test('preferisce un equivalente che la settimana non usa ancora', () {
+      for (var k = 0; k < 20; k++) {
+        final chosen = pickFresh(pool, 3, 'k$k', {'a', 'b'});
+        expect(chosen.id, 'c');
+      }
+    });
+
+    test('resta tra i primi equivalenti, non va oltre la larghezza', () {
+      final chosen = pickFresh(pool, 2, 'x', {'a', 'b'});
+      expect(chosen.id, pickFromPool(pool, 2, 'x').id);
+    });
+
+    test(
+      'senza esercizi usati o con larghezza 1 sceglie come pickFromPool',
+      () {
+        for (var k = 0; k < 20; k++) {
+          expect(
+            pickFresh(pool, 3, 'k$k', {}).id,
+            pickFromPool(pool, 3, 'k$k').id,
+          );
+          expect(pickFresh(pool, 1, 'k$k', {'a'}).id, 'a');
+        }
+      },
+    );
+  });
+
   group('stableHash', () {
     test('valori noti e bit bassi ben distribuiti', () {
       expect(stableHash('a'), stableHash('a'));

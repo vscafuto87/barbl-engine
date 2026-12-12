@@ -2,6 +2,15 @@
 
 Versioni della knowledge base (`kb/VERSION`, semver). Ogni modifica che cambia un piano generato alza la versione. Il tag di rilascio ha la forma `vX.Y.Z` e coincide con `kb/VERSION`. Si crea con il workflow «Crea tag» (Actions, Run workflow), che controlla `kb/VERSION` e questa pagina; il workflow «Tag di rilascio» lo ricontrolla a tag creato.
 
+## 0.49.0 — 2026-12-12
+
+Sedute più varie ed efficaci, dalla verifica di KB e motore chiesta da Vincenzo il 12 dicembre. Il contratto non cambia; cambiano alcuni piani generati.
+
+- Esercizi diversi nella stessa settimana (`P-WEEK-VARIATION`, principio nuovo, provvisorio): tra i candidati equivalenti di uno slot il motore preferisce quello che la settimana non usa ancora, così due sedute per le gambe o tre full body allenano lo stesso muscolo con esercizi diversi, sempre uguali da una settimana all'altra. Vale per la scelta solita e per il mesociclo successivo; gli slot con un solo equivalente (forza, `P-STRENGTH-SPECIFICITY`) non cambiano. Fonti: Fonseca 2014 (fonte nuova), Kassiano 2022, Baz-Valle 2019. Sui 360 profili della matrice con 31 semi gli esercizi ripetuti nella settimana scendono da 3,3 a 2,6 in media (palestra completa da 1,3 a 0,8; a casa e con i soli manubri resta qualche ripetizione, soprattutto polpacci e squat con il manubrio, per i pochi esercizi equivalenti).
+- Polpacci: nei template di base e in quelli avanzati a 3, 4 e 5 giorni l'ultima estensione delle sedute per le gambe può aggiungere un secondo esercizio per i polpacci quando resta tempo (`P-EXTEND-REPEAT-PATTERN`, ora con Kinoshita 2023). I profili con i polpacci sotto la fascia e almeno 12 minuti liberi passano da 64 a 16. Il piano a 6 giorni e la seduta Lower del 5 giorni di base restano come prima (l'estensione toglieva spazio all'enfasi o sbilanciava femorali e quadricipiti).
+- Schede tecniche: due frasi inglesi del setup con i manubri (panca e lento seduto) erano troppo vicine a una fonte; riscritte.
+- Casi d'oro 20 e 21 e test della matrice aggiornati ai piani nuovi.
+
 ## 0.48.1 — 2026-12-07
 
 Revisione della tecnica di tutti gli esercizi (richiesta di Vincenzo del 4 dicembre), insieme ai disegni animati dell'app. Il contratto non cambia e i piani generati restano gli stessi.

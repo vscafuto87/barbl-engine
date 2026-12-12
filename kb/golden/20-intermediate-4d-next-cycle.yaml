@@ -16,8 +16,6 @@ expect:
       - hammer_curl
       lower_a:
       - reverse_nordic
-      upper_b:
-      - underhand_lat_pulldown
   sessionExercises:
     upper_a:
     - barbell_bench_press
@@ -33,5 +31,6 @@ origin:
     bilanciere è salito nel ciclo scorso ed è tenuto anche se è terzo tra i candidati e lo slot ne
     scambia solo due (P-NEXT-CYCLE-ROTATION); la panca, tenuta, resta solo in Upper A e non prende il
     posto della distensione inclinata di Upper B, dove è una riserva. Lat machine a un braccio, curl
-    Zottman e leg extension erano fermi e passano a un equivalente (P-NEXT-CYCLE-STALE); Lower B e il
-    resto non cambiano.
+    Zottman e leg extension erano fermi e passano a un equivalente (P-NEXT-CYCLE-STALE); in Upper B la
+    lat machine a un braccio cede il posto a una trazione diversa da quella di Upper A già con la regola
+    della settimana (P-WEEK-VARIATION), quindi senza la motivazione dello scambio.
