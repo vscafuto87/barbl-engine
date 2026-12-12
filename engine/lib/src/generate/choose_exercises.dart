@@ -132,6 +132,29 @@ int equivalentWidth(KbSlot slot, Profile profile, int poolLength) {
 KbExercise pickFromPool(List<KbExercise> pool, int width, String hashKey) =>
     pool[width <= 1 ? 0 : stableHash(hashKey) % width];
 
+/// Come [pickFromPool], ma tra i primi [width] candidati (equivalenti per il
+/// template) preferisce quelli che la settimana non usa ancora ([usedInWeek]):
+/// lo stesso muscolo allenato in due sedute riceve due esercizi diversi quando
+/// il template li dichiara equivalenti (`P-WEEK-VARIATION`). Se tutti sono già
+/// usati, o se [width] è 1, la scelta è quella di [pickFromPool].
+KbExercise pickFresh(
+  List<KbExercise> pool,
+  int width,
+  String hashKey,
+  Set<String> usedInWeek,
+) {
+  if (width <= 1) return pickFromPool(pool, width, hashKey);
+  final window = pool.take(width).toList();
+  final fresh = [
+    for (final e in window)
+      if (!usedInWeek.contains(e.id)) e,
+  ];
+  if (fresh.isEmpty || fresh.length == window.length) {
+    return pickFromPool(pool, width, hashKey);
+  }
+  return pickFromPool(fresh, fresh.length, hashKey);
+}
+
 /// Chiave stabile del profilo per l'assegnazione della variante. Non include
 /// i carichi noti (l'onboarding genera il piano prima e dopo averli chiesti e
 /// gli esercizi devono restare gli stessi), né l'obiettivo né l'enfasi: chi
@@ -180,6 +203,7 @@ Result<List<ChosenSession>> chooseExercises(
 ) {
   final nextCycle = _NextCycle.of(template, profile, kb);
   final sessions = <ChosenSession>[];
+  final chosenInWeek = <String>{};
   for (final session in template.sessions) {
     final blocks = <ChosenBlock>[];
     final chosenInSession = <String>{};
@@ -214,8 +238,8 @@ Result<List<ChosenSession>> chooseExercises(
         final usual = pool.isEmpty
             ? null
             : near.isNotEmpty
-            ? pickFromPool(near, near.length, hashKey)
-            : pickFromPool(pool, width, hashKey);
+            ? pickFresh(near, near.length, hashKey, chosenInWeek)
+            : pickFresh(pool, width, hashKey, chosenInWeek);
         final next = nextCycle == null || usual == null
             ? null
             : nextCycle.choose(
@@ -231,8 +255,8 @@ Result<List<ChosenSession>> chooseExercises(
                         ]
                       : const <KbExercise>[];
                   return nearby.isNotEmpty
-                      ? pickFromPool(nearby, nearby.length, hashKey)
-                      : pickFromPool(candidates, w, hashKey);
+                      ? pickFresh(nearby, nearby.length, hashKey, chosenInWeek)
+                      : pickFresh(candidates, w, hashKey, chosenInWeek);
                 },
               );
         final found = next?.exercise ?? usual;
@@ -247,6 +271,7 @@ Result<List<ChosenSession>> chooseExercises(
         }
         slots.add(ChosenSlot(slot, found, rules: next?.rules ?? const []));
         chosenInSession.add(found.id);
+        chosenInWeek.add(found.id);
       }
       blocks.add(ChosenBlock(block.type, block.label, slots));
     }

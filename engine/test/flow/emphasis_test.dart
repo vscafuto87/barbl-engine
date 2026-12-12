@@ -334,7 +334,7 @@ void main() {
     );
     expect(emphasisExercises(p), {
       'upper_a': ['barbell_curl'],
-      'upper_b': ['barbell_skull_crusher'],
+      'upper_b': ['overhead_cable_triceps_extension'],
     });
     final accessory = kb.prescriptions
         .singleWhere((x) => x.id == 'strength')

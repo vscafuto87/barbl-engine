@@ -638,6 +638,7 @@ sessions:
       - cable_woodchop
       - dead_bug
 principles:
+- P-WEEK-VARIATION
 - P-SIDE-DELTS-FLOOR
 - P-STRENGTH-STRUCTURE
 - P-FREQ-STR

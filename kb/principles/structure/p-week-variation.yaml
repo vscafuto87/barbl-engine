@@ -1,0 +1,29 @@
+id: P-WEEK-VARIATION
+topic: structure
+statement:
+  it: 'Quando la settimana ha più sedute con lo stesso tipo di slot (per esempio due sedute per le gambe o
+    tre full body), tra gli esercizi equivalenti di uno slot si preferisce quello che la settimana non usa
+    ancora. Così lo stesso muscolo è allenato con angoli e attrezzi diversi nei giorni diversi, sempre con
+    gli stessi esercizi da una settimana all''altra, e la progressione su ciascuno resta possibile. Variare
+    gli esercizi in modo pianificato ha dato una crescita più uniforme delle diverse regioni del muscolo
+    rispetto a un solo esercizio, mentre la variazione casuale non aiuta. Se gli equivalenti sono già tutti
+    usati, o se lo slot ne ammette uno solo (forza), la scelta resta quella del seme.'
+  en: 'When the week has several sessions with the same kind of slot (two leg sessions, three full body
+    sessions), among a slot''s equivalent exercises the one the week does not use yet is preferred. The
+    same muscle is then trained with different angles and equipment on different days, with the same
+    exercises from week to week, so progression on each one remains possible. Planned exercise variation
+    gave more even growth across a muscle''s regions than a single exercise, while random variation does
+    not help. When every equivalent is already used, or the slot allows a single one (strength), the
+    choice stays the seed''s.'
+evidence: low
+status: provisional
+reviewedBy: null
+feeds:
+- templates
+sources:
+- id: fonseca-2014-exercise-variation
+  access: abstract_only
+- id: kassiano-2022-exercise-variation
+  access: abstract_only
+- id: baz-valle-2019-exercise-variation
+  access: abstract_only

@@ -18,8 +18,8 @@ expect:
     - seated_cable_row
     - lat_pulldown
     - military_press
-    - incline_dumbbell_curl
-    - barbell_overhead_triceps_extension
+    - ez_bar_preacher_curl
+    - dumbbell_overhead_triceps_extension
   validAgainst: contract/plan.schema.json
 origin:
   it: Caso di Barbl. Lo stesso profilo del caso 03 con panca e squat in avoid (profilo 1.7). Con
