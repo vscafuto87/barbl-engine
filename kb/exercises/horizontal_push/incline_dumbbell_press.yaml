@@ -22,6 +22,7 @@ substitutes:
 - incline_barbell_bench_press
 - incline_machine_press
 - smith_machine_incline_press
+- neutral_grip_dumbbell_press
 technique:
   setup:
   - it: Regola la panca con uno schienale poco inclinato.

@@ -23,6 +23,7 @@ substitutes:
 - barbell_lunge
 - single_leg_press
 - smith_machine_bulgarian_split_squat
+- dumbbell_lateral_lunge
 technique:
   setup:
   - it: Tieni un manubrio per mano, oppure uno solo contro il petto.

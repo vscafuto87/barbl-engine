@@ -18,6 +18,7 @@ substitutes:
 - seated_cable_row
 - chest_supported_t_bar_row
 - machine_row
+- elbows_out_dumbbell_row
 technique:
   setup:
   - it: Al cavo basso usa due maniglie singole o una barra larga.

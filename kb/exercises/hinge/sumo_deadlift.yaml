@@ -21,6 +21,7 @@ substitutes:
 - deadlift
 - romanian_deadlift
 - deficit_deadlift
+- dumbbell_sumo_romanian_deadlift
 technique:
   setup:
   - it: Piedi larghi, punte in fuori, barra sopra la metà del piede.

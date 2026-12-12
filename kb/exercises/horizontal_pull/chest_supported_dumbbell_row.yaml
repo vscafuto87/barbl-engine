@@ -22,6 +22,7 @@ substitutes:
 - incline_bench_barbell_row
 - inverted_row
 - chest_supported_t_bar_row
+- elbows_out_dumbbell_row
 technique:
   setup:
   - it: Regola la panca a un'inclinazione moderata e prendi due manubri.

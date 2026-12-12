@@ -1,0 +1,77 @@
+id: dumbbell_lateral_lunge
+name:
+  it: Affondo laterale con manubri
+  en: Dumbbell lateral lunge
+equipment: dumbbell
+requires:
+- dumbbells
+pattern: lunge
+mechanics: compound
+muscles:
+  primary: quadriceps
+  secondary:
+  - glutes
+  - adductors
+loading:
+  stepKg: 2.5
+  whenLoadUnknown: manual
+substitutes:
+- dumbbell_reverse_lunge
+- dumbbell_walking_lunge
+- bulgarian_split_squat
+- goblet_squat
+technique:
+  setup:
+  - it: Tieni un manubrio per mano, con le braccia lungo i fianchi.
+    en: Hold a dumbbell in each hand, arms by your sides.
+  - it: Parti in piedi con i piedi uniti e il peso a metà piede.
+    en: Start standing with your feet together and your weight mid-foot.
+  - it: Guarda avanti e tieni il petto alto.
+    en: Look ahead and keep your chest up.
+  cues:
+  - it: Fai un passo largo di lato e siediti sull'anca di quella gamba.
+    en: Take a wide step to the side and sit back onto that hip.
+    focus:
+      part: hip
+      at: stretched
+  - it: L'altra gamba resta tesa, con il piede tutto a terra.
+    en: Keep the other leg straight, its foot flat on the floor.
+    focus:
+      part: knee
+      at: stretched
+  - it: Spingi con il piede del passo per tornare al centro.
+    en: Push off the stepping foot to come back to the middle.
+    focus:
+      part: foot
+      at: contracted
+  mistakes:
+  - what:
+      it: Il ginocchio della gamba piegata cade verso l'interno.
+      en: The knee of the bent leg caves inward.
+    fix:
+      it: Tieni il ginocchio in linea con la punta del piede.
+      en: Keep your knee in line with your toes.
+  - what:
+      it: Scendi poco e pieghi appena la gamba.
+      en: You barely bend the leg and stay high.
+    fix:
+      it: Porta i fianchi indietro finché la coscia è quasi parallela a terra.
+      en: Sit your hips back until your thigh is close to parallel to the floor.
+    figure: half_range
+  - what:
+      it: Il busto si piega molto in avanti e la schiena si arrotonda.
+      en: Your torso folds far forward and your back rounds.
+    fix:
+      it: Petto alto, i manubri restano vicini alla gamba piegata.
+      en: Chest up, keep the dumbbells close to the bent leg.
+    figure: torso_forward
+  sources:
+  - id: schoenfeld-hypertrophy-2e
+    pages:
+    - 216
+    access: full_text
+  - id: barbl-design
+    access: summary
+    note: Errori comuni dalla pratica di coaching, da rivedere con il coach.
+  status: provisional
+  reviewedBy: null

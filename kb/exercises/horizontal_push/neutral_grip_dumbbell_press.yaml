@@ -1,0 +1,72 @@
+id: neutral_grip_dumbbell_press
+name:
+  it: Panca con manubri a presa neutra
+  en: Neutral-grip dumbbell press
+equipment: dumbbell
+requires:
+- dumbbells
+- bench
+pattern: horizontal_push
+mechanics: compound
+muscles:
+  primary: chest
+  secondary:
+  - triceps
+  - shoulders
+loading:
+  stepKg: 2.5
+  whenLoadUnknown: manual
+substitutes:
+- dumbbell_bench_press
+- dumbbell_floor_press
+- close_grip_bench_press
+- incline_dumbbell_press
+technique:
+  setup:
+  - it: Sdraiati sulla panca con un manubrio per mano sopra il petto.
+    en: Lie on the bench with a dumbbell in each hand above your chest.
+  - it: Palmi rivolti uno verso l'altro, manubri paralleli.
+    en: Palms facing each other, dumbbells parallel.
+  - it: Piedi a terra e scapole strette sotto di te.
+    en: Feet on the floor and shoulder blades pulled together under you.
+  cues:
+  - it: Scendi con i gomiti vicini al busto fino ai lati del petto.
+    en: Lower with your elbows close to your torso to the sides of your chest.
+    focus:
+      part: chest
+      at: stretched
+  - it: Spingi in alto finché le braccia sono tese.
+    en: Press up until your arms are straight.
+    focus:
+      part: elbow
+      at: contracted
+  mistakes:
+  - what:
+      it: I gomiti si aprono e i palmi girano verso i piedi.
+      en: Your elbows flare and your palms turn toward your feet.
+    fix:
+      it: Tieni i palmi uno di fronte all'altro e i gomiti vicini.
+      en: Keep your palms facing each other and your elbows close.
+  - what:
+      it: Scendi poco e i manubri restano alti sopra il petto.
+      en: You barely lower and the dumbbells stay high above your chest.
+    fix:
+      it: Scendi finché i manubri sfiorano i lati del petto.
+      en: Lower until the dumbbells nearly touch the sides of your chest.
+    figure: half_range
+  - what:
+      it: La schiena si stacca molto dalla panca e i glutei si alzano.
+      en: Your back arches hard off the bench and your glutes lift.
+    fix:
+      it: Glutei sulla panca e piedi spinti a terra.
+      en: Glutes on the bench and feet pressing into the floor.
+  sources:
+  - id: nippard-arm-hypertrophy
+    pages:
+    - 6
+    access: full_text
+  - id: barbl-design
+    access: summary
+    note: Errori comuni dalla pratica di coaching, da rivedere con il coach.
+  status: provisional
+  reviewedBy: null

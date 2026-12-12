@@ -29,8 +29,8 @@ void main() {
     final result = buildBundle(Directory('../kb'));
     expect(result.errors, isEmpty);
     final kb = KnowledgeBase.fromJson(result.json);
-    expect(kb.rulesVersion, '0.50.0');
-    expect(kb.exercises, hasLength(182));
+    expect(kb.rulesVersion, '0.51.0');
+    expect(kb.exercises, hasLength(186));
     expect(kb.templates, hasLength(7));
     expect(kb.parameterGroups, hasLength(14));
     expect(kb.rationales, hasLength(32));

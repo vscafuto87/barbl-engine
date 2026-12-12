@@ -18,6 +18,7 @@ loading:
 substitutes:
 - dumbbell_bench_press
 - push_up
+- neutral_grip_dumbbell_press
 technique:
   setup:
   - it: Sdraiati a terra, ginocchia piegate e piedi appoggiati.
