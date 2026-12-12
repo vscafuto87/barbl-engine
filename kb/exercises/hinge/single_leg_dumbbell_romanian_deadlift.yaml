@@ -18,6 +18,7 @@ loading:
 substitutes:
 - dumbbell_romanian_deadlift
 - seated_leg_curl
+- dumbbell_sumo_romanian_deadlift
 technique:
   setup:
   - it: Tieni un manubrio nella mano opposta alla gamba d'appoggio.

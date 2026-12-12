@@ -1,0 +1,77 @@
+id: dumbbell_sumo_romanian_deadlift
+name:
+  it: Stacco rumeno sumo con manubrio
+  en: Dumbbell sumo Romanian deadlift
+equipment: dumbbell
+requires:
+- dumbbells
+pattern: hinge
+mechanics: compound
+muscles:
+  primary: hamstrings
+  secondary:
+  - glutes
+  - adductors
+loading:
+  stepKg: 2.5
+  whenLoadUnknown: manual
+substitutes:
+- dumbbell_romanian_deadlift
+- single_leg_dumbbell_romanian_deadlift
+- romanian_deadlift
+- sumo_deadlift
+technique:
+  setup:
+  - it: Tieni un manubrio in verticale con due mani, per la testa superiore.
+    en: Hold one dumbbell upright with both hands, by its top head.
+  - it: Piedi molto più larghi delle spalle, punte in fuori.
+    en: Feet well wider than your shoulders, toes turned out.
+  - it: Ginocchia appena piegate, braccia tese tra le gambe.
+    en: Knees slightly bent, arms straight between your legs.
+  cues:
+  - it: Porta i fianchi indietro e lascia scendere il manubrio lungo le gambe.
+    en: Push your hips back and let the dumbbell slide down between your legs.
+    focus:
+      part: hip
+      at: stretched
+  - it: Schiena piatta per tutta la discesa.
+    en: Flat back all the way down.
+    focus:
+      part: back
+      at: whole
+  - it: Spingi i fianchi in avanti per tornare dritto.
+    en: Drive your hips forward to stand tall.
+    focus:
+      part: hip
+      at: contracted
+  mistakes:
+  - what:
+      it: Pieghi le ginocchia e diventa uno squat.
+      en: You bend your knees and it turns into a squat.
+    fix:
+      it: Ginocchia quasi ferme, il movimento parte dai fianchi.
+      en: Keep your knees nearly still; the movement starts at the hips.
+  - what:
+      it: La schiena si arrotonda in basso.
+      en: Your back rounds at the bottom.
+    fix:
+      it: Fermati dove la schiena resta piatta.
+      en: Stop where your back stays flat.
+  - what:
+      it: Scendi solo di poco e non senti tirare dietro le cosce.
+      en: You only go down a little and feel no stretch behind your thighs.
+    fix:
+      it: Porta i fianchi più indietro finché senti tirare i femorali.
+      en: Push your hips further back until you feel your hamstrings stretch.
+    figure: half_range
+  sources:
+  - id: nippard-womens-specialization
+    pages:
+    - 33
+    - 45
+    access: full_text
+  - id: barbl-design
+    access: summary
+    note: Errori comuni dalla pratica di coaching, da rivedere con il coach.
+  status: provisional
+  reviewedBy: null

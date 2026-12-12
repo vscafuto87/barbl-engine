@@ -2,6 +2,18 @@
 
 Versioni della knowledge base (`kb/VERSION`, semver). Ogni modifica che cambia un piano generato alza la versione. Il tag di rilascio ha la forma `vX.Y.Z` e coincide con `kb/VERSION`. Si crea con il workflow «Crea tag» (Actions, Run workflow), che controlla `kb/VERSION` e questa pagina; il workflow «Tag di rilascio» lo ricontrolla a tag creato.
 
+## 0.51.0 — 2026-12-12
+
+Più esercizi per chi ha solo i manubri (proposta C della verifica di KB e motore, scelta di Vincenzo del 12 dicembre). Il contratto non cambia; cambiano alcuni piani generati e le alternative di Sostituisci. Catalogo da 182 a 186 esercizi, tutti con scheda tecnica provvisoria.
+
+- Affondo laterale con manubri (`dumbbell_lateral_lunge`, quadricipiti con glutei e adduttori; Schoenfeld p. 216).
+- Stacco rumeno sumo con manubrio (`dumbbell_sumo_romanian_deadlift`, femorali con glutei e adduttori; un programma di specializzazione, pp. 33 e 45).
+- Rematore con manubrio a gomito largo (`elbows_out_dumbbell_row`, dorso alto e deltoidi posteriori; un programma di bodybuilding, p. 32).
+- Panca con manubri a presa neutra (`neutral_grip_dumbbell_press`, petto e tricipiti; un programma per le braccia, p. 6).
+- Entrano in coda ai gruppi intercambiabili dei template, accanto al loro gemello con i manubri, e come sostituti reciproci: con la palestra completa compaiono di rado, con i soli manubri e a casa spesso.
+- Sulla matrice con 16 semi, palestra a soli manubri: esercizi ripetuti nella settimana da 5,1 a 4,0, esercizi diversi per piano da 24,0 a 25,2, esercizi diversi tra i semi da 39,7 a 42,3; serie della settimana da 77,1 a 77,6. L'enfasi della schiena a 4 e 5 giorni con i soli manubri ora trova un esercizio in più. I 21 casi d'oro passano.
+- Proposti e non aggiunti: squat con due manubri ai fianchi (nessuna fonte del catalogo) e croci e rematore su panca inclinata (c'erano già).
+
 ## 0.50.0 — 2026-12-12
 
 Ripetizioni diverse per esercizio (proposta A della verifica di KB e motore, scelta di Vincenzo del 12 dicembre). Il contratto non cambia; cambiano le ripetizioni dei piani per la massa (`muscle_gain` e `both`, anche avanzati). Forza e principali invariati.

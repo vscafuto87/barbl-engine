@@ -40,6 +40,7 @@ sessions:
       - decline_bench_press
       - assisted_dip
       - incline_push_up
+      - neutral_grip_dumbbell_press
   - type: single
     slots:
     - pattern: horizontal_push
@@ -154,6 +155,7 @@ sessions:
       - meadows_row
       - standing_t_bar_row
       - elbows_out_cable_row
+      - elbows_out_dumbbell_row
   - type: single
     slots:
     - pattern: vertical_pull
@@ -171,6 +173,7 @@ sessions:
       - chest_supported_dumbbell_row
       - neutral_grip_pull_up
       - assisted_pull_up
+      - elbows_out_dumbbell_row
   - type: superset
     label: A
     slots:
@@ -259,6 +262,7 @@ sessions:
       - stiff_leg_deadlift
       - deadlift
       - sumo_deadlift
+      - dumbbell_sumo_romanian_deadlift
       byGoal:
         strength:
           role: main
@@ -268,6 +272,7 @@ sessions:
           - romanian_deadlift
           - dumbbell_romanian_deadlift
           - smith_machine_romanian_deadlift
+          - dumbbell_sumo_romanian_deadlift
           equivalent: 1
           reason:
             it: Stacco da terra come principale, una volta a settimana, per la forza (P-STRENGTH-STRUCTURE, P-HINGE-FLOOR).
@@ -285,6 +290,7 @@ sessions:
       - barbell_lunge
       - smith_machine_reverse_lunge
       - dumbbell_step_up
+      - dumbbell_lateral_lunge
   - type: superset
     label: A
     slots:
@@ -366,6 +372,7 @@ sessions:
       - decline_bench_press
       - assisted_dip
       - incline_push_up
+      - neutral_grip_dumbbell_press
       byGoal:
         strength:
           role: main
@@ -376,6 +383,7 @@ sessions:
           - machine_chest_press
           - push_up
           - incline_push_up
+          - neutral_grip_dumbbell_press
           equivalent: 1
           reason:
             it: Seconda panca della settimana per la forza (P-STRENGTH-STRUCTURE, P-FREQ-STR, P-STRENGTH-VARIATION).
@@ -397,6 +405,7 @@ sessions:
       - inverted_row
       - meadows_row
       - standing_t_bar_row
+      - elbows_out_dumbbell_row
   - type: single
     slots:
     - pattern: vertical_push
@@ -519,6 +528,7 @@ sessions:
       - romanian_deadlift
       - good_morning
       - stiff_leg_deadlift
+      - dumbbell_sumo_romanian_deadlift
   - type: single
     slots:
     - pattern: hip_extension
@@ -666,6 +676,7 @@ extensions:
     - dumbbell_row
     - neutral_grip_pull_up
     - assisted_pull_up
+    - elbows_out_dumbbell_row
 - session: upper
   allowRepeatPattern: true
   slot:
@@ -684,6 +695,7 @@ extensions:
     - push_up
     - assisted_dip
     - incline_push_up
+    - neutral_grip_dumbbell_press
 - session: pull
   allowRepeatPattern: true
   slot:
@@ -702,6 +714,7 @@ extensions:
     - incline_bench_barbell_row
     - dumbbell_row
     - inverted_row
+    - elbows_out_dumbbell_row
 - session: legs
   allowRepeatPattern: true
   slot:
@@ -783,6 +796,7 @@ extensions:
     - smith_machine_romanian_deadlift
     - nordic_curl
     - sliding_leg_curl
+    - dumbbell_sumo_romanian_deadlift
 - session: pull
   slot:
     pattern: calf_raise

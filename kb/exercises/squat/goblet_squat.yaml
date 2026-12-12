@@ -18,6 +18,7 @@ substitutes:
 - bulgarian_split_squat
 - leg_press
 - front_squat
+- dumbbell_lateral_lunge
 technique:
   setup:
   - it: Tieni un manubrio in verticale, con i palmi sotto la testa superiore.

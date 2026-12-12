@@ -1,0 +1,71 @@
+id: elbows_out_dumbbell_row
+name:
+  it: Rematore con manubrio a gomito largo
+  en: Elbows-out dumbbell row
+equipment: dumbbell
+requires:
+- dumbbells
+- bench
+pattern: horizontal_pull
+mechanics: compound
+muscles:
+  primary: back
+  secondary:
+  - rear_delts
+  - biceps
+loading:
+  stepKg: 2.5
+  whenLoadUnknown: manual
+substitutes:
+- dumbbell_row
+- chest_supported_dumbbell_row
+- elbows_out_cable_row
+technique:
+  setup:
+  - it: Appoggia una mano e il ginocchio dello stesso lato su una panca piatta.
+    en: Plant one hand and the same-side knee on a flat bench.
+  - it: Prendi il manubrio con il palmo rivolto verso i piedi.
+    en: Hold the dumbbell with your palm facing your feet.
+  - it: Busto quasi parallelo a terra, braccio teso sotto la spalla.
+    en: Torso close to parallel to the floor, arm straight under your shoulder.
+  cues:
+  - it: Tira con il gomito aperto in fuori, a circa 45 gradi dal busto.
+    en: Pull with your elbow flared out, about 45 degrees from your torso.
+    focus:
+      part: elbow
+      at: contracted
+  - it: Avvicina la scapola alla colonna in alto.
+    en: Squeeze your shoulder blade toward your spine at the top.
+    focus:
+      part: back
+      at: contracted
+  mistakes:
+  - what:
+      it: Il busto ruota per alzare il peso.
+      en: Your torso twists to lift the weight.
+    fix:
+      it: Usa meno peso e tieni le spalle parallele alla panca.
+      en: Use less weight and keep your shoulders parallel to the bench.
+  - what:
+      it: Il gomito si chiude lungo il fianco e diventa un rematore normale.
+      en: Your elbow tucks to your side and it becomes a regular row.
+    fix:
+      it: Tieni il gomito lontano dal corpo per tutta la ripetizione.
+      en: Keep your elbow away from your body for the whole rep.
+  - what:
+      it: Non allunghi il braccio in basso.
+      en: You don't straighten your arm at the bottom.
+    fix:
+      it: Lascia scendere il manubrio fino a braccio teso.
+      en: Lower the dumbbell until your arm is straight.
+    figure: half_range
+  sources:
+  - id: nippard-pure-bodybuilding-2
+    pages:
+    - 32
+    access: full_text
+  - id: barbl-design
+    access: summary
+    note: Errori comuni dalla pratica di coaching, da rivedere con il coach.
+  status: provisional
+  reviewedBy: null

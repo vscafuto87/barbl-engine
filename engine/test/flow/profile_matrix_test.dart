@@ -1035,11 +1035,13 @@ const Map<String, (int, int)> _expectedEmphasis = {
   // Dalla KB 0.50.0 gli isolamenti alternano 8-12 e 10-15 ripetizioni
   // (P-REPS-ROTATION): le sedute con la fascia 10-15 durano un po' di più e
   // nell'upper/lower da 60 minuti entrano meno posti (da 51 a 39), mentre le
-  // serie totali della settimana non scendono in nessuna durata.
-  'advanced_ppl_6d 45': (59, 126),
-  'advanced_ppl_6d 60': (71, 126),
-  'advanced_ppl_6d 75': (99, 126),
-  'advanced_ppl_6d 90': (103, 126),
+  // serie totali della settimana non scendono in nessuna durata. Dalla KB
+  // 0.51.0 i quattro esercizi nuovi con i manubri danno all'enfasi del piano a
+  // 5 e 6 giorni qualche posto in più (a 5 giorni e 60 minuti due in meno).
+  'advanced_ppl_6d 45': (63, 126),
+  'advanced_ppl_6d 60': (75, 126),
+  'advanced_ppl_6d 75': (101, 126),
+  'advanced_ppl_6d 90': (105, 126),
   'full_body_3d 45': (18, 144),
   'full_body_3d 60': (22, 144),
   'full_body_3d 75': (49, 144),
@@ -1047,11 +1049,11 @@ const Map<String, (int, int)> _expectedEmphasis = {
   'upper_lower_4d 45': (9, 126),
   'upper_lower_4d 60': (39, 126),
   'upper_lower_4d 75': (114, 126),
-  'upper_lower_4d 90': (118, 126),
-  'ppl_ul_5d 45': (29, 126),
-  'ppl_ul_5d 60': (85, 126),
-  'ppl_ul_5d 75': (117, 126),
-  'ppl_ul_5d 90': (117, 126),
+  'upper_lower_4d 90': (122, 126),
+  'ppl_ul_5d 45': (32, 126),
+  'ppl_ul_5d 60': (83, 126),
+  'ppl_ul_5d 75': (119, 126),
+  'ppl_ul_5d 90': (121, 126),
 };
 
 /// Conteggi dell'enfasi: posti applicati e totali per «template durata», e
@@ -1272,7 +1274,7 @@ void main() {
       stats.all + stats.some + stats.none,
       _emphasisCombos.where((c) => _outcomes[c.key] is Generated).length,
     );
-    expect((stats.all, stats.some, stats.none), (476, 225, 307));
+    expect((stats.all, stats.some, stats.none), (487, 226, 295));
   });
 
   test('nessuno slot main dei template ha una tecnica dell\'ultima serie', () {

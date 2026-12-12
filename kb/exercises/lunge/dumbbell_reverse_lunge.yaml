@@ -20,6 +20,7 @@ substitutes:
 - smith_machine_split_squat
 - barbell_lunge
 - smith_machine_reverse_lunge
+- dumbbell_lateral_lunge
 technique:
   setup:
   - it: Tieni un manubrio per mano, con le braccia lungo i fianchi.

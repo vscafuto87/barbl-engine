@@ -298,14 +298,15 @@ void main() {
             kb.emphases[emphasis]!.placements[templateByDays[days]]!;
         final added = emphasisExercises(p);
         // Eccezioni: con i soli manubri la seduta ha già tutti gli esercizi
-        // disponibili del posto, e l'enfasi non li ripete.
+        // disponibili del posto, e l'enfasi non li ripete. Dalla KB 0.51.0 il
+        // rematore a gomito largo dà all'enfasi della schiena a 4 giorni un
+        // esercizio in più, quindi lì l'enfasi c'è (a 5 giorni nella seduta Upper).
         final skipped =
             const {
-              '4 back': {'upper_a', 'upper_b'},
               // Dalla KB 0.40.0 le estensioni vengono prima dell'enfasi:
               // l'alzata posteriore con manubri è già un'estensione.
               '4 shoulders': {'upper_b'},
-              '5 back': {'pull', 'upper'},
+              '5 back': {'pull'},
             }['$days $emphasis'] ??
             const <String>{};
         expect(
