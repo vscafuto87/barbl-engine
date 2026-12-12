@@ -13,6 +13,7 @@ class ChosenSlot {
     this.guaranteed = false,
     this.sets,
     this.rules = const [],
+    this.rotation = 0,
   });
 
   final KbSlot slot;
@@ -34,7 +35,13 @@ class ChosenSlot {
     guaranteed: guaranteed,
     sets: sets,
     rules: rules,
+    rotation: rotation,
   );
+
+  /// Volte che il muscolo primario dell'esercizio è già comparso in un
+  /// isolamento delle sedute precedenti della settimana, per la rotazione delle
+  /// ripetizioni (`P-REPS-ROTATION`); 0 per gli slot aggiunti dopo la scelta.
+  final int rotation;
 
   /// Vero per gli slot aggiunti dall'enfasi del profilo.
   final bool fromEmphasis;
@@ -204,6 +211,8 @@ Result<List<ChosenSession>> chooseExercises(
   final nextCycle = _NextCycle.of(template, profile, kb);
   final sessions = <ChosenSession>[];
   final chosenInWeek = <String>{};
+  // Isolamenti per muscolo primario già scelti nella settimana (P-REPS-ROTATION).
+  final isolationsInWeek = <String, int>{};
   for (final session in template.sessions) {
     final blocks = <ChosenBlock>[];
     final chosenInSession = <String>{};
@@ -269,7 +278,19 @@ Result<List<ChosenSession>> chooseExercises(
             ),
           );
         }
-        slots.add(ChosenSlot(slot, found, rules: next?.rules ?? const []));
+        var rotation = 0;
+        if (found.isIsolation) {
+          rotation = isolationsInWeek[found.primaryMuscle] ?? 0;
+          isolationsInWeek[found.primaryMuscle] = rotation + 1;
+        }
+        slots.add(
+          ChosenSlot(
+            slot,
+            found,
+            rules: next?.rules ?? const [],
+            rotation: rotation,
+          ),
+        );
         chosenInSession.add(found.id);
         chosenInWeek.add(found.id);
       }

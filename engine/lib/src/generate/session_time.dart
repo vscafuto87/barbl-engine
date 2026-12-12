@@ -32,17 +32,41 @@ int? slotSets(ChosenSlot slot, KbPrescription prescription) {
 }
 
 /// Ripetizioni di [slot] con il ruolo [role]: quelle dello slot
-/// (`repsOverride`) o del ruolo, sostituite dall'intervallo dell'esercizio
-/// quando il massimo va oltre `repsCeiling` (`P-HINGE-FLOOR`) o il minimo
-/// scende sotto `repsFloor` (`P-REPS-FLOOR`).
-({int min, int max}) slotReps(ChosenSlot slot, KbRole role) {
-  final base = slot.slot.repsOverride ?? (min: role.repsMin, max: role.repsMax);
+/// (`repsOverride`), altrimenti quelle del muscolo primario dell'esercizio
+/// (`repsByMuscle`, `P-REPS-BY-MUSCLE`), altrimenti, per un isolamento della
+/// rotazione, la fascia `ChosenSlot.rotation` (modulo la lunghezza) di
+/// `repsRotation` (`P-REPS-ROTATION`), altrimenti quelle del ruolo. Il
+/// risultato è sostituito dall'intervallo dell'esercizio quando il massimo va
+/// oltre `repsCeiling` (`P-HINGE-FLOOR`) o il minimo scende sotto `repsFloor`
+/// (`P-REPS-FLOOR`). Le stesse ripetizioni valgono per il piano e per la stima
+/// della durata.
+({int min, int max}) slotReps(ChosenSlot slot, KbRole role) => _withinExercise(
+  slot,
+  slot.slot.repsOverride ??
+      role.repsByMuscle[slot.exercise.primaryMuscle] ??
+      (rotatesReps(slot, role)
+          ? role.repsRotation[slot.rotation % role.repsRotation.length]
+          : (min: role.repsMin, max: role.repsMax)),
+);
+
+({int min, int max}) _withinExercise(
+  ChosenSlot slot,
+  ({int min, int max}) base,
+) {
   final ceiling = slot.exercise.repsCeiling;
   final floor = slot.exercise.repsFloor;
   if (ceiling != null && base.max > ceiling.max) return ceiling;
   if (floor != null && base.min < floor.min) return floor;
   return base;
 }
+
+/// Vero se [slot] alterna le ripetizioni con la rotazione di [role]: un
+/// isolamento senza `repsOverride` né fascia del suo muscolo primario.
+bool rotatesReps(ChosenSlot slot, KbRole role) =>
+    role.repsRotation.isNotEmpty &&
+    slot.exercise.isIsolation &&
+    slot.slot.repsOverride == null &&
+    !role.repsByMuscle.containsKey(slot.exercise.primaryMuscle);
 
 /// Vero se l'esercizio di [slot] fa il riscaldamento specifico, con i pattern
 /// già incontrati nella seduta in [seenPatterns] (che aggiorna): sempre per un

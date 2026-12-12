@@ -172,6 +172,27 @@ conflicts:
     it: 'Chiuso da Vincenzo il 14 novembre 2026: il ruolo core va da 10 a 20 ripetizioni, così gli esercizi
       a corpo libero progrediscono con le ripetizioni. Costo accettato: sopra le 12 ripetizioni il RIR
       si stima peggio. Vale solo per il finisher facoltativo; gli altri ruoli restano con il tetto a 12.'
+- id: C-ISOLATION-REPS
+  status: resolved
+  date: '2026-12-12'
+  between:
+  - P-RIR-ACCURACY
+  - P-REPS-BY-MUSCLE
+  - P-REPS-ROTATION
+  summary:
+    it: P-RIR-ACCURACY tiene le ripetizioni dei ruoli a 12 o meno perché oltre la stima del RIR
+      peggiora; i polpacci a 12-15 e la fascia 10-15 della rotazione degli isolamenti vanno
+      oltre.
+  resolution:
+    it: 'Chiuso da Vincenzo il 12 dicembre 2026 con la proposta A della verifica di KB e motore: le fasce
+      più alte valgono solo per gli isolamenti dei programmi per la massa (accessory di muscle_gain e
+      advanced_muscle_gain); i principali e i complementari multiarticolari restano a 12 o meno. Costo
+      accettato: sopra le 12 ripetizioni il RIR si stima peggio, su esercizi a basso rischio dove una
+      ripetizione in più o in meno non cambia la sicurezza. La proposta diceva 12-20 per polpacci,
+      deltoidi laterali e posteriori: misurata sulla matrice dei profili, una fascia fissa più alta
+      allungava le sedute e toglieva serie ad altri esercizi (anche una serie del lento in un caso d''oro),
+      quindi resta 12-15 solo per i polpacci e i deltoidi alternano 8-12 e 10-15 come gli altri
+      isolamenti.'
 - id: C-MUSCLE-LENGTH-REGIONAL
   status: open
   date: '2026-11-15'

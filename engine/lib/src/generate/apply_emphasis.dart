@@ -372,4 +372,5 @@ ChosenSlot _withRules(ChosenSlot slot, List<String> rules) => rules.isEmpty
         guaranteed: slot.guaranteed,
         sets: slot.sets,
         rules: [...slot.rules, ...rules],
+        rotation: slot.rotation,
       );
