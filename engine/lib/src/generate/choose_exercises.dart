@@ -12,6 +12,7 @@ class ChosenSlot {
     this.fromExtension = false,
     this.guaranteed = false,
     this.sets,
+    this.rampSets,
     this.rules = const [],
     this.rotation = 0,
   });
@@ -22,6 +23,10 @@ class ChosenSlot {
   /// Serie dello slot quando l'enfasi ne ha tolte per far posto al distretto
   /// scelto (`P-EMPHASIS-TRADE`); null = le serie del ruolo.
   final int? sets;
+
+  /// Serie in più della rampa del volume (dalla settimana `fromWeek`, mai nello
+  /// scarico); null = nessuna. Si somma a [sets] o alle serie del ruolo.
+  final int? rampSets;
 
   /// Regole in più da citare nell'esercizio (per esempio `EMPHASIS-TRADE`).
   final List<String> rules;
@@ -34,6 +39,20 @@ class ChosenSlot {
     fromExtension: fromExtension,
     guaranteed: guaranteed,
     sets: sets,
+    rampSets: rampSets,
+    rules: rules,
+    rotation: rotation,
+  );
+
+  /// Lo stesso slot con [rampSets] serie in più.
+  ChosenSlot withRampSets(int rampSets) => ChosenSlot(
+    slot,
+    exercise,
+    fromEmphasis: fromEmphasis,
+    fromExtension: fromExtension,
+    guaranteed: guaranteed,
+    sets: sets,
+    rampSets: rampSets,
     rules: rules,
     rotation: rotation,
   );

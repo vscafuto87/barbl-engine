@@ -370,8 +370,8 @@ List<String> _planViolations(
   for (final e in planSchemaErrors(plan, _planSchema)) {
     out.add('schema: $e');
   }
-  if (plan['schemaVersion'] != '3.4') {
-    out.add('schemaVersion ${plan['schemaVersion']} invece di 3.4');
+  if (plan['schemaVersion'] != '3.5') {
+    out.add('schemaVersion ${plan['schemaVersion']} invece di 3.5');
   }
   if (c.experience == _advancedExperience) {
     out.addAll(_advancedViolations(c, plan));

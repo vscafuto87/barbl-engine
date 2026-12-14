@@ -379,6 +379,13 @@ class KnowledgeBase {
     }
   }
 
+  /// Prima settimana del mesociclo con le serie in più
+  /// (`parameters/volumeRamp`, `fromWeek`); nulla se la KB non ha il gruppo.
+  int? get volumeRampFromWeek {
+    final v = parameterGroups[volumeRampGroup]?.values[volumeRampFromWeekKey];
+    return v is int ? v : null;
+  }
+
   /// Tetto di drop set e myo-reps per seduta
   /// (`parameters/intensityTechniques`, `engineConstraints`); nullo se manca.
   int? get maxTechniquesPerSession {

@@ -412,6 +412,22 @@
     "supersetRestSeconds": {
       "type": "integer"
     },
+    "compoundSupersetRestSeconds": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Recupero tra i giri di un superset con uno slot secondary (due multiarticolari accoppiati), al posto di supersetRestSeconds. Assente = supersetRestSeconds."
+    },
+    "rampRoles": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"enum": ["main", "secondary", "accessory", "core"]},
+      "description": "Ruoli che possono ricevere rampSets (parameters/volumeRamp). Assente = nessuna rampa."
+    },
+    "rampSets": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Serie in più di uno slot con la rampa, dalla settimana volumeRamp.fromWeek (mai nello scarico)."
+    },
     "timeBudget": {
       "type": "object",
       "description": "Stima della durata della seduta: per esercizio (perExercise, P-TIME-ESTIMATE) o, nelle KB di prova, piatta (minutesPerSet).",

@@ -29,7 +29,7 @@ Map<String, Object?> _role(int sets, int rest, Object warmup) => {
 /// KB con la stima per esercizio: esecuzione 40 s, riscaldamento 120 s,
 /// cambio 20 s; principale 4 × 100 s di recupero, complementare 3 × 80 s,
 /// superset 60 s tra i giri.
-KnowledgeBase _kb({int? minSets}) => KnowledgeBase.fromJson(
+KnowledgeBase _kb({int? minSets, int? compoundRest}) => KnowledgeBase.fromJson(
   minimalBundle(
     exercises: {
       'squat': _exercise('squat', 'squat', 'compound'),
@@ -47,6 +47,8 @@ KnowledgeBase _kb({int? minSets}) => KnowledgeBase.fromJson(
           'accessory': _role(3, 80, false),
         },
         'supersetRestSeconds': 60,
+        'compoundSupersetRestSeconds': ?compoundRest,
+        if (compoundRest != null) 'rampRoles': ['accessory', 'secondary'],
         'timeBudget': {
           'minSetsPerExercise': ?minSets,
           'perExercise': {
@@ -106,6 +108,66 @@ void main() {
     ];
     expect(sessionMinutes('legs', singles, profile, prescription, kb), 13);
   });
+
+  test('la rampa conta: sets + rampSets, nella settimana più lunga', () {
+    final blocks = [
+      ChosenBlock('single', null, [
+        _slot(kb, 'fly', 'accessory').withRampSets(1),
+      ]),
+    ];
+    // 4 × 120 + 20 = 500 s, contro i 380 s senza la serie in più.
+    expect(sessionMinutes('legs', blocks, profile, prescription, kb), 9);
+    // Con sets dell'enfasi: (2 + 1) × 120 + 20 = 380 s.
+    final withSets = [
+      ChosenBlock('single', null, [
+        _slot(kb, 'fly', 'accessory').withSets(2).withRampSets(1),
+      ]),
+    ];
+    expect(sessionMinutes('legs', withSets, profile, prescription, kb), 7);
+    // withSets conserva rampSets.
+    expect(
+      _slot(kb, 'fly', 'accessory').withRampSets(1).withSets(2).rampSets,
+      1,
+    );
+  });
+
+  test('superset: i giri contano la rampa', () {
+    final superset = [
+      ChosenBlock('superset', 'A', [
+        _slot(kb, 'fly', 'accessory').withRampSets(1),
+        _slot(kb, 'squat', 'accessory'),
+      ]),
+    ];
+    // 4 + 3 serie × 40 s + 2 cambi + 4 giri × 60 s = 280 + 40 + 240 = 560 s.
+    expect(sessionMinutes('legs', superset, profile, prescription, kb), 10);
+  });
+
+  test(
+    'superset con uno slot secondary: recupero compoundSupersetRestSeconds',
+    () {
+      final kb = _kb(compoundRest: 120);
+      final prescription = kb.prescriptions.single;
+      expect(prescription.compoundSupersetRestSeconds, 120);
+      expect(prescription.rampRoles, {'accessory', 'secondary'});
+      final compound = [
+        ChosenBlock('superset', 'A', [
+          _slot(kb, 'press', 'secondary'),
+          _slot(kb, 'squat', 'secondary'),
+        ]),
+      ];
+      // 240 + 40 + 3 giri × 120 + riscaldamento del primo di ogni pattern
+      // (2 × 120) = 240 + 40 + 360 + 240 = 880 s, 15 minuti.
+      expect(sessionMinutes('legs', compound, profile, prescription, kb), 15);
+      // Senza uno slot secondary resta il recupero dei superset.
+      final isolations = [
+        ChosenBlock('superset', 'A', [
+          _slot(kb, 'fly', 'accessory'),
+          _slot(kb, 'squat', 'accessory'),
+        ]),
+      ];
+      expect(sessionMinutes('legs', isolations, profile, prescription, kb), 8);
+    },
+  );
 
   test('le serie dello slot sostituiscono quelle del ruolo', () {
     final blocks = [

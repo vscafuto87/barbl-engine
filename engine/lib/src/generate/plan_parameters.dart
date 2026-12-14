@@ -1,7 +1,12 @@
 import '../contract/profile.dart';
 import '../kb/knowledge_base.dart';
 import '../kb/models.dart'
-    show KbParameterGroup, bandGroup, bandMaxKey, intensityTechniquesGroup;
+    show
+        KbParameterGroup,
+        bandGroup,
+        bandMaxKey,
+        intensityTechniquesGroup,
+        volumeRampGroup;
 
 const String _mesocycleGroup = 'mesocycle';
 const String _parametersTarget = 'parameters';
@@ -22,10 +27,13 @@ Object? deepCopy(Object? v) {
 /// Blocco `parameters` del piano: un oggetto per gruppo con `target: parameters`.
 /// Il gruppo `intensityTechniques` entra solo con [withTechniques] (un piano
 /// con almeno un `lastSet`) e solo con i suoi `values`, come vuole il
-/// contratto 3.2: così un piano senza tecniche resta identico a prima.
+/// contratto 3.2: così un piano senza tecniche resta identico a prima. Il
+/// gruppo `volumeRamp` entra solo con [withRamp] (la prescrizione ha dei
+/// `rampRoles`) e solo se la KB lo ha (contratto 3.5).
 Map<String, Object?> buildParameters(
   KnowledgeBase kb, {
   bool withTechniques = false,
+  bool withRamp = false,
   Profile? profile,
 }) {
   final groups =
@@ -33,7 +41,8 @@ Map<String, Object?> buildParameters(
           .where(
             (g) =>
                 g.target == _parametersTarget &&
-                g.group != intensityTechniquesGroup,
+                g.group != intensityTechniquesGroup &&
+                (withRamp || g.group != volumeRampGroup),
           )
           .toList()
         ..sort((a, b) => a.group.compareTo(b.group));

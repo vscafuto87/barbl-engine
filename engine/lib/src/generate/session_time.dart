@@ -22,6 +22,21 @@ int restFor(String focus, KbRole role, KbExercise exercise, KnowledgeBase kb) {
   throw StateError('unsupported focus: $focus');
 }
 
+/// Recupero tra i giri di un superset: `compoundSupersetRestSeconds` se il
+/// blocco ha uno slot `secondary` (due multiarticolari accoppiati) e la
+/// prescrizione lo dà, altrimenti `supersetRestSeconds`.
+int supersetRestFor(ChosenBlock block, KbPrescription prescription) {
+  final compound = prescription.compoundSupersetRestSeconds;
+  if (compound != null &&
+      block.slots.any((s) => s.slot.role == _roleSecondary)) {
+    return compound;
+  }
+  return prescription.supersetRestSeconds;
+}
+
+// Nome del ruolo dei complementari nelle prescrizioni (formato della KB).
+const String _roleSecondary = 'secondary';
+
 /// Serie di [slot] con la prescrizione data: quelle dello slot se le ha
 /// cambiate l'enfasi (`ChosenSlot.sets`), altrimenti quelle del ruolo; null se
 /// il ruolo manca.
@@ -157,7 +172,8 @@ int sessionMinutes(
       if (role == null) continue;
       final warmup = warmupOf(role, slot, seenPatterns);
       if (!role.countsTowardDuration) continue;
-      final sets = slot.sets ?? role.sets;
+      // La stima è sulla settimana più lunga: con le serie della rampa.
+      final sets = (slot.sets ?? role.sets) + (slot.rampSets ?? 0);
       techniqueMinutes += slotTechniqueMinutes(slot, profile, prescription);
       if (model == null) {
         flatSets += sets;
@@ -175,7 +191,7 @@ int sessionMinutes(
       }
     }
     if (model != null && superset) {
-      seconds += rounds * prescription.supersetRestSeconds;
+      seconds += rounds * supersetRestFor(block, prescription);
     }
   }
   if (model == null) {
