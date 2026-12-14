@@ -281,6 +281,60 @@ void main() {
         minutes(4, 2),
       );
     });
+    group('controlli della rampa su un piano modificato a mano', () {
+      List<String> ramp(Map<String, Object?> plan, String key) {
+        final kb = KnowledgeBase.fromJson(buildBundle(Directory('../kb')).json);
+        final profileJson = jsonDecode(
+          File('../kb/golden/profile-4d-60min-advanced.json')
+              .readAsStringSync(),
+        ) as Map<String, Object?>;
+        final profile = (readProfile(profileJson) as ProfileOk).profile;
+        final failures = <String>[];
+        checkVolumeRamp(plan, {key: true}, profileJson, profile, kb, failures);
+        return failures;
+      }
+
+      Map<String, Object?> copy(Map<String, Object?> plan) =>
+          jsonDecode(jsonEncode(plan)) as Map<String, Object?>;
+
+      Iterable<Map> exercisesOf(Map<String, Object?> plan) => [
+        for (final s in plan['sessions'] as List)
+          for (final b in (s as Map)['blocks'] as List)
+            for (final e in (b as Map)['exercises'] as List) e as Map,
+      ];
+
+      test('il piano generato passa entrambi i controlli', () {
+        final plan = plan09();
+        expect(ramp(plan, 'rampWithinBandMax'), isEmpty);
+        expect(ramp(plan, 'durationWithRampWithinProfile'), isEmpty);
+      });
+
+      test('rampWithinBandMax: una rampa enorme oltre il tetto fa fallire', () {
+        final plan = copy(plan09());
+        final first = exercisesOf(plan)
+            .firstWhere((e) => e['rampSets'] != null);
+        first['rampSets'] = 100;
+        final failures = ramp(plan, 'rampWithinBandMax');
+        expect(failures, isNotEmpty);
+        expect(failures.any((m) => m.startsWith('rampWithinBandMax:')), isTrue);
+      });
+
+      test(
+        'durationWithRampWithinProfile: rampSets enormi sforano la durata',
+        () {
+          final plan = copy(plan09());
+          for (final e in exercisesOf(plan)) {
+            if (e['rampSets'] != null) e['rampSets'] = 50;
+          }
+          final failures = ramp(plan, 'durationWithRampWithinProfile');
+          expect(failures, isNotEmpty);
+          expect(
+            failures.any((m) => m.contains('con la rampa, limite')),
+            isTrue,
+          );
+        },
+      );
+    });
   });
 
   group('piano a 6 giorni (KB 0.33.0)', () {

@@ -764,8 +764,11 @@ const int _secondsPerMinute = 60;
 ///   durata del profilo e non supera `estimatedDurationMin`;
 /// - `rampWithinBandMax: true`: nella settimana più lunga nessun muscolo che
 ///   conta nella fascia (fuori dai `cedeFirstMuscles` della KB) supera il
-///   tetto del livello, salvo che lo superasse già senza la rampa.
-void _checkVolumeRamp(
+///   tetto del livello se la rampa ha aumentato le sue serie (un muscolo sopra
+///   il tetto le cui serie la rampa non ha toccato non è segnalato).
+///
+/// Pubblica perché i test la provano su un piano modificato a mano.
+void checkVolumeRamp(
   Map<String, Object?> plan,
   Map<String, Object?> expect,
   Map<String, Object?> profileJson,
@@ -1045,7 +1048,7 @@ EvalCase _runCase(File file, Directory kbDir, KnowledgeBase kb) {
     _checkAdvanced(plan, expectRaw, profileJson, kb, failures);
     _checkConsecutiveDays(plan, expectRaw, failures);
     final profile = (readProfile(profileJson) as ProfileOk).profile;
-    _checkVolumeRamp(plan, expectRaw, profileJson, profile, kb, failures);
+    checkVolumeRamp(plan, expectRaw, profileJson, profile, kb, failures);
     _checkSupersetsWithout(plan, expectRaw, profile, kb, failures);
     final schemaPath = expectRaw['validAgainst'];
     if (schemaPath is String) {
