@@ -66,6 +66,17 @@ backOffSets:
   patterns:
   - vertical_push
 supersetRestSeconds: 90
+# Superset di due complementari antagonisti (P-SUPERSET-COMPOUND): 120 s tra i giri.
+compoundSupersetRestSeconds: 120
+# Rampa del volume (P-VOL-RAMP, parameters/volumeRamp): una serie in più a complementari e
+# isolamenti dalla settimana fromWeek, se c'è tempo e posto nella fascia.
+rampRoles:
+- accessory
+- secondary
+rampSets: 1
+# Lo stesso multiarticolare non torna in due slot della settimana finché c'è un candidato
+# equivalente (P-WEEK-VARIATION): con la KB 0.51.0 lo stacco rumeno era in Lower A e Lower B.
+uniqueCompoundsInWeek: true
 timeBudget:
   # Stima per esercizio (P-TIME-ESTIMATE): esecuzione di una serie 15 s più 3 s per
   # ripetizione (media dell'intervallo: 6-8 circa 36 s, 8-12 circa 45 s), serie di
@@ -88,6 +99,9 @@ principles:
 - P-ADV-STRUCTURE
 - P-ADV-FAILURE-LAST-SET
 - P-SUPERSET-ANTAGONIST
+- P-SUPERSET-COMPOUND
+- P-VOL-RAMP
+- P-WEEK-VARIATION
 - P-TIME-TECHNIQUE
 - P-CORE-FINISHER
 - P-STRENGTH-PRESCRIPTION
@@ -109,4 +123,6 @@ notes:
     seduta. Recuperi e stima della durata come strength (P-REST-LONG-COMPOUND, P-REST-MAIN-STR,
     P-TIME-ESTIMATE). Con l''obiettivo forza il motore tiene solo il cedimento sull''ultima serie degli
     isolamenti: drop set e myo-reps si tolgono. I minuti delle tecniche restano dichiarati per coerenza
-    con la prescrizione di massa.'
+    con la prescrizione di massa.
+    Dalla KB 0.52.0 due complementari antagonisti in superset con 120 s tra i giri (P-SUPERSET-COMPOUND) e,
+    dalla settimana 3, una serie in più a complementari e isolamenti dove c''è tempo (P-VOL-RAMP).'

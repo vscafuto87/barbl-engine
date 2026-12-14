@@ -1,0 +1,9 @@
+group: volumeRamp
+target: parameters
+ruleId: VOL-RAMP
+values:
+  fromWeek: 3
+provisional: true
+principles:
+- P-VOL-RAMP
+- P-RIR-SEQUENCE

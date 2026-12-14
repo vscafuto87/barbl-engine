@@ -20,6 +20,16 @@ expect:
       4: 1
       5: 4
   durationWithinProfile: true
+  durationWithRampWithinProfile: true
+  rampWithinBandMax: true
+  rampSetsAtLeast: 6
+  supersetsWithout:
+    roles:
+    - main
+    twoOfPatterns:
+    - squat
+    - hinge
+    - lunge
   supersetsPerSessionAtLeast: 1
   techniques:
     atLeast: 3

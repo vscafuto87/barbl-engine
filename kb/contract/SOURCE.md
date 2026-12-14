@@ -21,3 +21,5 @@ Dalla KB 0.32.0 la copia del piano ha `schemaVersion` da `3.0` a `3.3`: la `3.2`
 Dalla KB 0.33.0 la copia del profilo ha `schemaVersion` fino a `1.6` e `daysPerWeek` `6` (ammesso dall'app solo con `experience` `over_2_years`), con `weekdays` fino a 6 giorni. Origine: commit `47688e5` dell'app (merge di barbl#142, 18 novembre 2026). Il piano è invariato.
 
 Dalla KB 0.47.0 la copia del piano e del profilo è quella del commit `73258f0` dell'app (3 dicembre 2026, mesocicli successivi): il piano ha `schemaVersion` fino a `3.4` e il gruppo facoltativo `parameters.nextCycle` (`loadRuleId`, `keepRuleId`, `swapRuleId`, `pauseDays`, `provisional`); il profilo ha `schemaVersion` fino a `1.7` e il campo facoltativo `previousCycle` (`keep` e `avoid`, liste di id senza doppioni).
+
+Dalla KB 0.52.0 la copia del piano è quella del commit `f032812` dell'app (merge di barbl#221, 13 dicembre 2026): contratto 3.5, con `schemaVersion` fino a `3.5`, `Exercise.rampSets` facoltativo e il gruppo facoltativo `parameters.volumeRamp` (`fromWeek`, `ruleId`, `provisional`). Il profilo è invariato.

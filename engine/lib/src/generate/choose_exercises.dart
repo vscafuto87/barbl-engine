@@ -1,6 +1,7 @@
 import '../contract/profile.dart';
 import '../kb/knowledge_base.dart';
 import '../kb/models.dart';
+import 'prescribe.dart' show selectPrescription;
 import 'result.dart';
 
 /// Slot con l'esercizio scelto.
@@ -12,6 +13,7 @@ class ChosenSlot {
     this.fromExtension = false,
     this.guaranteed = false,
     this.sets,
+    this.rampSets,
     this.rules = const [],
     this.rotation = 0,
   });
@@ -22,6 +24,10 @@ class ChosenSlot {
   /// Serie dello slot quando l'enfasi ne ha tolte per far posto al distretto
   /// scelto (`P-EMPHASIS-TRADE`); null = le serie del ruolo.
   final int? sets;
+
+  /// Serie in più della rampa del volume (dalla settimana `fromWeek`, mai nello
+  /// scarico); null = nessuna. Si somma a [sets] o alle serie del ruolo.
+  final int? rampSets;
 
   /// Regole in più da citare nell'esercizio (per esempio `EMPHASIS-TRADE`).
   final List<String> rules;
@@ -34,6 +40,20 @@ class ChosenSlot {
     fromExtension: fromExtension,
     guaranteed: guaranteed,
     sets: sets,
+    rampSets: rampSets,
+    rules: rules,
+    rotation: rotation,
+  );
+
+  /// Lo stesso slot con [rampSets] serie in più.
+  ChosenSlot withRampSets(int rampSets) => ChosenSlot(
+    slot,
+    exercise,
+    fromEmphasis: fromEmphasis,
+    fromExtension: fromExtension,
+    guaranteed: guaranteed,
+    sets: sets,
+    rampSets: rampSets,
     rules: rules,
     rotation: rotation,
   );
@@ -209,6 +229,17 @@ Result<List<ChosenSession>> chooseExercises(
   KnowledgeBase kb,
 ) {
   final nextCycle = _NextCycle.of(template, profile, kb);
+  // Con `uniqueCompoundsInWeek` (prescrizioni avanzate, `P-WEEK-VARIATION`) un
+  // multiarticolare non torna in due slot multiarticolari della settimana
+  // finché c'è un equivalente; senza, la scelta è quella di sempre.
+  final prescription = selectPrescription(profile, kb);
+  final uniqueCompounds =
+      prescription is Ok<KbPrescription> &&
+      prescription.value.uniqueCompoundsInWeek;
+  final reserved = uniqueCompounds
+      ? _reservedCompounds(template, profile, kb)
+      : const <String, Set<String>>{};
+  final compoundsInWeek = <String>{};
   final sessions = <ChosenSession>[];
   final chosenInWeek = <String>{};
   // Isolamenti per muscolo primario già scelti nella settimana (P-REPS-ROTATION).
@@ -225,7 +256,7 @@ Result<List<ChosenSession>> chooseExercises(
         // altro pattern, come il goblet squat per la leg extension) si salta:
         // la stessa seduta non ripete un esercizio. Se non resta altro, vale
         // il pool intero, perché un doppione è meglio di un piano rifiutato.
-        final pool = availableCandidates(
+        var pool = availableCandidates(
           slot,
           profile,
           kb,
@@ -233,8 +264,27 @@ Result<List<ChosenSession>> chooseExercises(
         );
         // Per la forza la specificità vince: gli esercizi principali e
         // secondari non si scambiano (P-STRENGTH-SPECIFICITY); l'isolamento sì.
-        final width = equivalentWidth(slot, profile, pool.length);
-        final hashKey = '${variantKey(profile)}|${session.id}|$slotIndex';
+        var width = equivalentWidth(slot, profile, pool.length);
+        final slotKey = '${session.id}|$slotIndex';
+        final hashKey = '${variantKey(profile)}|$slotKey';
+        final compound = compoundRoles.contains(slot.role);
+        if (uniqueCompounds && compound && width > 1) {
+          // Tra gli equivalenti si tolgono i multiarticolari già scelti in
+          // un altro slot multiarticolare della settimana e quelli che uno
+          // slot multiarticolare con un solo equivalente prenderà, finché ne
+          // resta uno.
+          final window = pool.take(width).toList();
+          final kept = [
+            for (final e in window)
+              if (!compoundsInWeek.contains(e.id) &&
+                  !(reserved[e.id]?.any((k) => k != slotKey) ?? false))
+                e,
+          ];
+          if (kept.isNotEmpty && kept.length < window.length) {
+            pool = [...kept, ...pool.skip(width)];
+            width = kept.length;
+          }
+        }
         // In un superset, tra i candidati equivalenti si preferiscono quelli
         // vicini agli esercizi già scelti del blocco (P-SUPERSET-NEARBY); se
         // nessuno lo è, la scelta resta quella di sempre.
@@ -256,7 +306,9 @@ Result<List<ChosenSession>> chooseExercises(
                 pool: pool,
                 usual: usual,
                 pick: (candidates) {
-                  final w = equivalentWidth(slot, profile, candidates.length);
+                  // Mai oltre gli equivalenti dello slot ([width]).
+                  final all = equivalentWidth(slot, profile, candidates.length);
+                  final w = all < width ? all : width;
                   final nearby = block.type == 'superset' && slots.isNotEmpty
                       ? [
                           for (final e in candidates.take(w))
@@ -293,12 +345,37 @@ Result<List<ChosenSession>> chooseExercises(
         );
         chosenInSession.add(found.id);
         chosenInWeek.add(found.id);
+        if (compound) compoundsInWeek.add(found.id);
       }
       blocks.add(ChosenBlock(block.type, block.label, slots));
     }
     sessions.add(ChosenSession(session, blocks));
   }
   return Ok(sessions);
+}
+
+/// Per ogni esercizio, gli slot multiarticolari (`seduta|posizione`) con un
+/// solo equivalente che lo sceglieranno: il primo candidato disponibile.
+Map<String, Set<String>> _reservedCompounds(
+  KbTemplate template,
+  Profile profile,
+  KnowledgeBase kb,
+) {
+  final reserved = <String, Set<String>>{};
+  for (final session in template.sessions) {
+    for (final block in sessionLayout(template, session, profile)) {
+      for (final (templateSlot, slotIndex) in block.slots) {
+        final slot = templateSlot.forGoal(profile.goal);
+        if (!compoundRoles.contains(slot.role)) continue;
+        final pool = availableCandidates(slot, profile, kb);
+        if (pool.isEmpty || equivalentWidth(slot, profile, pool.length) > 1) {
+          continue;
+        }
+        (reserved[pool.first.id] ??= {}).add('${session.id}|$slotIndex');
+      }
+    }
+  }
+  return reserved;
 }
 
 /// [pool] senza gli esercizi di `previousCycle.avoid` del profilo, finché ne

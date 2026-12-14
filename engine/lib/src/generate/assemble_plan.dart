@@ -9,11 +9,12 @@ import 'plan_parameters.dart';
 import 'prescribe.dart';
 import 'session_time.dart';
 import 'rationales.dart';
+import 'result.dart';
 
 // Costanti di formato del contratto del piano.
-/// Ogni piano ha i gruppi `stall` e `nextCycle` (contratto 3.4, che contiene i campi
+/// Ogni piano ha i gruppi `stall` e `nextCycle` (contratto 3.5, che contiene i campi
 /// della 3.2 del livello avanzato e della 3.3): una sola versione per tutti.
-const String _planSchemaVersion = '3.4';
+const String _planSchemaVersion = '3.5';
 const String _trialRuleId = 'TRIAL-LOAD';
 
 // Motivazioni del livello avanzato (identificativi della KB).
@@ -148,6 +149,11 @@ Map<String, Object?> _exercise(
       !rules.contains(_supersetRuleId)) {
     rules.add(_supersetRuleId);
   }
+  // La rampa del volume cita la regola del gruppo `volumeRamp`.
+  final rampRule = kb.parameterGroups[volumeRampGroup]?.ruleId;
+  if (pe.rampSets != null && rampRule != null && !rules.contains(rampRule)) {
+    rules.add(rampRule);
+  }
   final floor = ex.heavyCompound ? rirFloor : null;
   return {
     'exerciseId': ex.id,
@@ -155,6 +161,7 @@ Map<String, Object?> _exercise(
     'equipment': ex.equipment,
     'muscles': [ex.primaryMuscle, ...ex.secondaryMuscles],
     'sets': pe.sets,
+    if (pe.rampSets != null) 'rampSets': pe.rampSets,
     'reps': {'min': pe.repsMin, 'max': pe.repsMax},
     'rirFollowsMesocycle': pe.rirFollowsMesocycle,
     'restSeconds': pe.restSeconds,
@@ -282,6 +289,7 @@ Map<String, Object?> assemblePlan({
     ..._onlyWhenCited,
     for (final p in kb.prescriptions)
       for (final role in p.roles.values) ...role.ruleIds,
+    ?kb.parameterGroups[volumeRampGroup]?.ruleId,
   };
   final rationales = [
     for (final r in buildRationales(kb))
@@ -310,12 +318,19 @@ Map<String, Object?> assemblePlan({
     'parameters': buildParameters(
       kb,
       withTechniques: hasLastSet,
+      withRamp: _hasRamp(profile, kb),
       profile: profile,
     ),
   };
 
   _checkRules(plan, rationales);
   return plan;
+}
+
+/// Vero se la prescrizione del profilo ha dei ruoli con la rampa del volume.
+bool _hasRamp(Profile profile, KnowledgeBase kb) {
+  final selected = selectPrescription(profile, kb);
+  return selected is Ok<KbPrescription> && selected.value.rampRoles.isNotEmpty;
 }
 
 bool _hasRationale(KnowledgeBase kb, String ruleId) =>

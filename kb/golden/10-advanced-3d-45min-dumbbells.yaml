@@ -19,6 +19,14 @@ expect:
       4: 1
       5: 4
   durationWithinProfile: true
+  durationWithRampWithinProfile: true
+  rampWithinBandMax: true
+  rampSetsAtLeast: 5
+  supersetsWithout:
+    twoOfPatterns:
+    - squat
+    - hinge
+    - lunge
   techniques:
     atLeast: 3
     noneOnHeavyCompound: true

@@ -40,7 +40,8 @@ sessions:
       - assisted_dip
       - incline_push_up
       - neutral_grip_dumbbell_press
-  - type: single
+  - type: superset
+    label: A
     slots:
     - pattern: horizontal_pull
       role: secondary
@@ -60,8 +61,6 @@ sessions:
       - standing_t_bar_row
       - elbows_out_cable_row
       - elbows_out_dumbbell_row
-  - type: single
-    slots:
     - pattern: vertical_push
       role: secondary
       candidates:
@@ -89,7 +88,7 @@ sessions:
       - assisted_pull_up
       - elbows_out_dumbbell_row
   - type: superset
-    label: A
+    label: B
     slots:
     - pattern: elbow_extension
       role: accessory
@@ -559,9 +558,7 @@ shortSupersets:
   upToDurationMin: 45
   pairs:
   - session: upper_a
-    patterns: [horizontal_push, horizontal_pull]
-  - session: upper_a
-    patterns: [vertical_push, vertical_pull]
+    patterns: [horizontal_push, vertical_pull]
   - session: upper_b
     patterns: [horizontal_push, horizontal_pull]
 principles:
@@ -579,6 +576,7 @@ principles:
 - P-DROP-SET
 - P-MYO-REPS
 - P-SUPERSET-ANTAGONIST
+- P-SUPERSET-COMPOUND
 - P-SUPERSET-NEARBY
 - P-FREQ-MIN-2
 - P-PATTERNS
@@ -598,7 +596,9 @@ notes:
     più due drop set o myo-reps (blocchi singoli, P-DROP-SET, P-MYO-REPS). Nessuna tecnica sui principali,
     sui multiarticolari pesanti (heavyCompound) né sugli esercizi rischiosi vicino al cedimento (noFailure).
     Upper A chiude con i polpacci senza drop set e Lower A prende per prima un'estensione d'anca, così
-    a 60 minuti polpacci e glutei restano almeno come nel template normale (C-ADVANCED-VOLUME).
+    a 60 minuti polpacci e glutei restano almeno come nel template normale (C-ADVANCED-VOLUME). Dalla
+    KB 0.52.0 in Upper A rematore e distensione sopra la testa sono in superset (P-SUPERSET-COMPOUND);
+    fino a 45 minuti la panca va in superset con la trazione dall'alto (P-SUPERSET-SHORT).
 extensions:
 - session: lower_a
   slot:

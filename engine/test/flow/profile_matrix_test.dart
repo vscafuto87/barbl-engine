@@ -370,8 +370,8 @@ List<String> _planViolations(
   for (final e in planSchemaErrors(plan, _planSchema)) {
     out.add('schema: $e');
   }
-  if (plan['schemaVersion'] != '3.4') {
-    out.add('schemaVersion ${plan['schemaVersion']} invece di 3.4');
+  if (plan['schemaVersion'] != '3.5') {
+    out.add('schemaVersion ${plan['schemaVersion']} invece di 3.5');
   }
   if (c.experience == _advancedExperience) {
     out.addAll(_advancedViolations(c, plan));
@@ -554,6 +554,17 @@ List<String> _planViolations(
   }
 
   final totals = _weeklySets(plan);
+  // La rampa del volume non porta un muscolo oltre il tetto della fascia nella
+  // settimana più carica (P-VOL-RAMP); i muscoli che cedono per primi non
+  // contano.
+  final cap = _kb.weeklyVolumeCapFor(c.experience)!;
+  final ramped = _weeklySets(plan, includeRamp: true);
+  for (final m in ramped.keys) {
+    if (_kb.cedeFirstMuscles.contains(m)) continue;
+    if (ramped[m]! > cap + 1e-9 && ramped[m]! > (totals[m] ?? 0) + 1e-9) {
+      out.add('rampa: $m a ${ramped[m]} oltre il tetto $cap');
+    }
+  }
   // Equilibrio (P-TIME-TRIM): nessun muscolo grande a zero, femorali almeno
   // metà dei quadricipiti da 60 minuti in su.
   for (final m in _kb.trimProtectedMuscles) {
@@ -692,7 +703,10 @@ int _expectedMinutes(Map<String, Object?> session, KbPrescription p) {
     for (final e in block['exercises']! as List<Object?>) {
       final ex = e! as Map<String, Object?>;
       if (ex['optional'] == true) continue;
-      final sets = (ex['sets']! as num).toInt();
+      // La stima è sulla settimana più lunga: con le serie della rampa.
+      final sets =
+          (ex['sets']! as num).toInt() +
+          ((ex['rampSets'] as num?)?.toInt() ?? 0);
       final reps = ex['reps']! as Map<String, Object?>;
       seconds +=
           sets *
@@ -727,10 +741,16 @@ bool _trimmed(_Combo c, Map<String, Object?> plan) {
 }
 
 /// Serie frazionarie settimanali per muscolo (primario 1, secondari 0,5 dalla KB).
-Map<String, double> _weeklySets(Map<String, Object?> plan) {
+/// Con [includeRamp] contano anche le serie della rampa (la settimana più
+/// carica).
+Map<String, double> _weeklySets(
+  Map<String, Object?> plan, {
+  bool includeRamp = false,
+}) {
   final totals = <String, double>{};
   for (final e in _exercisesOf(plan)) {
-    final sets = e['sets']! as num;
+    final sets =
+        (e['sets']! as num) + (includeRamp ? (e['rampSets'] as num?) ?? 0 : 0);
     final muscles = e['muscles']! as List<Object?>;
     for (var i = 0; i < muscles.length; i++) {
       final weight = i == 0 ? _kb.primaryWeight : _kb.secondaryWeight;

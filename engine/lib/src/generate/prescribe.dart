@@ -23,6 +23,7 @@ class PrescribedExercise {
     this.optional = false,
     this.ruleIds = const [],
     this.lastSet,
+    this.rampSets,
   });
 
   final KbExercise exercise;
@@ -51,6 +52,9 @@ class PrescribedExercise {
 
   /// Tecnica dell'ultima serie (`lastSet` del piano 3.2), nulla se non c'è.
   final String? lastSet;
+
+  /// Serie in più della rampa del volume (`rampSets` del piano 3.5).
+  final int? rampSets;
 }
 
 /// Blocco con la prescrizione applicata.
@@ -161,6 +165,7 @@ Result<List<PrescribedSession>> prescribe(
             optional: role.optional,
             ruleIds: [...role.ruleIds, ...chosenSlot.rules],
             lastSet: effectiveLastSet(slot, chosenSlot.exercise, profile),
+            rampSets: chosenSlot.rampSets,
           ),
         );
       }
@@ -168,7 +173,7 @@ Result<List<PrescribedSession>> prescribe(
         PrescribedBlock(
           cb.type,
           cb.label,
-          isSuperset ? prescription.supersetRestSeconds : null,
+          isSuperset ? supersetRestFor(cb, prescription) : null,
           exercises,
         ),
       );

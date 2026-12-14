@@ -1,0 +1,122 @@
+import '../contract/profile.dart';
+import '../kb/knowledge_base.dart';
+import '../kb/models.dart';
+import 'choose_exercises.dart';
+import 'session_time.dart';
+import 'weekly_volume.dart';
+
+/// Passo 2e: la rampa del volume (`P-VOL-RAMP`, `parameters/volumeRamp`). Dà
+/// `rampSets` della prescrizione agli slot con un ruolo di `rampRoles` che
+/// conta nella durata, uno alla volta, prima a quelli il cui muscolo primario
+/// è più lontano dal tetto della fascia (`bandMaxByExperience`, contando le
+/// serie della rampa già date), a parità nell'ordine di seduta e di posizione.
+/// Gli slot il cui muscolo primario è fuori dalla fascia e cede per primo
+/// (`cedeFirstMuscles`) vengono per ultimi. Uno slot riceve la rampa se:
+///
+/// 1. la seduta, con le serie in più, resta entro `sessionDurationMin`
+///    ([sessionMinutes] conta già le serie della rampa: è la settimana più
+///    lunga);
+/// 2. nessun muscolo dell'esercizio supera il tetto con le serie in più; i
+///    muscoli che cedono per primi non bloccano. Contano anche i muscoli
+///    secondari (con il loro peso): un esercizio lontano dal tetto sul
+///    primario resta senza rampa se un suo secondario è già al tetto (per
+///    esempio un rematore con i bicipiti a 20).
+///
+/// Altrimenti si salta. Senza il gruppo `volumeRamp` nella KB, senza
+/// `rampRoles` o `rampSets` nella prescrizione o senza tetto restituisce
+/// [sessions] invariate. Deterministico.
+List<ChosenSession> addVolumeRamp(
+  List<ChosenSession> sessions,
+  Profile profile,
+  KbPrescription prescription,
+  KnowledgeBase kb,
+) {
+  final extra = prescription.rampSets;
+  final cap = kb.weeklyVolumeCapFor(profile.experience);
+  if (kb.volumeRampFromWeek == null ||
+      prescription.rampRoles.isEmpty ||
+      extra == null ||
+      cap == null) {
+    return sessions;
+  }
+  final cedeFirst = kb.cedeFirstMuscles;
+  final blocks = [
+    for (final s in sessions)
+      [
+        for (final b in s.blocks) ChosenBlock(b.type, b.label, [...b.slots]),
+      ],
+  ];
+  final candidates = <(int, int, int)>[
+    for (var i = 0; i < blocks.length; i++)
+      for (var j = 0; j < blocks[i].length; j++)
+        for (var k = 0; k < blocks[i][j].slots.length; k++)
+          if (_admitted(blocks[i][j].slots[k], prescription)) (i, j, k),
+  ];
+  if (candidates.isEmpty) return sessions;
+
+  List<ChosenSession> current() => [
+    for (var i = 0; i < sessions.length; i++)
+      ChosenSession(sessions[i].session, blocks[i]),
+  ];
+  final volume = weeklyVolume(current(), prescription, kb, includeRamp: true);
+  ChosenSlot slotAt((int, int, int) c) => blocks[c.$1][c.$2].slots[c.$3];
+
+  // Ordine: prima i muscoli che contano nella fascia, poi quelli più lontani
+  // dal tetto, poi seduta e posizione.
+  int compare((int, int, int) a, (int, int, int) b) {
+    final ma = slotAt(a).exercise.primaryMuscle;
+    final mb = slotAt(b).exercise.primaryMuscle;
+    final la = cedeFirst.contains(ma) ? 1 : 0;
+    final lb = cedeFirst.contains(mb) ? 1 : 0;
+    if (la != lb) return la - lb;
+    if (la == 0) {
+      final room = (cap - (volume[mb] ?? 0)).compareTo(cap - (volume[ma] ?? 0));
+      if (room != 0) return room;
+    }
+    if (a.$1 != b.$1) return a.$1 - b.$1;
+    if (a.$2 != b.$2) return a.$2 - b.$2;
+    return a.$3 - b.$3;
+  }
+
+  var changed = false;
+  while (candidates.isNotEmpty) {
+    candidates.sort(compare);
+    final c = candidates.removeAt(0);
+    final slot = slotAt(c);
+    final next = Map<String, double>.of(volume);
+    addSets(next, slot.exercise, extra, kb);
+    final overCap = [
+      slot.exercise.primaryMuscle,
+      ...slot.exercise.secondaryMuscles,
+    ].any((m) => !cedeFirst.contains(m) && (next[m] ?? 0) > cap);
+    if (overCap) continue;
+    final block = blocks[c.$1][c.$2];
+    final trial = [...block.slots]..[c.$3] = slot.withRampSets(extra);
+    final trialBlocks = [...blocks[c.$1]]
+      ..[c.$2] = ChosenBlock(block.type, block.label, trial);
+    final minutes = sessionMinutes(
+      sessions[c.$1].session.focus,
+      trialBlocks,
+      profile,
+      prescription,
+      kb,
+    );
+    if (minutes > profile.sessionDurationMin) continue;
+    blocks[c.$1] = trialBlocks;
+    volume
+      ..clear()
+      ..addAll(next);
+    changed = true;
+  }
+  return changed ? current() : sessions;
+}
+
+/// Vero se [slot] può ricevere la rampa: ruolo in `rampRoles`, presente nella
+/// prescrizione e che conta nella durata, senza serie della rampa già date.
+bool _admitted(ChosenSlot slot, KbPrescription prescription) {
+  final role = prescription.roles[slot.slot.role];
+  return role != null &&
+      role.countsTowardDuration &&
+      prescription.rampRoles.contains(slot.slot.role) &&
+      slot.rampSets == null;
+}

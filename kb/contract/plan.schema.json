@@ -221,6 +221,11 @@
           "minimum": 0,
           "description": "RIR minimo dell'esercizio (dal contratto 3.2): vale max(RIR della settimana, rirFloor). Il motore lo scrive solo quando c'è"
         },
+        "rampSets": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Serie in più dalla settimana parameters.volumeRamp.fromWeek (dal contratto 3.5), mai nello scarico. Il motore la scrive solo quando c'è; senza volumeRamp si ignora"
+        },
         "alternatives": {
           "type": "array",
           "items": {
@@ -684,6 +689,26 @@
             }
           }
         },
+        "volumeRamp": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["fromWeek", "ruleId", "provisional"],
+          "description": "Serie in più su alcuni esercizi (piano 3.5). Facoltativo: senza il blocco rampSets si ignora",
+          "properties": {
+            "fromWeek": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Prima settimana del mesociclo con le serie in più"
+            },
+            "ruleId": {
+              "type": "string",
+              "description": "Motivazione delle serie in più"
+            },
+            "provisional": {
+              "type": "boolean"
+            }
+          }
+        },
         "nextCycle": {
           "type": "object",
           "additionalProperties": false,
@@ -830,7 +855,7 @@
   },
   "properties": {
     "schemaVersion": {
-      "enum": ["3.0", "3.1", "3.2", "3.3", "3.4"]
+      "enum": ["3.0", "3.1", "3.2", "3.3", "3.4", "3.5"]
     },
     "id": {
       "type": "string"

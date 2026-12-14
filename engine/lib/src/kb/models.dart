@@ -65,6 +65,11 @@ const String blockSingle = 'single';
 /// Gruppo di parametri delle tecniche e vincolo del motore con il tetto di
 /// drop set e myo-reps per seduta (valore della KB, non scritto nel piano).
 const String intensityTechniquesGroup = 'intensityTechniques';
+
+/// Gruppo `volumeRamp` (serie in più dalla settimana `fromWeek`, contratto 3.5)
+/// e la chiave del suo valore.
+const String volumeRampGroup = 'volumeRamp';
+const String volumeRampFromWeekKey = 'fromWeek';
 const String maxTechniquesPerSessionKey = 'maxTechniquesPerSession';
 
 /// Esercizio della KB.
@@ -881,6 +886,10 @@ class KbPrescription {
     this.experience = const [],
     this.techniqueMinutes = const {},
     this.backOffSets,
+    this.rampRoles = const {},
+    this.rampSets,
+    this.compoundSupersetRestSeconds,
+    this.uniqueCompoundsInWeek = false,
   });
 
   factory KbPrescription.fromJson(Map<String, Object?> json, String path) {
@@ -903,6 +912,12 @@ class KbPrescription {
               roles: stringsAt(backOff, 'roles', bpath),
               patterns: stringsOrEmpty(backOff, 'patterns', bpath),
             ),
+      rampRoles: stringsOrEmpty(json, 'rampRoles', path).toSet(),
+      rampSets: json['rampSets'] == null ? null : intAt(json, 'rampSets', path),
+      uniqueCompoundsInWeek: boolOr(json, 'uniqueCompoundsInWeek', path, false),
+      compoundSupersetRestSeconds: json['compoundSupersetRestSeconds'] == null
+          ? null
+          : intAt(json, 'compoundSupersetRestSeconds', path),
       id: stringAt(json, 'id', path),
       appliesTo: stringsAt(json, 'appliesTo', path),
       experience: stringsOrEmpty(json, 'experience', path),
@@ -987,6 +1002,23 @@ class KbPrescription {
   /// Serie di back-off delle alzate principali (`backOffSets`,
   /// `P-STRENGTH-BACKOFF`); null = nessuna.
   final KbBackOffSets? backOffSets;
+
+  /// Ruoli che possono ricevere le serie in più della rampa del volume
+  /// (`rampRoles`, `P-VOL-RAMP`); vuoto = nessuna rampa.
+  final Set<String> rampRoles;
+
+  /// Serie in più di uno slot con la rampa (`rampSets`); null = nessuna.
+  final int? rampSets;
+
+  /// Recupero, in secondi, di un superset di soli slot `secondary`
+  /// (`compoundSupersetRestSeconds`): al posto di [supersetRestSeconds] quando
+  /// il blocco accoppia multiarticolari; null = vale [supersetRestSeconds].
+  final int? compoundSupersetRestSeconds;
+
+  /// Vero se un multiarticolare non torna in due slot multiarticolari della
+  /// settimana finché c'è un equivalente (`uniqueCompoundsInWeek`,
+  /// `P-WEEK-VARIATION`); falso se assente.
+  final bool uniqueCompoundsInWeek;
 }
 
 /// Serie in più alle alzate principali quando la seduta ha tempo

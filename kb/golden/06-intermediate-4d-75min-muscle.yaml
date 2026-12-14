@@ -29,6 +29,7 @@ expect:
       side_delts: 8
       glutes: 10
       calves: 6
+  noRampSets: true
   validAgainst: contract/plan.schema.json
 origin:
   it: Caso di Barbl (KB 0.25.0). Con 75 minuti le sedute hanno ancora tempo dopo gli slot del template e

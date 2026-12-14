@@ -16,6 +16,14 @@ expect:
     weeks: 5
     lastWeekType: deload
   durationWithinProfile: true
+  durationWithRampWithinProfile: true
+  rampWithinBandMax: true
+  rampSetsAtLeast: 1
+  supersetsWithout:
+    twoOfPatterns:
+    - squat
+    - hinge
+    - lunge
   techniques:
     atLeast: 6
     noneOnHeavyCompound: true

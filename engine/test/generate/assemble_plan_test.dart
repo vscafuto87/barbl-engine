@@ -86,7 +86,7 @@ void main() {
       'rationales',
       'parameters',
     ]);
-    expect(plan['schemaVersion'], '3.4');
+    expect(plan['schemaVersion'], '3.5');
     expect(plan['id'], 't1-full');
     expect(plan['generatedBy'], {
       'engine': 'barbl-engine 0.1.0',
@@ -281,5 +281,95 @@ void main() {
         1;
     ((plan['mesocycle']! as Map<String, Object?>)['weeks']! as List).clear();
     expect(jsonEncode(_plan(kb)), before);
+  });
+
+  group('rampa del volume (contratto 3.5)', () {
+    Map<String, Object?> rampBundle({bool group = true, bool roles = true}) {
+      final b = _bundle();
+      if (group) {
+        (b['parameters']! as Map<String, Object?>)['volumeRamp'] = {
+          'group': 'volumeRamp',
+          'target': 'parameters',
+          'ruleId': 'VOL-RAMP',
+          'values': {'fromWeek': 3},
+          'provisional': true,
+          'principles': ['P-1'],
+        };
+        (b['rationales']! as Map<String, Object?>)['VOL-RAMP'] = {
+          'ruleId': 'VOL-RAMP',
+          'key': 'vol.ramp',
+          'level': 'session',
+          'text': {'it': 'a', 'en': 'b'},
+        };
+      }
+      if (roles) {
+        for (final p in (b['prescriptions']! as Map).values) {
+          (p! as Map<String, Object?>)['rampRoles'] = ['main'];
+        }
+      }
+      return b;
+    }
+
+    Map<String, Object?> rampPlan(KnowledgeBase kb, {int? rampSets = 1}) {
+      final p = testProfile();
+      final template = (selectTemplate(p, kb) as Ok<KbTemplate>).value;
+      final chosen =
+          (chooseExercises(template, p, kb) as Ok<List<ChosenSession>>).value;
+      if (rampSets != null) {
+        final first = chosen.first.blocks.first;
+        first.slots[0] = first.slots[0].withRampSets(rampSets);
+      }
+      final sessions =
+          (prescribe(chosen, p, kb) as Ok<List<PrescribedSession>>).value;
+      return assemblePlan(
+        template: template,
+        profile: p,
+        sessions: sessions,
+        loads: assignLoads(sessions, p, kb),
+        kb: kb,
+      );
+    }
+
+    test('rampSets, regola dal gruppo e gruppo volumeRamp', () {
+      final plan = rampPlan(KnowledgeBase.fromJson(rampBundle()));
+      final e = _firstExercise(plan);
+      expect(e['rampSets'], 1);
+      expect(e['rules'], contains('VOL-RAMP'));
+      expect((plan['parameters']! as Map)['volumeRamp'], {
+        'fromWeek': 3,
+        'ruleId': 'VOL-RAMP',
+        'provisional': true,
+      });
+      expect([
+        for (final r in plan['rationales']! as List) (r as Map)['ruleId'],
+      ], contains('VOL-RAMP'));
+    });
+
+    test('senza rampSets niente regola né campo, ma il gruppo c\'è', () {
+      final plan = rampPlan(
+        KnowledgeBase.fromJson(rampBundle()),
+        rampSets: null,
+      );
+      final e = _firstExercise(plan);
+      expect(e.containsKey('rampSets'), isFalse);
+      expect(e['rules'], isNot(contains('VOL-RAMP')));
+      expect((plan['parameters']! as Map).containsKey('volumeRamp'), isTrue);
+    });
+
+    test('senza rampRoles il gruppo non si scrive', () {
+      final plan = rampPlan(
+        KnowledgeBase.fromJson(rampBundle(roles: false)),
+        rampSets: null,
+      );
+      expect((plan['parameters']! as Map).containsKey('volumeRamp'), isFalse);
+    });
+
+    test('senza il gruppo nella KB non si scrive nulla', () {
+      final plan = rampPlan(
+        KnowledgeBase.fromJson(rampBundle(group: false)),
+        rampSets: null,
+      );
+      expect((plan['parameters']! as Map).containsKey('volumeRamp'), isFalse);
+    });
   });
 }
