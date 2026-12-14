@@ -4,10 +4,20 @@ import 'dart:io';
 import 'package:json_schema/json_schema.dart';
 import 'package:yaml/yaml.dart';
 
+import '../contract/profile.dart';
+import '../generate/choose_exercises.dart' show sessionLayout;
 import '../generate/generate_plan.dart';
+import '../generate/prescribe.dart' show selectPrescription;
 import '../generate/result.dart';
+import '../generate/select_template.dart';
 import '../kb/knowledge_base.dart';
-import '../kb/models.dart' show emphasisRuleId, lastSetFailure;
+import '../kb/models.dart'
+    show
+        KbPrescription,
+        KbTemplate,
+        emphasisRuleId,
+        lastSetFailure,
+        volumeRampGroup;
 import 'bundle_builder.dart';
 
 /// Esito di un caso d'oro.
@@ -666,6 +676,299 @@ void _checkAdvanced(
   }
 }
 
+/// Settimana di carico più alta del mesociclo del piano (nulla senza
+/// settimane di carico).
+int? _lastLoadWeek(Map<String, Object?> plan) {
+  int? last;
+  for (final w in (plan['mesocycle'] as Map)['weeks'] as List) {
+    final m = w as Map;
+    if (m['type'] == 'load') last = _int(m['number']);
+  }
+  return last;
+}
+
+/// Serie di un esercizio del piano nella settimana di carico più lunga: con
+/// `rampSets` se il piano ha il gruppo `volumeRamp` e la sua `fromWeek` cade
+/// in una settimana di carico.
+int _longestWeekSets(Map<String, Object?> plan, Map exercise) {
+  final sets = _int(exercise['sets']) ?? 0;
+  final group = (plan['parameters'] as Map)[volumeRampGroup];
+  final fromWeek = group is Map ? _int(group['fromWeek']) : null;
+  final lastLoad = _lastLoadWeek(plan);
+  if (fromWeek == null || lastLoad == null || fromWeek > lastLoad) {
+    return sets;
+  }
+  return sets + (_int(exercise['rampSets']) ?? 0);
+}
+
+/// Minuti di una seduta del piano ricalcolati dal JSON con il modello del
+/// tempo della prescrizione, sulla settimana più lunga (vedi
+/// [_longestWeekSets]): un controllo indipendente da `sessionMinutes`, che
+/// lavora sugli slot. Gli esercizi facoltativi (il finisher) non contano.
+int planSessionMinutes(
+  Map<String, Object?> plan,
+  Map session,
+  KbPrescription prescription,
+) {
+  final model = prescription.perExercise;
+  var seconds = 0;
+  var flatSets = 0;
+  var techniqueMinutes = 0;
+  for (final b in session['blocks'] as List) {
+    final block = b as Map;
+    final superset = block['type'] == 'superset';
+    var rounds = 0;
+    for (final e in block['exercises'] as List) {
+      final ex = e as Map;
+      if (ex['optional'] == true) continue;
+      final sets = _longestWeekSets(plan, ex);
+      final lastSet = ex['lastSet'];
+      if (lastSet is String) {
+        techniqueMinutes += prescription.techniqueMinutes[lastSet] ?? 0;
+      }
+      if (model == null) {
+        flatSets += sets;
+        continue;
+      }
+      final reps = ex['reps'] as Map;
+      seconds +=
+          sets *
+              model.executionSeconds(reps['min'] as int, reps['max'] as int) +
+          model.changeoverSeconds;
+      if (ex['warmup'] == true) seconds += model.warmupSeconds;
+      if (superset) {
+        if (sets > rounds) rounds = sets;
+      } else {
+        seconds += sets * ((_int(ex['restSeconds'])) ?? 0);
+      }
+    }
+    if (superset) seconds += rounds * (_int(block['restSeconds']) ?? 0);
+  }
+  if (model == null) {
+    return flatSets * (prescription.minutesPerSet ?? 0) + techniqueMinutes;
+  }
+  return (seconds + _secondsPerMinute - 1) ~/ _secondsPerMinute +
+      techniqueMinutes;
+}
+
+// Costante di formato: secondi in un minuto.
+const int _secondsPerMinute = 60;
+
+/// Chiavi della rampa del volume (KB 0.52.0, `P-VOL-RAMP`):
+/// - `rampSetsAtLeast: N`: il piano ha il gruppo `volumeRamp` e almeno N
+///   esercizi con `rampSets`, ognuno con la regola del gruppo in `rules`;
+/// - `noRampSets: true`: nessun esercizio ha `rampSets` (principianti e
+///   intermedi);
+/// - `durationWithRampWithinProfile: true`: ogni seduta, ricalcolata dal
+///   piano sulla settimana più lunga (con le serie della rampa), sta nella
+///   durata del profilo e non supera `estimatedDurationMin`;
+/// - `rampWithinBandMax: true`: nella settimana più lunga nessun muscolo che
+///   conta nella fascia (fuori dai `cedeFirstMuscles` della KB) supera il
+///   tetto del livello, salvo che lo superasse già senza la rampa.
+void _checkVolumeRamp(
+  Map<String, Object?> plan,
+  Map<String, Object?> expect,
+  Map<String, Object?> profileJson,
+  Profile profile,
+  KnowledgeBase kb,
+  List<String> failures,
+) {
+  final exercises = <Map>[
+    for (final s in plan['sessions'] as List)
+      for (final b in (s as Map)['blocks'] as List)
+        for (final e in (b as Map)['exercises'] as List) e as Map,
+  ];
+  final ramped = [
+    for (final e in exercises)
+      if (e['rampSets'] != null) e,
+  ];
+  if (expect.containsKey('rampSetsAtLeast')) {
+    final minimum = _int(expect['rampSetsAtLeast']);
+    final group = (plan['parameters'] as Map)[volumeRampGroup];
+    if (minimum == null || minimum < 1) {
+      failures.add('expect.rampSetsAtLeast: forma non valida');
+    } else if (group is! Map) {
+      failures.add('rampSetsAtLeast: il piano non ha parameters.volumeRamp');
+    } else {
+      if (ramped.length < minimum) {
+        failures.add(
+          'rampSetsAtLeast: attesi almeno $minimum esercizi con rampSets, '
+          'ottenuti ${ramped.length}',
+        );
+      }
+      final rule = group['ruleId'];
+      for (final e in ramped) {
+        if (!(e['rules'] as List).contains(rule)) {
+          failures.add(
+            'rampSetsAtLeast: ${e['exerciseId']} ha rampSets senza la regola '
+            '$rule',
+          );
+        }
+      }
+    }
+  }
+  if (expect['noRampSets'] == true && ramped.isNotEmpty) {
+    failures.add(
+      'noRampSets: esercizi con rampSets '
+      '${[for (final e in ramped) e['exerciseId']].join(', ')}',
+    );
+  }
+  if (expect['durationWithRampWithinProfile'] == true) {
+    final selected = selectPrescription(profile, kb);
+    final limit = _num(profileJson['sessionDurationMin']);
+    if (selected is! Ok<KbPrescription> || limit == null) {
+      failures.add(
+        'durationWithRampWithinProfile: prescrizione o limite assenti',
+      );
+    } else {
+      for (final s in plan['sessions'] as List) {
+        final session = s as Map;
+        final minutes = planSessionMinutes(plan, session, selected.value);
+        final estimate = _num(session['estimatedDurationMin']);
+        if (minutes > limit) {
+          failures.add(
+            'durationWithRampWithinProfile: seduta ${session['id']} di '
+            '$minutes minuti con la rampa, limite $limit',
+          );
+        }
+        if (estimate == null || minutes > estimate) {
+          failures.add(
+            'durationWithRampWithinProfile: seduta ${session['id']} stimata '
+            '$estimate minuti, $minutes con la rampa',
+          );
+        }
+      }
+    }
+  }
+  if (expect['rampWithinBandMax'] == true) {
+    final cap = kb.weeklyVolumeCapFor(profile.experience);
+    if (cap == null) {
+      failures.add('rampWithinBandMax: la KB non ha il tetto della fascia');
+    } else {
+      final base = <String, double>{};
+      final longest = <String, double>{};
+      for (final e in exercises) {
+        final muscles = e['muscles'] as List;
+        for (var i = 0; i < muscles.length; i++) {
+          final w = i == 0 ? kb.primaryWeight : kb.secondaryWeight;
+          final key = muscles[i].toString();
+          base[key] = (base[key] ?? 0) + (_int(e['sets']) ?? 0) * w;
+          longest[key] = (longest[key] ?? 0) + _longestWeekSets(plan, e) * w;
+        }
+      }
+      final cedeFirst = kb.cedeFirstMuscles;
+      for (final m in longest.keys.toList()..sort()) {
+        if (cedeFirst.contains(m)) continue;
+        final value = longest[m]!;
+        final before = base[m] ?? 0;
+        if (value > before + 1e-9 && value > cap + 1e-9) {
+          failures.add(
+            'rampWithinBandMax: $m a $value serie con la rampa, tetto $cap',
+          );
+        }
+      }
+    }
+  }
+}
+
+/// `supersetsWithout: {roles: [...], twoOfPatterns: [...]}`: nei blocchi
+/// della struttura del piano (template scelto, con i superset delle sedute
+/// corte, `sessionLayout`) nessun superset ha uno slot di un ruolo di `roles`
+/// né due slot con pattern di `twoOfPatterns`; e ogni superset del piano
+/// prende i suoi esercizi dai candidati del superset corrispondente (stesso
+/// posto tra i superset della seduta).
+void _checkSupersetsWithout(
+  Map<String, Object?> plan,
+  Map<String, Object?> expect,
+  Profile profile,
+  KnowledgeBase kb,
+  List<String> failures,
+) {
+  final raw = expect['supersetsWithout'];
+  if (raw == null) return;
+  if (raw is! Map) {
+    failures.add('expect.supersetsWithout: forma non valida');
+    return;
+  }
+  _unknownKeys(
+    raw,
+    const {'roles', 'twoOfPatterns'},
+    'expect.supersetsWithout',
+    failures,
+  );
+  final roles = {
+    if (raw['roles'] is List)
+      for (final r in raw['roles'] as List) r.toString(),
+  };
+  final patterns = {
+    if (raw['twoOfPatterns'] is List)
+      for (final p in raw['twoOfPatterns'] as List) p.toString(),
+  };
+  final selected = selectTemplate(profile, kb);
+  if (selected is! Ok<KbTemplate>) {
+    failures.add('supersetsWithout: nessun template per il profilo');
+    return;
+  }
+  final template = selected.value;
+  final planSessions = {
+    for (final s in plan['sessions'] as List) (s as Map)['id'] as String: s,
+  };
+  for (final session in template.sessions) {
+    final layout = [
+      for (final b in sessionLayout(template, session, profile))
+        if (b.type == 'superset') b,
+    ];
+    for (final b in layout) {
+      final slots = [for (final s in b.slots) s.$1.forGoal(profile.goal)];
+      for (final slot in slots) {
+        if (roles.contains(slot.role)) {
+          failures.add(
+            'supersetsWithout: ${session.id} ha un superset con uno slot '
+            '${slot.role} (${slot.pattern})',
+          );
+        }
+      }
+      final heavy = [
+        for (final slot in slots)
+          if (patterns.contains(slot.pattern)) slot.pattern,
+      ];
+      if (heavy.length >= 2) {
+        failures.add(
+          'supersetsWithout: ${session.id} ha un superset tra ${heavy.join(' e ')}',
+        );
+      }
+    }
+    final planSession = planSessions[session.id];
+    if (planSession == null) continue;
+    final planSupersets = [
+      for (final b in planSession['blocks'] as List)
+        if ((b as Map)['type'] == 'superset') b,
+    ];
+    if (planSupersets.length > layout.length) {
+      failures.add(
+        'supersetsWithout: ${session.id} ha ${planSupersets.length} superset, '
+        'la struttura ${layout.length}',
+      );
+      continue;
+    }
+    for (var i = 0; i < planSupersets.length; i++) {
+      final candidates = {
+        for (final s in layout[i].slots)
+          ...s.$1.forGoal(profile.goal).candidates,
+      };
+      for (final e in planSupersets[i]['exercises'] as List) {
+        final id = (e as Map)['exerciseId'] as String;
+        if (!candidates.contains(id)) {
+          failures.add(
+            'supersetsWithout: ${session.id}, superset ${i + 1}: $id non è '
+            'tra i candidati della struttura',
+          );
+        }
+      }
+    }
+  }
+}
+
 const Set<String> _knownKeys = {
   'notCovered',
   'noPrimaryMuscleOnConsecutiveDays',
@@ -673,6 +976,11 @@ const Set<String> _knownKeys = {
   'supersetsPerSessionAtLeast',
   'techniques',
   'differsWithVariantSeed',
+  'rampSetsAtLeast',
+  'noRampSets',
+  'durationWithRampWithinProfile',
+  'rampWithinBandMax',
+  'supersetsWithout',
   'split',
   'sessions',
   'scheduleDays',
@@ -736,6 +1044,9 @@ EvalCase _runCase(File file, Directory kbDir, KnowledgeBase kb) {
     _checkSessionExercises(plan, expectRaw, failures);
     _checkAdvanced(plan, expectRaw, profileJson, kb, failures);
     _checkConsecutiveDays(plan, expectRaw, failures);
+    final profile = (readProfile(profileJson) as ProfileOk).profile;
+    _checkVolumeRamp(plan, expectRaw, profileJson, profile, kb, failures);
+    _checkSupersetsWithout(plan, expectRaw, profile, kb, failures);
     final schemaPath = expectRaw['validAgainst'];
     if (schemaPath is String) {
       final schemaFile = File('${kbDir.path}/$schemaPath');

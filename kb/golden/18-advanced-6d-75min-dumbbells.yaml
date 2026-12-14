@@ -13,6 +13,16 @@ expect:
   - fri
   - sat
   durationWithinProfile: true
+  durationWithRampWithinProfile: true
+  rampWithinBandMax: true
+  rampSetsAtLeast: 19
+  supersetsWithout:
+    roles:
+    - main
+    twoOfPatterns:
+    - squat
+    - hinge
+    - lunge
   supersetsPerSessionAtLeast: 1
   techniques:
     atLeast: 6

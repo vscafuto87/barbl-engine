@@ -35,6 +35,7 @@ expect:
       quadriceps: 9.5
       biceps: 9
       triceps: 10
+  noRampSets: true
   validAgainst: contract/plan.schema.json
 origin:
   it: Caso di Barbl, non del contratto dell'app. Profilo 1.1 con obiettivo forza e 75 minuti, con la

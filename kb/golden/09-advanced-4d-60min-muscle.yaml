@@ -20,6 +20,16 @@ expect:
       4: 1
       5: 4
   durationWithinProfile: true
+  durationWithRampWithinProfile: true
+  rampWithinBandMax: true
+  rampSetsAtLeast: 2
+  supersetsWithout:
+    roles:
+    - main
+    twoOfPatterns:
+    - squat
+    - hinge
+    - lunge
   supersetsPerSessionAtLeast: 1
   techniques:
     atLeast: 3
@@ -31,7 +41,7 @@ expect:
     counting: fractional
     values:
       chest: 8
-      back: 8
+      back: 9
       quadriceps: 10
       biceps: 10
       triceps: 8.5
@@ -44,6 +54,9 @@ expect:
 origin:
   it: 'Livello avanzato (KB 0.31.0, P-ADV-STRUCTURE). Mesociclo RIR 2, 1, 1, 1 e scarico; tecniche
     dell''ultima serie dalla settimana 3, mai su un multiarticolare pesante; la durata resta un
-    vincolo. Dalla KB 0.52.0 il petto ha almeno 8 serie: con il superset di rematore e distensione in
-    Upper A la simulazione del validatore (primi candidati) taglia la croce e tiene la trazione dall''alto;
-    il motore ne dà 10.'
+    vincolo. Dalla KB 0.52.0 (P-SUPERSET-COMPOUND, P-VOL-RAMP) Upper A ha il superset di rematore e
+    distensione sopra la testa e almeno 2 esercizi fanno una serie in più dalla settimana 3, con le
+    sedute entro i 60 minuti anche nella settimana 4 e nessun muscolo portato oltre il tetto. I minimi
+    di weeklySetsAtLeast valgono per la settimana 1 e devono reggere sia il motore sia la simulazione
+    statica del validatore (primi candidati): il motore dà al petto 10 serie, la simulazione 8 (con il
+    superset taglia la croce e tiene la trazione dall''alto), quindi il minimo resta 8.'

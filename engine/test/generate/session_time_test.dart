@@ -142,6 +142,27 @@ void main() {
     expect(sessionMinutes('legs', superset, profile, prescription, kb), 10);
   });
 
+  test('superset: la rampa sulla voce con meno serie non aggiunge giri', () {
+    List<ChosenBlock> superset(int flySets, {required bool ramp}) {
+      var fly = _slot(kb, 'fly', 'accessory').withSets(flySets);
+      if (ramp) fly = fly.withRampSets(1);
+      return [
+        ChosenBlock('superset', 'A', [fly, _slot(kb, 'squat', 'accessory')]),
+      ];
+    }
+
+    int minutes(List<ChosenBlock> blocks) =>
+        sessionMinutes('legs', blocks, profile, prescription, kb);
+    // Fly 1 + 1 serie, squat 3: i giri restano 3 (la voce con più serie).
+    // 2 × 40 + 3 × 40 + 2 cambi + 3 giri × 60 = 80 + 120 + 40 + 180 = 420 s.
+    expect(minutes(superset(1, ramp: true)), 7);
+    // Senza rampa: 40 + 120 + 40 + 180 = 380 s, sempre 3 giri.
+    expect(minutes(superset(1, ramp: false)), 7);
+    // Fly 2 + 1 serie, squat 3: ancora 3 giri, 460 s contro 420 s.
+    expect(minutes(superset(2, ramp: true)), 8);
+    expect(minutes(superset(2, ramp: false)), 7);
+  });
+
   test(
     'superset di soli slot secondary: recupero compoundSupersetRestSeconds',
     () {

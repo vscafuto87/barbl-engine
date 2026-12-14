@@ -122,6 +122,167 @@ void main() {
     });
   });
 
+  group('rampa del volume e superset (KB 0.52.0)', () {
+    EvalCase runCase(String file, String id, String Function(String) edit) {
+      final tmp = Directory.systemTemp.createTempSync('eval_copy');
+      addTearDown(() => tmp.deleteSync(recursive: true));
+      copyDir(Directory('../kb'), tmp);
+      final f = File('${tmp.path}/golden/$file');
+      f.writeAsStringSync(edit(f.readAsStringSync()));
+      return runEval(tmp).firstWhere((c) => c.id == id);
+    }
+
+    EvalCase run09(String Function(String) edit) =>
+        runCase('09-advanced-4d-60min-muscle.yaml', 'golden-09', edit);
+
+    test('troppi esercizi con rampSets attesi fa fallire', () {
+      final c = run09(
+        (t) => replaceOnce(t, 'rampSetsAtLeast: 2', 'rampSetsAtLeast: 99'),
+      );
+      expect(mentions(c, 'rampSetsAtLeast: attesi almeno 99'), isTrue);
+    });
+
+    test('rampSetsAtLeast non positivo è malformato', () {
+      final c = run09(
+        (t) => replaceOnce(t, 'rampSetsAtLeast: 2', 'rampSetsAtLeast: 0'),
+      );
+      expect(mentions(c, 'expect.rampSetsAtLeast'), isTrue);
+    });
+
+    test('noRampSets su un piano avanzato fa fallire', () {
+      final c = run09(
+        (t) => replaceOnce(
+          t,
+          'rampWithinBandMax: true',
+          'rampWithinBandMax: true\n  noRampSets: true',
+        ),
+      );
+      expect(mentions(c, 'noRampSets'), isTrue);
+    });
+
+    test('supersetsWithout: la coppia rematore e distensione di Upper A', () {
+      final c = run09(
+        (t) => replaceOnce(
+          t,
+          '    - lunge\n',
+          '    - lunge\n    - horizontal_pull\n    - vertical_push\n',
+        ),
+      );
+      expect(mentions(c, 'upper_a ha un superset tra'), isTrue);
+    });
+
+    test('supersetsWithout: una chiave sconosciuta fa fallire', () {
+      final c = run09(
+        (t) => replaceOnce(t, '    roles:\n', '    foo: 1\n    roles:\n'),
+      );
+      expect(mentions(c, 'expect.supersetsWithout.foo'), isTrue);
+    });
+
+    test(
+      'supersetsWithout con main fallisce a 45 minuti (P-SUPERSET-SHORT)',
+      () {
+        final c = runCase(
+          '10-advanced-3d-45min-dumbbells.yaml',
+          'golden-10',
+          (t) => replaceOnce(
+            t,
+            '  supersetsWithout:\n',
+            '  supersetsWithout:\n    roles:\n    - main\n',
+          ),
+        );
+        expect(mentions(c, 'con uno slot main'), isTrue);
+      },
+    );
+
+    Map<String, Object?> plan09() {
+      final kb = KnowledgeBase.fromJson(buildBundle(Directory('../kb')).json);
+      final profile = jsonDecode(
+        File('../kb/golden/profile-4d-60min-advanced.json').readAsStringSync(),
+      ) as Map<String, Object?>;
+      return (generatePlan(profile, kb) as Generated).plan;
+    }
+
+    KbPrescription advancedMuscleGain() {
+      final kb = KnowledgeBase.fromJson(buildBundle(Directory('../kb')).json);
+      return kb.prescriptions.firstWhere((p) => p.id == 'advanced_muscle_gain');
+    }
+
+    test(
+      'planSessionMinutes coincide con estimatedDurationMin (golden-09)',
+      () {
+        final plan = plan09();
+        final prescription = advancedMuscleGain();
+        for (final s in plan['sessions'] as List) {
+          final session = s as Map;
+          expect(
+            planSessionMinutes(plan, session, prescription),
+            session['estimatedDurationMin'],
+            reason: '${session['id']}',
+          );
+        }
+      },
+    );
+
+    test('planSessionMinutes conta rampSets solo con volumeRamp; nel superset '
+        'i giri seguono la voce con più serie', () {
+      final prescription = advancedMuscleGain();
+      final model = prescription.perExercise!;
+      Map<String, Object?> item(String id, {int? ramp}) => {
+        'exerciseId': id,
+        'sets': 2,
+        'rampSets': ?ramp,
+        'reps': {'min': 10, 'max': 10},
+        'warmup': false,
+        'restSeconds': null,
+      };
+      final session = {
+        'id': 's',
+        'blocks': [
+          {
+            'type': 'superset',
+            'restSeconds': 90,
+            'exercises': [item('a', ramp: 1), item('b')],
+          },
+        ],
+      };
+      Map<String, Object?> plan({required bool ramp}) => {
+        'mesocycle': {
+          'weeks': [
+            for (var n = 1; n <= 4; n++) {'number': n, 'type': 'load'},
+            {'number': 5, 'type': 'deload'},
+          ],
+        },
+        'parameters': {
+          if (ramp)
+            'volumeRamp': {
+              'fromWeek': 3,
+              'ruleId': 'VOL-RAMP',
+              'provisional': true,
+            },
+        },
+        'sessions': [session],
+      };
+      int minutes(int sets, int rounds) {
+        final seconds =
+            sets * model.executionSeconds(10, 10) +
+            2 * model.changeoverSeconds +
+            rounds * 90;
+        return (seconds + 59) ~/ 60;
+      }
+
+      // Con la rampa: 3 + 2 serie, 3 giri (la voce con più serie).
+      expect(
+        planSessionMinutes(plan(ramp: true), session, prescription),
+        minutes(5, 3),
+      );
+      // Senza il gruppo `volumeRamp`, rampSets si ignora: 2 + 2, 2 giri.
+      expect(
+        planSessionMinutes(plan(ramp: false), session, prescription),
+        minutes(4, 2),
+      );
+    });
+  });
+
   group('piano a 6 giorni (KB 0.33.0)', () {
     EvalCase runCase(String file, String id, String Function(String) edit) {
       final tmp = Directory.systemTemp.createTempSync('eval_copy');

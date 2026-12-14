@@ -17,7 +17,10 @@ import 'weekly_volume.dart';
 ///    ([sessionMinutes] conta già le serie della rampa: è la settimana più
 ///    lunga);
 /// 2. nessun muscolo dell'esercizio supera il tetto con le serie in più; i
-///    muscoli che cedono per primi non bloccano.
+///    muscoli che cedono per primi non bloccano. Contano anche i muscoli
+///    secondari (con il loro peso): un esercizio lontano dal tetto sul
+///    primario resta senza rampa se un suo secondario è già al tetto (per
+///    esempio un rematore con i bicipiti a 20).
 ///
 /// Altrimenti si salta. Senza il gruppo `volumeRamp` nella KB, senza
 /// `rampRoles` o `rampSets` nella prescrizione o senza tetto restituisce
