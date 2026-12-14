@@ -74,6 +74,9 @@ rampRoles:
 - accessory
 - secondary
 rampSets: 1
+# Lo stesso multiarticolare non torna in due slot della settimana finché c'è un candidato
+# equivalente (P-WEEK-VARIATION): con la KB 0.51.0 lo stacco rumeno era in Lower A e Lower B.
+uniqueCompoundsInWeek: true
 timeBudget:
   # Stima per esercizio (P-TIME-ESTIMATE): esecuzione di una serie 15 s più 3 s per
   # ripetizione (media dell'intervallo: 6-8 circa 36 s, 8-12 circa 45 s), serie di
@@ -98,6 +101,7 @@ principles:
 - P-SUPERSET-ANTAGONIST
 - P-SUPERSET-COMPOUND
 - P-VOL-RAMP
+- P-WEEK-VARIATION
 - P-TIME-TECHNIQUE
 - P-CORE-FINISHER
 - P-STRENGTH-PRESCRIPTION

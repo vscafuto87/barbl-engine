@@ -66,7 +66,10 @@ int _expectedMinutes(Map<String, Object?> session, KbPrescription p) {
     for (final e in block['exercises']! as List) {
       final ex = (e as Map).cast<String, Object?>();
       if (ex['optional'] == true) continue;
-      final sets = (ex['sets']! as num).toInt();
+      // La stima è sulla settimana più lunga: con le serie della rampa.
+      final sets =
+          (ex['sets']! as num).toInt() +
+          ((ex['rampSets'] as num?)?.toInt() ?? 0);
       final reps = ex['reps']! as Map<String, Object?>;
       seconds +=
           sets *

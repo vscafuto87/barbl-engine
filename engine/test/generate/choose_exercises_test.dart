@@ -1,4 +1,9 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:barbl_engine/barbl_engine.dart';
+import 'package:barbl_engine/src/bundle/bundle_builder.dart';
+import 'package:barbl_engine/src/generate/select_template.dart';
 import 'package:barbl_engine/src/generate/choose_exercises.dart';
 import 'package:barbl_engine/src/generate/result.dart';
 import 'package:test/test.dart';
@@ -82,6 +87,7 @@ void _expectNoEquipment(Result<List<ChosenSession>> r) {
 
 void main() {
   _nextCycleTests();
+  _uniqueCompoundTests();
   _stableHashTests();
   _loadFallbackTests();
   group('chooseExercises', () {
@@ -613,6 +619,60 @@ void _nextCycleTests() {
         chosen(keep: ['nope'], avoid: ['nope2']),
         chosen(withPrevious: false),
       );
+    });
+  });
+}
+
+void _uniqueCompoundTests() {
+  group('multiarticolari unici nella settimana (KB vera)', () {
+    late KnowledgeBase real;
+    late Map<String, Object?> base;
+
+    setUpAll(() {
+      final built = buildBundle(Directory('../kb'));
+      expect(built.errors, isEmpty);
+      real = KnowledgeBase.fromJson(built.json);
+      base = jsonDecode(
+        File('../kb/golden/profile-4d-60min-advanced.json').readAsStringSync(),
+      ) as Map<String, Object?>;
+    });
+
+    List<ChosenSession> chosenFor(Map<String, Object?> json) {
+      final profile = (readProfile(json) as ProfileOk).profile;
+      final template = (selectTemplate(profile, real) as Ok<KbTemplate>).value;
+      return (chooseExercises(
+        template,
+        profile,
+        real,
+      ) as Ok<List<ChosenSession>>).value;
+    }
+
+    Map<String, int> compoundCounts(List<ChosenSession> sessions) {
+      final counts = <String, int>{};
+      for (final s in sessions) {
+        for (final b in s.blocks) {
+          for (final slot in b.slots) {
+            if (!compoundRoles.contains(slot.slot.role)) continue;
+            counts[slot.exercise.id] = (counts[slot.exercise.id] ?? 0) + 1;
+          }
+        }
+      }
+      return counts;
+    }
+
+    test('avanzato 4 giorni: lo stacco rumeno in un solo slot '
+        'multiarticolare (semi 0-30)', () {
+      for (var seed = 0; seed <= 30; seed++) {
+        final json = Map<String, Object?>.of(base)
+          ..['schemaVersion'] = '1.3'
+          ..['variantSeed'] = seed;
+        final counts = compoundCounts(chosenFor(json));
+        expect(
+          counts['romanian_deadlift'] ?? 0,
+          lessThanOrEqualTo(1),
+          reason: 'seme $seed: $counts',
+        );
+      }
     });
   });
 }

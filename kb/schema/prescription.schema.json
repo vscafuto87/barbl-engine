@@ -428,6 +428,10 @@
       "minimum": 1,
       "description": "Serie in più di uno slot con la rampa, dalla settimana volumeRamp.fromWeek (mai nello scarico)."
     },
+    "uniqueCompoundsInWeek": {
+      "type": "boolean",
+      "description": "Vero: tra i candidati equivalenti di uno slot multiarticolare (main, secondary) non si sceglie un esercizio che un altro slot multiarticolare della settimana ha già, o che uno slot con un solo candidato ammesso prenderà, finché ne resta un altro (P-WEEK-VARIATION). Assente = falso."
+    },
     "timeBudget": {
       "type": "object",
       "description": "Stima della durata della seduta: per esercizio (perExercise, P-TIME-ESTIMATE) o, nelle KB di prova, piatta (minutesPerSet).",

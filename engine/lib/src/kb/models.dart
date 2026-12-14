@@ -889,6 +889,7 @@ class KbPrescription {
     this.rampRoles = const {},
     this.rampSets,
     this.compoundSupersetRestSeconds,
+    this.uniqueCompoundsInWeek = false,
   });
 
   factory KbPrescription.fromJson(Map<String, Object?> json, String path) {
@@ -913,6 +914,7 @@ class KbPrescription {
             ),
       rampRoles: stringsOrEmpty(json, 'rampRoles', path).toSet(),
       rampSets: json['rampSets'] == null ? null : intAt(json, 'rampSets', path),
+      uniqueCompoundsInWeek: boolOr(json, 'uniqueCompoundsInWeek', path, false),
       compoundSupersetRestSeconds: json['compoundSupersetRestSeconds'] == null
           ? null
           : intAt(json, 'compoundSupersetRestSeconds', path),
@@ -1012,6 +1014,11 @@ class KbPrescription {
   /// (`compoundSupersetRestSeconds`): al posto di [supersetRestSeconds] quando
   /// il blocco accoppia multiarticolari; null = vale [supersetRestSeconds].
   final int? compoundSupersetRestSeconds;
+
+  /// Vero se un multiarticolare non torna in due slot multiarticolari della
+  /// settimana finché c'è un equivalente (`uniqueCompoundsInWeek`,
+  /// `P-WEEK-VARIATION`); falso se assente.
+  final bool uniqueCompoundsInWeek;
 }
 
 /// Serie in più alle alzate principali quando la seduta ha tempo

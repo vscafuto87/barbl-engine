@@ -2,6 +2,7 @@ import '../contract/profile.dart';
 import '../kb/knowledge_base.dart';
 import '../kb/models.dart';
 import 'add_back_off_sets.dart';
+import 'add_volume_ramp.dart';
 import 'apply_emphasis.dart';
 import 'assemble_plan.dart';
 import 'assign_loads.dart';
@@ -71,7 +72,11 @@ GenerationResult generatePlanForProfile(Profile profile, KnowledgeBase kb) {
     kb,
   );
 
-  final prescribed = prescribe(withEmphasis, profile, kb);
+  // La rampa del volume usa il tempo che resta dopo estensioni ed enfasi
+  // (P-VOL-RAMP): una serie in più dalla settimana `fromWeek`.
+  final ramped = addVolumeRamp(withEmphasis, profile, chosenPrescription, kb);
+
+  final prescribed = prescribe(ramped, profile, kb);
   if (prescribed is Rejected<List<PrescribedSession>>) return prescribed.reason;
   final sessions = (prescribed as Ok<List<PrescribedSession>>).value;
 
