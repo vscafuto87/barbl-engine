@@ -208,24 +208,6 @@ sessions:
             it: Stacco da terra come principale, una volta a settimana, per la forza (P-STRENGTH-STRUCTURE, P-HINGE-FLOOR).
   - type: single
     slots:
-    - pattern: vertical_pull
-      role: secondary
-      equivalent: 4
-      candidates:
-      - lat_pulldown
-      - neutral_grip_pulldown
-      - single_arm_lat_pulldown
-      - underhand_lat_pulldown
-      - machine_pulldown
-      - pull_up
-      - chin_up
-      - chest_supported_dumbbell_row
-      - dumbbell_row
-      - neutral_grip_pull_up
-      - assisted_pull_up
-      - elbows_out_dumbbell_row
-  - type: single
-    slots:
     - pattern: horizontal_push
       role: secondary
       equivalent: 6
@@ -257,8 +239,25 @@ sessions:
           equivalent: 1
           reason:
             it: Seconda panca della settimana per la forza (P-STRENGTH-STRUCTURE, P-FREQ-STR, P-STRENGTH-VARIATION).
-  - type: single
+  - type: superset
+    label: A
     slots:
+    - pattern: vertical_pull
+      role: secondary
+      equivalent: 4
+      candidates:
+      - lat_pulldown
+      - neutral_grip_pulldown
+      - single_arm_lat_pulldown
+      - underhand_lat_pulldown
+      - machine_pulldown
+      - pull_up
+      - chin_up
+      - chest_supported_dumbbell_row
+      - dumbbell_row
+      - neutral_grip_pull_up
+      - assisted_pull_up
+      - elbows_out_dumbbell_row
     - pattern: vertical_push
       role: secondary
       equivalent: 6
@@ -271,7 +270,7 @@ sessions:
       - smith_machine_shoulder_press
       - military_press
   - type: superset
-    label: A
+    label: B
     slots:
     - pattern: chest_isolation
       role: accessory
@@ -490,8 +489,6 @@ shortSupersets:
   pairs:
   - session: full_a
     patterns: [horizontal_push, horizontal_pull]
-  - session: full_b
-    patterns: [horizontal_push, vertical_pull]
   - session: full_c
     patterns: [horizontal_pull, horizontal_push]
 principles:
@@ -507,6 +504,7 @@ principles:
 - P-DROP-SET
 - P-MYO-REPS
 - P-SUPERSET-ANTAGONIST
+- P-SUPERSET-COMPOUND
 - P-SUPERSET-NEARBY
 - P-SPLIT-FULL-BODY-3D
 - P-FREQ-MIN-2
@@ -527,6 +525,8 @@ notes:
     e al più due drop set o myo-reps su isolamenti in blocchi singoli. Full B ha lo stacco come principale.
     I polpacci entrano in Full C come isolamento con myo-reps. Le estensioni in coda (deltoidi posteriori,
     abduttori, stacco rumeno con manubri, affondo) usano i 90 minuti per spalle, femorali e glutei (C-ADVANCED-VOLUME).
+    Dalla KB 0.52.0 in Full B trazione dall'alto e distensione sopra la testa sono in superset dopo la
+    spinta orizzontale (P-SUPERSET-COMPOUND), che con l'obiettivo forza diventa una seconda panca principale.
 extensions:
 - session: full_b
   slot:

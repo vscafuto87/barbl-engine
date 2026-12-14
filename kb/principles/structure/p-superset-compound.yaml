@@ -1,0 +1,41 @@
+id: P-SUPERSET-COMPOUND
+topic: structure
+statement:
+  it: 'Per chi si allena da più di due anni, nelle sedute con spinte e tirate due esercizi complementari
+    per muscoli antagonisti (per esempio una tirata orizzontale con una spinta verticale) si fanno in
+    superset: alternare muscoli opposti mantiene ripetizioni e volume e accorcia la seduta, al prezzo di un
+    po'' più di fatica percepita (Zhang 2025), e il tempo liberato diventa serie (P-VOL-RAMP). L''esercizio
+    principale non entra in queste coppie e resta con il suo riscaldamento e i suoi recuperi (le sedute
+    fino a 45 minuti seguono P-SUPERSET-SHORT), e due esercizi pesanti per le gambe (squat, stacchi,
+    affondi) non vanno mai insieme. Tra un giro e l''altro si recuperano 2 minuti,
+    più dei superset di isolamento perché i multiarticolari stancano di più. Le coppie e i 2 minuti sono
+    scelte di design di Barbl.'
+  en: 'For people who have trained for more than two years, in sessions with pushes and pulls two accessory
+    compound exercises for opposing muscles (for example a horizontal pull with a vertical press) are done
+    as a superset: alternating opposing muscles keeps reps and volume and shortens the session, at the cost
+    of slightly higher perceived effort (Zhang 2025), and the time saved becomes sets (P-VOL-RAMP). The main
+    lift does not join these pairs and keeps its warm-up and rests (sessions up to 45 minutes follow
+    P-SUPERSET-SHORT), and two heavy leg exercises (squats, deadlifts, lunges) never go together. Rest between rounds is 2 minutes, more than in isolation supersets because
+    compound lifts are more tiring. The pairs and the 2 minutes are Barbl design choices.'
+evidence: medium
+status: provisional
+reviewedBy: null
+feeds:
+- templates
+- prescriptions
+sources:
+- id: zhang-2025-supersets
+  access: abstract_only
+- id: helms-pyramid-training-v2
+  pages:
+  - 177
+  - 178
+  - 179
+  - 180
+  - 181
+  access: full_text
+  note: superset tra antagonisti sì, non con squat e stacchi
+- id: barbl-design
+  access: full_text
+  note: coppie dei template avanzati e 120 secondi tra i giri, pari al recupero dei complementari; scelta di
+    Vincenzo del 13/12/2026 (opzione A)

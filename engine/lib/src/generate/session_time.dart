@@ -22,13 +22,15 @@ int restFor(String focus, KbRole role, KbExercise exercise, KnowledgeBase kb) {
   throw StateError('unsupported focus: $focus');
 }
 
-/// Recupero tra i giri di un superset: `compoundSupersetRestSeconds` se il
-/// blocco ha uno slot `secondary` (due multiarticolari accoppiati) e la
-/// prescrizione lo dà, altrimenti `supersetRestSeconds`.
+/// Recupero tra i giri di un superset: `compoundSupersetRestSeconds` se ogni
+/// slot del blocco è `secondary` (una coppia di multiarticolari,
+/// `P-SUPERSET-COMPOUND`) e la prescrizione lo dà, altrimenti
+/// `supersetRestSeconds` (anche per un secondary con un isolamento).
 int supersetRestFor(ChosenBlock block, KbPrescription prescription) {
   final compound = prescription.compoundSupersetRestSeconds;
   if (compound != null &&
-      block.slots.any((s) => s.slot.role == _roleSecondary)) {
+      block.slots.isNotEmpty &&
+      block.slots.every((s) => s.slot.role == _roleSecondary)) {
     return compound;
   }
   return prescription.supersetRestSeconds;

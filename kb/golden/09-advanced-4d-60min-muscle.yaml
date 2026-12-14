@@ -30,7 +30,7 @@ expect:
   weeklySetsAtLeast:
     counting: fractional
     values:
-      chest: 10
+      chest: 8
       back: 8
       quadriceps: 10
       biceps: 10
@@ -44,4 +44,6 @@ expect:
 origin:
   it: 'Livello avanzato (KB 0.31.0, P-ADV-STRUCTURE). Mesociclo RIR 2, 1, 1, 1 e scarico; tecniche
     dell''ultima serie dalla settimana 3, mai su un multiarticolare pesante; la durata resta un
-    vincolo.'
+    vincolo. Dalla KB 0.52.0 il petto ha almeno 8 serie: con il superset di rematore e distensione in
+    Upper A la simulazione del validatore (primi candidati) taglia la croce e tiene la trazione dall''alto;
+    il motore ne dà 10.'

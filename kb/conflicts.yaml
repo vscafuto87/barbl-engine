@@ -332,3 +332,21 @@ conflicts:
       dichiarate nei template (shortSupersets) si fanno in superset, anche con un esercizio principale e
       anche per chi comincia; con l''obiettivo forza un esercizio principale resta da solo con il suo
       recupero lungo. Da 60 minuti vale P-SUPERSET-ANTAGONIST come prima.'
+- id: C-SUPERSET-COMPOUND-ADVANCED
+  status: resolved
+  date: '2026-12-13'
+  between:
+  - P-SUPERSET-ANTAGONIST
+  - P-SUPERSET-COMPOUND
+  summary:
+    it: P-SUPERSET-ANTAGONIST tiene fuori dai superset i multiarticolari pesanti (Helms e Nippard), e da 60
+      minuti i superset dei template riguardavano solo isolamenti; per gli avanzati un complementare
+      pesante, come la distensione sopra la testa o il rematore con bilanciere, ora va in superset con
+      il suo antagonista a ogni durata.
+  resolution:
+    it: 'Deciso da Vincenzo il 13 dicembre 2026 (KB 0.52.0, opzione A): nei template avanzati due complementari
+      antagonisti di spinta e tirata stanno in superset anche se uno è un multiarticolare pesante, con 120 s
+      tra i giri invece di 90 (P-SUPERSET-COMPOUND); l''esercizio principale non entra nei superset dei template e due
+      pattern pesanti delle gambe non vanno mai insieme (controllo del validatore); fino a 45 minuti restano
+      anche le coppie di C-SUPERSET-COMPOUND. Per principianti e
+      intermedi e per i superset di isolamento vale P-SUPERSET-ANTAGONIST come prima.'

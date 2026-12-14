@@ -24,6 +24,8 @@ from jsonschema import Draft202012Validator
 ROOT = Path(__file__).resolve().parent.parent
 PLACEHOLDER = re.compile(r"\{([A-Za-z][A-Za-z0-9]*)\}")
 NGRAM = 8
+# Pattern degli arti inferiori pesanti: al più uno per superset (P-SUPERSET-COMPOUND).
+HEAVY_LEG_PATTERNS = {"squat", "hinge", "lunge"}
 
 
 class Report:
@@ -283,6 +285,16 @@ def main() -> int:
                     r.error(where, f"{sess['id']} blocco {bi + 1}: un superset ha almeno due slot")
                 if block["type"] == "superset" and not block.get("label"):
                     r.error(where, f"{sess['id']} blocco {bi + 1}: un superset ha una label")
+                # Mai un esercizio principale in superset, mai due pattern degli arti inferiori pesanti nello
+                # stesso superset, per ogni obiettivo dopo byGoal (P-SUPERSET-COMPOUND).
+                if block["type"] == "superset":
+                    for goal in t["goals"]:
+                        slots = [for_goal(x, goal) for x in block["slots"]]
+                        if any(x["role"] == "main" for x in slots):
+                            r.error(where, f"{sess['id']} superset {block.get('label')} ({goal}): uno slot main non va in superset")
+                        legs = [x["pattern"] for x in slots if x["pattern"] in HEAVY_LEG_PATTERNS]
+                        if len(legs) > 1:
+                            r.error(where, f"{sess['id']} superset {block.get('label')} ({goal}): due pattern di gambe pesanti ({', '.join(legs)})")
                 for slot in [v for base in block["slots"] for v in variants(base)]:
                     for goal in slot.get("byGoal", {}):
                         if goal not in t["goals"]:
@@ -758,7 +770,10 @@ def check_golden(r, principles, exercises, templates, prescriptions, parameters,
                     else:
                         seconds += it["sets"] * rest_of(focus, role, pick)
                 if model is not None and b["type"] == "superset":
-                    seconds += rounds * pr["supersetRestSeconds"]
+                    # Come supersetRestFor del motore: una coppia di soli secondary ha il suo recupero.
+                    compound = pr.get("compoundSupersetRestSeconds")
+                    only_secondary = b["items"] and all(it["slot"]["role"] == "secondary" for it in b["items"])
+                    seconds += rounds * (compound if compound is not None and only_secondary else pr["supersetRestSeconds"])
             if model is None:
                 return flat * budget["minutesPerSet"] + extra
             return -(-seconds // 60) + extra

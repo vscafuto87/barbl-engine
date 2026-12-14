@@ -415,7 +415,7 @@
     "compoundSupersetRestSeconds": {
       "type": "integer",
       "minimum": 0,
-      "description": "Recupero tra i giri di un superset con uno slot secondary (due multiarticolari accoppiati), al posto di supersetRestSeconds. Assente = supersetRestSeconds."
+      "description": "Recupero tra i giri di un superset di soli slot secondary (due multiarticolari accoppiati), al posto di supersetRestSeconds. Assente = supersetRestSeconds."
     },
     "rampRoles": {
       "type": "array",

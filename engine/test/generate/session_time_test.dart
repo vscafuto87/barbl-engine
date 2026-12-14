@@ -143,7 +143,7 @@ void main() {
   });
 
   test(
-    'superset con uno slot secondary: recupero compoundSupersetRestSeconds',
+    'superset di soli slot secondary: recupero compoundSupersetRestSeconds',
     () {
       final kb = _kb(compoundRest: 120);
       final prescription = kb.prescriptions.single;
@@ -166,6 +166,16 @@ void main() {
         ]),
       ];
       expect(sessionMinutes('legs', isolations, profile, prescription, kb), 8);
+      // Un secondary con un isolamento non è una coppia di multiarticolari:
+      // recupero dei superset. 3 × 40 + 20 + 120 (riscaldamento) + 3 × 40 + 20
+      // + 3 giri × 60 = 580 s, 10 minuti (con 120 s sarebbero 13).
+      final mixed = [
+        ChosenBlock('superset', 'A', [
+          _slot(kb, 'press', 'secondary'),
+          _slot(kb, 'fly', 'accessory'),
+        ]),
+      ];
+      expect(sessionMinutes('legs', mixed, profile, prescription, kb), 10);
     },
   );
 

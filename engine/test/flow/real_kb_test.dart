@@ -352,13 +352,15 @@ void main() {
     expect(ruleIds, isNot(contains(startsWith('PHOTO-EMPHASIS'))));
     // Le motivazioni del livello avanzato (ADV-*) entrano solo se citate.
     expect(ruleIds, isNot(contains(startsWith('ADV-'))));
+    expect(ruleIds, isNot(contains('VOL-RAMP')));
     expect(
       ruleIds,
       hasLength(
         kb.rationales
                 .where((r) => r.inPlan && !r.ruleId.startsWith('ADV-'))
                 .length -
-            1,
+            // EMPHASIS e VOL-RAMP (entra solo se un esercizio ha rampSets).
+            2,
       ),
     );
   });

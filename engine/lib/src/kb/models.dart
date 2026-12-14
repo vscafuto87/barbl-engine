@@ -1008,7 +1008,7 @@ class KbPrescription {
   /// Serie in più di uno slot con la rampa (`rampSets`); null = nessuna.
   final int? rampSets;
 
-  /// Recupero, in secondi, di un superset con uno slot `secondary`
+  /// Recupero, in secondi, di un superset di soli slot `secondary`
   /// (`compoundSupersetRestSeconds`): al posto di [supersetRestSeconds] quando
   /// il blocco accoppia multiarticolari; null = vale [supersetRestSeconds].
   final int? compoundSupersetRestSeconds;
