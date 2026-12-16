@@ -1,0 +1,37 @@
+{
+  "plans": 3600,
+  "criteria": {
+    "volume_below_band": {
+      "plans": 1814,
+      "findings": 5702
+    },
+    "volume_over_cap": {
+      "plans": 0,
+      "findings": 0
+    },
+    "session_volume_over": {
+      "plans": 180,
+      "findings": 186
+    },
+    "frequency_below_2": {
+      "plans": 70,
+      "findings": 70
+    },
+    "pattern_missing": {
+      "plans": 62,
+      "findings": 62
+    },
+    "isolation_before_compound": {
+      "plans": 0,
+      "findings": 0
+    },
+    "lower_back_to_back": {
+      "plans": 0,
+      "findings": 0
+    },
+    "duplicate_in_week": {
+      "plans": 192,
+      "findings": 212
+    }
+  }
+}

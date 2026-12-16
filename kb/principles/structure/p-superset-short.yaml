@@ -1,7 +1,8 @@
 id: P-SUPERSET-SHORT
 topic: structure
 statement:
-  it: 'Nelle sedute corte (fino a 45 minuti) una spinta e una tirata della stessa seduta, come panca e
+  it: 'Nelle sedute corte (fino a 45 minuti; nel full body a 3 giorni fino a 60, dove le sedute sono
+    poche e ognuna deve allenare tutto il corpo) una spinta e una tirata della stessa seduta, come panca e
     rematore o distensione sopra la testa e trazione dall''alto, si fanno in superset: si alternano senza
     pausa e si recupera una volta per giro, con il recupero del superset della prescrizione. Così entrano
     più serie nello stesso tempo senza perdere ripetizioni, perché i muscoli che lavorano sono diversi
@@ -10,7 +11,8 @@ statement:
     pesanti tengono il loro recupero lungo (P-REST-MAIN-STR). È una scelta di design di Barbl (decisione
     di Vincenzo del 29 novembre 2026), che estende ai multiarticolari dei piani corti quanto
     P-SUPERSET-ANTAGONIST dice degli isolamenti (conflitto C-SUPERSET-COMPOUND).'
-  en: 'In short sessions (up to 45 minutes) a push and a pull of the same session, like bench press and
+  en: 'In short sessions (up to 45 minutes; in the 3-day full body up to 60, where sessions are few and
+    each must train the whole body) a push and a pull of the same session, like bench press and
     row or overhead press and pulldown, are done as a superset: you alternate them with no rest and rest
     once per round, with the superset rest of the prescription. This fits more sets in the same time
     without losing reps, because the working muscles are different (P-SUPERSET-ANTAGONIST). It also applies

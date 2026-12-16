@@ -168,6 +168,7 @@ sessions:
       - chin_up
       - neutral_grip_pull_up
       - dumbbell_row
+      - chest_supported_dumbbell_row
       - assisted_pull_up
       - elbows_out_dumbbell_row
   - type: superset

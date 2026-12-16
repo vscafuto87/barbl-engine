@@ -379,7 +379,9 @@ void main() {
         patterns.any((p) => p.endsWith('_push')) &&
         patterns.any((p) => p.endsWith('_pull'));
 
-    test('a 45 minuti panca e rematore in superset, a 60 no', () {
+    // Con 3 giorni la soglia è 60 minuti (KB 0.53.0): lì il full body senza
+    // superset restava sotto la fascia per dorso e tricipiti.
+    test('a 45 minuti panca e rematore in superset, oltre la soglia no', () {
       for (final days in const [3, 4]) {
         for (final experience in const ['under_6_months', '6_months_2_years']) {
           final short = _plan(
@@ -396,7 +398,7 @@ void main() {
               goal: 'muscle_gain',
               gym: 'full',
               days: days,
-              minutes: 60,
+              minutes: days == 3 ? 75 : 60,
               experience: experience,
             ),
           );

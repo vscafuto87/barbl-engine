@@ -331,7 +331,11 @@ conflicts:
     it: 'Deciso da Vincenzo il 29 novembre 2026 (KB 0.42.0): fino a 45 minuti le coppie spinta e tirata
       dichiarate nei template (shortSupersets) si fanno in superset, anche con un esercizio principale e
       anche per chi comincia; con l''obiettivo forza un esercizio principale resta da solo con il suo
-      recupero lungo. Da 60 minuti vale P-SUPERSET-ANTAGONIST come prima.'
+      recupero lungo. Da 60 minuti vale P-SUPERSET-ANTAGONIST come prima. Il 15 dicembre 2026 (KB 0.53.0,
+      giudice dei piani) la soglia del full body a 3 giorni è passata a 60 minuti: senza superset dorso e
+      tricipiti restavano sotto la fascia in tutti i piani da 60 minuti di principianti e intermedi (con
+      il superset 62 serie a settimana invece di 55). Scelta di Claude nell''incarico autonomo di
+      Vincenzo, da confermare; si torna indietro rimettendo upToDurationMin a 45.'
 - id: C-SUPERSET-COMPOUND-ADVANCED
   status: resolved
   date: '2026-12-13'
