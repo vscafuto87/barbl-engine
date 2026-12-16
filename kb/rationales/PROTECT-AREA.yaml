@@ -1,0 +1,10 @@
+ruleId: PROTECT-AREA
+key: limitations.protectArea
+level: session
+text:
+  it: 'Hai chiesto di proteggere una zona: qui il piano ha preferito un esercizio che la carica meno tra
+    quelli equivalenti. Non è un consiglio medico: se senti dolore, parlane con un professionista.'
+  en: 'You asked to protect an area: here the plan preferred an exercise that loads it less among the
+    equivalent ones. This is not medical advice: if you feel pain, talk to a professional.'
+principles:
+- P-PROTECT-AREA

@@ -24,7 +24,8 @@
         "1.4",
         "1.5",
         "1.6",
-        "1.7"
+        "1.7",
+        "1.8"
       ]
     },
     "goal": {
@@ -212,22 +213,55 @@
     "previousCycle": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["keep", "avoid"],
+      "required": [
+        "keep",
+        "avoid"
+      ],
       "description": "Facoltativo: esito del mesociclo precedente. Ammesso con ogni schemaVersion; il modello scrive 1.7 solo quando è presente.",
       "properties": {
         "keep": {
           "type": "array",
           "uniqueItems": true,
-          "items": { "type": "string" },
+          "items": {
+            "type": "string"
+          },
           "description": "Id degli esercizi saliti, da tenere"
         },
         "avoid": {
           "type": "array",
           "uniqueItems": true,
-          "items": { "type": "string" },
+          "items": {
+            "type": "string"
+          },
           "description": "Id degli esercizi fermi, da cambiare"
         }
       }
+    },
+    "protectedAreas": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 6,
+      "items": {
+        "enum": [
+          "shoulder",
+          "elbow",
+          "wrist",
+          "lower_back",
+          "hip",
+          "knee"
+        ]
+      },
+      "description": "Facoltativo: zone del corpo da proteggere. Il motore preferisce, tra esercizi equivalenti, quelli che le caricano meno (P-PROTECT-AREA). Ammesso con ogni schemaVersion; il modello scrive 1.8 solo quando questo campo o excludedExercises non è vuoto."
+    },
+    "excludedExercises": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 60,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Facoltativo: id degli esercizi da non proporre mai (P-EXCLUDED-EXERCISE). Un id sconosciuto al motore si ignora. Ammesso con ogni schemaVersion; il modello scrive 1.8 solo quando questo campo o protectedAreas non è vuoto."
     },
     "variantSeed": {
       "type": "integer",

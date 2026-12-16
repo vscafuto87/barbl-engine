@@ -72,3 +72,4 @@ technique:
   status: provisional
   reviewedBy: null
 heavyCompound: true
+jointStress: [shoulder]

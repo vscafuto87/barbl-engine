@@ -98,3 +98,4 @@ technique:
   status: provisional
   reviewedBy: null
 heavyCompound: true
+jointStress: [lower_back, knee]

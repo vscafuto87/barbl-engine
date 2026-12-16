@@ -14,6 +14,7 @@ const Set<String> _profileSchemaVersions = {
   '1.5',
   '1.6',
   '1.7',
+  '1.8',
 };
 const Set<String> _equipmentValues = {
   'barbell',
@@ -44,6 +45,18 @@ const Set<String> _emphasisValues = {
   'arms',
 };
 const int _emphasisMaxItems = 2;
+const List<String> _protectedAreaValues = [
+  'shoulder',
+  'elbow',
+  'wrist',
+  'lower_back',
+  'hip',
+  'knee',
+];
+const int _excludedExercisesMaxItems = 60;
+
+/// Zone di `protectedAreas` ammesse dallo schema del profilo, in ordine.
+const List<String> protectedAreaValues = _protectedAreaValues;
 
 /// Valori di `emphasis` ammessi dallo schema del profilo.
 const Set<String> emphasisValues = _emphasisValues;
@@ -76,6 +89,8 @@ const Set<String> _optionalTopKeys = {
   'variantSeed',
   'weekdays',
   'previousCycle',
+  'protectedAreas',
+  'excludedExercises',
 };
 const Set<String> _previousCycleKeys = {'keep', 'avoid'};
 const int _variantSeedMax = 2147483647;
@@ -118,6 +133,8 @@ class Profile {
     this.variantSeed,
     this.weekdays = const [],
     this.previousCycle,
+    this.protectedAreas = const [],
+    this.excludedExercises = const {},
   });
 
   final String goal;
@@ -157,6 +174,37 @@ class Profile {
   /// Esito del mesociclo precedente; assente = scelta come al primo ciclo.
   final PreviousCycle? previousCycle;
 
+  /// Zone da proteggere (`P-PROTECT-AREA`), nell'ordine dello schema; vuota =
+  /// nessuna.
+  final List<String> protectedAreas;
+
+  /// Esercizi da non proporre mai (`P-EXCLUDED-EXERCISE`); vuoto = nessuno.
+  final Set<String> excludedExercises;
+
+  /// Vero se il profilo ha zone protette o esercizi esclusi.
+  bool get hasLimitations =>
+      protectedAreas.isNotEmpty || excludedExercises.isNotEmpty;
+
+  /// Lo stesso profilo senza zone protette né esercizi esclusi (per sapere
+  /// quale sarebbe stata la scelta senza le limitazioni).
+  Profile withoutLimitations() => Profile(
+    goal: goal,
+    gymType: gymType,
+    equipment: equipment,
+    barKg: barKg,
+    platesKg: platesKg,
+    dumbbellsKg: dumbbellsKg,
+    daysPerWeek: daysPerWeek,
+    sessionDurationMin: sessionDurationMin,
+    experience: experience,
+    knownLoads: knownLoads,
+    knownReps: knownReps,
+    emphasis: emphasis,
+    variantSeed: variantSeed,
+    weekdays: weekdays,
+    previousCycle: previousCycle,
+  );
+
   /// Lo stesso profilo con `emphasis` sostituita (per provare una scelta).
   Profile withEmphasis(List<String> emphasis) => Profile(
     goal: goal,
@@ -174,6 +222,8 @@ class Profile {
     variantSeed: variantSeed,
     weekdays: weekdays,
     previousCycle: previousCycle,
+    protectedAreas: protectedAreas,
+    excludedExercises: excludedExercises,
   );
 }
 
@@ -236,7 +286,7 @@ ProfileRead readProfile(Map<String, Object?> json) {
       !_profileSchemaVersions.contains(json['schemaVersion'])) {
     errors.add(
       'schemaVersion: deve essere "1.0", "1.1", "1.2", "1.3", "1.4", "1.5", '
-      '"1.6" o "1.7", '
+      '"1.6", "1.7" o "1.8", '
       'trovato ${_describe(json['schemaVersion'])}',
     );
   }
@@ -542,6 +592,56 @@ ProfileRead readProfile(Map<String, Object?> json) {
     }
   }
 
+  final protectedChosen = <String>{};
+  if (json.containsKey('protectedAreas')) {
+    final v = json['protectedAreas'];
+    if (v is! List) {
+      errors.add('protectedAreas: deve essere una lista');
+    } else {
+      for (var i = 0; i < v.length; i++) {
+        final item = v[i];
+        if (item is String && _protectedAreaValues.contains(item)) {
+          if (!protectedChosen.add(item)) {
+            errors.add('protectedAreas[$i]: duplicato ($item)');
+          }
+        } else {
+          errors.add(
+            'protectedAreas[$i]: valore non ammesso (${_describe(item)})',
+          );
+        }
+      }
+    }
+  }
+  final protectedAreas = [
+    for (final a in _protectedAreaValues)
+      if (protectedChosen.contains(a)) a,
+  ];
+
+  final excludedExercises = <String>{};
+  if (json.containsKey('excludedExercises')) {
+    final v = json['excludedExercises'];
+    if (v is! List) {
+      errors.add('excludedExercises: deve essere una lista');
+    } else {
+      for (var i = 0; i < v.length; i++) {
+        final item = v[i];
+        if (item is! String || item.isEmpty) {
+          errors.add(
+            'excludedExercises[$i]: deve essere una stringa non vuota',
+          );
+        } else if (!excludedExercises.add(item)) {
+          errors.add('excludedExercises[$i]: duplicato ($item)');
+        }
+      }
+      if (v.length > _excludedExercisesMaxItems) {
+        errors.add(
+          'excludedExercises: al massimo $_excludedExercisesMaxItems valori, '
+          'trovati ${v.length}',
+        );
+      }
+    }
+  }
+
   if (errors.isNotEmpty) return ProfileErrors(List.unmodifiable(errors));
 
   return ProfileOk(
@@ -561,6 +661,8 @@ ProfileRead readProfile(Map<String, Object?> json) {
       variantSeed: variantSeed,
       weekdays: List.unmodifiable(weekdays),
       previousCycle: previousCycle,
+      protectedAreas: List.unmodifiable(protectedAreas),
+      excludedExercises: Set.unmodifiable(excludedExercises),
     ),
   );
 }

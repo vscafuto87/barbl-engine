@@ -347,6 +347,13 @@
       "type": "boolean",
       "description": "Esercizio senza carico esterno che il motore sceglie solo se lo slot, con l'attrezzatura del profilo, non offre un candidato che non lo è (piegamenti con panca, manubri o macchine, P-PUSH-UP-LOW-LOAD). Resta tra le alternative di Sostituisci. Predefinito false."
     },
+    "jointStress": {
+      "type": "array",
+      "uniqueItems": true,
+      "minItems": 1,
+      "items": {"enum": ["shoulder", "elbow", "wrist", "lower_back", "hip", "knee"]},
+      "description": "Zone (valori di protectedAreas del profilo del contratto) che l'esercizio carica in modo importante rispetto agli equivalenti dello stesso pattern. Con una zona protetta nel profilo il motore lo sceglie solo se lo slot non offre altro (P-PROTECT-AREA) e lo toglie dalle alternative finché ne resta una. Facoltativo."
+    },
     "noFailure": {
       "type": "boolean",
       "description": "Esercizio rischioso vicino al cedimento (eccentrici a corpo libero, monopodalici in equilibrio, bilanciere sopra il viso, squat con il carico davanti): non riceve nessuna tecnica dell'ultima serie (lastSet), né come esercizio scelto né come alternativa di uno slot con una tecnica (P-ADV-FAILURE-LAST-SET). Predefinito false."

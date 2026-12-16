@@ -2,6 +2,16 @@
 
 Versioni della knowledge base (`kb/VERSION`, semver). Ogni modifica che cambia un piano generato alza la versione. Il tag di rilascio ha la forma `vX.Y.Z` e coincide con `kb/VERSION`. Si crea con il workflow «Crea tag» (Actions, Run workflow), che controlla `kb/VERSION` e questa pagina; il workflow «Tag di rilascio» lo ricontrolla a tag creato.
 
+## 0.54.0 — 2026-12-16
+
+Zone da proteggere ed esercizi esclusi (seconda parte della scelta di Vincenzo «Giudice dei piani, poi limitazioni», opzione A del 16 dicembre). Profilo del contratto 1.8; i piani di chi non dichiara limitazioni restano identici.
+
+- Profilo 1.8: `protectedAreas` (spalla, gomito, polso, schiena bassa, anca, ginocchio) ed `excludedExercises` (id degli esercizi), facoltativi, ammessi con ogni `schemaVersion`. Un id sconosciuto si ignora.
+- Esercizi: campo facoltativo `jointStress` (zone che l'esercizio carica in modo importante rispetto agli equivalenti), assegnato a 66 dei 186 esercizi con le regole della specifica `docs/superpowers/specs/2026-12-16-zone-ed-esclusi-design.md` (scelta di design, da rivedere con il coach).
+- Motore: gli esclusi non compaiono mai, né negli slot né in estensioni, riempimenti, enfasi e alternative; se escludono tutti i candidati di uno slot, lo slot si salta. Con una zona protetta gli esercizi che la caricano si tolgono dai candidati finché ne resta uno, anche tra le alternative. Motivazioni nuove `PROTECT-AREA` ed `EXCLUDED-EXERCISE` (livello `session`) sugli esercizi dove la scelta tra gli equivalenti ne ha tenuto conto; gruppo `limitations` (`target: engine`).
+- Principi nuovi, provvisori: `P-PROTECT-AREA` (Kolber 2010, Escalante 2017, Escamilla 2001, Johan Ramirez 2022: fonti nuove, revisioni lette nell'abstract) e `P-EXCLUDED-EXERCISE` (ACSM 2026 e scelta di design).
+- Verifica (`engine/test/judge/limitations_test.dart`, 360 profili dell'onboarding): nessun piano rifiutato; esercizi che caricano la zona protetta, sommati su tutti i piani, spalla 1271 → 484 (con soli manubri ogni spinta sopra la testa la carica), gomito 529 → 20, polso 230 → 74, schiena bassa 900 → 0, anca 199 → 34 (adduttori), ginocchio 902 → 0. Con le zone protette crescono gli esercizi ripetuti nella settimana (meno candidati), con molti esclusi anche i muscoli allenati una volta sola: è il prezzo della scelta della persona.
+
 ## 0.53.0 — 2026-12-16
 
 Giudice dei piani (scelta di Vincenzo del 15 dicembre, «Giudice dei piani, poi limitazioni»): un controllo automatico che legge ogni piano come un coach e le correzioni ai difetti che ha trovato. Il contratto non cambia; cambiano alcuni piani generati.

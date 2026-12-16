@@ -74,3 +74,4 @@ noFailure: true
 repsFloor:
   min: 8
   max: 12
+jointStress: [knee]
