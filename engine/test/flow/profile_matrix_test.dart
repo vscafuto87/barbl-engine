@@ -84,7 +84,13 @@ const Set<String> _zeroAllowedAt45 = {};
 
 /// Profili in cui il controllo dei femorali (almeno metà dei quadricipiti) ha
 /// un'eccezione nota, con il conflitto che la spiega.
-const Map<String, String> _knownBalanceExceptions = {};
+const Map<String, String> _knownBalanceExceptions = {
+  // Dalla KB 0.53.0 il full body da 60 minuti ha i superset brevi e l'enfasi
+  // sui quadricipiti trova posto; con i soli manubri i femorali hanno un
+  // esercizio per seduta e il tempo non ne regge un secondo.
+  '3d-muscle_gain-60min-dumbbells-6_months_2_years-quadriceps': 'C-TIME-VOLUME',
+  '3d-both-60min-dumbbells-6_months_2_years-quadriceps': 'C-TIME-VOLUME',
+};
 
 /// Obiettivi per cui si controlla la soglia di volume.
 const Set<String> _bandGoals = {'muscle_gain', 'both'};
@@ -1060,10 +1066,10 @@ const Map<String, (int, int)> _expectedEmphasis = {
   // 5 e 6 giorni qualche posto in più (a 5 giorni e 60 minuti due in meno).
   'advanced_ppl_6d 45': (63, 126),
   'advanced_ppl_6d 60': (75, 126),
-  'advanced_ppl_6d 75': (101, 126),
+  'advanced_ppl_6d 75': (99, 126),
   'advanced_ppl_6d 90': (105, 126),
   'full_body_3d 45': (18, 144),
-  'full_body_3d 60': (22, 144),
+  'full_body_3d 60': (30, 144),
   'full_body_3d 75': (49, 144),
   'full_body_3d 90': (142, 144),
   'upper_lower_4d 45': (9, 126),
@@ -1294,7 +1300,7 @@ void main() {
       stats.all + stats.some + stats.none,
       _emphasisCombos.where((c) => _outcomes[c.key] is Generated).length,
     );
-    expect((stats.all, stats.some, stats.none), (487, 226, 295));
+    expect((stats.all, stats.some, stats.none), (485, 234, 289));
   });
 
   test('nessuno slot main dei template ha una tecnica dell\'ultima serie', () {

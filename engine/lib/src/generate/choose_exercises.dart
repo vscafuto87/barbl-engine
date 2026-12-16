@@ -349,9 +349,33 @@ Result<List<ChosenSession>> chooseExercises(
       }
       blocks.add(ChosenBlock(block.type, block.label, slots));
     }
-    sessions.add(ChosenSession(session, blocks));
+    sessions.add(ChosenSession(session, compoundsFirst(blocks)));
   }
   return Ok(sessions);
+}
+
+/// [blocks] con i blocchi multiarticolari (tutti gli slot con un ruolo di
+/// [compoundRoles]) prima degli altri, nell'ordine in cui stavano
+/// (P-EXERCISE-ORDER). Serve quando `byGoal` trasforma un isolamento in un
+/// multiarticolare dopo un altro isolamento, come lo stacco rumeno della forza
+/// dopo il leg curl; con l'ordine del template già giusto non cambia nulla.
+List<ChosenBlock> compoundsFirst(List<ChosenBlock> blocks) {
+  bool isCompound(ChosenBlock b) =>
+      b.slots.isNotEmpty &&
+      b.slots.every((s) => compoundRoles.contains(s.slot.role));
+  final firstOther = blocks.indexWhere((b) => !isCompound(b));
+  if (firstOther < 0) return blocks;
+  final late = [
+    for (final b in blocks.skip(firstOther))
+      if (isCompound(b)) b,
+  ];
+  if (late.isEmpty) return blocks;
+  return [
+    ...blocks.take(firstOther),
+    ...late,
+    for (final b in blocks.skip(firstOther))
+      if (!isCompound(b)) b,
+  ];
 }
 
 /// Per ogni esercizio, gli slot multiarticolari (`seduta|posizione`) con un

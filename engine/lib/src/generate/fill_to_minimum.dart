@@ -145,7 +145,10 @@ List<ChosenSession> fillToMinimum(
       sets: sets,
     );
     final block = ChosenBlock('single', null, [slot]);
-    final compound = compoundRoles.contains(extension.slot.role);
+    // Un multiarticolare entra prima degli isolamenti anche se lo slot ha il
+    // ruolo di un accessorio (P-EXERCISE-ORDER).
+    final compound =
+        compoundRoles.contains(extension.slot.role) || exercise.isCompound;
     final candidate = [
       for (var k = 0; k < work.length; k++)
         k == i

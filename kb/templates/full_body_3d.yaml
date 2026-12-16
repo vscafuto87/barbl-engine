@@ -385,11 +385,13 @@ sessions:
       - cable_pallof_press
       - cable_woodchop
       - dead_bug
-# Superset antagonisti spinta e tirata nelle sedute corte (P-SUPERSET-SHORT): fino a 45 minuti
-# i due blocchi singoli con questi pattern diventano un superset, con il recupero del blocco tra
-# i giri; con la forza mai con un esercizio principale.
+# Superset antagonisti spinta e tirata nelle sedute corte (P-SUPERSET-SHORT): fino a 60 minuti
+# (45 negli altri template) i due blocchi singoli con questi pattern diventano un superset, con il
+# recupero del blocco tra i giri; con la forza mai con un esercizio principale. Dalla KB 0.53.0 la
+# soglia è 60: il giudice dei piani ha trovato dorso e tricipiti sotto la fascia in tutti i full body
+# da 60 minuti di principianti e intermedi (C-SUPERSET-COMPOUND).
 shortSupersets:
-  upToDurationMin: 45
+  upToDurationMin: 60
   pairs:
   - session: full_a
     patterns: [horizontal_push, horizontal_pull]

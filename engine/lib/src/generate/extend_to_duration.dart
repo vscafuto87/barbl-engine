@@ -155,7 +155,10 @@ List<ChosenSession> extendToDuration(
     final block = ChosenBlock('single', null, [
       ChosenSlot(extension.slot, exercise, fromExtension: true),
     ]);
-    final compound = compoundRoles.contains(extension.slot.role);
+    // Un multiarticolare entra prima degli isolamenti anche se lo slot ha il
+    // ruolo di un accessorio (P-EXERCISE-ORDER).
+    final compound =
+        compoundRoles.contains(extension.slot.role) || exercise.isCompound;
     bool fits(List<ChosenBlock> base) =>
         sessionMinutes(
           sessions[i].session.focus,
