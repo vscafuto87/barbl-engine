@@ -312,6 +312,50 @@ void main() {
     );
   });
 
+  group('protectedAreas ed excludedExercises (profilo 1.8)', () {
+    test('assenti valgono vuoti', () {
+      final p = (readProfile(example()) as ProfileOk).profile;
+      expect(p.protectedAreas, isEmpty);
+      expect(p.excludedExercises, isEmpty);
+      expect(p.hasLimitations, isFalse);
+    });
+
+    test('le zone si leggono nell\'ordine dello schema', () {
+      final m = example()
+        ..['schemaVersion'] = '1.8'
+        ..['protectedAreas'] = ['knee', 'shoulder']
+        ..['excludedExercises'] = ['squat', 'dip'];
+      final p = (readProfile(m) as ProfileOk).profile;
+      expect(p.protectedAreas, ['shoulder', 'knee']);
+      expect(p.excludedExercises, {'squat', 'dip'});
+      expect(p.hasLimitations, isTrue);
+      expect(p.withEmphasis(const []).protectedAreas, p.protectedAreas);
+      final free = p.withoutLimitations();
+      expect(free.protectedAreas, isEmpty);
+      expect(free.excludedExercises, isEmpty);
+    });
+
+    test('valori sconosciuti, doppioni e tipi sbagliati sono errori', () {
+      final bad = example()
+        ..['protectedAreas'] = ['neck', 'knee', 'knee']
+        ..['excludedExercises'] = ['a', 'a', '', 3];
+      expect((readProfile(bad) as ProfileErrors).errors, [
+        'protectedAreas[0]: valore non ammesso (neck)',
+        'protectedAreas[2]: duplicato (knee)',
+        'excludedExercises[1]: duplicato (a)',
+        'excludedExercises[2]: deve essere una stringa non vuota',
+        'excludedExercises[3]: deve essere una stringa non vuota',
+      ]);
+      final notList = example()
+        ..['protectedAreas'] = 'knee'
+        ..['excludedExercises'] = {'a': 1};
+      expect((readProfile(notList) as ProfileErrors).errors, [
+        'protectedAreas: deve essere una lista',
+        'excludedExercises: deve essere una lista',
+      ]);
+    });
+  });
+
   group('weekdays (profilo 1.5)', () {
     test('assente vale lista vuota', () {
       final p = (readProfile(example()) as ProfileOk).profile;

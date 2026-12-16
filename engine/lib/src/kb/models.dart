@@ -94,6 +94,7 @@ class KbExercise {
     this.loadFallback = false,
     this.repsCeiling,
     this.repsFloor,
+    this.jointStress = const [],
   });
 
   factory KbExercise.fromJson(Map<String, Object?> json, String path) {
@@ -118,6 +119,7 @@ class KbExercise {
       heavyCompound: boolOr(json, 'heavyCompound', path, false),
       noFailure: boolOr(json, 'noFailure', path, false),
       loadFallback: boolOr(json, 'loadFallback', path, false),
+      jointStress: stringsOrEmpty(json, 'jointStress', path),
       repsCeiling: json['repsCeiling'] == null
           ? null
           : (
@@ -194,6 +196,11 @@ class KbExercise {
   /// machine a 8-12 anche con l'obiettivo forza, `P-REPS-FLOOR`); nullo se la
   /// KB non lo dà.
   final ({int min, int max})? repsFloor;
+
+  /// Zone che l'esercizio carica in modo importante rispetto agli equivalenti
+  /// (valori di `protectedAreas` del profilo); vuota = nessuna
+  /// (`P-PROTECT-AREA`).
+  final List<String> jointStress;
 
   final String id;
   final String nameIt;

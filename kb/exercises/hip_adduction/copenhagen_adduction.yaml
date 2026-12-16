@@ -67,3 +67,4 @@ technique:
   status: provisional
   reviewedBy: null
 noFailure: true
+jointStress: [hip]

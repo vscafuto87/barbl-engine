@@ -23,3 +23,5 @@ Dalla KB 0.33.0 la copia del profilo ha `schemaVersion` fino a `1.6` e `daysPerW
 Dalla KB 0.47.0 la copia del piano e del profilo è quella del commit `73258f0` dell'app (3 dicembre 2026, mesocicli successivi): il piano ha `schemaVersion` fino a `3.4` e il gruppo facoltativo `parameters.nextCycle` (`loadRuleId`, `keepRuleId`, `swapRuleId`, `pauseDays`, `provisional`); il profilo ha `schemaVersion` fino a `1.7` e il campo facoltativo `previousCycle` (`keep` e `avoid`, liste di id senza doppioni).
 
 Dalla KB 0.52.0 la copia del piano è quella del commit `f032812` dell'app (merge di barbl#221, 13 dicembre 2026): contratto 3.5, con `schemaVersion` fino a `3.5`, `Exercise.rampSets` facoltativo e il gruppo facoltativo `parameters.volumeRamp` (`fromWeek`, `ruleId`, `provisional`). Il profilo è invariato.
+
+Dalla KB 0.54.0 la copia del profilo ha `schemaVersion` fino a `1.8` e i campi facoltativi `protectedAreas` (zone da proteggere) ed `excludedExercises` (esercizi esclusi). Origine: ramo `claude/project-thread-2u6gw5` dell'app (16 dicembre 2026, zone da proteggere ed esclusi). Il piano è invariato.

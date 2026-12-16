@@ -1,0 +1,9 @@
+ruleId: EXCLUDED-EXERCISE
+key: limitations.excludedExercise
+level: session
+text:
+  it: 'Hai chiesto di non proporti un esercizio: qui il piano ne ha scelto un altro per lo stesso
+    movimento.'
+  en: 'You asked not to be offered an exercise: here the plan picked another one for the same movement.'
+principles:
+- P-EXCLUDED-EXERCISE

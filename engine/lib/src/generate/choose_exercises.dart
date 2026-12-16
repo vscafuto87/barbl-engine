@@ -113,10 +113,11 @@ List<KbExercise> availableCandidates(
   KnowledgeBase kb, {
   Set<String> exclude = const {},
 }) {
+  // Gli esercizi esclusi dal profilo non si propongono mai
+  // (`P-EXCLUDED-EXERCISE`).
   final equipped = [
-    for (final id in slot.candidates)
-      if (kb.exercises[id] case final exercise?)
-        if (exercise.requires.every(profile.equipment.contains)) exercise,
+    for (final e in equippedCandidates(slot, profile, kb))
+      if (!profile.excludedExercises.contains(e.id)) e,
   ];
   // Gli esercizi di riserva senza carico esterno (`loadFallback`, i
   // piegamenti) restano solo se lo slot non offre altro con l'attrezzatura
@@ -125,7 +126,14 @@ List<KbExercise> availableCandidates(
     for (final e in equipped)
       if (!e.loadFallback) e,
   ];
-  final all = loaded.isNotEmpty ? loaded : equipped;
+  final unprotected = loaded.isNotEmpty ? loaded : equipped;
+  // Con zone protette nel profilo si tolgono gli esercizi che le caricano
+  // (`jointStress`) finché ne resta uno (`P-PROTECT-AREA`).
+  final gentle = [
+    for (final e in unprotected)
+      if (!stressesProtectedArea(e, profile)) e,
+  ];
+  final all = gentle.isNotEmpty ? gentle : unprotected;
   List<KbExercise> fresh(List<KbExercise> pool) {
     final out = [
       for (final e in pool)
@@ -140,6 +148,60 @@ List<KbExercise> availableCandidates(
       if (!e.technicalDemandHigh) e,
   ];
   return fresh(simple.isNotEmpty ? simple : all);
+}
+
+/// Candidati di [slot] eseguibili con l'attrezzatura del profilo, nell'ordine
+/// del template, senza altri filtri.
+List<KbExercise> equippedCandidates(
+  KbSlot slot,
+  Profile profile,
+  KnowledgeBase kb,
+) => [
+  for (final id in slot.candidates)
+    if (kb.exercises[id] case final exercise?)
+      if (exercise.requires.every(profile.equipment.contains)) exercise,
+];
+
+/// Vero se [exercise] carica una zona protetta del profilo
+/// (`P-PROTECT-AREA`).
+bool stressesProtectedArea(KbExercise exercise, Profile profile) =>
+    exercise.jointStress.any(profile.protectedAreas.contains);
+
+/// Gruppo dei parametri delle limitazioni e i suoi campi (`target: engine`).
+const String limitationsGroup = 'limitations';
+const String _protectRuleIdKey = 'protectRuleId';
+const String _excludedRuleIdKey = 'excludedRuleId';
+
+/// Le motivazioni delle limitazioni da citare per [chosen] in [slot]: tra i
+/// candidati equivalenti che lo slot avrebbe avuto senza limitazioni c'era un
+/// esercizio escluso (`excludedRuleId`), o uno che carica una zona protetta
+/// mentre [chosen] non la carica (`protectRuleId`). Identificativi dal gruppo
+/// `limitations`, solo se la KB ha la motivazione.
+List<String> limitationRules(
+  KbSlot slot,
+  Profile profile,
+  KnowledgeBase kb,
+  KbExercise chosen,
+) {
+  if (!profile.hasLimitations) return const [];
+  final group = kb.parameterGroups[limitationsGroup];
+  String? rule(String key) {
+    final v = group?.values[key];
+    return v is String && kb.rationales.any((r) => r.ruleId == v && r.inPlan)
+        ? v
+        : null;
+  }
+
+  final free = availableCandidates(slot, profile.withoutLimitations(), kb);
+  final window = free.take(equivalentWidth(slot, profile, free.length));
+  final excluded = window.any((e) => profile.excludedExercises.contains(e.id));
+  final protect =
+      !stressesProtectedArea(chosen, profile) &&
+      window.any((e) => stressesProtectedArea(e, profile));
+  return [
+    if (excluded) ?rule(_excludedRuleIdKey),
+    if (protect) ?rule(_protectRuleIdKey),
+  ];
 }
 
 /// Quanti candidati di uno slot sono intercambiabili, secondo l'obiettivo: per
@@ -247,6 +309,7 @@ Result<List<ChosenSession>> chooseExercises(
   for (final session in template.sessions) {
     final blocks = <ChosenBlock>[];
     final chosenInSession = <String>{};
+    var skipped = false;
     for (final block in sessionLayout(template, session, profile)) {
       final slots = <ChosenSlot>[];
       for (final (templateSlot, slotIndex) in block.slots) {
@@ -321,6 +384,15 @@ Result<List<ChosenSession>> chooseExercises(
                 },
               );
         final found = next?.exercise ?? usual;
+        if (found == null &&
+            profile.excludedExercises.isNotEmpty &&
+            equippedCandidates(slot, profile, kb).isNotEmpty) {
+          // Tutti i candidati eseguibili sono esclusi dal profilo: lo slot si
+          // salta (`P-EXCLUDED-EXERCISE`), il volume si recupera con le
+          // estensioni.
+          skipped = true;
+          continue;
+        }
         if (found == null) {
           return Rejected(
             NotCovered(
@@ -339,7 +411,10 @@ Result<List<ChosenSession>> chooseExercises(
           ChosenSlot(
             slot,
             found,
-            rules: next?.rules ?? const [],
+            rules: [
+              ...?next?.rules,
+              ...limitationRules(slot, profile, kb, found),
+            ],
             rotation: rotation,
           ),
         );
@@ -347,11 +422,43 @@ Result<List<ChosenSession>> chooseExercises(
         chosenInWeek.add(found.id);
         if (compound) compoundsInWeek.add(found.id);
       }
-      blocks.add(ChosenBlock(block.type, block.label, slots));
+      if (slots.isEmpty) continue;
+      blocks.add(
+        slots.length < block.slots.length && slots.length == 1
+            ? ChosenBlock(_singleBlock, null, slots)
+            : ChosenBlock(block.type, block.label, slots),
+      );
     }
-    sessions.add(ChosenSession(session, compoundsFirst(blocks)));
+    sessions.add(
+      ChosenSession(
+        session,
+        compoundsFirst(skipped ? _relabel(blocks) : blocks),
+      ),
+    );
   }
   return Ok(sessions);
+}
+
+const String _singleBlock = 'single';
+const String _supersetBlock = 'superset';
+
+/// [blocks] con i superset rinominati A, B, … nell'ordine: serve quando uno
+/// slot saltato ha trasformato un superset in un blocco singolo e le lettere
+/// che restano non sono più di seguito. Senza buchi, [blocks] com'è.
+List<ChosenBlock> _relabel(List<ChosenBlock> blocks) {
+  final first = 'A'.codeUnitAt(0);
+  var i = 0;
+  final inOrder = blocks
+      .where((b) => b.type == _supersetBlock)
+      .every((b) => b.label == String.fromCharCode(first + i++));
+  if (inOrder) return blocks;
+  var letter = first;
+  return [
+    for (final b in blocks)
+      b.type == _supersetBlock
+          ? ChosenBlock(b.type, String.fromCharCode(letter++), b.slots)
+          : b,
+  ];
 }
 
 /// [blocks] con i blocchi multiarticolari (tutti gli slot con un ruolo di

@@ -5,6 +5,7 @@ import '../kb/knowledge_base.dart';
 import '../kb/models.dart';
 import '../version.dart';
 import 'assign_loads.dart';
+import 'choose_exercises.dart' show stressesProtectedArea;
 import 'plan_parameters.dart';
 import 'prescribe.dart';
 import 'session_time.dart';
@@ -86,27 +87,38 @@ List<Map<String, Object?>> _alternatives(
   bool withoutHeavy = false,
   String? lastSet,
 }) {
-  final out = <Map<String, Object?>>[];
+  final usable = <KbExercise>[];
   for (final id in ex.substitutes) {
     final alt = kb.exercises[id];
     if (alt == null || id == ex.id || inSession.contains(id)) continue;
     if (!alt.requires.every(profile.equipment.contains)) continue;
+    // Mai un esercizio escluso dal profilo (`P-EXCLUDED-EXERCISE`).
+    if (profile.excludedExercises.contains(id)) continue;
     if (withoutHeavy && alt.heavyCompound) continue;
     // Con una tecnica, l'alternativa deve riceverla uguale: il contratto non
     // permette all'app di cambiare `lastSet` dopo una sostituzione.
     if (lastSet != null && lastSetFor(lastSet, alt, profile) != lastSet) {
       continue;
     }
-    out.add({
-      'exerciseId': alt.id,
-      'name': {'it': alt.nameIt, 'en': alt.nameEn},
-      'equipment': alt.equipment,
-      'muscles': [alt.primaryMuscle, ...alt.secondaryMuscles],
-      if (alt.stepKg != null) 'stepKg': alt.stepKg,
-      'initialLoad': {'kg': null, 'source': LoadSource.manual.json},
-    });
+    usable.add(alt);
   }
-  return out;
+  // Con zone protette, le alternative che le caricano restano solo se non ce
+  // n'è un'altra (`P-PROTECT-AREA`).
+  final gentle = [
+    for (final alt in usable)
+      if (!stressesProtectedArea(alt, profile)) alt,
+  ];
+  return [
+    for (final alt in gentle.isNotEmpty ? gentle : usable)
+      {
+        'exerciseId': alt.id,
+        'name': {'it': alt.nameIt, 'en': alt.nameEn},
+        'equipment': alt.equipment,
+        'muscles': [alt.primaryMuscle, ...alt.secondaryMuscles],
+        if (alt.stepKg != null) 'stepKg': alt.stepKg,
+        'initialLoad': {'kg': null, 'source': LoadSource.manual.json},
+      },
+  ];
 }
 
 Map<String, Object?> _exercise(

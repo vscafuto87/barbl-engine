@@ -1,0 +1,35 @@
+id: P-PROTECT-AREA
+topic: structure
+statement:
+  it: 'Quando una zona del corpo è delicata (spalla, gomito, polso, schiena bassa, anca, ginocchio), tra
+    esercizi equivalenti per lo stesso muscolo conviene scegliere quelli che la caricano meno: le
+    revisioni citate indicano posizioni e carichi più impegnativi per la zona (braccio sopra la testa,
+    ginocchio molto flesso sotto carico, stacchi con il bilanciere) e suggeriscono di cambiare esercizio
+    invece di smettere di allenare il distretto. Il motore toglie dal gruppo di candidati gli esercizi che
+    caricano una zona protetta (jointStress) finché ne resta uno; se non resta altro la scelta non cambia.
+    L''elenco delle zone di ogni esercizio è una scelta di design da rivedere con il coach. Non è un
+    consiglio medico.'
+  en: 'When a body area is sensitive (shoulder, elbow, wrist, lower back, hip, knee), among exercises
+    that are equivalent for the same muscle it is better to pick those that load it less: the cited
+    reviews point to positions and loads that are more demanding for the area (arm overhead, knee deeply
+    flexed under load, barbell deadlifts) and suggest changing the exercise rather than stopping training
+    the muscle. The engine removes the candidates that load a protected area (jointStress) as long as one
+    remains; if nothing else remains the choice does not change. The list of areas of each exercise is a
+    design choice to be reviewed with the coach. It is not medical advice.'
+evidence: low
+status: provisional
+reviewedBy: null
+feeds:
+- templates
+sources:
+- id: kolber-2010-shoulder-injuries
+  access: abstract_only
+- id: escalante-2017-shoulder-modification
+  access: abstract_only
+- id: escamilla-2001-squat-knee
+  access: abstract_only
+- id: ramirez-2022-deadlift-low-back
+  access: abstract_only
+- id: barbl-design
+  access: full_text
+  note: zone degli esercizi e filtro morbido (finché resta un candidato)

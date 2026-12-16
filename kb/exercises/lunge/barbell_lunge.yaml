@@ -78,3 +78,4 @@ heavyCompound: true
 repsFloor:
   min: 8
   max: 12
+jointStress: [lower_back, knee]

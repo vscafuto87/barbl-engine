@@ -80,3 +80,4 @@ heavyCompound: true
 repsCeiling:
   min: 5
   max: 8
+jointStress: [lower_back, hip]

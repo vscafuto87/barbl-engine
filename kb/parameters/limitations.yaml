@@ -1,0 +1,11 @@
+group: limitations
+target: engine
+# Non è un gruppo del contratto del piano: solo gli identificativi delle motivazioni che il motore cita
+# quando le limitazioni del profilo cambiano una scelta (zone protette, esercizi esclusi).
+values:
+  protectRuleId: PROTECT-AREA
+  excludedRuleId: EXCLUDED-EXERCISE
+provisional: true
+principles:
+- P-PROTECT-AREA
+- P-EXCLUDED-EXERCISE
