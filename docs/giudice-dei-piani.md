@@ -5,7 +5,7 @@ Il giudice legge ogni piano generato come lo leggerebbe un coach e segnala i dif
 ## Dove sta
 
 - `engine/test/judge/plan_judge.dart`: i criteri e `judgePlan(plan, kb, profilo)`, che restituisce i difetti (`Finding`: criterio, principio, dettaglio).
-- `engine/test/judge/judge_matrix.dart`: la matrice (3600 piani: 3, 4 e 5 giorni, e 6 per chi si allena da più di 2 anni; 45, 60, 75 e 90 minuti; massa, forza, entrambi; palestra completa, casa, soli manubri; tre livelli; senza seme e con i semi 1-9 di «Rigenera piano») e `summarize`.
+- `engine/test/judge/judge_matrix.dart`: la matrice (4680 piani: 2, 3, 4 e 5 giorni, e 6 per chi si allena da più di 2 anni; 45, 60, 75 e 90 minuti; massa, forza, entrambi; palestra completa, casa, soli manubri; tre livelli; senza seme e con i semi 1-9 di «Rigenera piano») e `summarize`.
 - `engine/test/judge/plan_judge_test.dart`: regressione. Fallisce se un criterio ha più piani o più difetti di `engine/test/judge/baseline.json`.
 - `engine/tool/plan_judge.dart`: riepilogo da riga di comando.
 

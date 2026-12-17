@@ -2,6 +2,16 @@
 
 Versioni della knowledge base (`kb/VERSION`, semver). Ogni modifica che cambia un piano generato alza la versione. Il tag di rilascio ha la forma `vX.Y.Z` e coincide con `kb/VERSION`. Si crea con il workflow «Crea tag» (Actions, Run workflow), che controlla `kb/VERSION` e questa pagina; il workflow «Tag di rilascio» lo ricontrolla a tag creato.
 
+## 0.58.0 — 2026-12-17
+
+Piano a 2 giorni per tutti i livelli, terzo passo della fase 1 della roadmap dei programmi per livello (scelta di Vincenzo del 17 dicembre, «Sì, tutte e tre»). Profilo 1.9; i piani degli altri profili non cambiano.
+
+- Profilo `1.9`: `daysPerWeek` può valere 2, per ogni livello (copia dello schema in `kb/contract/profile.schema.json`).
+- Template nuovo `full_body_2d` (principio di design `P-SPLIT-FULL-BODY-2D`, provvisorio): Full body A il lunedì e Full body B il giovedì. A: panca (principale), rematore, squat (principale), stacco rumeno; B: seconda spinta, trazione verticale, secondo squat, stacco, distensione sopra la testa, più gli isolamenti. Petto, dorso, quadricipiti e glutei due volte a settimana (`P-FREQ-MIN-2`). Con la forza panca e squat compaiono due volte e lo stacco da terra è il principale di B (`P-STRENGTH-STRUCTURE`). Estensioni nell'ordine dei muscoli più spesso sotto la fascia (quadricipiti, dorso, petto, braccia), alzate laterali garantite da 60 minuti; superset brevi fino a 60 minuti; posti dell'enfasi per i sei distretti.
+- Conflitto `C-TWO-DAYS-VOLUME` (risolto, scelta di Vincenzo): in due sedute non tutti i muscoli arrivano alle 10 serie di `P-VOL-MIN-10`, e a 45-60 minuti un muscolo grande può restare in una sola seduta; meglio un piano che si riesce a seguire. L'app lo dice nel riepilogo dell'onboarding.
+- Matrici: la matrice dei profili passa da 360 a 468 (tutti coperti), quella dell'enfasi da 1008 a 1260; test nuovo `engine/test/flow/full_body_2d_test.dart`.
+- Giudice (3600 → 4680 piani, i 1080 nuovi sono a 2 giorni; per gli altri piani nessun criterio cambia): muscoli sotto la fascia 4994 → 10388 (piani 1546 → 2266), frequenza sotto 2: 98 → 464 (piani 94 → 350), pattern mancanti 0 → 41 (avanzati a 45 minuti senza la distensione sopra la testa), tutto nei piani a 2 giorni e dichiarato in `C-TWO-DAYS-VOLUME`; gli altri criteri invariati.
+
 ## 0.57.0 — 2026-12-17
 
 Progressione lineare dei principianti, secondo passo della fase 1 della roadmap dei programmi per livello (scelta di Vincenzo del 17 dicembre, «Sì, tutte e tre»). Contratto del piano 3.6; cambiano i piani generati di tutti per la versione e il gruppo nuovo, gli esercizi solo per chi si allena da meno di sei mesi.

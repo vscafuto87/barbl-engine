@@ -1,0 +1,17 @@
+id: P-SPLIT-FULL-BODY-2D
+topic: structure
+statement:
+  it: 'Con due giorni a settimana si sceglie di allenare tutto il corpo a ogni seduta, con almeno due
+    giorni di riposo tra le sedute: ogni muscolo principale riceve due stimoli e le sedute usano tutto
+    il tempo scelto. È una scelta di design di Barbl, non un risultato di uno studio.'
+  en: 'With two days a week, the choice is to train the whole body in every session, with at least two
+    rest days between sessions: each main muscle gets two stimuli and the sessions use all the chosen
+    time. This is a Barbl design choice, not a study finding.'
+evidence: design
+status: provisional
+reviewedBy: null
+feeds:
+- templates
+sources:
+- id: barbl-design
+  access: full_text

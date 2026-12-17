@@ -1,9 +1,9 @@
 /// Eval a matrice: ogni profilo valido dell'enum dello schema del profilo
-/// (3 giorni x 4 durate x 3 obiettivi x 3 palestre x 3 livelli = 324, più i 6
-/// giorni del solo livello avanzato: 4 x 3 x 3 = 36, in tutto 360) con la KB
+/// (4 giorni x 4 durate x 3 obiettivi x 3 palestre x 3 livelli = 432, più i 6
+/// giorni del solo livello avanzato: 4 x 3 x 3 = 36, in tutto 468) con la KB
 /// vera dà o un piano che rispetta le proprietà attese o un rifiuto motivato,
 /// mai un'eccezione. In più la dimensione enfasi (4 varianti per un livello:
-/// 756 profili, più 252 a 6 giorni del livello avanzato). Vedi `docs/eval-matrice.md`.
+/// 1008 profili, più 252 a 6 giorni del livello avanzato). Vedi `docs/eval-matrice.md`.
 library;
 
 import 'dart:convert';
@@ -18,7 +18,7 @@ import 'package:yaml/yaml.dart';
 import '../support/superset_fill.dart';
 
 // Dimensioni della matrice: gli enum di kb/contract/profile.schema.json.
-const List<int> _days = [3, 4, 5];
+const List<int> _days = [2, 3, 4, 5];
 
 /// Giorni ammessi solo con il livello avanzato (profilo 1.6): l'app non li
 /// offre agli altri e il motore non li copre (`advanced_6d_test.dart`).
@@ -113,6 +113,18 @@ const Map<String, String> _skipped = {};
 /// `NotCoveredReason`. Vale per ogni palestra e livello. Va cambiata solo di
 /// proposito, insieme alla KB.
 const Map<(int, String, int), String> _expectedCoverage = {
+  (2, 'muscle_gain', 45): 'covered',
+  (2, 'muscle_gain', 60): 'covered',
+  (2, 'muscle_gain', 75): 'covered',
+  (2, 'muscle_gain', 90): 'covered',
+  (2, 'strength', 45): 'covered',
+  (2, 'strength', 60): 'covered',
+  (2, 'strength', 75): 'covered',
+  (2, 'strength', 90): 'covered',
+  (2, 'both', 45): 'covered',
+  (2, 'both', 60): 'covered',
+  (2, 'both', 75): 'covered',
+  (2, 'both', 90): 'covered',
   (3, 'muscle_gain', 45): 'covered',
   (3, 'muscle_gain', 60): 'covered',
   (3, 'muscle_gain', 75): 'covered',
@@ -257,7 +269,9 @@ final File _planSchema = File('../kb/contract/plan.schema.json');
 final Map<String, Object> _outcomes = {};
 
 Map<String, Object?> _profileJson(_Combo c) => {
-  'schemaVersion': c.days == 6
+  'schemaVersion': c.days == 2
+      ? '1.9'
+      : c.days == 6
       ? '1.6'
       : c.emphasis.isEmpty
       ? '1.0'
@@ -335,7 +349,11 @@ const Map<String, List<double>> _dumbbellSeries = {
 
 Map<String, Object?> _profileJson14(_Combo c, List<double> series) {
   final json = _profileJson(c.base);
-  json['schemaVersion'] = c.days == 6 ? '1.6' : '1.4';
+  json['schemaVersion'] = c.days == 2
+      ? '1.9'
+      : c.days == 6
+      ? '1.6'
+      : '1.4';
   (json['gym']! as Map<String, Object?>)['dumbbellsKg'] = series;
   return json;
 }
@@ -598,8 +616,12 @@ List<String> _planViolations(
   // Con l'enfasi sui quadricipiti la persona chiede più lavoro proprio lì:
   // con la forza le serie di back-off degli squat (P-STRENGTH-BACKOFF) e
   // l'enfasi insieme portano i quadricipiti oltre il doppio dei femorali.
+  // Con due giorni e la forza i tre principali (squat, panca, stacco) prendono
+  // quasi tutto il tempo e lo stacco rumeno di Full A cede per primo
+  // (C-TWO-DAYS-VOLUME).
   final quadEmphasis =
-      c.goal == 'strength' && c.emphasis.contains('quadriceps');
+      (c.goal == 'strength' && c.emphasis.contains('quadriceps')) ||
+      (c.goal == 'strength' && c.days == 2);
   if (c.duration > _durations.first &&
       !quadEmphasis &&
       !_knownBalanceExceptions.containsKey(c.key) &&
@@ -613,6 +635,10 @@ List<String> _planViolations(
   // Una seduta accorciata per la durata (P-TIME-TRIM) può lasciare un muscolo
   // sotto la soglia: il compromesso è dichiarato in C-TIME-VOLUME.
   if (_trimmed(c, plan)) return out;
+  // Con due sedute a settimana il minimo della fascia non entra per ogni
+  // muscolo grande nemmeno a 90 minuti: il compromesso è dichiarato in
+  // C-TWO-DAYS-VOLUME.
+  if (c.days == 2) return out;
   for (final muscle in [
     ..._volumeMuscles,
     ...?_extraVolumeMusclesByDays[c.days],
@@ -667,7 +693,11 @@ List<String> _strengthViolations(_Combo c, Map<String, Object?> plan) {
       if (ids.any(_barbellBench.contains)) bench++;
       if (heavyHinge) hinge++;
     }
-    if (squat < 2) out.add('forza: squat $squat volte a settimana');
+    // Con due giorni il secondo squat è un complementare di Full B, che il
+    // taglio per la durata può togliere (C-TWO-DAYS-VOLUME): resta almeno lo
+    // squat principale di Full A.
+    final squatMin = c.days == 2 ? 1 : 2;
+    if (squat < squatMin) out.add('forza: squat $squat volte a settimana');
     if (bench < 2) out.add('forza: panca $bench volte a settimana');
     // Lo stacco da terra (per chi comincia lo stacco rumeno,
     // P-BEGINNER-SIMPLER) come principale; lo stesso stacco da terra mai due
@@ -1040,7 +1070,10 @@ List<String> _advancedViolations(_Combo c, Map<String, Object?> plan) {
     if (extended > max) {
       out.add('seduta ${m['id']}: $extended tecniche, al più $max');
     }
-    if (c.duration >= 60 && supersets == 0) {
+    // Con due giorni non c'è un template avanzato: vale il full body a 2
+    // giorni di tutti i livelli, con i superset brevi fino a 60 minuti
+    // (P-SPLIT-FULL-BODY-2D).
+    if (c.duration >= 60 && supersets == 0 && c.days != 2) {
       out.add('seduta ${m['id']}: nessun superset a ${c.duration} minuti');
     }
   }
@@ -1074,6 +1107,13 @@ const Map<String, (int, int)> _expectedEmphasis = {
   'advanced_ppl_6d 60': (75, 126),
   'advanced_ppl_6d 75': (99, 126),
   'advanced_ppl_6d 90': (105, 126),
+  // Dalla KB 0.58.0 il piano a 2 giorni (full_body_2d): due full body con
+  // le estensioni dei muscoli sotto la fascia prima dell'enfasi
+  // (C-TWO-DAYS-VOLUME), quindi l'enfasi entra di rado a ogni durata.
+  'full_body_2d 45': (14, 144),
+  'full_body_2d 60': (14, 144),
+  'full_body_2d 75': (7, 144),
+  'full_body_2d 90': (37, 144),
   'full_body_3d 45': (18, 144),
   'full_body_3d 60': (30, 144),
   'full_body_3d 75': (49, 144),
@@ -1182,9 +1222,9 @@ void main() {
     }
   });
 
-  test('la matrice ha 360 profili', () {
-    expect(_combos, hasLength(360));
-    expect(_combos.map((c) => c.key).toSet(), hasLength(360));
+  test('la matrice ha 468 profili', () {
+    expect(_combos, hasLength(468));
+    expect(_combos.map((c) => c.key).toSet(), hasLength(468));
   });
 
   group('profili', () {
@@ -1210,9 +1250,9 @@ void main() {
     }
   });
 
-  test('la matrice dell\'enfasi ha 1008 profili', () {
-    expect(_emphasisCombos, hasLength(1008));
-    expect(_emphasisCombos.map((c) => c.key).toSet(), hasLength(1008));
+  test('la matrice dell\'enfasi ha 1260 profili', () {
+    expect(_emphasisCombos, hasLength(1260));
+    expect(_emphasisCombos.map((c) => c.key).toSet(), hasLength(1260));
     expect(
       _emphasisCombos
           .map((c) => c.key)
@@ -1306,7 +1346,7 @@ void main() {
       stats.all + stats.some + stats.none,
       _emphasisCombos.where((c) => _outcomes[c.key] is Generated).length,
     );
-    expect((stats.all, stats.some, stats.none), (487, 232, 289));
+    expect((stats.all, stats.some, stats.none), (495, 284, 481));
   });
 
   test('nessuno slot main dei template ha una tecnica dell\'ultima serie', () {

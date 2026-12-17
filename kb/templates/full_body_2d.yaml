@@ -1,0 +1,596 @@
+id: full_body_2d
+split: full_body
+daysPerWeek: 2
+goals:
+- muscle_gain
+- both
+- strength
+defaultSchedule:
+  mon: full_a
+  thu: full_b
+shortSupersets:
+  upToDurationMin: 60
+  pairs:
+  - session: full_a
+    patterns:
+    - horizontal_push
+    - horizontal_pull
+  - session: full_b
+    patterns:
+    - horizontal_push
+    - vertical_pull
+principles:
+- P-WEEK-VARIATION
+- P-EXTEND-REPEAT-PATTERN
+- P-SUPERSET-SHORT
+- P-SIDE-DELTS-FLOOR
+- P-STRENGTH-STRUCTURE
+- P-FREQ-STR
+- P-HINGE-FLOOR
+- P-SPLIT-FULL-BODY-2D
+- P-FREQ-MIN-2
+- P-FREQ-HYP-NEUTRAL
+- P-PATTERNS
+- P-VOL-MIN-10
+- P-RECOVERY-48H
+notes:
+  it: 'Struttura scelta da Barbl (principio di design P-SPLIT-FULL-BODY-2D), non ripresa da una fonte.
+    Due sedute di tutto il corpo, lunedì e giovedì: ogni seduta ha una o due spinte, una trazione, uno
+    squat e uno stacco, così petto, dorso, quadricipiti e glutei hanno due stimoli
+    a settimana (P-FREQ-MIN-2). In due sedute non tutti i muscoli arrivano a 10 serie frazionarie (C-TWO-DAYS-VOLUME):
+    le estensioni usano il tempo che resta. Con la forza panca e squat compaiono due volte e lo stacco
+    da terra una (P-STRENGTH-STRUCTURE).'
+  en: 'Structure chosen by Barbl (design principle P-SPLIT-FULL-BODY-2D), not taken from a source. Two
+    whole-body sessions, Monday and Thursday: each session has one or two presses, a pull, a squat
+    and a hinge, so chest, back, quads and glutes get two stimuli a week (P-FREQ-MIN-2).
+    In two sessions not every muscle reaches 10 fractional sets (C-TWO-DAYS-VOLUME): the extensions use
+    the time left. For strength the bench press and the squat appear twice and the deadlift once (P-STRENGTH-STRUCTURE).'
+sessions:
+- id: full_a
+  name:
+    it: Full body A
+    en: Full body A
+  focus: full_body
+  blocks:
+  - type: single
+    slots:
+    - pattern: horizontal_push
+      role: main
+      askLoad: true
+      candidates:
+      - barbell_bench_press
+      - dumbbell_bench_press
+      - machine_chest_press
+      - push_up
+      - incline_barbell_bench_press
+      - incline_machine_press
+      - dip
+      - smith_machine_incline_press
+      - deficit_push_up
+      - dumbbell_floor_press
+      - close_grip_bench_press
+      - decline_bench_press
+      - assisted_dip
+      - incline_push_up
+      - neutral_grip_dumbbell_press
+  - type: single
+    slots:
+    - pattern: horizontal_pull
+      role: secondary
+      equivalent: 2
+      askLoad: true
+      candidates:
+      - dumbbell_row
+      - seated_cable_row
+      - barbell_row
+      - incline_bench_barbell_row
+      - single_arm_cable_row
+      - inverted_row
+      - chest_supported_t_bar_row
+      - machine_high_row
+      - pendlay_row
+      - meadows_row
+      - standing_t_bar_row
+      - elbows_out_cable_row
+      - elbows_out_dumbbell_row
+  - type: single
+    slots:
+    - pattern: squat
+      role: main
+      askLoad: true
+      candidates:
+      - squat
+      - leg_press
+      - goblet_squat
+      - front_squat
+      - pendulum_squat
+      - belt_squat
+      - single_leg_press
+  - type: single
+    slots:
+    - pattern: hinge
+      role: secondary
+      equivalent: 7
+      candidates:
+      - romanian_deadlift
+      - dumbbell_romanian_deadlift
+      - smith_machine_romanian_deadlift
+      - good_morning
+      - stiff_leg_deadlift
+      - deadlift
+      - sumo_deadlift
+      - dumbbell_sumo_romanian_deadlift
+      byGoal:
+        strength:
+          candidates:
+          - romanian_deadlift
+          - dumbbell_romanian_deadlift
+          - smith_machine_romanian_deadlift
+          - good_morning
+          - stiff_leg_deadlift
+          - dumbbell_sumo_romanian_deadlift
+          reason:
+            it: Con la forza lo stacco da terra è il principale di Full B (P-STRENGTH-STRUCTURE), qui
+              resta lo stacco rumeno.
+  - type: single
+    slots:
+    - pattern: elbow_extension
+      role: accessory
+      equivalent: 5
+      candidates:
+      - overhead_cable_triceps_extension
+      - cross_body_cable_triceps_extension
+      - dumbbell_overhead_triceps_extension
+      - barbell_overhead_triceps_extension
+      - lying_dumbbell_triceps_extension
+      - cable_triceps_pushdown
+      - machine_triceps_extension
+      - barbell_skull_crusher
+      - cable_triceps_kickback
+      - dumbbell_triceps_kickback
+      - jm_press
+      - close_grip_push_up
+      - seated_machine_dip
+  - type: single
+    slots:
+    - pattern: trunk_flexion
+      role: core
+      equivalent: 5
+      candidates:
+      - cable_crunch
+      - machine_crunch
+      - weighted_crunch
+      - decline_sit_up
+      - bicycle_crunch
+- id: full_b
+  name:
+    it: Full body B
+    en: Full body B
+  focus: full_body
+  blocks:
+  - type: single
+    slots:
+    - pattern: horizontal_push
+      role: secondary
+      equivalent: 6
+      candidates:
+      - incline_dumbbell_press
+      - machine_chest_press
+      - incline_barbell_bench_press
+      - incline_machine_press
+      - smith_machine_incline_press
+      - deficit_push_up
+      - push_up
+      - dip
+      - dumbbell_floor_press
+      - close_grip_bench_press
+      - decline_bench_press
+      - assisted_dip
+      - incline_push_up
+      byGoal:
+        strength:
+          candidates:
+          - barbell_bench_press
+          - dumbbell_bench_press
+          - machine_chest_press
+          - push_up
+          - incline_push_up
+          - neutral_grip_dumbbell_press
+          equivalent: 1
+          reason:
+            it: Seconda panca della settimana per la forza, da complementare perché lo stacco da terra è il principale di questa seduta (P-STRENGTH-STRUCTURE, P-FREQ-STR, P-SPLIT-FULL-BODY-2D).
+  - type: single
+    slots:
+    - pattern: vertical_pull
+      role: secondary
+      equivalent: 4
+      candidates:
+      - lat_pulldown
+      - neutral_grip_pulldown
+      - single_arm_lat_pulldown
+      - underhand_lat_pulldown
+      - machine_pulldown
+      - pull_up
+      - chin_up
+      - chest_supported_dumbbell_row
+      - dumbbell_row
+      - neutral_grip_pull_up
+      - assisted_pull_up
+      - elbows_out_dumbbell_row
+  - type: single
+    slots:
+    - pattern: squat
+      role: secondary
+      equivalent: 5
+      candidates:
+      - leg_press
+      - hack_squat
+      - front_squat
+      - pendulum_squat
+      - belt_squat
+      - smith_machine_squat
+      - goblet_squat
+      - single_leg_press
+      byGoal:
+        strength:
+          candidates:
+          - squat
+          - front_squat
+          - smith_machine_squat
+          - goblet_squat
+          - leg_press
+          equivalent: 1
+          reason:
+            it: Secondo squat della settimana per la forza, da complementare perché lo stacco da terra è il principale di questa seduta (P-STRENGTH-STRUCTURE, P-FREQ-STR, P-SPLIT-FULL-BODY-2D).
+  - type: single
+    slots:
+    - pattern: hinge
+      role: secondary
+      equivalent: 6
+      candidates:
+      - dumbbell_romanian_deadlift
+      - romanian_deadlift
+      - smith_machine_romanian_deadlift
+      - stiff_leg_deadlift
+      - good_morning
+      - dumbbell_sumo_romanian_deadlift
+      byGoal:
+        strength:
+          role: main
+          candidates:
+          - deadlift
+          - sumo_deadlift
+          - romanian_deadlift
+          - dumbbell_romanian_deadlift
+          - smith_machine_romanian_deadlift
+          - dumbbell_sumo_romanian_deadlift
+          equivalent: 1
+          reason:
+            it: Stacco da terra come principale, una volta a settimana, per la forza (P-STRENGTH-STRUCTURE,
+              P-HINGE-FLOOR).
+  - type: single
+    slots:
+    - pattern: vertical_push
+      role: secondary
+      equivalent: 6
+      candidates:
+      - seated_dumbbell_shoulder_press
+      - dumbbell_arnold_press
+      - machine_shoulder_press
+      - standing_dumbbell_shoulder_press
+      - landmine_press
+      - smith_machine_shoulder_press
+      - military_press
+  - type: single
+    slots:
+    - pattern: knee_flexion
+      role: accessory
+      equivalent: 5
+      candidates:
+      - seated_leg_curl
+      - standing_leg_curl
+      - dumbbell_leg_curl
+      - glute_ham_raise
+      - single_leg_curl
+      - single_leg_dumbbell_romanian_deadlift
+      - leg_curl
+      - dumbbell_romanian_deadlift
+      - smith_machine_romanian_deadlift
+      - nordic_curl
+      - sliding_leg_curl
+      - dumbbell_sumo_romanian_deadlift
+  - type: single
+    slots:
+    - pattern: elbow_flexion
+      role: accessory
+      equivalent: 9
+      candidates:
+      - incline_dumbbell_curl
+      - dumbbell_preacher_curl
+      - cable_curl
+      - dumbbell_curl
+      - behind_the_body_cable_curl
+      - machine_preacher_curl
+      - ez_bar_curl
+      - ez_bar_preacher_curl
+      - zottman_curl
+      - hammer_curl
+      - cable_rope_hammer_curl
+      - barbell_curl
+      - spider_curl
+      - concentration_curl
+  - type: single
+    slots:
+    - pattern: trunk_flexion
+      role: core
+      equivalent: 7
+      candidates:
+      - hanging_leg_raise
+      - hanging_knee_raise
+      - reverse_crunch
+      - roman_chair_leg_raise
+      - barbell_rollout
+      - cable_pallof_press
+      - cable_woodchop
+      - dead_bug
+extensions:
+- session: full_b
+  slot:
+    pattern: knee_extension
+    role: accessory
+    equivalent: 3
+    candidates:
+    - leg_extension
+    - reverse_nordic
+    - single_leg_leg_extension
+    - sissy_squat
+    - goblet_squat
+- session: full_a
+  slot:
+    pattern: vertical_pull
+    role: secondary
+    equivalent: 5
+    candidates:
+    - neutral_grip_pulldown
+    - single_arm_lat_pulldown
+    - lat_pulldown
+    - underhand_lat_pulldown
+    - machine_pulldown
+    - neutral_grip_pull_up
+    - chin_up
+    - pull_up
+    - assisted_pull_up
+- session: full_b
+  slot:
+    pattern: horizontal_pull
+    role: secondary
+    equivalent: 8
+    candidates:
+    - seated_cable_row
+    - chest_supported_dumbbell_row
+    - single_arm_cable_row
+    - chest_supported_t_bar_row
+    - machine_high_row
+    - elbows_out_cable_row
+    - meadows_row
+    - standing_t_bar_row
+    - incline_bench_barbell_row
+    - dumbbell_row
+    - inverted_row
+    - elbows_out_dumbbell_row
+- session: full_a
+  slot:
+    pattern: chest_isolation
+    role: accessory
+    equivalent: 5
+    candidates:
+    - cable_fly
+    - pec_deck_fly
+    - dumbbell_fly
+    - incline_dumbbell_fly
+    - high_to_low_cable_fly
+    - low_to_high_cable_fly
+- session: full_b
+  slot:
+    pattern: chest_isolation
+    role: accessory
+    equivalent: 5
+    candidates:
+    - cable_fly
+    - pec_deck_fly
+    - dumbbell_fly
+    - incline_dumbbell_fly
+    - high_to_low_cable_fly
+    - low_to_high_cable_fly
+- session: full_a
+  slot:
+    pattern: elbow_flexion
+    role: accessory
+    equivalent: 9
+    candidates:
+    - incline_dumbbell_curl
+    - dumbbell_preacher_curl
+    - cable_curl
+    - dumbbell_curl
+    - behind_the_body_cable_curl
+    - machine_preacher_curl
+    - ez_bar_curl
+    - ez_bar_preacher_curl
+    - zottman_curl
+    - hammer_curl
+    - cable_rope_hammer_curl
+    - barbell_curl
+    - spider_curl
+    - concentration_curl
+- session: full_b
+  slot:
+    pattern: elbow_extension
+    role: accessory
+    equivalent: 5
+    candidates:
+    - overhead_cable_triceps_extension
+    - cross_body_cable_triceps_extension
+    - dumbbell_overhead_triceps_extension
+    - barbell_overhead_triceps_extension
+    - lying_dumbbell_triceps_extension
+    - cable_triceps_pushdown
+    - machine_triceps_extension
+    - barbell_skull_crusher
+    - cable_triceps_kickback
+    - dumbbell_triceps_kickback
+    - jm_press
+    - close_grip_push_up
+    - seated_machine_dip
+- session: full_b
+  slot:
+    pattern: calf_raise
+    role: accessory
+    equivalent: 6
+    candidates:
+    - standing_calf_raise
+    - dumbbell_calf_raise
+    - leg_press_calf_raise
+    - smith_machine_calf_raise
+    - single_leg_dumbbell_calf_raise
+    - donkey_calf_raise
+    - seated_calf_raise
+    - seated_dumbbell_calf_raise
+- session: full_b
+  slot:
+    pattern: rear_delt_fly
+    role: accessory
+    candidates:
+    - cable_rear_delt_fly
+    - dumbbell_rear_delt_fly
+    - face_pull
+    - incline_bench_rear_delt_fly
+    - reverse_pec_deck
+    equivalent: 3
+- session: full_a
+  slot:
+    pattern: rear_delt_fly
+    role: accessory
+    candidates:
+    - cable_rear_delt_fly
+    - dumbbell_rear_delt_fly
+    - face_pull
+    - incline_bench_rear_delt_fly
+    - reverse_pec_deck
+    equivalent: 3
+- session: full_b
+  slot:
+    pattern: hip_extension
+    role: accessory
+    equivalent: 6
+    candidates:
+    - barbell_hip_thrust
+    - dumbbell_hip_thrust
+    - machine_hip_thrust
+    - smith_machine_hip_thrust
+    - single_leg_hip_thrust
+    - reverse_hyper
+    - back_extension_45
+    - cable_glute_kickback
+    - machine_glute_kickback
+- session: full_b
+  slot:
+    pattern: hip_abduction
+    role: accessory
+    candidates:
+    - machine_hip_abduction
+    - cable_hip_abduction
+    - side_lying_hip_abduction
+    equivalent: 2
+- session: full_b
+  slot:
+    pattern: scapular_elevation
+    role: accessory
+    candidates:
+    - dumbbell_shrug
+    - cable_shrug_in
+    - barbell_shrug
+    - machine_shrug
+    equivalent: 4
+- session: full_a
+  slot:
+    pattern: forearm_isolation
+    role: accessory
+    candidates:
+    - dumbbell_wrist_curl
+    - dumbbell_wrist_extension
+    - ez_bar_reverse_curl
+    equivalent: 3
+- session: full_b
+  fillToMinimum:
+    fromDurationMin: 60
+    sets: 4
+    minSessions: 2
+  slot:
+    pattern: lateral_raise
+    role: accessory
+    equivalent: 6
+    candidates:
+    - cable_lateral_raise
+    - dumbbell_lateral_raise
+    - lying_incline_lateral_raise
+    - cable_y_raise
+    - lean_in_lateral_raise
+    - egyptian_lateral_raise
+    - machine_lateral_raise
+    - cable_upright_row
+- session: full_a
+  fillToMinimum:
+    fromDurationMin: 60
+    sets: 4
+    minSessions: 1
+  slot:
+    pattern: lateral_raise
+    role: accessory
+    equivalent: 6
+    candidates:
+    - cable_lateral_raise
+    - dumbbell_lateral_raise
+    - lying_incline_lateral_raise
+    - cable_y_raise
+    - lean_in_lateral_raise
+    - egyptian_lateral_raise
+    - machine_lateral_raise
+    - cable_upright_row
+- session: full_a
+  allowRepeatPattern: true
+  slot:
+    pattern: calf_raise
+    role: accessory
+    equivalent: 6
+    candidates:
+    - standing_calf_raise
+    - dumbbell_calf_raise
+    - leg_press_calf_raise
+    - smith_machine_calf_raise
+    - single_leg_dumbbell_calf_raise
+    - donkey_calf_raise
+    - seated_calf_raise
+    - seated_dumbbell_calf_raise
+- session: full_b
+  allowRepeatPattern: true
+  slot:
+    pattern: calf_raise
+    role: accessory
+    equivalent: 6
+    candidates:
+    - standing_calf_raise
+    - dumbbell_calf_raise
+    - leg_press_calf_raise
+    - smith_machine_calf_raise
+    - single_leg_dumbbell_calf_raise
+    - donkey_calf_raise
+    - seated_calf_raise
+    - seated_dumbbell_calf_raise
+- session: full_a
+  slot:
+    pattern: hip_adduction
+    role: accessory
+    candidates:
+    - machine_hip_adduction
+    - cable_hip_adduction
+    equivalent: 2

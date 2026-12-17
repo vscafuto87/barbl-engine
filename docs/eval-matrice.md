@@ -1,6 +1,6 @@
 # Eval a matrice di profili
 
-`engine/test/flow/profile_matrix_test.dart` genera 324 profili validi dagli enum di `kb/contract/profile.schema.json` e li passa a `generatePlan` con la KB vera, più i 36 profili a 6 giorni del solo livello `over_2_years` (KB 0.33.0, profilo `1.6`): 360 in tutto. I 6 giorni per gli altri livelli non sono coperti e li controlla `engine/test/flow/advanced_6d_test.dart`, con le proprietà proprie del template a 6 giorni (nessun muscolo primario in due giorni consecutivi, finisher in due sedute non consecutive, volume nella fascia da 60 minuti in su):
+`engine/test/flow/profile_matrix_test.dart` genera 324 profili validi dagli enum di `kb/contract/profile.schema.json` e li passa a `generatePlan` con la KB vera, più i 36 profili a 6 giorni del solo livello `over_2_years` (KB 0.33.0, profilo `1.6`) e, dalla KB 0.58.0, i 108 a 2 giorni di ogni livello (profilo `1.9`, template `full_body_2d`, tutti coperti; controllati anche da `engine/test/flow/full_body_2d_test.dart`): 468 in tutto. I 6 giorni per gli altri livelli non sono coperti e li controlla `engine/test/flow/advanced_6d_test.dart`, con le proprietà proprie del template a 6 giorni (nessun muscolo primario in due giorni consecutivi, finisher in due sedute non consecutive, volume nella fascia da 60 minuti in su):
 
 - giorni 3, 4, 5 (6 solo con `over_2_years`); durate 45, 60, 75, 90; obiettivi `muscle_gain`, `strength`, `both`;
 - palestre `full`, `home`, `dumbbells`, con l'attrezzatura di `kb/vocab/equipment.yaml` (`gymTypes`);

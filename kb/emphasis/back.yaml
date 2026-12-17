@@ -32,6 +32,33 @@ placements:
       - pull_up
       - chin_up
       - dumbbell_row
+  full_body_2d:
+  - session: full_a
+    slot:
+      pattern: vertical_pull
+      role: accessory
+      candidates:
+      - lat_pulldown
+      - neutral_grip_pulldown
+      - single_arm_lat_pulldown
+      - underhand_lat_pulldown
+      - machine_pulldown
+      - pull_up
+      - chin_up
+      - chest_supported_dumbbell_row
+  - session: full_b
+    slot:
+      pattern: vertical_pull
+      role: accessory
+      candidates:
+      - neutral_grip_pulldown
+      - lat_pulldown
+      - single_arm_lat_pulldown
+      - underhand_lat_pulldown
+      - machine_pulldown
+      - pull_up
+      - chin_up
+      - dumbbell_row
   upper_lower_4d:
   - session: upper_a
     slot:

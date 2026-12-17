@@ -24,6 +24,23 @@ placements:
       - cable_rear_delt_fly
       - dumbbell_rear_delt_fly
       - face_pull
+  full_body_2d:
+  - session: full_a
+    slot:
+      pattern: lateral_raise
+      role: accessory
+      candidates:
+      - cable_lateral_raise
+      - dumbbell_lateral_raise
+      - lying_incline_lateral_raise
+  - session: full_b
+    slot:
+      pattern: rear_delt_fly
+      role: accessory
+      candidates:
+      - cable_rear_delt_fly
+      - dumbbell_rear_delt_fly
+      - face_pull
   upper_lower_4d:
   - session: upper_a
     slot:

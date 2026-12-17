@@ -27,6 +27,27 @@ placements:
       - dumbbell_leg_curl
       - romanian_deadlift
       - dumbbell_romanian_deadlift
+  full_body_2d:
+  - session: full_a
+    slot:
+      pattern: hip_extension
+      role: accessory
+      candidates:
+      - barbell_hip_thrust
+      - dumbbell_hip_thrust
+      - single_leg_hip_thrust
+      - back_extension_45
+      - cable_glute_kickback
+  - session: full_b
+    slot:
+      pattern: knee_flexion
+      role: accessory
+      candidates:
+      - leg_curl
+      - standing_leg_curl
+      - dumbbell_leg_curl
+      - romanian_deadlift
+      - dumbbell_romanian_deadlift
   upper_lower_4d:
   - session: lower_a
     slot:
