@@ -15,6 +15,8 @@ import 'package:barbl_engine/src/bundle/eval_runner.dart';
 import 'package:test/test.dart';
 import 'package:yaml/yaml.dart';
 
+import '../support/superset_fill.dart';
+
 // Dimensioni della matrice: gli enum di kb/contract/profile.schema.json.
 const List<int> _days = [3, 4, 5];
 
@@ -807,9 +809,13 @@ Map<String, int> _placementCounts(_Combo c, String template) {
 /// solo se la seduta non ha spazio per le sue serie (durata).
 List<String> _emphasisViolations(
   _Combo c,
-  Map<String, Object?> plan,
-  Map<String, Object?> basePlan,
+  Map<String, Object?> fullPlan,
+  Map<String, Object?> fullBasePlan,
 ) {
+  // L'enfasi viene prima dei superset di riempimento (P-SUPERSET-FILL): i
+  // confronti valgono sui piani senza le estensioni entrate così.
+  final plan = withoutSupersetFill(fullPlan);
+  final basePlan = withoutSupersetFill(fullBasePlan);
   final out = <String>[];
   final withEmphasis = _weeklySets(plan);
   final withoutEmphasis = _weeklySets(basePlan);
@@ -1077,7 +1083,7 @@ const Map<String, (int, int)> _expectedEmphasis = {
   'upper_lower_4d 75': (114, 126),
   'upper_lower_4d 90': (122, 126),
   'ppl_ul_5d 45': (32, 126),
-  'ppl_ul_5d 60': (83, 126),
+  'ppl_ul_5d 60': (85, 126),
   'ppl_ul_5d 75': (119, 126),
   'ppl_ul_5d 90': (121, 126),
 };
@@ -1300,7 +1306,7 @@ void main() {
       stats.all + stats.some + stats.none,
       _emphasisCombos.where((c) => _outcomes[c.key] is Generated).length,
     );
-    expect((stats.all, stats.some, stats.none), (485, 234, 289));
+    expect((stats.all, stats.some, stats.none), (487, 232, 289));
   });
 
   test('nessuno slot main dei template ha una tecnica dell\'ultima serie', () {

@@ -90,6 +90,17 @@ List<ChosenSession> addVolumeRamp(
       ...slot.exercise.secondaryMuscles,
     ].any((m) => !cedeFirst.contains(m) && (next[m] ?? 0) > cap);
     if (overCap) continue;
+    // Né oltre il tetto per seduta nella settimana più carica
+    // (`P-VOL-SESSION-CAP`).
+    if (overSessionCap(
+      sessionVolume(blocks[c.$1], prescription, kb, includeRamp: true),
+      slot.exercise,
+      extra,
+      profile.goal,
+      kb,
+    )) {
+      continue;
+    }
     final block = blocks[c.$1][c.$2];
     final trial = [...block.slots]..[c.$3] = slot.withRampSets(extra);
     final trialBlocks = [...blocks[c.$1]]

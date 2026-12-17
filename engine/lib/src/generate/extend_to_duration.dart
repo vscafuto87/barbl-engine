@@ -4,6 +4,7 @@ import '../kb/models.dart';
 import 'choose_exercises.dart';
 import 'balance_heavy_share.dart';
 import 'session_time.dart';
+import 'superset_fill.dart';
 import 'fill_to_minimum.dart';
 import 'weekly_volume.dart';
 
@@ -37,8 +38,9 @@ List<ChosenSession> extendToDuration(
   KbTemplate template,
   Profile profile,
   KbPrescription prescription,
-  KnowledgeBase kb,
-) {
+  KnowledgeBase kb, {
+  bool supersetFill = false,
+}) {
   final cap = kb.weeklyVolumeCapFor(profile.experience);
   if (template.extensions.isEmpty || cap == null) return sessions;
   final indexById = <String, int>{
@@ -54,7 +56,14 @@ List<ChosenSession> extendToDuration(
   };
   // Le estensioni vengono prima dell'enfasi: il volume è quello del piano di
   // base (`P-TIME-EXTEND`).
-  final volume = weeklyVolume(sessions, prescription, kb);
+  // Nel secondo passo contano anche le serie della rampa (la settimana più
+  // carica).
+  final volume = weeklyVolume(
+    sessions,
+    prescription,
+    kb,
+    includeRamp: supersetFill,
+  );
   // Estensioni di isolamento (in coda) e multiarticolari (prima degli
   // isolamenti della seduta, `P-EXERCISE-ORDER`).
   final added = <int, List<ChosenBlock>>{};
@@ -115,6 +124,15 @@ List<ChosenSession> extendToDuration(
     if (i == null || skip.contains(i)) continue;
     final role = prescription.roles[extension.slot.role];
     if (role == null) continue;
+    // Il secondo passo non ripete un'estensione già entrata.
+    if (supersetFill &&
+        sessions[i].blocks.any(
+          (b) => b.slots.any(
+            (s) => s.fromExtension && identical(s.slot, extension.slot),
+          ),
+        )) {
+      continue;
+    }
     if (!extension.allowRepeatPattern &&
         patternsInSession[i]!.contains(extension.slot.pattern)) {
       continue;
@@ -122,13 +140,21 @@ List<ChosenSession> extendToDuration(
     // Un candidato che porterebbe un suo muscolo oltre il tetto settimanale
     // non entra nel gruppo: così l'estensione prende un esercizio
     // equivalente che ci sta invece di saltare (il controllo finale resta).
+    // Lo stesso per il tetto per seduta (`P-VOL-SESSION-CAP`).
+    final inThisSession = sessionVolume(
+      arranged(i),
+      prescription,
+      kb,
+      includeRamp: supersetFill,
+    );
     bool overCap(KbExercise c) {
       final next = Map<String, double>.of(volume);
       addSets(next, c, role.sets, kb);
       return [
-        c.primaryMuscle,
-        ...c.secondaryMuscles,
-      ].any((m) => (next[m] ?? 0) > cap);
+            c.primaryMuscle,
+            ...c.secondaryMuscles,
+          ].any((m) => (next[m] ?? 0) > cap) ||
+          overSessionCap(inThisSession, c, role.sets, profile.goal, kb);
     }
 
     // Gli esercizi fermi del ciclo scorso si evitano finché resta altro
@@ -138,6 +164,21 @@ List<ChosenSession> extendToDuration(
         if (!inSession[i]!.contains(c.id) && !overCap(c)) c,
     ], profile);
     if (pool.isEmpty) continue;
+    // Nel secondo passo si sceglie solo tra gli equivalenti del template: in
+    // coda al gruppo stanno le riserve (per esempio il calf seduto,
+    // `P-MUSCLE-LENGTH`), che non devono entrare solo perché gli altri sono
+    // già nella seduta o nella settimana.
+    if (supersetFill) {
+      final all = availableCandidates(extension.slot, profile, kb);
+      final equivalentIds = {
+        for (final c in all.take(
+          equivalentWidth(extension.slot, profile, all.length),
+        ))
+          c.id,
+      };
+      pool.retainWhere((c) => equivalentIds.contains(c.id));
+      if (pool.isEmpty) continue;
+    }
     final fresh = [
       for (final c in pool)
         if (!usedInWeek.contains(c.id)) c,
@@ -170,7 +211,38 @@ List<ChosenSession> extendToDuration(
         profile.sessionDurationMin;
     var base = baseBlocks[i];
     final vol = Map<String, double>.of(volume);
-    if (!fits(base)) {
+    // Dopo l'enfasi (secondo passo) un isolamento che da solo non ci sta
+    // entra in superset con un esercizio della seduta, per muscoli diversi e
+    // con attrezzi vicini (`P-SUPERSET-FILL`): costa solo le sue esecuzioni
+    // e poco recupero. Il secondo passo aggiunge solo così.
+    var paired = false;
+    var sets = role.sets;
+    if (supersetFill) {
+      if (compound || fits(base)) continue;
+      final pairedBase = pairIntoSuperset(
+        base,
+        block.slots.single,
+        role.sets,
+        minSets,
+        profile,
+        prescription,
+        kb,
+        (b) =>
+            sessionMinutes(
+              sessions[i].session.focus,
+              arranged(i, base: b),
+              profile,
+              prescription,
+              kb,
+            ) <=
+            profile.sessionDurationMin,
+      );
+      if (pairedBase == null) continue;
+      base = pairedBase.blocks;
+      sets = pairedBase.sets;
+      paired = true;
+    }
+    if (!paired && !fits(base)) {
       // Un muscolo grande sotto i muscoli piccoli prende serie da loro
       // (`P-TIME-TRIM`); altrimenti l'estensione si salta.
       final traded0 = _tradeForExtension(
@@ -199,7 +271,14 @@ List<ChosenSession> extendToDuration(
             ChosenSession(
               sessions[k].session,
               k == i
-                  ? arranged(k, block: block, compound: compound, base: base)
+                  ? (paired
+                        ? arranged(k, base: base)
+                        : arranged(
+                            k,
+                            block: block,
+                            compound: compound,
+                            base: base,
+                          ))
                   : arranged(k),
             ),
         ],
@@ -209,7 +288,7 @@ List<ChosenSession> extendToDuration(
       if (counts.heavy < share.minShare * counts.total) continue;
     }
     final next = Map<String, double>.of(vol);
-    addSets(next, exercise, role.sets, kb);
+    addSets(next, exercise, sets, kb);
     final muscles = [exercise.primaryMuscle, ...exercise.secondaryMuscles];
     if (muscles.any((m) => (next[m] ?? 0) > cap)) continue;
 
@@ -225,11 +304,15 @@ List<ChosenSession> extendToDuration(
       ..add(extension.slot.pattern)
       ..add(exercise.pattern);
     usedInWeek.add(exercise.id);
-    (compound ? addedCompound : added)
-        .putIfAbsent(i, () => <ChosenBlock>[])
-        .add(block);
+    if (!paired) {
+      (compound ? addedCompound : added)
+          .putIfAbsent(i, () => <ChosenBlock>[])
+          .add(block);
+    }
   }
-  if (added.isEmpty && addedCompound.isEmpty) return sessions;
+  if (added.isEmpty && addedCompound.isEmpty && traded.isEmpty) {
+    return sessions;
+  }
   return [
     for (var i = 0; i < sessions.length; i++)
       added[i] == null && addedCompound[i] == null && !traded.contains(i)

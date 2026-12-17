@@ -17,6 +17,7 @@ import '../kb/models.dart'
         KbTemplate,
         emphasisRuleId,
         lastSetFailure,
+        supersetFillRuleId,
         volumeRampGroup;
 import 'bundle_builder.dart';
 
@@ -879,7 +880,9 @@ void checkVolumeRamp(
 /// corte, `sessionLayout`) nessun superset ha uno slot di un ruolo di `roles`
 /// né due slot con pattern di `twoOfPatterns`; e ogni superset del piano
 /// prende i suoi esercizi dai candidati del superset corrispondente (stesso
-/// posto tra i superset della seduta).
+/// posto tra i superset della seduta). I superset di riempimento
+/// (`SUPERSET-FILL`) restano fuori dal confronto, ma senza multiarticolari
+/// pesanti.
 void _checkSupersetsWithout(
   Map<String, Object?> plan,
   Map<String, Object?> expect,
@@ -943,9 +946,26 @@ void _checkSupersetsWithout(
     }
     final planSession = planSessions[session.id];
     if (planSession == null) continue;
+    // I superset di riempimento (P-SUPERSET-FILL) non vengono dalla
+    // struttura: si controlla solo che non abbiano multiarticolari pesanti.
+    bool fill(Map b) => (b['exercises'] as List).every(
+      (e) => ((e as Map)['rules'] as List).contains(supersetFillRuleId),
+    );
+    for (final b in planSession['blocks'] as List) {
+      if ((b as Map)['type'] != 'superset' || !fill(b)) continue;
+      for (final e in b['exercises'] as List) {
+        final id = (e as Map)['exerciseId'] as String;
+        if (kb.exercises[id]?.heavyCompound ?? false) {
+          failures.add(
+            'supersetsWithout: ${session.id}, superset di riempimento con '
+            'il multiarticolare pesante $id',
+          );
+        }
+      }
+    }
     final planSupersets = [
       for (final b in planSession['blocks'] as List)
-        if ((b as Map)['type'] == 'superset') b,
+        if ((b as Map)['type'] == 'superset' && !fill(b)) b,
     ];
     if (planSupersets.length > layout.length) {
       failures.add(

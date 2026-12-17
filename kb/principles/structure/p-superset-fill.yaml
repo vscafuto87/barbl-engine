@@ -1,0 +1,30 @@
+id: P-SUPERSET-FILL
+topic: structure
+statement:
+  it: 'Quando un esercizio di isolamento in più (per esempio per i polpacci) non entra da solo nel tempo
+    della seduta, il motore lo mette in superset con un isolamento o un complementare leggero della stessa
+    seduta che allena muscoli diversi e usa attrezzi vicini: si alternano senza pausa e si recupera una volta per giro. Così
+    costa solo le sue esecuzioni e una parte del recupero, e il muscolo riceve serie che altrimenti
+    resterebbero fuori, senza togliere ripetizioni all''altro esercizio (P-SUPERSET-ANTAGONIST). Succede
+    dopo l''enfasi e la rampa del volume, nel tempo che resta. Mai con un esercizio principale, un
+    multiarticolare pesante o un esercizio con drop set o myo-reps. È una scelta di design
+    di Barbl che applica ai piani corti quanto dicono le fonti sui superset tra muscoli diversi.'
+  en: 'When an extra isolation exercise (for example for the calves) does not fit on its own in the session
+    time, the engine pairs it in a superset with an isolation or light accessory exercise of the same
+    session that trains different muscles and uses nearby equipment: you alternate them with no rest and rest once per round. It
+    then costs only its own reps and part of the rest, and the muscle gets sets that would otherwise be left
+    out, without taking reps from the other exercise (P-SUPERSET-ANTAGONIST). It happens after the emphasis
+    and the volume ramp, in the time that is left. Never with a main lift, a heavy compound lift or an
+    exercise with drop sets or myo-reps. This is a Barbl design choice that applies to
+    short plans what the sources say about supersets between different muscles.'
+evidence: design
+status: provisional
+reviewedBy: null
+feeds:
+- templates
+sources:
+- id: zhang-2025-supersets
+  access: abstract_only
+  note: I superset tra muscoli diversi accorciano la seduta senza perdere volume.
+- id: barbl-design
+  access: full_text

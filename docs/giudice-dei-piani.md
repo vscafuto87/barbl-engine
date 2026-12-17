@@ -33,15 +33,15 @@ dart run tool/plan_judge.dart --criterion pattern_missing
 dart run tool/plan_judge.dart --update-baseline     # dopo una correzione, nella stessa PR
 ```
 
-## Stato (KB 0.53.0)
+## Stato (KB 0.55.0)
 
 | Criterio | Piani | Difetti |
 | --- | --- | --- |
-| volume_below_band | 1814 | 5702 |
-| session_volume_over | 180 | 186 |
-| frequency_below_2 | 70 | 70 |
-| pattern_missing | 62 | 62 |
-| duplicate_in_week | 192 | 212 |
-| volume_over_cap, isolation_before_compound, lower_back_to_back | 0 | 0 |
+| volume_below_band | 1586 | 5050 |
+| frequency_below_2 | 94 | 98 |
+| duplicate_in_week | 198 | 218 |
+| session_volume_over, pattern_missing, volume_over_cap, isolation_before_compound, lower_back_to_back | 0 | 0 |
 
-Quello che resta e perché: i polpacci sotto la fascia sono il deficit noto `C-CALVES-BAND`; gli altri muscoli sotto la fascia sono quasi tutti nelle sedute corte (`C-TIME-VOLUME`); le serie per seduta oltre 11 sono 11,5-12, dentro l'incertezza della stima; i pattern mancanti sono la trazione verticale tolta per il tempo nella forza a 3 giorni da 60 minuti e a 4 giorni da 45 per gli avanzati, e lo stacco in alcuni semi a 3 giorni da 45; i doppioni rimasti sono limiti del catalogo con i soli manubri o a casa.
+Con la KB 0.53.0 erano: sotto la fascia 1814 piani e 5702 difetti, sedute oltre 11 serie per muscolo 180 e 186, frequenza sotto 2: 70, pattern mancanti 62, doppioni 192 e 212.
+
+Quello che resta e perché: i muscoli sotto la fascia sono quasi tutti nelle sedute da 45 e 60 minuti e nei principianti, dove nemmeno i superset di riempimento (`P-SUPERSET-FILL`) trovano tempo (`C-TIME-VOLUME`); i polpacci restano il primo deficit (`C-CALVES-BAND`). La frequenza sotto 2 è nel full body a 3 giorni da 45 minuti: per tenere ogni pattern nella settimana (lo stacco), glutei o femorali restano in una sola seduta. I doppioni rimasti sono limiti del catalogo con i soli manubri o a casa (l'alternativa libera è una riserva, come il frog pump).

@@ -58,6 +58,11 @@
           "items": {"type": "string"},
           "uniqueItems": true
         },
+        "sessionMaxPerMuscle": {
+          "description": "Solo per belowBand: serie frazionarie per muscolo in una seduta oltre le quali il motore non aggiunge lavoro (P-VOL-SESSION-CAP); vale per l'ipertrofia, non per la forza.",
+          "type": "number",
+          "minimum": 0
+        },
         "bandMinByMuscle": {
           "description": "Solo per belowBand: minimo della fascia per muscolo, solo per il motore (P-SIDE-DELTS-FLOOR); un muscolo assente usa bandMin. Il piano ha un solo bandMin.",
           "type": "object",

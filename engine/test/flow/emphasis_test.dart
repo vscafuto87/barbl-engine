@@ -10,6 +10,8 @@ import 'package:barbl_engine/src/bundle/bundle_builder.dart';
 import 'package:barbl_engine/src/bundle/eval_runner.dart';
 import 'package:test/test.dart';
 
+import '../support/superset_fill.dart';
+
 late KnowledgeBase kb;
 
 /// La stessa KB senza enfasi e senza la motivazione EMPHASIS: dà i piani di
@@ -255,8 +257,12 @@ void main() {
   test('4 giorni da 75 minuti, petto e braccia: le estensioni restano', () {
     // Prima della KB 0.40.0 l'enfasi prendeva il posto delle estensioni dei
     // polpacci e delle spalle; ora le estensioni si decidono prima.
-    final p = plan(profile(days: 4, minutes: 75, emphasis: ['chest', 'arms']));
-    final base = plan(profile(days: 4, minutes: 75));
+    // I superset di riempimento vengono dopo l'enfasi e usano il tempo che
+    // resta (P-SUPERSET-FILL): il confronto è sul piano senza di loro.
+    final p = withoutSupersetFill(
+      plan(profile(days: 4, minutes: 75, emphasis: ['chest', 'arms'])),
+    );
+    final base = withoutSupersetFill(plan(profile(days: 4, minutes: 75)));
     int calves(Map<String, Object?> plan) => [
       for (final s in plan['sessions']! as List)
         for (final b in (s as Map)['blocks'] as List)

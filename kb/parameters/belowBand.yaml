@@ -38,6 +38,12 @@ engineConstraints:
   # di serie per esercizio della prescrizione (timeBudget.minSetsPerExercise), e solo
   # da muscoli che restano sopra bandMin + donorFloorShare × (tetto − bandMin): con 0
   # il muscolo che cede resta nella fascia.
+  # Tetto per muscolo e per seduta (P-VOL-SESSION-CAP, KB 0.55.0): oltre circa 11 serie
+  # frazionarie nella stessa seduta le serie in più non danno un vantaggio rilevabile per
+  # l'ipertrofia (Remmert 2025, preprint). Estensioni, estensioni garantite e rampa non
+  # portano un muscolo della fascia oltre questo valore; l'enfasi, scelta della persona, ne
+  # è esclusa, e con l'obiettivo forza non vale.
+  sessionMaxPerMuscle: 11
   emphasisTrade:
     donorFloorShare: 0
   # Muscoli grandi che il taglio per la durata protegge (P-TIME-TRIM): una loro serie
@@ -66,3 +72,4 @@ principles:
 - P-VOL-DELT-HEADS
 - P-VOL-FRONT-DELTS
 - P-SIDE-DELTS-FLOOR
+- P-VOL-SESSION-CAP

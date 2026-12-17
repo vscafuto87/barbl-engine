@@ -2,6 +2,16 @@
 
 Versioni della knowledge base (`kb/VERSION`, semver). Ogni modifica che cambia un piano generato alza la versione. Il tag di rilascio ha la forma `vX.Y.Z` e coincide con `kb/VERSION`. Si crea con il workflow «Crea tag» (Actions, Run workflow), che controlla `kb/VERSION` e questa pagina; il workflow «Tag di rilascio» lo ricontrolla a tag creato.
 
+## 0.55.0 — 2026-12-17
+
+I tre punti aperti del giudice dei piani (scelta di Vincenzo del 17 dicembre: polpacci sotto la fascia, sedute corte limitate dal tempo, sedute con 11,5-12 serie per muscolo) e la revisione completa del motore con il giudice. Il contratto non cambia; cambiano alcuni piani generati.
+
+- Tetto per seduta (`P-VOL-SESSION-CAP`, ora usato dal motore; `belowBand.sessionMaxPerMuscle` 11): riempimenti, estensioni e rampa del volume non portano un muscolo oltre 11 serie frazionarie nella stessa seduta (Remmert 2025, preprint). L'enfasi, scelta della persona, ne è esclusa; con l'obiettivo forza non vale. Sedute oltre il tetto: da 180 piani a 0.
+- Superset di riempimento (`P-SUPERSET-FILL`, principio nuovo, provvisorio, scelta di design; Zhang 2025): dopo l'enfasi e la rampa, un'estensione di isolamento che da sola non entra nella durata va in superset con un isolamento o un complementare leggero della seduta, per muscoli diversi, con attrezzi vicini e senza drop set o myo-reps; mai con un principale o un multiarticolare pesante. Tra i candidati si sceglie solo tra gli equivalenti del template (le riserve in coda, come il calf seduto, restano fuori). Motivazione nuova `SUPERSET-FILL` (livello `session`) sui due esercizi.
+- Taglio per la durata (`P-TIME-TRIM` con `P-PATTERNS`): l'ultimo multiarticolare di un pattern nella settimana (per esempio l'unico stacco del full body a 3 giorni da 45 minuti) perde serie come gli altri ma esce solo se non c'è altro da togliere. Settimane senza un pattern fondamentale: da 62 piani a 0; in cambio, nelle stesse sedute da 45 minuti, glutei o femorali restano allenati in una sola seduta in più piani (frequenza sotto 2: 70 → 94), compromesso `C-TIME-VOLUME`.
+- Giudice (prima → dopo, revisione completa sui 3600 piani): muscoli sotto la fascia 5702 → 5050 (piani 1814 → 1586), serie per muscolo in una seduta oltre il tetto 186 → 0, pattern mancanti 62 → 0, frequenza sotto 2: 70 → 94 (vedi sopra), esercizi ripetuti nella settimana 212 → 218 (l'hip thrust con manubrio in più sedute a 90 minuti con i soli manubri, dove l'alternativa libera è una riserva). Oltre il tetto settimanale, isolamenti prima dei multiarticolari e gambe pesanti in giorni consecutivi restano a 0.
+- Caso d'oro 11 (avanzato, 5 giorni, 90 minuti, casa): `rampSetsAtLeast` da 30 a 28, perché il tetto per seduta ferma la rampa dove il muscolo è già a 11 serie.
+
 ## 0.54.0 — 2026-12-16
 
 Zone da proteggere ed esercizi esclusi (seconda parte della scelta di Vincenzo «Giudice dei piani, poi limitazioni», opzione A del 16 dicembre). Profilo del contratto 1.8; i piani di chi non dichiara limitazioni restano identici.

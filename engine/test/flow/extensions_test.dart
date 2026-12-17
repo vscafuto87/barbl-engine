@@ -10,6 +10,8 @@ import 'package:barbl_engine/barbl_engine.dart';
 import 'package:barbl_engine/src/bundle/bundle_builder.dart';
 import 'package:test/test.dart';
 
+import '../support/superset_fill.dart';
+
 late KnowledgeBase kb;
 late Map<String, Object?> kbJson;
 
@@ -147,9 +149,13 @@ void main() {
           test('$goal, $gym, $days giorni', () {
             Map<String, Object?>? previous;
             for (final minutes in _durations) {
-              final plan = _plan(
+              final full = _plan(
                 _profile(goal: goal, gym: gym, days: days, minutes: minutes),
               );
+              // Più minuti, mai meno serie: vale senza i superset di
+              // riempimento, che stringono il lavoro quando il tempo è poco
+              // (P-SUPERSET-FILL).
+              final plan = withoutSupersetFill(full);
               final where = '$minutes min';
               for (final s in plan['sessions']! as List) {
                 expect(
@@ -159,7 +165,7 @@ void main() {
                 );
               }
               final cap = kb.weeklyVolumeCap!;
-              _volume(plan).forEach((muscle, v) {
+              _volume(full).forEach((muscle, v) {
                 expect(v, lessThanOrEqualTo(cap), reason: '$where, $muscle');
               });
               if (previous != null) {
@@ -291,8 +297,9 @@ void main() {
       final plan = _plan(
         _profile(goal: 'muscle_gain', gym: 'full', days: 4, minutes: 45),
       );
-      // P-SIDE-DELTS-FLOOR: a 45 minuti un'alzata laterale (fillToMinimum).
-      expect(_extensions(plan), 1);
+      // P-SIDE-DELTS-FLOOR: a 45 minuti un'alzata laterale (fillToMinimum);
+      // le altre estensioni entrano solo in superset (P-SUPERSET-FILL).
+      expect(_extensions(withoutSupersetFill(plan)), 1);
     });
   });
 

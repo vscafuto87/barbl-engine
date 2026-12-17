@@ -24,6 +24,11 @@ const String emphasisTradeRuleId = 'EMPHASIS-TRADE';
 /// seduta (`P-EMPHASIS-TRADE`).
 const String emphasisNoRoomRuleId = 'EMPHASIS-NO-ROOM';
 
+/// Regola citata negli esercizi di un superset che il motore forma per far
+/// entrare un'estensione di isolamento nel tempo della seduta
+/// (`P-SUPERSET-FILL`).
+const String supersetFillRuleId = 'SUPERSET-FILL';
+
 /// Valori di `mechanics` e `technicalDemand` degli esercizi (formato della KB).
 const String mechanicsCompound = 'compound';
 const String mechanicsIsolation = 'isolation';

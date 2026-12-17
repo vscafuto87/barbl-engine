@@ -64,17 +64,27 @@ GenerationResult generatePlanForProfile(Profile profile, KnowledgeBase kb) {
     chosenPrescription,
     kb,
   );
-  final withEmphasis = applyEmphasis(
+  final emphasised = applyEmphasis(
     extended,
     selected,
     profile,
     chosenPrescription,
     kb,
   );
-
   // La rampa del volume usa il tempo che resta dopo estensioni ed enfasi
   // (P-VOL-RAMP): una serie in più dalla settimana `fromWeek`.
-  final ramped = addVolumeRamp(withEmphasis, profile, chosenPrescription, kb);
+  final withRamp = addVolumeRamp(emphasised, profile, chosenPrescription, kb);
+
+  // Le estensioni che non ci stavano da sole entrano in superset nel tempo
+  // che resta dopo l'enfasi e la rampa (P-SUPERSET-FILL).
+  final ramped = extendToDuration(
+    withRamp,
+    selected,
+    profile,
+    chosenPrescription,
+    kb,
+    supersetFill: true,
+  );
 
   final prescribed = prescribe(ramped, profile, kb);
   if (prescribed is Rejected<List<PrescribedSession>>) return prescribed.reason;
