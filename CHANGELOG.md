@@ -2,6 +2,15 @@
 
 Versioni della knowledge base (`kb/VERSION`, semver). Ogni modifica che cambia un piano generato alza la versione. Il tag di rilascio ha la forma `vX.Y.Z` e coincide con `kb/VERSION`. Si crea con il workflow «Crea tag» (Actions, Run workflow), che controlla `kb/VERSION` e questa pagina; il workflow «Tag di rilascio» lo ricontrolla a tag creato.
 
+## 0.57.0 — 2026-12-17
+
+Progressione lineare dei principianti, secondo passo della fase 1 della roadmap dei programmi per livello (scelta di Vincenzo del 17 dicembre, «Sì, tutte e tre»). Contratto del piano 3.6; cambiano i piani generati di tutti per la versione e il gruppo nuovo, gli esercizi solo per chi si allena da meno di sei mesi.
+
+- Principio nuovo `P-LINEAR-NOVICE` (provvisorio; Helms, Pyramid v2 Training, pp. 106–108 e 211–212): il principiante aggiunge carico sui multiarticolari a ogni seduta riuscita, gli isolamenti restano in doppia progressione.
+- Gruppo `linearProgression` (`ruleId` `LINEAR-LOAD`, provvisorio), scritto in ogni piano come `parameters.linearProgression`; motivazione nuova `LINEAR-LOAD` (livello `set`, con `stepKg`), nel piano solo se un esercizio la cita.
+- Esercizi: con `experience` `under_6_months` i multiarticolari (`mechanics: compound`) con attrezzo diverso da `bodyweight` hanno `progression: linear` e citano `LINEAR-LOAD`. La regola (regola 24 dell'app: un passo in più a seduta riuscita, uscita per sempre al primo stallo) sta nell'app.
+- Piani `schemaVersion` `3.6`. Giudice invariato (la scelta degli esercizi e il volume non cambiano).
+
 ## 0.56.0 — 2026-12-17
 
 Fascia di volume per livello, primo passo della roadmap dei programmi per livello (fase 1, principianti; scelta di Vincenzo del 17 dicembre). Il contratto non cambia; cambiano alcuni piani generati, solo per chi si allena da meno di sei mesi.

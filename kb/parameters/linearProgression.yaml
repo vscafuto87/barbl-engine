@@ -1,0 +1,7 @@
+group: linearProgression
+target: parameters
+ruleId: LINEAR-LOAD
+values: {}
+provisional: true
+principles:
+- P-LINEAR-NOVICE

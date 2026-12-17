@@ -1,0 +1,13 @@
+ruleId: LINEAR-LOAD
+key: progression.linear
+level: set
+text:
+  it: 'Sei all''inizio: nei multiarticolari, quando chiudi le ripetizioni previste, il carico sale
+    di {stepKg} kg alla seduta dopo. Quando ti fermi due volte allo stesso carico, si passa a salire
+    prima con le ripetizioni.'
+  en: 'You are just starting out: on compound lifts, when you complete the target reps, the load goes
+    up by {stepKg} kg the next session. When you stall twice at the same load, you switch to adding
+    reps first.'
+exampleValues:
+  stepKg: 2.5
+sourcesFrom: parameters/linearProgression

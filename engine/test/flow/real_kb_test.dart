@@ -165,7 +165,7 @@ void main() {
       profile(daysPerWeek: 3, sessionDurationMin: 45),
       profile(sessionDurationMin: 45),
     ]) {
-      expect(plan(p)['schemaVersion'], '3.5');
+      expect(plan(p)['schemaVersion'], '3.6');
     }
   });
 
@@ -353,14 +353,16 @@ void main() {
     // Le motivazioni del livello avanzato (ADV-*) entrano solo se citate.
     expect(ruleIds, isNot(contains(startsWith('ADV-'))));
     expect(ruleIds, isNot(contains('VOL-RAMP')));
+    expect(ruleIds, isNot(contains('LINEAR-LOAD')));
     expect(
       ruleIds,
       hasLength(
         kb.rationales
                 .where((r) => r.inPlan && !r.ruleId.startsWith('ADV-'))
                 .length -
-            // EMPHASIS e VOL-RAMP (entra solo se un esercizio ha rampSets).
-            2,
+            // EMPHASIS, VOL-RAMP (entra solo se un esercizio ha rampSets) e
+            // LINEAR-LOAD (solo nei piani di chi ha meno di sei mesi).
+            3,
       ),
     );
   });
@@ -382,7 +384,7 @@ void main() {
     'piano 3.0: i quattro esercizi chiave hanno askLoad e nome {it, en}',
     () {
       final p = plan(profile());
-      expect(p['schemaVersion'], '3.5');
+      expect(p['schemaVersion'], '3.6');
       expect(askLoadExercises(p), {
         'barbell_bench_press',
         'dumbbell_row',

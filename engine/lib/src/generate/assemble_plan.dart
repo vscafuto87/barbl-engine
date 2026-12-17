@@ -13,9 +13,16 @@ import 'rationales.dart';
 import 'result.dart';
 
 // Costanti di formato del contratto del piano.
-/// Ogni piano ha i gruppi `stall` e `nextCycle` (contratto 3.5, che contiene i campi
-/// della 3.2 del livello avanzato e della 3.3): una sola versione per tutti.
-const String _planSchemaVersion = '3.5';
+/// Ogni piano ha i gruppi `stall`, `nextCycle` e `linearProgression` (contratto
+/// 3.6, che contiene i campi della 3.2 del livello avanzato, della 3.3 e della
+/// 3.5): una sola versione per tutti.
+const String _planSchemaVersion = '3.6';
+
+/// Gruppo dei parametri e valore di `progression` della progressione lineare
+/// dei principianti (regola 24 dell'app).
+const String _linearGroup = 'linearProgression';
+const String _linearProgression = 'linear';
+const String _bodyweightEquipment = 'bodyweight';
 const String _trialRuleId = 'TRIAL-LOAD';
 
 // Motivazioni del livello avanzato (identificativi della KB).
@@ -167,6 +174,15 @@ Map<String, Object?> _exercise(
   if (pe.rampSets != null && rampRule != null && !rules.contains(rampRule)) {
     rules.add(rampRule);
   }
+  // Progressione lineare (`P-LINEAR-NOVICE`): i multiarticolari con carico
+  // esterno di chi ha meno di sei mesi.
+  final linearRule = kb.parameterGroups[_linearGroup]?.ruleId;
+  final linear =
+      linearRule != null &&
+      profile.experience == experienceBeginner &&
+      ex.isCompound &&
+      ex.equipment != _bodyweightEquipment;
+  if (linear && !rules.contains(linearRule)) rules.add(linearRule);
   final floor = ex.heavyCompound ? rirFloor : null;
   return {
     'exerciseId': ex.id,
@@ -186,6 +202,7 @@ Map<String, Object?> _exercise(
     if (pe.optional) 'optional': true,
     if (pe.lastSet != null) 'lastSet': pe.lastSet,
     'rirFloor': ?floor,
+    if (linear) 'progression': _linearProgression,
     ..._withAlternatives(
       _alternatives(
         ex,
@@ -303,6 +320,7 @@ Map<String, Object?> assemblePlan({
     for (final p in kb.prescriptions)
       for (final role in p.roles.values) ...role.ruleIds,
     ?kb.parameterGroups[volumeRampGroup]?.ruleId,
+    ?kb.parameterGroups[_linearGroup]?.ruleId,
   };
   final rationales = [
     for (final r in buildRationales(kb))
