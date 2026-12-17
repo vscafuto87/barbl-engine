@@ -14,6 +14,7 @@ import 'fit_to_duration.dart';
 import 'prescribe.dart';
 import 'result.dart';
 import 'select_template.dart';
+import 'trim_to_cap.dart';
 
 /// Genera il piano per un profilo (JSON del contratto) con la KB data.
 /// Pura e deterministica; non lancia per un profilo.
@@ -86,7 +87,11 @@ GenerationResult generatePlanForProfile(Profile profile, KnowledgeBase kb) {
     supersetFill: true,
   );
 
-  final prescribed = prescribe(ramped, profile, kb);
+  // Nessun muscolo sopra il tetto del livello (P-VOL-BAND-CAP): conta per chi
+  // ha meno di sei mesi, il cui tetto è sotto le serie di alcuni template.
+  final capped = trimToCap(ramped, profile, chosenPrescription, kb);
+
+  final prescribed = prescribe(capped, profile, kb);
   if (prescribed is Rejected<List<PrescribedSession>>) return prescribed.reason;
   final sessions = (prescribed as Ok<List<PrescribedSession>>).value;
 

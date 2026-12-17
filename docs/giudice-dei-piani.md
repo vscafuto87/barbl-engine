@@ -33,15 +33,15 @@ dart run tool/plan_judge.dart --criterion pattern_missing
 dart run tool/plan_judge.dart --update-baseline     # dopo una correzione, nella stessa PR
 ```
 
-## Stato (KB 0.55.0)
+## Stato (KB 0.56.0)
 
 | Criterio | Piani | Difetti |
 | --- | --- | --- |
-| volume_below_band | 1586 | 5050 |
+| volume_below_band | 1546 | 4994 |
 | frequency_below_2 | 94 | 98 |
-| duplicate_in_week | 198 | 218 |
+| duplicate_in_week | 186 | 206 |
 | session_volume_over, pattern_missing, volume_over_cap, isolation_before_compound, lower_back_to_back | 0 | 0 |
 
-Con la KB 0.53.0 erano: sotto la fascia 1814 piani e 5702 difetti, sedute oltre 11 serie per muscolo 180 e 186, frequenza sotto 2: 70, pattern mancanti 62, doppioni 192 e 212.
+Dalla KB 0.56.0 il tetto di chi ha meno di sei mesi è 12 (16 per gli intermedi, 20 per gli avanzati): `volume_over_cap` lo controlla con il tetto del livello. Con la KB 0.55.0 erano: sotto la fascia 1586 piani e 5050 difetti, doppioni 198 e 218. Con la KB 0.53.0 erano: sotto la fascia 1814 piani e 5702 difetti, sedute oltre 11 serie per muscolo 180 e 186, frequenza sotto 2: 70, pattern mancanti 62, doppioni 192 e 212.
 
 Quello che resta e perché: i muscoli sotto la fascia sono quasi tutti nelle sedute da 45 e 60 minuti e nei principianti, dove nemmeno i superset di riempimento (`P-SUPERSET-FILL`) trovano tempo (`C-TIME-VOLUME`); i polpacci restano il primo deficit (`C-CALVES-BAND`). La frequenza sotto 2 è nel full body a 3 giorni da 45 minuti: per tenere ogni pattern nella settimana (lo stacco), glutei o femorali restano in una sola seduta. I doppioni rimasti sono limiti del catalogo con i soli manubri o a casa (l'alternativa libera è una riserva, come il frog pump).

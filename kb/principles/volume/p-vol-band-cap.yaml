@@ -1,18 +1,22 @@
 id: P-VOL-BAND-CAP
 topic: volume
 statement:
-  it: 'Il tetto della fascia di volume dipende dall''esperienza. Per chi si allena da meno di due anni
+  it: 'Il tetto della fascia di volume dipende dall''esperienza. Per chi si allena da meno di sei mesi
+    è 12 serie settimanali per muscolo: al principiante bastano 10-12 serie e se il carico sale di seduta
+    in seduta il volume è sufficiente (Helms). Per chi si allena da sei mesi a due anni
     resta a 16 serie settimanali per muscolo, sotto la soglia oltre cui i rendimenti calano, per tenere le
     sedute corte. Per chi si allena da più di due anni sale a 20: nelle meta-regressioni di Pelland (2026)
     la crescita continua ad aumentare fin verso 20 serie frazionarie, con rendimenti decrescenti ma senza
     un tetto netto, e chi è avanzato ha bisogno di più stimolo per progredire. I valori 16 e 20 sono una
-    scelta di design di Barbl.'
-  en: 'The ceiling of the volume band depends on experience. For people training less than two years it
+    scelta di design di Barbl; 12 viene da Helms.'
+  en: 'The ceiling of the volume band depends on experience. For people training less than six months
+    it is 12 weekly sets per muscle: beginners need only 10-12 sets, and if the load goes up from session
+    to session the volume is enough (Helms). For people training six months to two years it
     stays at 16 weekly sets per muscle, below the point of diminishing returns, to keep sessions short.
     For people training more than two years it goes up to 20: in the Pelland (2026) meta-regressions
     growth keeps rising up to about 20 fractional sets, with diminishing returns but no clear ceiling, and
     advanced lifters need more stimulus to keep progressing. The values 16 and 20 are a Barbl design
-    choice.'
+    choice; 12 comes from Helms.'
 evidence: design
 status: provisional
 reviewedBy: null
@@ -24,3 +28,10 @@ sources:
 - id: pelland-2026-volume-frequency
   access: full_text_preprint
   note: crescita che continua a salire con rendimenti decrescenti fin verso 20 serie frazionarie
+- id: helms-pyramid-training-v2
+  pages:
+  - 107
+  - 108
+  - 212
+  access: full_text
+  note: 10-12 serie per muscolo a settimana per il principiante

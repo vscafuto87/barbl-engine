@@ -2,8 +2,8 @@
   "plans": 3600,
   "criteria": {
     "volume_below_band": {
-      "plans": 1586,
-      "findings": 5050
+      "plans": 1546,
+      "findings": 4994
     },
     "volume_over_cap": {
       "plans": 0,
@@ -30,8 +30,8 @@
       "findings": 0
     },
     "duplicate_in_week": {
-      "plans": 198,
-      "findings": 218
+      "plans": 186,
+      "findings": 206
     }
   }
 }

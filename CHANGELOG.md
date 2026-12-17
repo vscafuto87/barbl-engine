@@ -2,6 +2,15 @@
 
 Versioni della knowledge base (`kb/VERSION`, semver). Ogni modifica che cambia un piano generato alza la versione. Il tag di rilascio ha la forma `vX.Y.Z` e coincide con `kb/VERSION`. Si crea con il workflow «Crea tag» (Actions, Run workflow), che controlla `kb/VERSION` e questa pagina; il workflow «Tag di rilascio» lo ricontrolla a tag creato.
 
+## 0.56.0 — 2026-12-17
+
+Fascia di volume per livello, primo passo della roadmap dei programmi per livello (fase 1, principianti; scelta di Vincenzo del 17 dicembre). Il contratto non cambia; cambiano alcuni piani generati, solo per chi si allena da meno di sei mesi.
+
+- Tetto della fascia per chi ha meno di sei mesi: `belowBand.engineConstraints.bandMaxByExperience.under_6_months` 12 (Helms, Pyramid v2 Training, p. 212: 10-12 serie per muscolo a settimana per i principianti, 13-15 per gli intermedi), scritto anche come `bandMax` del piano. Il minimo resta 10 (`P-VOL-MIN-10`, ACSM 2026). `P-VOL-BAND-CAP` cita la fonte nuova.
+- Estensioni con meno serie: con un tetto del livello più basso di quello generale, un'estensione che con le serie del ruolo supererebbe il tetto entra con meno serie, fino a `timeBudget.minSetsPerExercise`, invece di saltare (per esempio l'hip thrust con 2 serie invece di 3). Con il tetto generale o più alto il comportamento non cambia: il margine sopra la fascia resta all'enfasi.
+- Taglio al tetto (`trimToCap`, ultimo passo del volume, solo con un tetto del livello più basso di quello generale): un muscolo ancora sopra il tetto nella settimana più carica perde una serie alla volta da uno slot non principale che lo allena (prima la rampa, poi le serie fino al minimo per esercizio, poi un'estensione intera), senza portare un altro muscolo sotto il minimo; i muscoli dell'enfasi e le estensioni garantite non si toccano.
+- Giudice (prima → dopo): muscoli sotto la fascia 5050 → 4994 (piani 1586 → 1546), esercizi ripetuti nella settimana 218 → 206 (piani 198 → 186); oltre il tetto resta 0 anche con il tetto nuovo (senza le due correzioni sarebbero stati 350 difetti in 322 piani); gli altri criteri invariati.
+
 ## 0.55.0 — 2026-12-17
 
 I tre punti aperti del giudice dei piani (scelta di Vincenzo del 17 dicembre: polpacci sotto la fascia, sedute corte limitate dal tempo, sedute con 11,5-12 serie per muscolo) e la revisione completa del motore con il giudice. Il contratto non cambia; cambiano alcuni piani generati.
