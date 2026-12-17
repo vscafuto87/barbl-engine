@@ -1,0 +1,194 @@
+import '../contract/profile.dart';
+import '../kb/knowledge_base.dart';
+import '../kb/models.dart';
+import 'choose_exercises.dart';
+import 'weekly_volume.dart';
+
+/// Passo finale del volume: nessun muscolo resta sopra il tetto della fascia
+/// del livello (`bandMaxByExperience`, `P-VOL-BAND-CAP`) nella settimana più
+/// carica (rampa compresa). Serve soprattutto a chi ha meno di sei mesi, il
+/// cui tetto (12) è più basso delle serie che alcuni template danno già di
+/// base. A ogni passo, per il muscolo più sopra il tetto, toglie una serie a
+/// uno slot non principale che lo allena: prima una serie della rampa, poi una
+/// serie dello slot finché resta sopra `timeBudget.minSetsPerExercise`, poi
+/// un'estensione intera. Tra gli slot sceglie prima quelli che hanno il
+/// muscolo come primario, poi l'ordine dei ruoli (isolamenti prima dei
+/// complementari) e poi l'ultimo della settimana. Gli slot dell'enfasi,
+/// scelta della persona, e le estensioni garantite non si toccano. Una serie
+/// tolta non porta un altro muscolo della fascia sotto il suo minimo. Se per un
+/// muscolo non resta niente da togliere, resta com'è; i muscoli dell'enfasi
+/// non si toccano.
+List<ChosenSession> trimToCap(
+  List<ChosenSession> sessions,
+  Profile profile,
+  KbPrescription prescription,
+  KnowledgeBase kb,
+) {
+  final cap = kb.weeklyVolumeCapFor(profile.experience);
+  // Solo con un tetto del livello più basso di quello generale: con gli
+  // altri i passi precedenti lo rispettano già, e il margine sopra la fascia
+  // resta all'enfasi.
+  if (cap == null || cap >= (kb.weeklyVolumeCap ?? cap)) return sessions;
+  final work = [
+    for (final s in sessions)
+      ChosenSession(s.session, [
+        for (final b in s.blocks) ChosenBlock(b.type, b.label, [...b.slots]),
+      ]),
+  ];
+  final minSets = prescription.minSetsPerExercise ?? 1;
+  final excluded = kb.volumeExcludedMuscles;
+  // I muscoli dell'enfasi sono una scelta della persona: non si tagliano.
+  final stuck = <String>{
+    for (final id in profile.emphasis) ...?kb.emphases[id]?.muscles,
+  };
+
+  while (true) {
+    final peak = weeklyVolume(work, prescription, kb, includeRamp: true);
+    String? muscle;
+    var worst = 0.0;
+    for (final e in peak.entries) {
+      if (stuck.contains(e.key)) continue;
+      final over = e.value - cap;
+      if (over > 1e-9 && over > worst) {
+        worst = over;
+        muscle = e.key;
+      }
+    }
+    if (muscle == null) break;
+    // Il minimo si controlla sulle settimane senza rampa: togliere una serie
+    // della rampa non le tocca.
+    final base = weeklyVolume(work, prescription, kb);
+
+    ({int s, int b, int j, int kind})? best;
+    var bestKey = (primary: 1, rank: 1 << 30, kind: 3, order: 0);
+    var order = 0;
+    for (var s = 0; s < work.length; s++) {
+      final blocks = work[s].blocks;
+      for (var b = 0; b < blocks.length; b++) {
+        for (var j = 0; j < blocks[b].slots.length; j++) {
+          order++;
+          final slot = blocks[b].slots[j];
+          final role = prescription.roles[slot.slot.role];
+          if (role == null ||
+              slot.slot.role == 'main' ||
+              slot.fromEmphasis ||
+              slot.guaranteed) {
+            continue;
+          }
+          final ex = slot.exercise;
+          final primary = ex.primaryMuscle == muscle;
+          if (!primary && !ex.secondaryMuscles.contains(muscle)) continue;
+          final sets = slot.sets ?? role.sets;
+          // 0: una serie della rampa; 1: una serie dello slot; 2: l'estensione.
+          final int kind;
+          if ((slot.rampSets ?? 0) > 0) {
+            kind = 0;
+          } else if (sets > minSets) {
+            kind = 1;
+          } else if (slot.fromExtension) {
+            kind = 2;
+          } else {
+            continue;
+          }
+          if (kind != 0 &&
+              !_keepsOthersInBand(ex, muscle, kind, sets, base, excluded, kb)) {
+            continue;
+          }
+          final key = (
+            primary: primary ? 0 : 1,
+            rank: _rank(slot.slot.role),
+            kind: kind,
+            order: -order,
+          );
+          if (_better(key, bestKey)) {
+            bestKey = key;
+            best = (s: s, b: b, j: j, kind: kind);
+          }
+        }
+      }
+    }
+    final at = best;
+    if (at == null) {
+      stuck.add(muscle);
+      continue;
+    }
+    final slots = work[at.s].blocks[at.b].slots;
+    final slot = slots[at.j];
+    switch (at.kind) {
+      case 0:
+        final ramp = slot.rampSets! - 1;
+        slots[at.j] = slot.withRampSets(ramp);
+        if (ramp == 0) slots[at.j] = _withoutRamp(slots[at.j]);
+      case 1:
+        slots[at.j] = slot.withSets(
+          (slot.sets ?? prescription.roles[slot.slot.role]!.sets) - 1,
+        );
+      default:
+        slots.removeAt(at.j);
+    }
+    final blocks = work[at.s].blocks;
+    if (slots.isEmpty) {
+      blocks.removeAt(at.b);
+    } else if (slots.length == 1 && blocks[at.b].type == 'superset') {
+      blocks[at.b] = ChosenBlock('single', null, slots);
+    }
+  }
+  return work;
+}
+
+ChosenSlot _withoutRamp(ChosenSlot s) => ChosenSlot(
+  s.slot,
+  s.exercise,
+  fromEmphasis: s.fromEmphasis,
+  fromExtension: s.fromExtension,
+  guaranteed: s.guaranteed,
+  sets: s.sets,
+  rules: s.rules,
+  rotation: s.rotation,
+);
+
+/// Ordine dei ruoli: prima il finisher, poi gli isolamenti, poi i
+/// complementari (nomi di ruolo del formato del template).
+int _rank(String role) => switch (role) {
+  'core' => 0,
+  'accessory' => 1,
+  'secondary' => 2,
+  _ => 3,
+};
+
+bool _better(
+  ({int primary, int rank, int kind, int order}) a,
+  ({int primary, int rank, int kind, int order}) b,
+) {
+  if (a.primary != b.primary) return a.primary < b.primary;
+  if (a.rank != b.rank) return a.rank < b.rank;
+  if (a.kind != b.kind) return a.kind < b.kind;
+  return a.order < b.order;
+}
+
+/// Togliere a [ex] una serie (o, con [kind] 2, tutte le sue [sets]) non porta
+/// sotto il minimo della fascia un muscolo diverso da [muscle] che ci stava.
+bool _keepsOthersInBand(
+  KbExercise ex,
+  String muscle,
+  int kind,
+  int sets,
+  Map<String, double> volume,
+  Set<String> excluded,
+  KnowledgeBase kb,
+) {
+  final removed = kind == 2 ? sets : 1;
+  bool ok(String m, double weight) {
+    if (m == muscle || excluded.contains(m)) return true;
+    final min = kb.weeklyVolumeMinFor(m);
+    final v = volume[m] ?? 0;
+    if (min == null || v + 1e-9 < min) return true;
+    return v - removed * weight + 1e-9 >= min;
+  }
+
+  if (!ok(ex.primaryMuscle, kb.primaryWeight)) return false;
+  for (final m in ex.secondaryMuscles) {
+    if (!ok(m, kb.secondaryWeight)) return false;
+  }
+  return true;
+}

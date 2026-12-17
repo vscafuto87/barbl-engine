@@ -147,21 +147,35 @@ List<ChosenSession> extendToDuration(
       kb,
       includeRamp: supersetFill,
     );
-    bool overCap(KbExercise c) {
+    bool overCap(KbExercise c, int n) {
       final next = Map<String, double>.of(volume);
-      addSets(next, c, role.sets, kb);
+      addSets(next, c, n, kb);
       return [
             c.primaryMuscle,
             ...c.secondaryMuscles,
           ].any((m) => (next[m] ?? 0) > cap) ||
-          overSessionCap(inThisSession, c, role.sets, profile.goal, kb);
+          overSessionCap(inThisSession, c, n, profile.goal, kb);
+    }
+
+    // Le serie con cui il candidato sta sotto i tetti: quelle del ruolo o,
+    // con un tetto del livello più basso di quello generale (chi ha meno di
+    // sei mesi), meno, fino al minimo per esercizio, così un esercizio che con
+    // una serie in meno ci sta non si salta; nulla se nemmeno così. Con il
+    // tetto generale o più alto il margine sopra la fascia resta all'enfasi.
+    final fewerSets = (kb.weeklyVolumeCap ?? cap) > cap;
+    int? capSets(KbExercise c) {
+      final floor = fewerSets ? (minSets ?? role.sets) : role.sets;
+      for (var n = role.sets; n >= floor; n--) {
+        if (!overCap(c, n)) return n;
+      }
+      return null;
     }
 
     // Gli esercizi fermi del ciclo scorso si evitano finché resta altro
     // (`previousCycle.avoid`).
     final pool = withoutAvoided([
       for (final c in availableCandidates(extension.slot, profile, kb))
-        if (!inSession[i]!.contains(c.id) && !overCap(c)) c,
+        if (!inSession[i]!.contains(c.id) && capSets(c) != null) c,
     ], profile);
     if (pool.isEmpty) continue;
     // Nel secondo passo si sceglie solo tra gli equivalenti del template: in
@@ -193,8 +207,14 @@ List<ChosenSession> extendToDuration(
       '${variantKey(profile, withDuration: false)}|ext|'
       '${sessions[i].session.id}|$n',
     );
+    final allowed = capSets(exercise)!;
     final block = ChosenBlock('single', null, [
-      ChosenSlot(extension.slot, exercise, fromExtension: true),
+      ChosenSlot(
+        extension.slot,
+        exercise,
+        fromExtension: true,
+        sets: allowed < role.sets ? allowed : null,
+      ),
     ]);
     // Un multiarticolare entra prima degli isolamenti anche se lo slot ha il
     // ruolo di un accessorio (P-EXERCISE-ORDER).
@@ -216,13 +236,13 @@ List<ChosenSession> extendToDuration(
     // con attrezzi vicini (`P-SUPERSET-FILL`): costa solo le sue esecuzioni
     // e poco recupero. Il secondo passo aggiunge solo così.
     var paired = false;
-    var sets = role.sets;
+    var sets = allowed;
     if (supersetFill) {
       if (compound || fits(base)) continue;
       final pairedBase = pairIntoSuperset(
         base,
         block.slots.single,
-        role.sets,
+        allowed,
         minSets,
         profile,
         prescription,
@@ -248,7 +268,7 @@ List<ChosenSession> extendToDuration(
       final traded0 = _tradeForExtension(
         base,
         exercise,
-        role.sets,
+        allowed,
         vol,
         prescription,
         kb,
