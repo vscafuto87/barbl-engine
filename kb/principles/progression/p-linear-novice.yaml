@@ -1,0 +1,32 @@
+id: P-LINEAR-NOVICE
+topic: progression
+statement:
+  it: 'Chi ha appena iniziato ad allenarsi può aggiungere carico quasi a ogni seduta negli esercizi
+    multiarticolari: si parte da un carico che lascia qualche ripetizione di margine per imparare il
+    movimento e lo si alza del passo più piccolo ogni volta che si chiudono le ripetizioni previste.
+    Quando i progressi si fermano il ritmo rallenta, e da lì conviene salire prima con le ripetizioni
+    e poi con il carico. Gli esercizi di isolamento restano in doppia progressione fin dall''inizio.
+    È la pratica di un autore evidence-based, non il risultato di uno studio che la confronta con
+    altre regole.'
+  en: 'Someone who has just started training can add load almost every session on compound exercises:
+    start from a load that leaves a few reps in hand to learn the movement and raise it by the smallest
+    step every time the target reps are completed. When progress stalls the pace slows down, and from
+    then on it pays to go up with reps first and then with load. Isolation exercises stay on double
+    progression from the start. This is the practice of an evidence-based author, not the result of a
+    study comparing it with other rules.'
+evidence: low
+status: provisional
+reviewedBy: null
+feeds:
+- parameters/linearProgression
+sources:
+- id: helms-pyramid-training-v2
+  pages:
+  - 106
+  - 107
+  - 108
+  - 211
+  - 212
+  access: full_text
+  note: Progressione dei principianti (carico che sale di seduta in seduta sui multiarticolari, poi
+    più lenta dopo lo stallo); pagine del PDF.

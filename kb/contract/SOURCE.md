@@ -25,3 +25,5 @@ Dalla KB 0.47.0 la copia del piano e del profilo è quella del commit `73258f0` 
 Dalla KB 0.52.0 la copia del piano è quella del commit `f032812` dell'app (merge di barbl#221, 13 dicembre 2026): contratto 3.5, con `schemaVersion` fino a `3.5`, `Exercise.rampSets` facoltativo e il gruppo facoltativo `parameters.volumeRamp` (`fromWeek`, `ruleId`, `provisional`). Il profilo è invariato.
 
 Dalla KB 0.54.0 la copia del profilo ha `schemaVersion` fino a `1.8` e i campi facoltativi `protectedAreas` (zone da proteggere) ed `excludedExercises` (esercizi esclusi). Origine: ramo `claude/project-thread-2u6gw5` dell'app (16 dicembre 2026, zone da proteggere ed esclusi). Il piano è invariato.
+
+Dalla KB 0.57.0 la copia del piano è quella del commit `08a0683` dell'app (merge di barbl#230, 17 dicembre 2026, progressione lineare dei principianti): contratto 3.6, con `schemaVersion` fino a `3.6`, `Exercise.progression` facoltativo (`linear`) e il gruppo facoltativo `parameters.linearProgression` (`ruleId`, `provisional`). Il profilo è invariato.

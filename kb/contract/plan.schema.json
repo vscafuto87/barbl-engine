@@ -226,6 +226,10 @@
           "minimum": 1,
           "description": "Serie in più dalla settimana parameters.volumeRamp.fromWeek (dal contratto 3.5), mai nello scarico. Il motore la scrive solo quando c'è; senza volumeRamp si ignora"
         },
+        "progression": {
+          "enum": ["linear"],
+          "description": "Progressione del carico (dal contratto 3.6): linear = regola 24, un passo in più a ogni seduta che arriva al minimo delle ripetizioni, fino al primo stallo. Assente = doppia progressione (regola 1). Senza parameters.linearProgression si ignora"
+        },
         "alternatives": {
           "type": "array",
           "items": {
@@ -689,6 +693,21 @@
             }
           }
         },
+        "linearProgression": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["ruleId", "provisional"],
+          "description": "Progressione lineare dei principianti (piano 3.6, regola 24). Facoltativo: senza, progression degli esercizi si ignora",
+          "properties": {
+            "ruleId": {
+              "type": "string",
+              "description": "Motivazione del passo in più (valori: stepKg)"
+            },
+            "provisional": {
+              "type": "boolean"
+            }
+          }
+        },
         "volumeRamp": {
           "type": "object",
           "additionalProperties": false,
@@ -855,7 +874,7 @@
   },
   "properties": {
     "schemaVersion": {
-      "enum": ["3.0", "3.1", "3.2", "3.3", "3.4", "3.5"]
+      "enum": ["3.0", "3.1", "3.2", "3.3", "3.4", "3.5", "3.6"]
     },
     "id": {
       "type": "string"
