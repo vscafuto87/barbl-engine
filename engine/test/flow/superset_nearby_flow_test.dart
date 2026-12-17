@@ -112,7 +112,14 @@ void main() {
                   for (final e in block['exercises'] as List)
                     _kb.exercises[(e as Map)['exerciseId']]!,
                 ];
-                pairs++;
+                // I superset di riempimento (P-SUPERSET-FILL) dipendono dal
+                // tempo che resta e dalla vicinanza stessa: non entrano nel
+                // conteggio, ma devono essere vicini come gli altri.
+                final fill = (block['exercises'] as List).any(
+                  (e) =>
+                      ((e as Map)['rules'] as List).contains('SUPERSET-FILL'),
+                );
+                if (!fill) pairs++;
                 for (var i = 1; i < ex.length; i++) {
                   if (!_kb.nearby(ex[0], ex[i])) {
                     far.add('${s['id']}: ${ex[0].id} + ${ex[i].id}');

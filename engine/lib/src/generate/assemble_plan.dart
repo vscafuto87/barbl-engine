@@ -29,6 +29,7 @@ const Map<String, String> _lastSetRuleIds = {
 final Set<String> _onlyWhenCited = {
   emphasisRuleId,
   extensionRuleId,
+  supersetFillRuleId,
   _supersetRuleId,
   _advancedMesocycleRuleId,
   ..._lastSetRuleIds.values,

@@ -31,7 +31,9 @@ const Map<String, int> _removalOrder = {
 /// alto. Con una quota di serie pesanti (`heavySetShare`, la forza), a parità
 /// di queste regole cede prima il lavoro a ripetizioni moderate. A parità di volume vale l'ordine dei ruoli (prima
 /// il finisher facoltativo che conta nel tempo, poi gli isolamenti, poi i
-/// complementari) e poi l'ultimo della seduta. Allo slot scelto toglie una
+/// complementari) e poi l'ultimo della seduta. L'ultimo multiarticolare di un
+/// pattern nella settimana esce solo se non c'è altro da togliere
+/// (`P-PATTERNS`), ma perde serie come gli altri. Allo slot scelto toglie una
 /// serie se ne ha più di `timeBudget.minSetsPerExercise` (`P-SETS-MIN-2`),
 /// altrimenti lo toglie. L'ultimo superset della seduta perde serie ma non
 /// esercizi, anche a costo di togliere una serie a un muscolo grande; esce solo
@@ -89,6 +91,22 @@ List<ChosenSession> fitToDuration(
       }
       if (e.value > smallest) smallest = e.value;
     }
+    // Quanti slot multiarticolari ha ogni pattern nella settimana: l'ultimo
+    // di un pattern esce solo se non c'è altro da togliere (`P-PATTERNS`).
+    final compoundSlots = <String, int>{};
+    for (final s in work) {
+      for (final b in s.blocks) {
+        for (final x in b.slots) {
+          if (x.exercise.isCompound) {
+            compoundSlots.update(
+              x.slot.pattern,
+              (n) => n + 1,
+              ifAbsent: () => 1,
+            );
+          }
+        }
+      }
+    }
     ({int s, int b, int j})? best;
     var bestKey = (tier: 1 << 30, volume: 0.0, reduce: 1, rank: 0);
     for (final i in overIdx) {
@@ -132,7 +150,14 @@ List<ChosenSession> fitToDuration(
           // prima di quello pesante (P-STRENGTH-REP-ZONE).
           final heavy =
               share != null && slotReps(slot, role).max <= share.repsMax;
+          // A parità di queste regole, l'ultimo multiarticolare di un pattern
+          // della settimana resta finché c'è altro da togliere (P-PATTERNS).
+          final lastOfPattern =
+              slot.exercise.isCompound &&
+              !(minSets != null && sets > minSets) &&
+              compoundSlots[slot.slot.pattern] == 1;
           final tier =
+              (lastOfPattern ? 8 : 0) +
               (protectedOk && supersetOk
                   ? 0
                   : supersetOk

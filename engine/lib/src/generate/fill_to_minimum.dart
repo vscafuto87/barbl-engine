@@ -137,6 +137,16 @@ List<ChosenSession> fillToMinimum(
       final muscles = [exercise.primaryMuscle, ...exercise.secondaryMuscles];
       if (muscles.any((m) => (next[m] ?? 0) > cap)) continue;
     }
+    // Mai oltre il tetto per seduta (`P-VOL-SESSION-CAP`).
+    if (overSessionCap(
+      sessionVolume(session.blocks, prescription, kb),
+      exercise,
+      sets,
+      profile.goal,
+      kb,
+    )) {
+      continue;
+    }
     final slot = ChosenSlot(
       extension.slot,
       exercise,

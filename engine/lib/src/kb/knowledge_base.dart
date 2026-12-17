@@ -451,6 +451,16 @@ class KnowledgeBase {
     return v is List ? {for (final m in v) '$m'} : const {};
   }
 
+  /// Serie frazionarie per muscolo in una seduta oltre le quali il motore non
+  /// aggiunge lavoro a quel muscolo (`parameters/belowBand`,
+  /// `engineConstraints.sessionMaxPerMuscle`, `P-VOL-SESSION-CAP`); nullo se
+  /// manca.
+  double? get sessionMaxPerMuscle {
+    final v =
+        parameterGroups[bandGroup]?.engineConstraints['sessionMaxPerMuscle'];
+    return v is num ? v.toDouble() : null;
+  }
+
   /// Quota della fascia sotto cui un muscolo non cede serie all'enfasi
   /// (`parameters/belowBand`, `engineConstraints.emphasisTrade.donorFloorShare`,
   /// `P-EMPHASIS-TRADE`): la soglia è bandMin + quota × (tetto − bandMin).

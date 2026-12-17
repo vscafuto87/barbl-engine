@@ -1,0 +1,11 @@
+ruleId: SUPERSET-FILL
+key: superset.fill
+level: session
+text:
+  it: Questo esercizio è in superset con un altro che allena muscoli diversi, così nel tempo che hai scelto
+    entrano più serie. Alterni i due esercizi senza pausa e recuperi alla fine di ogni giro.
+  en: This exercise is in a superset with another one that trains different muscles, so more sets fit in the
+    time you chose. You alternate the two exercises with no rest and recover at the end of each round.
+principles:
+- P-SUPERSET-FILL
+- P-SUPERSET-ANTAGONIST

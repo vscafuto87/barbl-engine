@@ -48,7 +48,7 @@ conflicts:
       principio; in quello a 5 giorni due esercizi da 3 serie (6), perché con sedute di al massimo 15 serie
       non c'è spazio per un terzo e un quarto.
   resolution:
-    it: 'Chiuso da Vincenzo il 5 novembre 2026: secondo esercizio per i polpacci nella seconda seduta di gambe del template a 4 giorni (6 serie a settimana, come a 5 giorni) ed eccezione dichiarata sotto le 10 serie: la soglia di P-VOL-MIN-10 vale per i muscoli grandi.'
+    it: 'Chiuso da Vincenzo il 5 novembre 2026: secondo esercizio per i polpacci nella seconda seduta di gambe del template a 4 giorni (6 serie a settimana, come a 5 giorni) ed eccezione dichiarata sotto le 10 serie: la soglia di P-VOL-MIN-10 vale per i muscoli grandi. Aggiornato il 17 dicembre 2026 (KB 0.55.0): le estensioni dei polpacci che non entrano da sole vanno in superset con un esercizio della seduta (P-SUPERSET-FILL); i polpacci sotto la fascia scendono di circa un ottavo sulla matrice del giudice, e l''eccezione resta per i principianti e le sedute da 45-60 minuti.'
 - id: C-REST-STRENGTH
   status: resolved
   date: '2026-11-04'
@@ -106,7 +106,7 @@ conflicts:
       sotto le 10 serie frazionarie settimanali di P-VOL-MIN-10. La stima del tempo (P-TIME-ESTIMATE, dalla KB
       0.40.0 per esercizio, con recuperi, riscaldamenti e cambi) è provvisoria.
   resolution:
-    it: 'Chiuso da Vincenzo il 5 novembre 2026: con sedute corte si toglie prima l''isolamento poi i complementari (P-TIME-TRIM), meglio di rifiutare il profilo. L''app segnala il volume sotto fascia e suggerisce di allungare la durata. Il tempo per serie resta provvisorio.'
+    it: 'Chiuso da Vincenzo il 5 novembre 2026: con sedute corte si toglie prima l''isolamento poi i complementari (P-TIME-TRIM), meglio di rifiutare il profilo. L''app segnala il volume sotto fascia e suggerisce di allungare la durata. Il tempo per serie resta provvisorio. Aggiornato il 17 dicembre 2026 (KB 0.55.0): nel tempo che resta dopo enfasi e rampa gli isolamenti che non stanno da soli entrano in superset (P-SUPERSET-FILL), nessuna seduta supera più 11 serie per muscolo (P-VOL-SESSION-CAP) e il taglio tiene l''ultimo multiarticolare di ogni pattern (P-PATTERNS); il compromesso resta per le sedute più corte, dove a volte glutei o femorali restano in una sola seduta.'
 - id: C-SEX-FATIGUE
   status: open
   date: '2026-11-05'
