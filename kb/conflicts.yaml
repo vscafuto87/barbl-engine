@@ -93,6 +93,20 @@ conflicts:
   resolution:
     it: 'Nessuna conversione: i carichi delle alternative restano a mano (`manual`), o con la serie di
       prova dove l''app la prevede. Da rivalutare se esce una fonte di livello 1-3.'
+- id: C-TWO-DAYS-VOLUME
+  status: resolved
+  date: '2026-12-17'
+  between:
+  - P-SPLIT-FULL-BODY-2D
+  - P-VOL-MIN-10
+  summary:
+    it: Con due sedute a settimana, anche da 90 minuti, non tutti i muscoli arrivano alle 10 serie
+      frazionarie settimanali di P-VOL-MIN-10; i muscoli piccoli (braccia, polpacci, deltoidi) restano
+      spesso sotto, soprattutto con sedute corte. Con sedute da 45 o 60 minuti il taglio per la durata
+      può lasciare un muscolo grande (di solito femorali o quadricipiti) in una sola seduta (P-FREQ-MIN-2)
+      e, a 45 minuti per gli avanzati, senza la distensione sopra la testa (P-PATTERNS).
+  resolution:
+    it: 'Scelta di Vincenzo del 17 dicembre 2026 (piano a 2 giorni per tutti i livelli, fase 1 della roadmap dei programmi per livello): meglio un piano che si riesce a seguire che nessun piano. Anche poche serie a settimana fanno crescere (relazione dose-risposta, ACSM 2026), e il motore usa il tempo che resta con le estensioni. Stessa logica di C-TIME-VOLUME; l''app lo dice nel riepilogo dell''onboarding.'
 - id: C-TIME-VOLUME
   status: resolved
   date: '2026-11-05'

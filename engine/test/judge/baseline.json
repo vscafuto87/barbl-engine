@@ -1,9 +1,9 @@
 {
-  "plans": 3600,
+  "plans": 4680,
   "criteria": {
     "volume_below_band": {
-      "plans": 1546,
-      "findings": 4994
+      "plans": 2266,
+      "findings": 10388
     },
     "volume_over_cap": {
       "plans": 0,
@@ -14,12 +14,12 @@
       "findings": 0
     },
     "frequency_below_2": {
-      "plans": 94,
-      "findings": 98
+      "plans": 350,
+      "findings": 464
     },
     "pattern_missing": {
-      "plans": 0,
-      "findings": 0
+      "plans": 41,
+      "findings": 41
     },
     "isolation_before_compound": {
       "plans": 0,

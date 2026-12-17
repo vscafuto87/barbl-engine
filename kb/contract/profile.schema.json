@@ -25,7 +25,8 @@
         "1.5",
         "1.6",
         "1.7",
-        "1.8"
+        "1.8",
+        "1.9"
       ]
     },
     "goal": {
@@ -126,12 +127,13 @@
     },
     "daysPerWeek": {
       "enum": [
+        2,
         3,
         4,
         5,
         6
       ],
-      "description": "Sedute a settimana. 6 è ammesso solo per experience over_2_years lato app (l'app non lo offre ad altri) e il modello scrive 1.6 ogni volta che vale 6."
+      "description": "Sedute a settimana. 6 è ammesso solo per experience over_2_years lato app (l'app non lo offre ad altri) e il modello scrive 1.6 ogni volta che vale 6. 2 è ammesso per ogni experience (profilo 1.9) e il modello scrive 1.9 ogni volta che vale 2, prima di ogni altra versione."
     },
     "sessionDurationMin": {
       "enum": [

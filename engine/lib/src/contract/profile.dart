@@ -15,6 +15,7 @@ const Set<String> _profileSchemaVersions = {
   '1.6',
   '1.7',
   '1.8',
+  '1.9',
 };
 const Set<String> _equipmentValues = {
   'barbell',
@@ -29,7 +30,7 @@ const Set<String> _equipmentValues = {
 };
 const Set<String> _goalValues = {'muscle_gain', 'strength', 'both'};
 const Set<String> _gymTypeValues = {'full', 'home', 'dumbbells'};
-const Set<int> _daysPerWeekValues = {3, 4, 5, 6};
+const Set<int> _daysPerWeekValues = {2, 3, 4, 5, 6};
 const Set<int> _sessionDurationValues = {45, 60, 75, 90};
 const Set<String> _experienceValues = {
   'under_6_months',

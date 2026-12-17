@@ -11,7 +11,7 @@ import 'package:yaml/yaml.dart';
 
 import 'plan_judge.dart';
 
-const List<int> days = [3, 4, 5];
+const List<int> days = [2, 3, 4, 5];
 const List<int> durations = [45, 60, 75, 90];
 const List<String> goals = ['muscle_gain', 'strength', 'both'];
 const List<String> gyms = ['full', 'home', 'dumbbells'];
@@ -90,7 +90,11 @@ class JudgeRun {
   }
 
   Map<String, Object?> profile(Combo c) => {
-    'schemaVersion': c.days == 6 ? '1.6' : (c.seed == null ? '1.0' : '1.3'),
+    'schemaVersion': c.days == 2
+        ? '1.9'
+        : c.days == 6
+        ? '1.6'
+        : (c.seed == null ? '1.0' : '1.3'),
     'goal': c.goal,
     'gym': {
       'type': c.gym,

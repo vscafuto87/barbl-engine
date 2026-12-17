@@ -24,6 +24,25 @@ placements:
       - sissy_squat
       - bulgarian_split_squat
       - dumbbell_step_up
+  full_body_2d:
+  - session: full_a
+    slot:
+      pattern: knee_extension
+      role: accessory
+      candidates:
+      - leg_extension
+      - sissy_squat
+      - dumbbell_step_up
+      - bulgarian_split_squat
+  - session: full_b
+    slot:
+      pattern: knee_extension
+      role: accessory
+      candidates:
+      - leg_extension
+      - sissy_squat
+      - bulgarian_split_squat
+      - dumbbell_step_up
   upper_lower_4d:
   - session: lower_b
     slot:
