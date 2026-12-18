@@ -10,6 +10,13 @@ import '../kb/models.dart'
         volumeRampGroup;
 
 const String _mesocycleGroup = 'mesocycle';
+
+/// Gruppi del volume che si adatta e dello scarico anticipato (contratto 3.8,
+/// `P-VOL-ADAPT`, `P-EARLY-DELOAD`): solo per chi si allena da almeno sei
+/// mesi.
+const String volumeAdaptGroup = 'volumeAdapt';
+const String earlyDeloadGroup = 'earlyDeload';
+const Set<String> adaptiveGroups = {volumeAdaptGroup, earlyDeloadGroup};
 const String _parametersTarget = 'parameters';
 
 /// Copia profonda di Map e List, così il piano non condivide istanze con la KB.
@@ -30,11 +37,13 @@ Object? deepCopy(Object? v) {
 /// con almeno un `lastSet`) e solo con i suoi `values`, come vuole il
 /// contratto 3.2: così un piano senza tecniche resta identico a prima. Il
 /// gruppo `volumeRamp` entra solo con [withRamp] (la prescrizione ha dei
-/// `rampRoles`) e solo se la KB lo ha (contratto 3.5).
+/// `rampRoles`) e solo se la KB lo ha (contratto 3.5). I gruppi `volumeAdapt`
+/// ed `earlyDeload` entrano solo con [withAdaptive] (contratto 3.8).
 Map<String, Object?> buildParameters(
   KnowledgeBase kb, {
   bool withTechniques = false,
   bool withRamp = false,
+  bool withAdaptive = false,
   Profile? profile,
 }) {
   final groups =
@@ -43,7 +52,8 @@ Map<String, Object?> buildParameters(
             (g) =>
                 g.target == _parametersTarget &&
                 g.group != intensityTechniquesGroup &&
-                (withRamp || g.group != volumeRampGroup),
+                (withRamp || g.group != volumeRampGroup) &&
+                (withAdaptive || !adaptiveGroups.contains(g.group)),
           )
           .toList()
         ..sort((a, b) => a.group.compareTo(b.group));

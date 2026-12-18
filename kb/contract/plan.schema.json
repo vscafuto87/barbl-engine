@@ -708,6 +708,33 @@
             }
           }
         },
+        "volumeAdapt": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["fromWeek", "step", "maxUp", "maxDown", "minSetsPerExercise", "ruleId", "provisional"],
+          "description": "Volume che si adatta (piano 3.8, regola 25). Facoltativo: il motore lo scrive per chi si allena da almeno sei mesi",
+          "properties": {
+            "fromWeek": {"type": "integer", "minimum": 2, "description": "Prima settimana del mesociclo che può cambiare rispetto al piano"},
+            "step": {"type": "integer", "minimum": 1, "description": "Serie in più o in meno per muscolo da una settimana alla successiva"},
+            "maxUp": {"type": "integer", "minimum": 0, "description": "Serie massime sopra il piano per muscolo"},
+            "maxDown": {"type": "integer", "minimum": 0, "description": "Serie massime sotto il piano per muscolo"},
+            "minSetsPerExercise": {"type": "integer", "minimum": 1, "description": "Serie minime di un esercizio dopo una serie tolta"},
+            "ruleId": {"type": "string", "description": "Motivazione del cambio (valori: muscle, delta)"},
+            "provisional": {"type": "boolean"}
+          }
+        },
+        "earlyDeload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["fromWeek", "missedExercises", "ruleId", "provisional"],
+          "description": "Scarico anticipato proposto (piano 3.8, regola 26). Facoltativo: il motore lo scrive per chi si allena da almeno sei mesi",
+          "properties": {
+            "fromWeek": {"type": "integer", "minimum": 1, "description": "Prima settimana di carico in cui si può proporre"},
+            "missedExercises": {"type": "integer", "minimum": 1, "description": "Esercizi diversi con un esito mancato nella stessa settimana"},
+            "ruleId": {"type": "string", "description": "Motivazione dello scarico anticipato (livello mesocycle)"},
+            "provisional": {"type": "boolean"}
+          }
+        },
         "volumeRamp": {
           "type": "object",
           "additionalProperties": false,
@@ -874,7 +901,7 @@
   },
   "properties": {
     "schemaVersion": {
-      "enum": ["3.0", "3.1", "3.2", "3.3", "3.4", "3.5", "3.6", "3.7"]
+      "enum": ["3.0", "3.1", "3.2", "3.3", "3.4", "3.5", "3.6", "3.7", "3.8"]
     },
     "id": {
       "type": "string"

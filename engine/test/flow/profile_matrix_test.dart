@@ -396,8 +396,10 @@ List<String> _planViolations(
   for (final e in planSchemaErrors(plan, _planSchema)) {
     out.add('schema: $e');
   }
-  if (plan['schemaVersion'] != '3.6') {
-    out.add('schemaVersion ${plan['schemaVersion']} invece di 3.6');
+  // Contratto 3.8 (volume che si adatta) per chi si allena da almeno sei mesi.
+  final version = c.experience == 'under_6_months' ? '3.6' : '3.8';
+  if (plan['schemaVersion'] != version) {
+    out.add('schemaVersion ${plan['schemaVersion']} invece di $version');
   }
   if (c.experience == _advancedExperience) {
     out.addAll(_advancedViolations(c, plan));

@@ -2,6 +2,16 @@
 
 Versioni della knowledge base (`kb/VERSION`, semver). Ogni modifica che cambia un piano generato alza la versione. Il tag di rilascio ha la forma `vX.Y.Z` e coincide con `kb/VERSION`. Si crea con il workflow «Crea tag» (Actions, Run workflow), che controlla `kb/VERSION` e questa pagina; il workflow «Tag di rilascio» lo ricontrolla a tag creato.
 
+## 0.60.0 — 2026-12-18
+
+Volume che si adatta e scarico anticipato, fase 3 della roadmap dei programmi per livello (via di Vincenzo del 18 dicembre, «Procediamo con gli intermedi»; scelta «Prestazioni + domanda all'avvio»; specifica approvata, `docs/superpowers/specs/2026-12-18-intermedi-design.md` dell'app). Il motore scrive solo i parametri: le regole vivono nell'app (regole 25 e 26). Sedute ed esercizi non cambiano.
+
+- Piano `3.8` (copia dello schema in `kb/contract/plan.schema.json`): gruppi facoltativi `parameters.volumeAdapt` (`fromWeek` 2, `step` 1, `maxUp` 3, `maxDown` 2, `minSetsPerExercise` 2) ed `parameters.earlyDeload` (`fromWeek` 2, `missedExercises` 3). Il motore li scrive, e scrive `3.8`, solo per chi si allena da almeno sei mesi, con ogni obiettivo; i piani dei principianti restano `3.6` (`3.7` con forma generale e definizione).
+- Fonte nuova: Hickmott e altri 2022 (meta-analisi sull'autoregolazione di carico e volume, tier 2). Principi nuovi, di design e provvisori: `P-VOL-ADAPT` (le serie di un muscolo salgono o scendono di una a settimana secondo prestazioni e indolenzimento, entro +3/-2 e dentro la fascia; Israetel pp. 157-160, Helms pp. 217-218) e `P-EARLY-DELOAD` (con tre o più esercizi mancati in una settimana l'app propone lo scarico la settimana dopo, che chiude il ciclo).
+- Motivazioni nuove `VOL-ADAPT` (livello `session`, valori `muscle` e `delta`) ed `EARLY-DELOAD` (livello `mesocycle`), nel piano solo con i loro gruppi.
+- Conflitto `C-VOL-ADAPT-EVIDENCE` (aperto): prove scarse sulla regolazione del volume, soglie di design, da rivedere con un coach.
+- Giudice (7680 piani): nessun criterio cambia. Test nuovo `engine/test/flow/adaptive_volume_test.dart`.
+
 ## 0.59.0 — 2026-12-18
 
 Obiettivi «Forma generale» e «Definizione», fase 2 della roadmap dei programmi per livello (via di Vincenzo del 18 dicembre; scelta A sul volume della forma generale, «fascia leggera 6-10»; poi la richiesta di Vincenzo di quattro obiettivi: massa, definizione, forma generale e forza). Profilo 1.10 e piano 3.7 solo con i due obiettivi nuovi; per massa, forza ed entrambi i piani cambiano solo dove il baratto delle estensioni toglieva l'ultima distensione sopra la testa (vedi sotto).

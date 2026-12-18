@@ -1,0 +1,12 @@
+group: volumeAdapt
+target: parameters
+ruleId: VOL-ADAPT
+values:
+  fromWeek: 2
+  step: 1
+  maxUp: 3
+  maxDown: 2
+  minSetsPerExercise: 2
+provisional: true
+principles:
+- P-VOL-ADAPT
