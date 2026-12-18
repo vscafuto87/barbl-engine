@@ -29,3 +29,5 @@ Dalla KB 0.54.0 la copia del profilo ha `schemaVersion` fino a `1.8` e i campi f
 Dalla KB 0.57.0 la copia del piano è quella del commit `08a0683` dell'app (merge di barbl#230, 17 dicembre 2026, progressione lineare dei principianti): contratto 3.6, con `schemaVersion` fino a `3.6`, `Exercise.progression` facoltativo (`linear`) e il gruppo facoltativo `parameters.linearProgression` (`ruleId`, `provisional`). Il profilo è invariato.
 
 Dalla KB 0.58.0 la copia del profilo ha `schemaVersion` fino a `1.9` e `daysPerWeek` `2` (piano a 2 giorni per ogni livello; il modello dell'app scrive `1.9` ogni volta che vale 2). Origine: ramo `claude/project-thread-kpoqce` dell'app (17 dicembre 2026), che riceve la stessa copia. Il piano è invariato.
+
+Dalla KB 0.59.0 la copia del profilo ha `schemaVersion` fino a `1.10` e `goal` `general_fitness` (obiettivo «Forma generale») o `fat_loss` (obiettivo «Definizione»); la copia del piano ha `schemaVersion` fino a `3.7` e gli stessi due valori di `goal` (il motore scrive `3.7` solo con quegli obiettivi). Origine: ramo `claude/project-thread-kpoqce` dell'app (18 dicembre 2026, fase 2 della roadmap dei programmi per livello).

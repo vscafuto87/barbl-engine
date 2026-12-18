@@ -3,8 +3,10 @@ split: upper_lower
 daysPerWeek: 4
 goals:
 - muscle_gain
+- fat_loss
 - both
 - strength
+- general_fitness
 defaultSchedule:
   mon: upper_b
   wed: lower_b
@@ -80,6 +82,10 @@ sessions:
           repsOverride: null
           reason:
             it: Con la forza la military press resta a 4-6 ripetizioni come gli altri complementari (P-STRENGTH-REP-ZONE).
+        general_fitness:
+          repsOverride: null
+          reason:
+            it: Per la forma generale la military press resta a 8-12 come gli altri complementari (P-GENERAL-FITNESS).
   - type: single
     slots:
     - pattern: vertical_pull

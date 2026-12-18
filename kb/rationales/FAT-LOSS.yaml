@@ -1,0 +1,12 @@
+ruleId: FAT-LOSS
+key: fatLoss.mesocycle
+level: mesocycle
+text:
+  it: 'Settimana {week} di {totalWeeks}: RIR target {rir}. Obiettivo definizione: carichi e sforzo restano quelli del piano per la massa, per tenere il muscolo; il volume ha un tetto più basso perché in deficit si recupera meno. Il grasso si perde soprattutto con l''alimentazione.'
+  en: 'Week {week} of {totalWeeks}: target {rir} RIR. Fat loss goal: loads and effort stay those of the muscle-gain plan, to keep your muscle; volume has a lower cap because recovery is lower in a deficit. Fat is lost mostly through diet.'
+exampleValues:
+  week: 1
+  totalWeeks: 5
+  rir: 2
+principles:
+- P-FAT-LOSS

@@ -26,14 +26,17 @@
         "1.6",
         "1.7",
         "1.8",
-        "1.9"
+        "1.9",
+        "1.10"
       ]
     },
     "goal": {
       "enum": [
         "muscle_gain",
         "strength",
-        "both"
+        "both",
+        "general_fitness",
+        "fat_loss"
       ]
     },
     "gym": {

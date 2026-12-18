@@ -5,6 +5,7 @@ import '../kb/models.dart'
         KbParameterGroup,
         bandGroup,
         bandMaxKey,
+        bandMinKey,
         intensityTechniquesGroup,
         volumeRampGroup;
 
@@ -57,12 +58,20 @@ Map<String, Object?> buildParameters(
   // Il tetto della fascia segue il livello di esperienza del profilo
   // (`bandMaxByExperience`, `P-VOL-BAND-CAP`): lo stesso valore che limita le
   // estensioni è quello che l'app mostra.
+  // Con una fascia propria dell'obiettivo (`bandByGoal`, `P-VOL-GENERAL`)
+  // cambia anche il minimo.
   final band = out[bandGroup];
   final cap = profile == null
       ? null
-      : kb.weeklyVolumeCapFor(profile.experience);
+      : kb.weeklyVolumeCapFor(profile.experience, profile.goal);
   if (band is Map<String, Object?> && cap != null && band[bandMaxKey] is num) {
     band[bandMaxKey] = cap.toInt();
+  }
+  final goalMin = profile == null ? null : kb.goalBandMin(profile.goal);
+  if (band is Map<String, Object?> &&
+      goalMin != null &&
+      band[bandMinKey] is num) {
+    band[bandMinKey] = goalMin.toInt();
   }
   if (withTechniques) {
     final g = kb.parameterGroups[intensityTechniquesGroup];
@@ -85,14 +94,25 @@ Map<String, Object?> buildParameters(
 List<Object?>? mesocycleWeeksFor(KnowledgeBase kb, Profile profile) {
   final group = kb.parameterGroups[_mesocycleGroup];
   if (group == null) return null;
-  final byExperience = experienceWeeks(group, profile);
-  if (byExperience != null) return byExperience;
+  final special = goalWeeks(group, profile) ?? experienceWeeks(group, profile);
+  if (special != null) return special;
   final weeks = group.values['weeks'];
   return weeks is List ? weeks : null;
 }
 
-/// Le settimane di `weeksByExperience` per l'esperienza del profilo, o null.
+/// Le settimane di `weeksByGoal` per l'obiettivo del profilo
+/// (`P-GENERAL-FITNESS`), o null. Valgono al posto di quelle per esperienza.
+List<Object?>? goalWeeks(KbParameterGroup group, Profile profile) {
+  final byGoal = group.values['weeksByGoal'];
+  if (byGoal is! Map) return null;
+  final weeks = byGoal[profile.goal];
+  return weeks is List ? weeks : null;
+}
+
+/// Le settimane di `weeksByExperience` per l'esperienza del profilo, o null;
+/// null anche quando l'obiettivo ha settimane sue ([goalWeeks]).
 List<Object?>? experienceWeeks(KbParameterGroup group, Profile profile) {
+  if (goalWeeks(group, profile) != null) return null;
   final byExperience = group.values['weeksByExperience'];
   if (byExperience is! Map) return null;
   final weeks = byExperience[profile.experience];
@@ -106,6 +126,9 @@ List<Object?>? experienceWeeks(KbParameterGroup group, Profile profile) {
 /// se la KB non ne dà uno per quell'esperienza.
 int? heavyCompoundRirFloor(KnowledgeBase kb, Profile profile) {
   final group = kb.parameterGroups[_mesocycleGroup];
+  // Con le settimane dell'obiettivo (mai sotto 2 RIR) il minimo dei
+  // multiarticolari pesanti non serve e il piano non lo scrive.
+  if (group != null && goalWeeks(group, profile) != null) return null;
   final byExperience = group?.values['minRirHeavyCompoundByExperience'];
   if (byExperience is! Map) return null;
   final v = byExperience[profile.experience];
@@ -136,7 +159,10 @@ Map<String, Object?> buildMesocycle(KnowledgeBase kb, Profile profile) {
   if (group == null) {
     throw StateError('KB without parameter group $_mesocycleGroup');
   }
-  final weeks = experienceWeeks(group, profile) ?? group.values['weeks'];
+  final weeks =
+      goalWeeks(group, profile) ??
+      experienceWeeks(group, profile) ??
+      group.values['weeks'];
   if (weeks is! List) {
     throw StateError('KB group $_mesocycleGroup has no weeks list');
   }

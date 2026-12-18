@@ -90,7 +90,13 @@ void main() {
   test('il template vale per ogni livello e cita il suo compromesso', () {
     final t = _kb.templates.singleWhere((t) => t.id == _templateId);
     expect(t.daysPerWeek, 2);
-    expect(t.goals.toSet(), {'muscle_gain', 'both', 'strength'});
+    expect(t.goals.toSet(), {
+      'muscle_gain',
+      'fat_loss',
+      'both',
+      'strength',
+      'general_fitness',
+    });
     expect([for (final s in t.sessions) s.id], ['full_a', 'full_b']);
     final conflicts = loadYaml(File('../kb/conflicts.yaml').readAsStringSync());
     final ids = [

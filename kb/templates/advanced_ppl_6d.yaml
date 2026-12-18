@@ -3,6 +3,7 @@ split: push_pull_legs
 daysPerWeek: 6
 goals:
 - muscle_gain
+- fat_loss
 - both
 - strength
 experience:

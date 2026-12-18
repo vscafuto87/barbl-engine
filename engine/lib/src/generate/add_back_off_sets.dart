@@ -37,7 +37,7 @@ List<ChosenSession> addBackOffSets(
 ) {
   final backOff = prescription.backOffSets;
   if (backOff == null) return sessions;
-  final cap = kb.weeklyVolumeCapFor(profile.experience);
+  final cap = kb.weeklyVolumeCapFor(profile.experience, profile.goal);
   final work = [
     for (final s in sessions)
       ChosenSession(s.session, [

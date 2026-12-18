@@ -3,8 +3,10 @@ split: push_pull_legs
 daysPerWeek: 5
 goals:
 - muscle_gain
+- fat_loss
 - both
 - strength
+- general_fitness
 defaultSchedule:
   mon: upper
   tue: lower

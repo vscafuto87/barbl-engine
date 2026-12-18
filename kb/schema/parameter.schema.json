@@ -52,6 +52,20 @@
             "minimum": 1
           }
         },
+        "bandByGoal": {
+          "description": "Solo per belowBand: fascia di volume propria di un obiettivo (P-VOL-GENERAL); vale per ogni livello di esperienza e per ogni muscolo, al posto di bandMin, bandMinByMuscle e bandMaxByExperience. Il motore la scrive come bandMin e bandMax del piano; senza bandMin resta il minimo generale (P-FAT-LOSS).",
+          "type": "object",
+          "propertyNames": {"enum": ["muscle_gain", "strength", "both", "general_fitness", "fat_loss"]},
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["bandMax"],
+            "properties": {
+              "bandMin": {"type": "integer", "minimum": 1},
+              "bandMax": {"type": "integer", "minimum": 1}
+            }
+          }
+        },
         "trimProtectedMuscles": {
           "description": "Solo per belowBand: muscoli grandi che il taglio per la durata protegge (P-TIME-TRIM). Una loro serie si toglie solo se il muscolo resta almeno al volume dei muscoli non protetti e non esclusi.",
           "type": "array",

@@ -224,7 +224,7 @@
                       "byGoal": {
                         "type": "object",
                         "description": "Varianti dello slot per obiettivo del profilo (P-STRENGTH-STRUCTURE): i campi della voce sostituiscono quelli dello slot quando il profilo ha quell'obiettivo. repsOverride: null toglie l'intervallo dello slot.",
-                        "propertyNames": {"enum": ["muscle_gain", "strength", "both"]},
+                        "propertyNames": {"enum": ["muscle_gain", "strength", "both", "general_fitness", "fat_loss"]},
                         "additionalProperties": {
                           "type": "object",
                           "additionalProperties": false,

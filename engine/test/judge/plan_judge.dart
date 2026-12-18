@@ -203,7 +203,7 @@ List<Finding> judgePlan(
       ..addAll([for (final e in kb.exercises.values) e.primaryMuscle]);
     for (final m in bandMuscles) {
       if (excluded.contains(m)) continue;
-      final min = kb.weeklyVolumeMinFor(m);
+      final min = kb.weeklyVolumeMinFor(m, goal);
       final v = week1[m] ?? 0;
       if (min != null && v + 1e-9 < min) {
         findings.add(

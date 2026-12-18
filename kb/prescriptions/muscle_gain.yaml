@@ -2,6 +2,7 @@ id: muscle_gain
 appliesTo:
 - muscle_gain
 - both
+- fat_loss
 roles:
   main:
     sets: 4

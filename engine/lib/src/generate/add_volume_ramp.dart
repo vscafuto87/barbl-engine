@@ -32,7 +32,7 @@ List<ChosenSession> addVolumeRamp(
   KnowledgeBase kb,
 ) {
   final extra = prescription.rampSets;
-  final cap = kb.weeklyVolumeCapFor(profile.experience);
+  final cap = kb.weeklyVolumeCapFor(profile.experience, profile.goal);
   if (kb.volumeRampFromWeek == null ||
       prescription.rampRoles.isEmpty ||
       extra == null ||

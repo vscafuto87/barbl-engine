@@ -71,6 +71,11 @@ void main() {
       (p) => p.experience.contains('over_2_years'),
     )) {
       expect(p.compoundSupersetRestSeconds, isNotNull, reason: p.id);
+      // In definizione nessuna rampa del volume (P-FAT-LOSS).
+      if (p.appliesTo.contains('fat_loss')) {
+        expect(p.rampRoles, isEmpty, reason: p.id);
+        continue;
+      }
       expect(p.rampRoles, {'accessory', 'secondary'}, reason: p.id);
       expect(p.rampSets, 1, reason: p.id);
     }

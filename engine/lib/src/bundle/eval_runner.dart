@@ -845,7 +845,7 @@ void checkVolumeRamp(
     }
   }
   if (expect['rampWithinBandMax'] == true) {
-    final cap = kb.weeklyVolumeCapFor(profile.experience);
+    final cap = kb.weeklyVolumeCapFor(profile.experience, profile.goal);
     if (cap == null) {
       failures.add('rampWithinBandMax: la KB non ha il tetto della fascia');
     } else {

@@ -412,7 +412,9 @@ class KnowledgeBase {
   /// bandMinByMuscle` di `parameters/belowBand` se ne dà uno, altrimenti
   /// [weeklyVolumeMin] (`P-SIDE-DELTS-FLOOR`). Solo il motore lo usa: il piano
   /// ha un solo `bandMin`.
-  double? weeklyVolumeMinFor(String muscle) {
+  double? weeklyVolumeMinFor(String muscle, [String? goal]) {
+    final forGoal = goalBandMin(goal);
+    if (forGoal != null) return forGoal;
     final byMuscle =
         parameterGroups[bandGroup]?.engineConstraints['bandMinByMuscle'];
     if (byMuscle is Map) {
@@ -472,10 +474,35 @@ class KnowledgeBase {
     return share is num ? share.toDouble() : null;
   }
 
-  /// Tetto di volume per il livello di esperienza [experience]:
+  /// Fascia propria dell'obiettivo [goal] (`engineConstraints.bandByGoal` di
+  /// `parameters/belowBand`, `P-VOL-GENERAL`), o null.
+  Map<Object?, Object?>? _goalBand(String? goal) {
+    if (goal == null) return null;
+    final byGoal = parameterGroups[bandGroup]?.engineConstraints['bandByGoal'];
+    if (byGoal is! Map) return null;
+    final band = byGoal[goal];
+    return band is Map ? band : null;
+  }
+
+  /// Minimo della fascia propria dell'obiettivo [goal], per ogni muscolo e
+  /// ogni livello; nullo se l'obiettivo non ha una fascia sua.
+  double? goalBandMin(String? goal) {
+    final v = _goalBand(goal)?[bandMinKey];
+    return v is num ? v.toDouble() : null;
+  }
+
+  /// Minimo della fascia per l'obiettivo [goal]: [goalBandMin] se c'è,
+  /// altrimenti [weeklyVolumeMin].
+  double? weeklyVolumeMinOf(String? goal) =>
+      goalBandMin(goal) ?? weeklyVolumeMin;
+
+  /// Tetto di volume per il livello di esperienza [experience]: la fascia
+  /// dell'obiettivo [goal] se ne ha una (`bandByGoal`), poi
   /// `engineConstraints.bandMaxByExperience` di `parameters/belowBand` se ne
   /// dà uno, altrimenti [weeklyVolumeCap] (`P-VOL-BAND-CAP`).
-  double? weeklyVolumeCapFor(String experience) {
+  double? weeklyVolumeCapFor(String experience, [String? goal]) {
+    final forGoal = _goalBand(goal)?[bandMaxKey];
+    if (forGoal is num) return forGoal.toDouble();
     final byExperience =
         parameterGroups[bandGroup]?.engineConstraints[bandMaxByExperienceKey];
     if (byExperience is Map) {

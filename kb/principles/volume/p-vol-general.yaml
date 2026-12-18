@@ -1,0 +1,29 @@
+id: P-VOL-GENERAL
+topic: volume
+statement:
+  it: 'Il minimo di 10 serie a settimana vale per far crescere il muscolo (P-VOL-MIN-10). Per la salute e la
+    forma generale basta meno: anche poche serie a settimana per muscolo migliorano forza e funzione
+    (Androulakis-Korakakis 2020; Radaelli 2025 negli adulti dai 60 anni) e le linee guida chiedono di
+    allenare ogni grande gruppo muscolare almeno due volte a settimana (OMS 2020). Con l''obiettivo forma
+    generale Barbl usa una fascia di 6-10 serie frazionarie a settimana: la soglia è una scelta di design.'
+  en: 'The minimum of 10 sets a week applies to muscle growth (P-VOL-MIN-10). For health and general fitness
+    less is enough: even a few sets per muscle per week improve strength and function
+    (Androulakis-Korakakis 2020; Radaelli 2025 in adults aged 60 or over) and the guidelines ask to train
+    every major muscle group at least twice a week (WHO 2020). With the general fitness goal Barbl uses a
+    range of 6-10 fractional sets a week: the threshold is a design choice.'
+evidence: medium
+status: provisional
+reviewedBy: null
+feeds:
+- parameters/belowBand
+sources:
+- id: who-2020-physical-activity
+  access: abstract_only
+- id: androulakis-korakakis-2020-minimum-dose
+  access: abstract_only
+- id: radaelli-2025-volume-older-adults
+  access: abstract_only
+- id: acsm-2026-resistance-training
+  pages:
+  - 856
+  access: full_text

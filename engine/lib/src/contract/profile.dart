@@ -16,6 +16,7 @@ const Set<String> _profileSchemaVersions = {
   '1.7',
   '1.8',
   '1.9',
+  '1.10',
 };
 const Set<String> _equipmentValues = {
   'barbell',
@@ -28,7 +29,13 @@ const Set<String> _equipmentValues = {
   'pull_up_bar',
   'dip_station',
 };
-const Set<String> _goalValues = {'muscle_gain', 'strength', 'both'};
+const Set<String> _goalValues = {
+  'muscle_gain',
+  'strength',
+  'both',
+  'general_fitness',
+  'fat_loss',
+};
 const Set<String> _gymTypeValues = {'full', 'home', 'dumbbells'};
 const Set<int> _daysPerWeekValues = {2, 3, 4, 5, 6};
 const Set<int> _sessionDurationValues = {45, 60, 75, 90};
@@ -287,7 +294,7 @@ ProfileRead readProfile(Map<String, Object?> json) {
       !_profileSchemaVersions.contains(json['schemaVersion'])) {
     errors.add(
       'schemaVersion: deve essere "1.0", "1.1", "1.2", "1.3", "1.4", "1.5", '
-      '"1.6", "1.7" o "1.8", '
+      '"1.6", "1.7", "1.8", "1.9" o "1.10", '
       'trovato ${_describe(json['schemaVersion'])}',
     );
   }

@@ -17,6 +17,25 @@ values:
   - number: 5
     type: deload
     rirTarget: 4
+  # Obiettivo forma generale (P-GENERAL-FITNESS, KB 0.59.0): sforzo moderato per ogni
+  # livello, mai sotto 2 RIR; vale al posto di weeksByExperience.
+  weeksByGoal:
+    general_fitness:
+    - number: 1
+      type: load
+      rirTarget: 3
+    - number: 2
+      type: load
+      rirTarget: 3
+    - number: 3
+      type: load
+      rirTarget: 2
+    - number: 4
+      type: load
+      rirTarget: 2
+    - number: 5
+      type: deload
+      rirTarget: 4
   minRirTargetByExperience:
     under_6_months: 2
   weeksByExperience:
@@ -47,4 +66,5 @@ principles:
 - P-RIR-BEGINNER
 - P-ADV-FAILURE-PERIODIZED
 - P-ADV-FAILURE-LAST-SET
+- P-GENERAL-FITNESS
 ruleId: RIR-MESOCYCLE

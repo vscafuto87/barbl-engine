@@ -13,7 +13,13 @@ import 'plan_judge.dart';
 
 const List<int> days = [2, 3, 4, 5];
 const List<int> durations = [45, 60, 75, 90];
-const List<String> goals = ['muscle_gain', 'strength', 'both'];
+const List<String> goals = [
+  'muscle_gain',
+  'strength',
+  'both',
+  'general_fitness',
+  'fat_loss',
+];
 const List<String> gyms = ['full', 'home', 'dumbbells'];
 const List<String> experiences = [
   'under_6_months',
@@ -66,7 +72,9 @@ List<Combo> allCombos() => [
       for (final d in [...days, if (x == 'over_2_years') 6])
         for (final dur in durations)
           for (final g in goals)
-            for (final gym in gyms) Combo(d, dur, g, gym, x, s),
+            // «Forma generale» non ha il piano a 6 giorni.
+            if (!(g == 'general_fitness' && d == 6))
+              for (final gym in gyms) Combo(d, dur, g, gym, x, s),
 ];
 
 class JudgeRun {
@@ -90,7 +98,9 @@ class JudgeRun {
   }
 
   Map<String, Object?> profile(Combo c) => {
-    'schemaVersion': c.days == 2
+    'schemaVersion': c.goal == 'general_fitness' || c.goal == 'fat_loss'
+        ? '1.10'
+        : c.days == 2
         ? '1.9'
         : c.days == 6
         ? '1.6'
