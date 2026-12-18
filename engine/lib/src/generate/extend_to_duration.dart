@@ -41,7 +41,7 @@ List<ChosenSession> extendToDuration(
   KnowledgeBase kb, {
   bool supersetFill = false,
 }) {
-  final cap = kb.weeklyVolumeCapFor(profile.experience);
+  final cap = kb.weeklyVolumeCapFor(profile.experience, profile.goal);
   if (template.extensions.isEmpty || cap == null) return sessions;
   final indexById = <String, int>{
     for (var i = 0; i < sessions.length; i++) sessions[i].session.id: i,
@@ -265,6 +265,22 @@ List<ChosenSession> extendToDuration(
     if (!paired && !fits(base)) {
       // Un muscolo grande sotto i muscoli piccoli prende serie da loro
       // (`P-TIME-TRIM`); altrimenti l'estensione si salta.
+      // Multiarticolari per pattern nella settimana (come le sedute sono
+      // ora): l'ultimo di un pattern non esce (`P-PATTERNS`).
+      final compoundSlots = <String, int>{};
+      for (var k = 0; k < sessions.length; k++) {
+        for (final b in k == i ? base : baseBlocks[k]) {
+          for (final x in b.slots) {
+            if (x.exercise.isCompound) {
+              compoundSlots.update(
+                x.slot.pattern,
+                (n) => n + 1,
+                ifAbsent: () => 1,
+              );
+            }
+          }
+        }
+      }
       final traded0 = _tradeForExtension(
         base,
         exercise,
@@ -276,6 +292,7 @@ List<ChosenSession> extendToDuration(
         excluded,
         minSets,
         fits,
+        compoundSlots,
       );
       if (traded0 == null) continue;
       base = traded0;
@@ -346,7 +363,9 @@ List<ChosenSession> extendToDuration(
 /// non principali della seduta il cui muscolo primario non è protetto (prima
 /// quello con più serie; un muscolo fuori dalla fascia per primo), finché
 /// [fits] dice che l'estensione ci sta. Un esercizio scende fino a
-/// [minSets] serie e poi esce (mai da un superset); chi cede resta almeno al
+/// [minSets] serie e poi esce (mai da un superset, mai se è l'ultimo
+/// multiarticolare del suo pattern nella settimana secondo [compoundSlots],
+/// `P-PATTERNS`); chi cede resta almeno al
 /// volume che il muscolo dell'estensione avrà dopo. Aggiorna [volume] e
 /// restituisce i blocchi nuovi, o null (e [volume] invariato) se non basta.
 List<ChosenBlock>? _tradeForExtension(
@@ -360,8 +379,10 @@ List<ChosenBlock>? _tradeForExtension(
   Set<String> excluded,
   int? minSets,
   bool Function(List<ChosenBlock>) fits,
+  Map<String, int> compoundSlots,
 ) {
   final target = exercise.primaryMuscle;
+  final compounds = Map<String, int>.of(compoundSlots);
   if (minSets == null || !protectedMuscles.contains(target)) return null;
   var largestSmall = 0.0;
   for (final e in volume.entries) {
@@ -390,6 +411,11 @@ List<ChosenBlock>? _tradeForExtension(
         final current = slot.sets ?? role.sets;
         final give = current > minSets ? 1 : current;
         if (give == current && work[b].type == 'superset') continue;
+        if (give == current &&
+            slot.exercise.isCompound &&
+            (compounds[slot.slot.pattern] ?? 0) <= 1) {
+          continue;
+        }
         final cedesFirst = kb.cedeFirstMuscles.contains(m);
         final v = cedesFirst ? double.infinity : (vol[m] ?? 0);
         if (!cedesFirst && v - give * kb.primaryWeight < targetAfter) {
@@ -413,6 +439,9 @@ List<ChosenBlock>? _tradeForExtension(
     } else {
       slots.removeAt(at.j);
       addSets(vol, slot.exercise, -current, kb);
+      if (slot.exercise.isCompound) {
+        compounds.update(slot.slot.pattern, (n) => n - 1);
+      }
     }
     work = [...work];
     if (slots.isEmpty) {

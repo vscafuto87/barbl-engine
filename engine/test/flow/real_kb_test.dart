@@ -354,6 +354,7 @@ void main() {
     expect(ruleIds, isNot(contains(startsWith('ADV-'))));
     expect(ruleIds, isNot(contains('VOL-RAMP')));
     expect(ruleIds, isNot(contains('LINEAR-LOAD')));
+    expect(ruleIds, isNot(contains('GENERAL-FITNESS')));
     expect(
       ruleIds,
       hasLength(
@@ -361,8 +362,9 @@ void main() {
                 .where((r) => r.inPlan && !r.ruleId.startsWith('ADV-'))
                 .length -
             // EMPHASIS, VOL-RAMP (entra solo se un esercizio ha rampSets) e
-            // LINEAR-LOAD (solo nei piani di chi ha meno di sei mesi).
-            3,
+            // LINEAR-LOAD (solo nei piani di chi ha meno di sei mesi) e
+            // GENERAL-FITNESS (solo con l'obiettivo «Forma generale»).
+            4,
       ),
     );
   });

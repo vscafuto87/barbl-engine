@@ -1,9 +1,9 @@
 {
-  "plans": 4680,
+  "plans": 6120,
   "criteria": {
     "volume_below_band": {
-      "plans": 2266,
-      "findings": 10388
+      "plans": 2732,
+      "findings": 11336
     },
     "volume_over_cap": {
       "plans": 0,
@@ -15,11 +15,11 @@
     },
     "frequency_below_2": {
       "plans": 350,
-      "findings": 464
+      "findings": 460
     },
     "pattern_missing": {
-      "plans": 41,
-      "findings": 41
+      "plans": 0,
+      "findings": 0
     },
     "isolation_before_compound": {
       "plans": 0,
@@ -30,8 +30,8 @@
       "findings": 0
     },
     "duplicate_in_week": {
-      "plans": 186,
-      "findings": 206
+      "plans": 216,
+      "findings": 236
     }
   }
 }

@@ -45,7 +45,7 @@ List<ChosenSession> fillToMinimum(
   KbPrescription prescription,
   KnowledgeBase kb,
 ) {
-  final cap = kb.weeklyVolumeCapFor(profile.experience);
+  final cap = kb.weeklyVolumeCapFor(profile.experience, profile.goal);
   var work = sessions;
   for (var n = 0; n < template.extensions.length; n++) {
     final extension = template.extensions[n];
@@ -113,7 +113,7 @@ List<ChosenSession> fillToMinimum(
         }
       }
     }
-    final floor = kb.weeklyVolumeMinFor(exercise.primaryMuscle);
+    final floor = kb.weeklyVolumeMinFor(exercise.primaryMuscle, profile.goal);
     final current = volume[exercise.primaryMuscle] ?? 0;
     final below = floor != null && current + 1e-9 < floor;
     final fewSessions = full < fill.minSessions;

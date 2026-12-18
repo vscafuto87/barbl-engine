@@ -5,6 +5,7 @@ goals:
 - muscle_gain
 - both
 - strength
+- general_fitness
 defaultSchedule:
   mon: full_a
   thu: full_b

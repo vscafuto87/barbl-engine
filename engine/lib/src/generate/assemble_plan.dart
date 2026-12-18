@@ -15,8 +15,15 @@ import 'result.dart';
 // Costanti di formato del contratto del piano.
 /// Ogni piano ha i gruppi `stall`, `nextCycle` e `linearProgression` (contratto
 /// 3.6, che contiene i campi della 3.2 del livello avanzato, della 3.3 e della
-/// 3.5): una sola versione per tutti.
+/// 3.5). Il contratto 3.7 aggiunge solo il valore `general_fitness` di
+/// `goal`: lo scrive solo un piano con quell'obiettivo, così gli altri piani
+/// restano leggibili da un'app che conosce la 3.6.
 const String _planSchemaVersion = '3.6';
+const String _generalFitnessPlanSchemaVersion = '3.7';
+const String _generalFitnessGoal = 'general_fitness';
+
+/// Motivazione del mesociclo dell'obiettivo forma generale (`P-GENERAL-FITNESS`).
+const String _generalFitnessRuleId = 'GENERAL-FITNESS';
 
 /// Gruppo dei parametri e valore di `progression` della progressione lineare
 /// dei principianti (regola 24 dell'app).
@@ -39,6 +46,7 @@ final Set<String> _onlyWhenCited = {
   supersetFillRuleId,
   _supersetRuleId,
   _advancedMesocycleRuleId,
+  _generalFitnessRuleId,
   ..._lastSetRuleIds.values,
 };
 const List<String> _weekDays = [
@@ -313,6 +321,7 @@ Map<String, Object?> assemblePlan({
       experienceWeeks(mesocycleGroup, profile) != null) {
     cited.add(_advancedMesocycleRuleId);
   }
+  if (profile.goal == _generalFitnessGoal) cited.add(_generalFitnessRuleId);
   // Anche le regole dei ruoli (il finisher dell'addome) entrano solo se un
   // esercizio le cita.
   final onlyWhenCited = {
@@ -334,7 +343,9 @@ Map<String, Object?> assemblePlan({
         ...(b! as Map<String, Object?>)['exercises']! as List<Object?>,
   ].any((e) => (e! as Map<String, Object?>).containsKey('lastSet'));
   final plan = <String, Object?>{
-    'schemaVersion': _planSchemaVersion,
+    'schemaVersion': profile.goal == _generalFitnessGoal
+        ? _generalFitnessPlanSchemaVersion
+        : _planSchemaVersion,
     'id': '${template.id}-${profile.gymType}',
     'generatedBy': {
       'engine': 'barbl-engine $engineVersion',

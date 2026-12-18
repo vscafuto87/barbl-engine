@@ -368,3 +368,17 @@ conflicts:
       pattern pesanti delle gambe non vanno mai insieme (controllo del validatore); fino a 45 minuti restano
       anche le coppie di C-SUPERSET-COMPOUND. Per principianti e
       intermedi e per i superset di isolamento vale P-SUPERSET-ANTAGONIST come prima.'
+- id: C-GENERAL-FITNESS-VOLUME
+  status: resolved
+  date: '2026-12-18'
+  between:
+  - P-VOL-MIN-10
+  - P-VOL-GENERAL
+  summary:
+    it: P-VOL-MIN-10 chiede almeno 10 serie per muscolo a settimana per la massa; chi vuole solo stare in
+      forma ottiene la gran parte dei benefici di salute e forza con meno serie (WHO 2020, ACSM 2009), e
+      sedute più leggere sono più facili da seguire.
+  resolution:
+    it: 'Deciso da Vincenzo il 18 dicembre 2026 (KB 0.59.0, opzione A): con l''obiettivo «Forma generale»
+      la fascia è 6-10 serie per muscolo a settimana (P-VOL-GENERAL, belowBand.engineConstraints.bandByGoal);
+      per massa, forza ed entrambi resta P-VOL-MIN-10 come prima.'

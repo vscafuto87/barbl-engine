@@ -1,0 +1,33 @@
+id: P-GENERAL-FITNESS
+topic: structure
+statement:
+  it: 'Chi si allena per stare in forma, senza un obiettivo di massa o di forza, ottiene i benefici per la
+    salute allenando tutti i grandi gruppi muscolari almeno due volte a settimana con uno sforzo moderato
+    (OMS 2020, ACSM 2026). Per la popolazione generale le ripetizioni moderate, circa 8-12 sui
+    multiarticolari, sono la scelta classica (ACSM 2009). Il cedimento non serve (ACSM 2026) e la
+    costanza conta più dei dettagli: per questo il piano tiene un margine di 2-3 ripetizioni, recuperi
+    brevi e niente tecniche avanzate. I valori esatti di serie, ripetizioni e recuperi sono una scelta di
+    design di Barbl.'
+  en: 'People who train to stay fit, without a muscle or strength goal, get the health benefits by training
+    every major muscle group at least twice a week with moderate effort (WHO 2020, ACSM 2026). For the
+    general population moderate reps, about 8-12 on compound lifts, are the classic choice (ACSM 2009).
+    Failure is not needed (ACSM 2026) and consistency matters more than the details: so the plan keeps a
+    margin of 2-3 reps, short rests and no advanced techniques. The exact sets, reps and rests are a Barbl
+    design choice.'
+evidence: medium
+status: provisional
+reviewedBy: null
+feeds:
+- prescriptions
+- parameters/mesocycle
+sources:
+- id: who-2020-physical-activity
+  access: abstract_only
+- id: acsm-2026-resistance-training
+  pages:
+  - 851
+  - 865
+  - 866
+  access: full_text
+- id: acsm-2009-progression-models
+  access: abstract_only

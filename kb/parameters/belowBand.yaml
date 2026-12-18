@@ -32,6 +32,14 @@ engineConstraints:
   # più di due anni arriva a 20 serie frazionarie, chi ha meno di sei mesi si ferma a
   # 12 (Helms, Pyramid v2 Training, p. 212: 10-12 serie per il principiante, KB 0.56.0);
   # gli altri restano a bandMax. Il motore lo scrive come bandMax del piano.
+  # Fascia propria dell'obiettivo forma generale (P-VOL-GENERAL, KB 0.59.0, scelta A di
+  # Vincenzo del 18/12/2026): 6-10 serie frazionarie per ogni livello e ogni muscolo, al
+  # posto di bandMin, bandMinByMuscle e bandMaxByExperience. Il motore la scrive come
+  # bandMin e bandMax del piano, quindi la regola 8 dell'app aggiunge serie solo sotto 6.
+  bandByGoal:
+    general_fitness:
+      bandMin: 6
+      bandMax: 10
   bandMaxByExperience:
     under_6_months: 12
     over_2_years: 20
@@ -75,3 +83,4 @@ principles:
 - P-VOL-FRONT-DELTS
 - P-SIDE-DELTS-FLOOR
 - P-VOL-SESSION-CAP
+- P-VOL-GENERAL

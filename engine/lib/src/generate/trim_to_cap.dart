@@ -24,7 +24,7 @@ List<ChosenSession> trimToCap(
   KbPrescription prescription,
   KnowledgeBase kb,
 ) {
-  final cap = kb.weeklyVolumeCapFor(profile.experience);
+  final cap = kb.weeklyVolumeCapFor(profile.experience, profile.goal);
   // Solo con un tetto del livello più basso di quello generale: con gli
   // altri i passi precedenti lo rispettano già, e il margine sopra la fascia
   // resta all'enfasi.
@@ -91,7 +91,16 @@ List<ChosenSession> trimToCap(
             continue;
           }
           if (kind != 0 &&
-              !_keepsOthersInBand(ex, muscle, kind, sets, base, excluded, kb)) {
+              !_keepsOthersInBand(
+                ex,
+                muscle,
+                kind,
+                sets,
+                base,
+                excluded,
+                kb,
+                profile.goal,
+              )) {
             continue;
           }
           final key = (
@@ -176,11 +185,12 @@ bool _keepsOthersInBand(
   Map<String, double> volume,
   Set<String> excluded,
   KnowledgeBase kb,
+  String goal,
 ) {
   final removed = kind == 2 ? sets : 1;
   bool ok(String m, double weight) {
     if (m == muscle || excluded.contains(m)) return true;
-    final min = kb.weeklyVolumeMinFor(m);
+    final min = kb.weeklyVolumeMinFor(m, goal);
     final v = volume[m] ?? 0;
     if (min == null || v + 1e-9 < min) return true;
     return v - removed * weight + 1e-9 >= min;

@@ -24,7 +24,8 @@
         "enum": [
           "muscle_gain",
           "strength",
-          "both"
+          "both",
+          "general_fitness"
         ]
       }
     },
