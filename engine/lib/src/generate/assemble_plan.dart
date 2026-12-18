@@ -15,15 +15,18 @@ import 'result.dart';
 // Costanti di formato del contratto del piano.
 /// Ogni piano ha i gruppi `stall`, `nextCycle` e `linearProgression` (contratto
 /// 3.6, che contiene i campi della 3.2 del livello avanzato, della 3.3 e della
-/// 3.5). Il contratto 3.7 aggiunge solo il valore `general_fitness` di
-/// `goal`: lo scrive solo un piano con quell'obiettivo, così gli altri piani
-/// restano leggibili da un'app che conosce la 3.6.
+/// 3.5). Il contratto 3.7 aggiunge solo i valori `general_fitness` e
+/// `fat_loss` di `goal`: lo scrive solo un piano con uno di quegli obiettivi,
+/// così gli altri piani restano leggibili da un'app che conosce la 3.6.
 const String _planSchemaVersion = '3.6';
-const String _generalFitnessPlanSchemaVersion = '3.7';
-const String _generalFitnessGoal = 'general_fitness';
+const String _newGoalsPlanSchemaVersion = '3.7';
 
-/// Motivazione del mesociclo dell'obiettivo forma generale (`P-GENERAL-FITNESS`).
-const String _generalFitnessRuleId = 'GENERAL-FITNESS';
+/// Motivazione del mesociclo per obiettivo (`P-GENERAL-FITNESS`, `P-FAT-LOSS`):
+/// i valori di `goal` del contratto 3.7 e la motivazione che ciascuno cita.
+const Map<String, String> _goalRuleIds = {
+  'general_fitness': 'GENERAL-FITNESS',
+  'fat_loss': 'FAT-LOSS',
+};
 
 /// Gruppo dei parametri e valore di `progression` della progressione lineare
 /// dei principianti (regola 24 dell'app).
@@ -46,7 +49,7 @@ final Set<String> _onlyWhenCited = {
   supersetFillRuleId,
   _supersetRuleId,
   _advancedMesocycleRuleId,
-  _generalFitnessRuleId,
+  ..._goalRuleIds.values,
   ..._lastSetRuleIds.values,
 };
 const List<String> _weekDays = [
@@ -321,7 +324,8 @@ Map<String, Object?> assemblePlan({
       experienceWeeks(mesocycleGroup, profile) != null) {
     cited.add(_advancedMesocycleRuleId);
   }
-  if (profile.goal == _generalFitnessGoal) cited.add(_generalFitnessRuleId);
+  final goalRuleId = _goalRuleIds[profile.goal];
+  if (goalRuleId != null) cited.add(goalRuleId);
   // Anche le regole dei ruoli (il finisher dell'addome) entrano solo se un
   // esercizio le cita.
   final onlyWhenCited = {
@@ -343,8 +347,8 @@ Map<String, Object?> assemblePlan({
         ...(b! as Map<String, Object?>)['exercises']! as List<Object?>,
   ].any((e) => (e! as Map<String, Object?>).containsKey('lastSet'));
   final plan = <String, Object?>{
-    'schemaVersion': profile.goal == _generalFitnessGoal
-        ? _generalFitnessPlanSchemaVersion
+    'schemaVersion': _goalRuleIds.containsKey(profile.goal)
+        ? _newGoalsPlanSchemaVersion
         : _planSchemaVersion,
     'id': '${template.id}-${profile.gymType}',
     'generatedBy': {

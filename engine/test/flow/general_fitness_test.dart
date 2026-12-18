@@ -118,7 +118,7 @@ void main() {
     () {
       for (final d in _days) {
         final plan = _plan(_profile(days: d, experience: 'over_2_years'));
-        expect(plan['templateId'], isNot(startsWith('advanced_')));
+        expect(plan['id'], isNot(startsWith('advanced_')));
         final params = plan['parameters']! as Map<String, Object?>;
         expect(params, isNot(contains('intensityTechniques')));
         expect(params, isNot(contains('volumeRamp')));

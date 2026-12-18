@@ -53,13 +53,13 @@
           }
         },
         "bandByGoal": {
-          "description": "Solo per belowBand: fascia di volume propria di un obiettivo (P-VOL-GENERAL); vale per ogni livello di esperienza e per ogni muscolo, al posto di bandMin, bandMinByMuscle e bandMaxByExperience. Il motore la scrive come bandMin e bandMax del piano.",
+          "description": "Solo per belowBand: fascia di volume propria di un obiettivo (P-VOL-GENERAL); vale per ogni livello di esperienza e per ogni muscolo, al posto di bandMin, bandMinByMuscle e bandMaxByExperience. Il motore la scrive come bandMin e bandMax del piano; senza bandMin resta il minimo generale (P-FAT-LOSS).",
           "type": "object",
-          "propertyNames": {"enum": ["muscle_gain", "strength", "both", "general_fitness"]},
+          "propertyNames": {"enum": ["muscle_gain", "strength", "both", "general_fitness", "fat_loss"]},
           "additionalProperties": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["bandMin", "bandMax"],
+            "required": ["bandMax"],
             "properties": {
               "bandMin": {"type": "integer", "minimum": 1},
               "bandMax": {"type": "integer", "minimum": 1}

@@ -1,0 +1,110 @@
+id: advanced_fat_loss
+appliesTo:
+- fat_loss
+experience:
+- over_2_years
+roles:
+  main:
+    sets: 3
+    reps:
+      min: 6
+      max: 8
+    restSeconds:
+      upper: 150
+      lower: 180
+    rirFollowsMesocycle: true
+    warmup: true
+  secondary:
+    sets: 3
+    reps:
+      min: 8
+      max: 12
+    restSeconds:
+      upper: 120
+      lower: 120
+    rirFollowsMesocycle: true
+    warmup: firstCompoundOfPattern
+  accessory:
+    sets: 2
+    reps:
+      min: 10
+      max: 12
+    restSeconds:
+      upper: 90
+      lower: 90
+    rirFollowsMesocycle: true
+    warmup: false
+    # Isolamenti dei polpacci a 12-15 (P-REPS-BY-MUSCLE), gli altri isolamenti
+    # alternano 8-12 e 10-15 nella settimana (P-REPS-ROTATION).
+    # Oltre il tetto di 12 di P-RIR-ACCURACY: conflitto C-ISOLATION-REPS, scelta
+    # di Vincenzo del 12/12/2026.
+    repsByMuscle:
+      calves:
+        min: 12
+        max: 15
+    repsRotation:
+    - min: 8
+      max: 12
+    - min: 10
+      max: 15
+  core:
+    sets: 2
+    reps:
+      min: 10
+      max: 20
+    restSeconds:
+      upper: 90
+      lower: 90
+    rirFollowsMesocycle: true
+    warmup: false
+    optional: true
+    # Finisher invariato rispetto alla prescrizione muscle_gain (P-CORE-FINISHER).
+    countsTowardDuration: false
+    rules:
+    - CORE-FINISHER
+supersetRestSeconds: 90
+# Superset di due complementari antagonisti (P-SUPERSET-COMPOUND): 120 s tra i giri.
+compoundSupersetRestSeconds: 120
+# Nessuna rampa del volume: in definizione il volume resta nella fascia 10-12 (P-FAT-LOSS).
+# Lo stesso multiarticolare non torna in due slot della settimana finché c'è un candidato
+# equivalente (P-WEEK-VARIATION): con la KB 0.51.0 lo stacco rumeno era in Lower A e Lower B.
+uniqueCompoundsInWeek: true
+timeBudget:
+  # Stima per esercizio (P-TIME-ESTIMATE): esecuzione di una serie 15 s più 3 s per
+  # ripetizione (media dell'intervallo: 6-8 circa 36 s, 8-12 circa 45 s), serie di
+  # riscaldamento 180 s (2-3 serie di avvicinamento di parameters/warmup, P-WARMUP-HEAVY),
+  # cambio di esercizio 30 s oltre il recupero; i recuperi sono quelli dei ruoli.
+  # Con poco tempo un esercizio scende fino a 2 serie prima di uscire dalla seduta
+  # (P-SETS-MIN-2, P-TIME-TRIM); stesso minimo per le serie cedute all'enfasi.
+  minSetsPerExercise: 2
+  perExercise:
+    setSeconds: 15
+    repSeconds: 3
+    warmupSeconds: 180
+    changeoverSeconds: 30
+  techniqueMinutes:
+    drop_set: 1
+    myo_reps: 2
+provisional: true
+principles:
+- P-ADV-STRUCTURE
+- P-ADV-FAILURE-LAST-SET
+- P-SUPERSET-ANTAGONIST
+- P-SUPERSET-COMPOUND
+- P-FAT-LOSS
+- P-WEEK-VARIATION
+- P-TIME-TECHNIQUE
+- P-CORE-FINISHER
+- P-VOL-MIN-10
+- P-SETS-MIN-2
+- P-RIR-ACCURACY
+- P-REPS-BY-MUSCLE
+- P-REPS-ROTATION
+- P-REPS-FLOOR
+- P-REST-NEUTRAL
+- P-TIME-ESTIMATE
+- P-WARMUP-HEAVY
+notes:
+  it: 'Livello avanzato (over_2_years), definizione. Come advanced_muscle_gain (carichi, ripetizioni, RIR, tecniche
+    e superset invariati, P-FAT-LOSS) ma senza la rampa del volume: in deficit calorico il volume resta tra 10 e 12
+    serie per muscolo a settimana (parameters/belowBand, bandByGoal fat_loss).'

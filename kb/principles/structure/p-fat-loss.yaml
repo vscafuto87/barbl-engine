@@ -1,0 +1,33 @@
+id: P-FAT-LOSS
+topic: structure
+statement:
+  it: 'Il grasso si perde soprattutto con l''alimentazione; l''allenamento con i pesi serve a tenere il
+    muscolo mentre si dimagrisce. In deficit la massa magra cresce meno, la forza in modo simile (Murphy
+    2022): per questo il piano tiene i carichi e lo sforzo del piano per la massa. Con 10 o più serie per
+    muscolo a settimana la perdita di massa magra negli atleti è bassa o nulla (Roth 2022); nelle diete
+    lunghe o con un deficit grande conviene scendere di una categoria di volume, perché si recupera meno
+    (Helms, Pyramid v2 Training, p. 219). Barbl con l''obiettivo definizione tiene il minimo di 10 serie,
+    abbassa il tetto a 12 per ogni livello e non aggiunge la rampa del volume: la soglia è una scelta di
+    design.'
+  en: 'Fat is lost mostly through diet; lifting serves to keep muscle while losing weight. In a deficit lean
+    mass grows less while strength grows similarly (Murphy 2022): so the plan keeps the loads and effort of
+    the muscle-gain plan. With 10 or more sets per muscle per week athletes lose little or no lean mass
+    (Roth 2022); in long diets or with a large deficit it helps to step down one volume category, because
+    recovery is lower (Helms, Pyramid v2 Training, p. 219). With the fat loss goal Barbl keeps the minimum
+    of 10 sets, lowers the cap to 12 for every level and adds no volume ramp: the threshold is a design
+    choice.'
+evidence: low
+status: provisional
+reviewedBy: null
+feeds:
+- prescriptions
+- parameters/belowBand
+sources:
+- id: murphy-2022-energy-deficit
+  access: abstract_only
+- id: roth-2022-lean-mass-volume
+  access: abstract_only
+- id: helms-pyramid-training-v2
+  pages:
+  - 219
+  access: full_text

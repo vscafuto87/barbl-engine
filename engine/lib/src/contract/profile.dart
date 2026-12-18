@@ -34,6 +34,7 @@ const Set<String> _goalValues = {
   'strength',
   'both',
   'general_fitness',
+  'fat_loss',
 };
 const Set<String> _gymTypeValues = {'full', 'home', 'dumbbells'};
 const Set<int> _daysPerWeekValues = {2, 3, 4, 5, 6};

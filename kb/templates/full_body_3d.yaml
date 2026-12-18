@@ -3,6 +3,7 @@ split: full_body
 daysPerWeek: 3
 goals:
 - muscle_gain
+- fat_loss
 - both
 - strength
 - general_fitness

@@ -145,7 +145,7 @@ void main() {
     final t = _kb.templates.singleWhere((t) => t.id == _templateId);
     expect(t.daysPerWeek, 6);
     expect(t.experience, ['over_2_years']);
-    expect(t.goals.toSet(), {'muscle_gain', 'both', 'strength'});
+    expect(t.goals.toSet(), {'muscle_gain', 'fat_loss', 'both', 'strength'});
     expect([for (final s in t.sessions) s.id], _sessionIds);
     // Nessuna tecnica dell'ultima serie su uno slot principale.
     for (final s in t.sessions) {

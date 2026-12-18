@@ -18,6 +18,7 @@ const List<String> goals = [
   'strength',
   'both',
   'general_fitness',
+  'fat_loss',
 ];
 const List<String> gyms = ['full', 'home', 'dumbbells'];
 const List<String> experiences = [
@@ -97,7 +98,7 @@ class JudgeRun {
   }
 
   Map<String, Object?> profile(Combo c) => {
-    'schemaVersion': c.goal == 'general_fitness'
+    'schemaVersion': c.goal == 'general_fitness' || c.goal == 'fat_loss'
         ? '1.10'
         : c.days == 2
         ? '1.9'

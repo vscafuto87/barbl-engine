@@ -35,7 +35,8 @@
         "muscle_gain",
         "strength",
         "both",
-        "general_fitness"
+        "general_fitness",
+        "fat_loss"
       ]
     },
     "gym": {

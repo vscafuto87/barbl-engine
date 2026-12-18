@@ -92,6 +92,7 @@ void main() {
     expect(t.daysPerWeek, 2);
     expect(t.goals.toSet(), {
       'muscle_gain',
+      'fat_loss',
       'both',
       'strength',
       'general_fitness',

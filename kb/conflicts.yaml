@@ -382,3 +382,19 @@ conflicts:
     it: 'Deciso da Vincenzo il 18 dicembre 2026 (KB 0.59.0, opzione A): con l''obiettivo «Forma generale»
       la fascia è 6-10 serie per muscolo a settimana (P-VOL-GENERAL, belowBand.engineConstraints.bandByGoal);
       per massa, forza ed entrambi resta P-VOL-MIN-10 come prima.'
+- id: C-FAT-LOSS-VOLUME
+  status: open
+  date: '2026-12-18'
+  between:
+  - P-VOL-RAMP
+  - P-FAT-LOSS
+  summary:
+    it: Per la massa il tetto della fascia sale con l'esperienza e gli avanzati aggiungono serie dalla
+      settimana 3 (P-VOL-RAMP); in deficit calorico si recupera meno e Helms suggerisce di scendere di una
+      categoria di volume, mentre Roth 2022 vede la massa magra tenuta da 10 o più serie per muscolo.
+  resolution:
+    it: 'Proposta del 18 dicembre 2026 (KB 0.59.0), da confermare con Vincenzo e un coach: con l''obiettivo
+      «Definizione» la fascia è 10-12 serie per muscolo a settimana per ogni livello (P-FAT-LOSS,
+      belowBand.engineConstraints.bandByGoal) e la prescrizione avanzata non ha la rampa del volume; carichi,
+      ripetizioni, RIR e tecniche restano quelli della massa. Negli avanzati a 5 e 6 giorni alcuni
+      muscoli restano a 13-14 serie, perché il template ne dà già tante di base.'

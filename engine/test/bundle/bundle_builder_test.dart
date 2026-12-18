@@ -33,7 +33,7 @@ void main() {
     expect(kb.exercises, hasLength(186));
     expect(kb.templates, hasLength(8));
     expect(kb.parameterGroups, hasLength(17));
-    expect(kb.rationales, hasLength(38));
+    expect(kb.rationales, hasLength(39));
     expect(kb.emphases.keys, [
       'arms',
       'back',

@@ -40,6 +40,10 @@ engineConstraints:
     general_fitness:
       bandMin: 6
       bandMax: 10
+    # Definizione (P-FAT-LOSS): il minimo resta quello della massa, il tetto
+    # scende al livello dei principianti (Helms, Pyramid v2 Training, p. 219).
+    fat_loss:
+      bandMax: 12
   bandMaxByExperience:
     under_6_months: 12
     over_2_years: 20
@@ -84,3 +88,4 @@ principles:
 - P-SIDE-DELTS-FLOOR
 - P-VOL-SESSION-CAP
 - P-VOL-GENERAL
+- P-FAT-LOSS
