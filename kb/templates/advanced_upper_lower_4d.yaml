@@ -132,7 +132,7 @@ sessions:
     - pattern: chest_isolation
       role: accessory
       equivalent: 6
-      lastSet: failure
+      lastSet: lengthened_partials
       candidates: &id001
       - cable_fly
       - dumbbell_fly
@@ -157,7 +157,7 @@ sessions:
     - pattern: calf_raise
       role: accessory
       equivalent: 6
-      lastSet: failure
+      lastSet: lengthened_partials
       candidates:
       - standing_calf_raise
       - dumbbell_calf_raise

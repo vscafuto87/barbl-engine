@@ -308,7 +308,7 @@ sessions:
     - pattern: calf_raise
       role: accessory
       equivalent: 6
-      lastSet: drop_set
+      lastSet: lengthened_partials
       candidates:
       - standing_calf_raise
       - dumbbell_calf_raise
@@ -517,7 +517,7 @@ sessions:
     - pattern: elbow_flexion
       role: accessory
       equivalent: 5
-      lastSet: myo_reps
+      lastSet: lengthened_partials
       candidates:
       - behind_the_body_cable_curl
       - incline_dumbbell_curl

@@ -25,6 +25,11 @@ const String _newGoalsPlanSchemaVersion = '3.7';
 /// solo un piano per chi si allena da almeno sei mesi (contiene la 3.7).
 const String _adaptivePlanSchemaVersion = '3.8';
 
+/// Il contratto 3.9 aggiunge `lengthened_partials` di `lastSet` e
+/// `intensityTechniques.partialReps`: lo scrive ogni piano con le tecniche
+/// dell'ultima serie (contiene la 3.8).
+const String _techniquesPlanSchemaVersion = '3.9';
+
 /// Motivazione del mesociclo per obiettivo (`P-GENERAL-FITNESS`, `P-FAT-LOSS`):
 /// i valori di `goal` del contratto 3.7 e la motivazione che ciascuno cita.
 const Map<String, String> _goalRuleIds = {
@@ -46,6 +51,7 @@ const Map<String, String> _lastSetRuleIds = {
   lastSetFailure: 'ADV-FAILURE-LAST-SET',
   lastSetDropSet: 'ADV-DROP-SET',
   lastSetMyoReps: 'ADV-MYO-REPS',
+  lastSetLengthenedPartials: 'ADV-PARTIALS',
 };
 final Set<String> _onlyWhenCited = {
   emphasisRuleId,
@@ -361,7 +367,9 @@ Map<String, Object?> assemblePlan({
         ...(b! as Map<String, Object?>)['exercises']! as List<Object?>,
   ].any((e) => (e! as Map<String, Object?>).containsKey('lastSet'));
   final plan = <String, Object?>{
-    'schemaVersion': adaptive
+    'schemaVersion': hasLastSet
+        ? _techniquesPlanSchemaVersion
+        : adaptive
         ? _adaptivePlanSchemaVersion
         : _goalRuleIds.containsKey(profile.goal)
         ? _newGoalsPlanSchemaVersion

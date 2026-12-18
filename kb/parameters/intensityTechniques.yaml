@@ -13,8 +13,11 @@ values:
   myoRestSeconds: 15
   myoMaxMiniSets: 4
   myoStopWhenRepsBelow: 3
+  partialReps:
+    min: 4
+    max: 6
 engineConstraints:
-  # Al più due drop set o myo-reps per seduta (P-ADV-STRUCTURE): li controllano
+  # Al più due drop set, myo-reps o parziali in allungamento per seduta (P-ADV-STRUCTURE): li controllano
   # il validatore e il caricamento del pacchetto.
   maxTechniquesPerSession: 2
 provisional: true
@@ -22,4 +25,5 @@ principles:
 - P-ADV-FAILURE-PERIODIZED
 - P-DROP-SET
 - P-MYO-REPS
+- P-LENGTHENED-PARTIALS
 - P-ADV-STRUCTURE

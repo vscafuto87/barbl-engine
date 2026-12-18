@@ -217,9 +217,10 @@
                         "enum": [
                           "failure",
                           "drop_set",
-                          "myo_reps"
+                          "myo_reps",
+                          "lengthened_partials"
                         ],
-                        "description": "Tecnica dell'ultima serie (lastSet del contratto 3.2). Mai su role main; drop_set e myo_reps solo su accessory in un blocco single; mai se il primo candidato disponibile per una palestra è heavyCompound."
+                        "description": "Tecnica dell'ultima serie (lastSet del contratto 3.2, lengthened_partials dal 3.9). Mai su role main; drop_set, myo_reps e lengthened_partials solo su accessory in un blocco single; mai se il primo candidato disponibile per una palestra è heavyCompound."
                       },
                       "byGoal": {
                         "type": "object",
@@ -244,7 +245,7 @@
                               }
                             },
                             "overrideReason": {"type": "object"},
-                            "lastSet": {"enum": ["failure", "drop_set", "myo_reps", null]},
+                            "lastSet": {"enum": ["failure", "drop_set", "myo_reps", "lengthened_partials", null]},
                             "reason": {
                               "type": "object",
                               "required": ["it"],

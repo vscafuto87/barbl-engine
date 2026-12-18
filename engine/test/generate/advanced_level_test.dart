@@ -14,6 +14,7 @@ Map<String, Object?> _exercise(
   List<String> requires = const ['bench'],
   bool heavy = false,
   bool noFailure = false,
+  bool lengthenedPartials = false,
   String mechanics = 'isolation',
   String primary = 'quadriceps',
   List<String> substitutes = const [],
@@ -28,6 +29,7 @@ Map<String, Object?> _exercise(
   'mechanics': mechanics,
   if (heavy) 'heavyCompound': true,
   if (noFailure) 'noFailure': true,
+  if (lengthenedPartials) 'lengthenedPartials': true,
   if (substitutes.isNotEmpty) 'substitutes': substitutes,
 };
 
@@ -148,6 +150,12 @@ KnowledgeBase _kb({
         substitutes: ['nordic', 'goblet', 'leg_ext'],
       ),
       'goblet': _exercise('goblet', mechanics: 'compound'),
+      'calf_long': _exercise(
+        'calf_long',
+        primary: 'calves',
+        lengthenedPartials: true,
+        substitutes: ['calf_raise'],
+      ),
     },
     templates: {
       't_4d': _template('t_4d', [
@@ -233,6 +241,7 @@ KnowledgeBase _kb({
       'ADV-FAILURE-LAST-SET',
       'ADV-DROP-SET',
       'ADV-MYO-REPS',
+      'ADV-PARTIALS',
       'ADV-SUPERSET',
     ]) {
       r[id] = _rationale(id);
@@ -294,9 +303,9 @@ void main() {
   });
 
   group('piano avanzato', () {
-    test('lastSet sugli esercizi, schemaVersion 3.2 e intensityTechniques', () {
+    test('lastSet sugli esercizi, schemaVersion 3.9 e intensityTechniques', () {
       final plan = _plan(_kb(), testProfile(equipment: _withMachine));
-      expect(plan['schemaVersion'], '3.6');
+      expect(plan['schemaVersion'], '3.9');
       expect(_byId(plan, 'leg_ext')['lastSet'], 'drop_set');
       expect(_byId(plan, 'leg_ext_machine')['lastSet'], 'myo_reps');
       expect(_byId(plan, 'leg_curl')['lastSet'], 'failure');
@@ -426,6 +435,49 @@ void main() {
         _single(_slot('accessory', ['split_squat'], lastSet: 'drop_set')),
       ],
     );
+
+    KnowledgeBase partials() => _kb(
+      advancedBlocks: [
+        _single(_slot('main', ['squat'])),
+        _single(
+          _slot('accessory', ['calf_long'], lastSet: 'lengthened_partials'),
+        ),
+        _single(
+          _slot('accessory', ['leg_ext'], lastSet: 'lengthened_partials'),
+        ),
+      ],
+    );
+
+    test('parziali in allungamento sull\'esercizio che li regge', () {
+      final plan = _plan(partials(), testProfile(equipment: _withMachine));
+      expect(plan['schemaVersion'], '3.9');
+      expect(_byId(plan, 'calf_long')['lastSet'], 'lengthened_partials');
+      final rules = _byId(plan, 'calf_long')['rules']! as List;
+      expect(rules, contains('ADV-PARTIALS'));
+      expect(rules, isNot(contains('ADV-FAILURE-LAST-SET')));
+    });
+
+    test('parziali su un esercizio senza lengthenedPartials: il cedimento', () {
+      final plan = _plan(partials(), testProfile(equipment: _withMachine));
+      expect(_byId(plan, 'leg_ext')['lastSet'], 'failure');
+      final rules = _byId(plan, 'leg_ext')['rules']! as List;
+      expect(rules, contains('ADV-FAILURE-LAST-SET'));
+      expect(rules, isNot(contains('ADV-PARTIALS')));
+    });
+
+    test('alternative dei parziali: solo quelle che li reggono', () {
+      final plan = _plan(partials(), testProfile(equipment: _withMachine));
+      // calf_raise non ha lengthenedPartials: riceverebbe il cedimento.
+      expect(alternativeIds(plan, 'calf_long'), isEmpty);
+    });
+
+    test('con la forza niente parziali', () {
+      final plan = _plan(
+        partials(),
+        testProfile(equipment: _withMachine, goal: 'strength'),
+      );
+      expect(_byId(plan, 'calf_long').containsKey('lastSet'), isFalse);
+    });
 
     test('noFailure: l\'esercizio resta, la tecnica no', () {
       final plan = _plan(risky(), testProfile(equipment: _withMachine));

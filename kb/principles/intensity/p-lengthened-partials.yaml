@@ -1,0 +1,65 @@
+id: P-LENGTHENED-PARTIALS
+topic: intensity
+statement:
+  it: 'Per gli avanzati, sull''ultima serie di alcuni isolamenti, dopo il cedimento con l''escursione completa
+    si continuano poche ripetizioni parziali nella metà in cui il muscolo è allungato, finché non si riesce
+    più a muovere il carico. Le prove dirette sono poche e piccole e riguardano tutte il polpaccio: in 23 uomini
+    non allenati i parziali dopo il cedimento hanno dato un po'' più di crescita del gastrocnemio rispetto al
+    solo cedimento, ma con più lavoro in allungamento e più volume (Larsen 2025, Front Psychol); in 23 persone
+    allenate le due strade hanno funzionato entrambe, senza una differenza chiara (Larsen 2025, Eur J Sport
+    Sci). Nippard usa i parziali in allungamento dopo il cedimento come tecnica degli ultimi programmi e
+    ricorda che le prove non bastano per metterli su ogni esercizio. Valori di Barbl: solo sugli isolamenti
+    che portano il muscolo in allungamento sotto carico e reggono il cedimento, 4-6 parziali indicativi,
+    nessuna serie in più da registrare (scelte di design).'
+  en: 'For advanced lifters, on the last set of some isolation exercises, after full-range failure you keep
+    going with a few partial reps in the half where the muscle is lengthened, until you can no longer move
+    the load. Direct evidence is limited, small and only on the calves: in 23 untrained men past-failure partials
+    gave slightly more gastrocnemius growth than failure alone, but with more lengthened work and more volume
+    (Larsen 2025, Front Psychol); in 23 trained people both approaches worked, with no clear difference (Larsen
+    2025, Eur J Sport Sci). Nippard uses lengthened partials after failure as a technique of his later programs
+    and notes that the evidence is not enough to use them on every exercise. Barbl values: only on isolation
+    exercises that load the muscle in a lengthened position and can be taken to failure, 4-6 partials as a
+    guide, no extra set to log (design choices).'
+howTo:
+  it:
+  - 'Porta l''ultima serie al cedimento con l''escursione completa.'
+  - 'Senza fermarti, continua con {partialRepsMin}-{partialRepsMax} ripetizioni parziali nella metà dove il muscolo è allungato.'
+  - 'Smetti quando non riesci più a muovere il carico in quel tratto. I parziali non si registrano: segna solo la serie.'
+  en:
+  - 'Take the last set to failure through the full range.'
+  - 'Without stopping, keep going with {partialRepsMin}-{partialRepsMax} partial reps in the half where the muscle is lengthened.'
+  - 'Stop when you can no longer move the load in that stretch. Partials are not logged: record only the set.'
+evidence: low
+status: provisional
+reviewedBy: null
+feeds:
+- parameters/intensityTechniques
+- templates
+sources:
+- id: larsen-2025-past-failure-partials
+  access: full_text
+  note: '23 uomini non allenati, 10 settimane, calf al multipower una gamba contro l''altra: gastrocnemio
+    mediale +9,6% contro +6,7%, ma con più lavoro in allungamento e più volume'
+- id: larsen-2025-past-failure-partials-trained
+  access: full_text
+  note: '23 persone allenate, 8 settimane: parziali iniziali e escursione completa con parziali dopo il
+    cedimento funzionano entrambi, differenza incerta'
+- id: nippard-min-max
+  pages:
+  - 18
+  access: full_text
+  note: versione Phase 2, parziali in allungamento dopo il cedimento con l'escursione completa
+- id: nippard-pure-bodybuilding-2
+  pages:
+  - 11
+  access: full_text
+  note: parziali in allungamento dopo l'ultima serie su alcuni esercizi
+- id: nippard-muscle-ladder
+  pages:
+  - 104
+  - 105
+  access: full_text
+  note: le prove non bastano per raccomandare i parziali su tutti gli esercizi
+- id: barbl-design
+  access: full_text
+  note: 4-6 parziali indicativi, solo isolamenti con il flag lengthenedPartials, nessuna serie da registrare

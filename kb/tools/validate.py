@@ -21,6 +21,9 @@ from pathlib import Path
 import yaml
 from jsonschema import Draft202012Validator
 
+# Tecniche dell'ultima serie che valgono solo su accessory in un blocco single (come extendedLastSets del motore).
+EXTENDED_LAST_SETS = ("drop_set", "myo_reps", "lengthened_partials")
+
 ROOT = Path(__file__).resolve().parent.parent
 PLACEHOLDER = re.compile(r"\{([A-Za-z][A-Za-z0-9]*)\}")
 NGRAM = 8
@@ -325,7 +328,7 @@ def main() -> int:
                     ctx = f"{sess['id']} blocco {bi + 1} slot {si + 1}: lastSet {last}"
                     if slot["role"] == "main":
                         r.error(where, f"{ctx} vietato su role main")
-                    if last in ("drop_set", "myo_reps"):
+                    if last in EXTENDED_LAST_SETS:
                         if slot["role"] != "accessory":
                             r.error(where, f"{ctx} solo su role accessory")
                         if block["type"] != "single":
@@ -338,13 +341,15 @@ def main() -> int:
                         elif first and first.get("noFailure"):
                             # Il motore toglie la tecnica; meglio un candidato adatto prima, se esiste.
                             r.warn(where, f"{ctx}: per la palestra '{gt}' il primo candidato ({first['id']}) è noFailure e resta senza tecnica")
-                        elif first and last in ("drop_set", "myo_reps") and first.get("mechanics") != "isolation":
+                        elif first and last in EXTENDED_LAST_SETS and first.get("mechanics") != "isolation":
                             r.warn(where, f"{ctx}: per la palestra '{gt}' il primo candidato ({first['id']}) non è un isolamento e riceve il cedimento")
+                        elif first and last == "lengthened_partials" and not first.get("lengthenedPartials"):
+                            r.warn(where, f"{ctx}: per la palestra '{gt}' il primo candidato ({first['id']}) non regge i parziali e riceve il cedimento")
             if extended:
                 if not isinstance(max_techniques, int):
-                    r.error("parameters/intensityTechniques.yaml", f"manca engineConstraints.maxTechniquesPerSession ma {k}.{sess['id']} ha drop_set o myo_reps")
+                    r.error("parameters/intensityTechniques.yaml", f"manca engineConstraints.maxTechniquesPerSession ma {k}.{sess['id']} ha drop_set, myo_reps o lengthened_partials")
                 elif extended > max_techniques:
-                    r.error(where, f"{sess['id']}: {extended} slot con drop_set o myo_reps, al più {max_techniques}")
+                    r.error(where, f"{sess['id']}: {extended} slot con drop_set, myo_reps o lengthened_partials, al più {max_techniques}")
 
     # Enfasi (M1-M2 del piano dell'enfasi): un file per valore di `emphasis` del profilo, al massimo
     # due sedute per template e uno slot per seduta, slot complementari con candidati per ogni palestra.
@@ -715,7 +720,9 @@ def check_golden(r, principles, exercises, templates, prescriptions, parameters,
                 return None
             if profile["goal"] == "strength" and last != "failure":
                 return None
-            if last in ("drop_set", "myo_reps") and pick.get("mechanics") != "isolation":
+            if last in EXTENDED_LAST_SETS and pick.get("mechanics") != "isolation":
+                return "failure"
+            if last == "lengthened_partials" and not pick.get("lengthenedPartials"):
                 return "failure"
             return last
 

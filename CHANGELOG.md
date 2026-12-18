@@ -2,6 +2,18 @@
 
 Versioni della knowledge base (`kb/VERSION`, semver). Ogni modifica che cambia un piano generato alza la versione. Il tag di rilascio ha la forma `vX.Y.Z` e coincide con `kb/VERSION`. Si crea con il workflow «Crea tag» (Actions, Run workflow), che controlla `kb/VERSION` e questa pagina; il workflow «Tag di rilascio» lo ricontrolla a tag creato.
 
+## 0.61.0 — 2026-12-18
+
+Parziali in allungamento per gli avanzati, fase 4 della roadmap dei programmi per livello (via di Vincenzo del 18 dicembre: niente specializzazione, basta l'Enfasi; specifica approvata, `docs/superpowers/specs/2026-12-18-parziali-allungamento-design.md` dell'app; registrazione scelta: solo etichetta «+ Parziali», nessuna riga in più).
+
+- Piano `3.9` (copia dello schema in `kb/contract/plan.schema.json`): `lastSet` può valere `lengthened_partials`, `parameters.intensityTechniques.partialReps` (4-6). Il motore scrive `3.9` quando il piano ha almeno una tecnica dell'ultima serie, quindi per gli avanzati da 3 a 6 giorni (non con la forma generale né a 2 giorni); gli altri piani restano come prima.
+- Fonti nuove: Larsen e altri 2025 (due RCT sui polpacci, non allenati e allenati, tier 3, CC BY 4.0). Principio nuovo `P-LENGTHENED-PARTIALS` (evidenza bassa, provvisorio): dopo l'ultima ripetizione completa, 4-6 ripetizioni parziali nella metà allungata del movimento, senza pausa; Nippard (Min-Max p. 18, Pure Bodybuilding 2 p. 11, Muscle Ladder pp. 104-105) come pratica. `P-FULL-ROM`, `P-MUSCLE-LENGTH` e `P-TIME-TECHNIQUE` riscritti per citarlo.
+- Esercizi: campo nuovo `lengthenedPartials`, vero su 25 isolamenti dove la parte allungata è sicura e chiara (leg curl, leg extension, calf raise, croci, alzata laterale al cavo, curl inclinato, Scott e dietro il corpo, estensione al cavo sopra la testa, pulldown a braccia tese, pullover alla macchina). Un esercizio senza il campo, scelto in uno slot con i parziali, fa la serie a cedimento.
+- Template avanzati (solo slot di complementari da soli in un blocco, al più 2 tecniche per seduta come prima): 4 giorni Upper A petto e polpacci (prima cedimento), 3 giorni Full A leg curl (prima drop set), 6 giorni Gambe A polpacci (prima drop set) e Pull B curl (prima myo-reps), 5 giorni Lower polpacci (prima drop set). Motivazione nuova `ADV-PARTIALS` (livello `set`).
+- Tempo: `techniqueMinutes.lengthened_partials` vale **0**, non 1 come diceva la specifica: 4-6 parziali senza pausa durano meno di mezzo minuto e continuano la stessa serie; con 1 il giudice peggiorava (muscoli sotto la fascia 16303 → 16335).
+- Conflitto `C-PARTIALS-AFTER-FAILURE` (aperto): parziali dopo il cedimento contro il RIR minimo e la fatica, da rivedere con un coach.
+- Giudice (7680 piani): muscoli sotto la fascia: piani 3770 → 3745, difetti 16303 → 16302; gli altri criteri invariati. Test nuovo `engine/test/flow/lengthened_partials_test.dart`.
+
 ## 0.60.0 — 2026-12-18
 
 Volume che si adatta e scarico anticipato, fase 3 della roadmap dei programmi per livello (via di Vincenzo del 18 dicembre, «Procediamo con gli intermedi»; scelta «Prestazioni + domanda all'avvio»; specifica approvata, `docs/superpowers/specs/2026-12-18-intermedi-design.md` dell'app). Il motore scrive solo i parametri: le regole vivono nell'app (regole 25 e 26). Sedute ed esercizi non cambiano.

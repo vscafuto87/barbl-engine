@@ -1,0 +1,9 @@
+ruleId: ADV-PARTIALS
+key: advanced.partials
+level: set
+text:
+  it: 'Parziali in allungamento sull''ultima serie: la porti al cedimento con l''escursione completa, poi continui con qualche ripetizione parziale nella metà in cui il muscolo è allungato. Le prove sono poche e piccole, per questo vale solo su alcuni isolamenti, nelle ultime settimane di carico e mai nello scarico. I parziali non si registrano.'
+  en: 'Lengthened partials on the last set: take it to failure through the full range, then keep going with a few partial reps in the half where the muscle is lengthened. The evidence is limited and small, so it applies only to some isolation exercises, in the last loading weeks and never in the deload. Partials are not logged.'
+principles:
+- P-LENGTHENED-PARTIALS
+- P-ADV-STRUCTURE

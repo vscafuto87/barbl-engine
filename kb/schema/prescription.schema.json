@@ -465,7 +465,7 @@
         },
         "techniqueMinutes": {
           "type": "object",
-          "description": "Minuti in più stimati per la tecnica dell'ultima serie di un esercizio (drop_set, myo_reps). Assente = nessun tempo in più.",
+          "description": "Minuti in più stimati per la tecnica dell'ultima serie di un esercizio (drop_set, myo_reps, lengthened_partials). Assente = nessun tempo in più.",
           "additionalProperties": false,
           "properties": {
             "drop_set": {
@@ -473,6 +473,10 @@
               "minimum": 0
             },
             "myo_reps": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "lengthened_partials": {
               "type": "integer",
               "minimum": 0
             }

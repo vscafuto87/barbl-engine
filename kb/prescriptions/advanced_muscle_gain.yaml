@@ -91,6 +91,7 @@ timeBudget:
   techniqueMinutes:
     drop_set: 1
     myo_reps: 2
+    lengthened_partials: 0
 provisional: true
 principles:
 - P-ADV-STRUCTURE

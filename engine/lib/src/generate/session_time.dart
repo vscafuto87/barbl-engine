@@ -111,13 +111,18 @@ const String _goalStrength = 'strength';
 /// un multiarticolare pesante (`heavyCompound`) o rischioso vicino al cedimento
 /// (`noFailure`) e, con l'obiettivo forza, se non è il cedimento. Drop set e
 /// myo-reps valgono solo sugli isolamenti: su un altro esercizio diventano il
-/// cedimento. L'esercizio resta in ogni caso.
+/// cedimento; i parziali in allungamento valgono solo sugli esercizi con
+/// `lengthenedPartials` e altrove diventano il cedimento. L'esercizio resta in
+/// ogni caso.
 String? lastSetFor(String? lastSet, KbExercise exercise, Profile profile) {
   if (lastSet == null || exercise.heavyCompound || exercise.noFailure) {
     return null;
   }
   if (profile.goal == _goalStrength && lastSet != lastSetFailure) return null;
   if (extendedLastSets.contains(lastSet) && !exercise.isIsolation) {
+    return lastSetFailure;
+  }
+  if (lastSet == lastSetLengthenedPartials && !exercise.lengthenedPartials) {
     return lastSetFailure;
   }
   return lastSet;

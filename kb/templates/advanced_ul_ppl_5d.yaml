@@ -564,7 +564,7 @@ sessions:
     - pattern: calf_raise
       role: accessory
       equivalent: 6
-      lastSet: drop_set
+      lastSet: lengthened_partials
       candidates:
       - dumbbell_calf_raise
       - standing_calf_raise

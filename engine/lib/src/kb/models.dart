@@ -50,15 +50,22 @@ const String experienceBeginner = 'under_6_months';
 const String lastSetFailure = 'failure';
 const String lastSetDropSet = 'drop_set';
 const String lastSetMyoReps = 'myo_reps';
+const String lastSetLengthenedPartials = 'lengthened_partials';
 const Set<String> lastSetValues = {
   lastSetFailure,
   lastSetDropSet,
   lastSetMyoReps,
+  lastSetLengthenedPartials,
 };
 
-/// Tecniche che allungano la serie (drop set e myo-reps): solo su `accessory`,
-/// in blocchi `single`, al più `maxTechniquesPerSession` per seduta.
-const Set<String> extendedLastSets = {lastSetDropSet, lastSetMyoReps};
+/// Tecniche che allungano la serie (drop set, myo-reps e parziali in
+/// allungamento): solo su `accessory`, in blocchi `single`, al più
+/// `maxTechniquesPerSession` per seduta.
+const Set<String> extendedLastSets = {
+  lastSetDropSet,
+  lastSetMyoReps,
+  lastSetLengthenedPartials,
+};
 
 /// Ruoli degli slot (formato della KB).
 const String roleMain = 'main';
@@ -96,6 +103,7 @@ class KbExercise {
     this.technicalDemandHigh = false,
     this.heavyCompound = false,
     this.noFailure = false,
+    this.lengthenedPartials = false,
     this.loadFallback = false,
     this.repsCeiling,
     this.repsFloor,
@@ -123,6 +131,7 @@ class KbExercise {
           technicalDemandHighValue,
       heavyCompound: boolOr(json, 'heavyCompound', path, false),
       noFailure: boolOr(json, 'noFailure', path, false),
+      lengthenedPartials: boolOr(json, 'lengthenedPartials', path, false),
       loadFallback: boolOr(json, 'loadFallback', path, false),
       jointStress: stringsOrEmpty(json, 'jointStress', path),
       repsCeiling: json['repsCeiling'] == null
@@ -184,6 +193,10 @@ class KbExercise {
   /// monopodalici in equilibrio, bilanciere sopra il viso): non riceve nessuna
   /// tecnica dell'ultima serie (`P-ADV-FAILURE-LAST-SET`).
   final bool noFailure;
+
+  /// Isolamento che regge i parziali in allungamento dopo il cedimento
+  /// (`P-LENGTHENED-PARTIALS`): senza, la tecnica diventa il cedimento.
+  final bool lengthenedPartials;
 
   /// Esercizio senza carico esterno che si sceglie solo se lo slot non offre,
   /// con l'attrezzatura del profilo, un candidato che non lo è (i piegamenti
