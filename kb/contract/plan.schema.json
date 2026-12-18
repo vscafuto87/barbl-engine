@@ -974,6 +974,10 @@
               },
               "note": {
                 "type": "string"
+              },
+              "earlyDeload": {
+                "type": "boolean",
+                "description": "Contratto 3.8: vero sulla settimana di scarico anticipata dall'app con la regola 26 (piano salvato riscritto); il motore non lo scrive."
               }
             }
           }
