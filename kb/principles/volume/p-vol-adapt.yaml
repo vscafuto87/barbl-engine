@@ -1,0 +1,50 @@
+id: P-VOL-ADAPT
+topic: volume
+statement:
+  it: 'Per chi si allena da almeno sei mesi le serie settimanali di un muscolo si adattano a come risponde,
+    a piccoli passi e dentro la fascia di volume: dalla settimana 2, una serie in meno nella settimana dopo
+    se un esercizio di quel muscolo ha mancato le ripetizioni previste o se il muscolo era ancora indolenzito
+    all''inizio di due sedute; una serie in più se metà o più degli esercizi del muscolo sono migliorati e
+    non c''era indolenzimento. Al più tre serie in più e due in meno rispetto al piano, mai sotto due serie
+    per esercizio, mai nello scarico, e tutto riparte da zero a ogni mesociclo. Regolare il carico con
+    RIR o velocità dà risultati simili alle percentuali e le prove sulla regolazione del volume sono poche
+    e diverse tra loro (Hickmott 2022); nei libri di autori evidence-based si consiglia di ritoccare di
+    poco le serie quando la fatica è più bassa o più alta del previsto (Israetel) e di leggere le prestazioni
+    e il recupero per decidere (Helms). Le soglie, il passo di una serie e i limiti sono scelte di design
+    di Barbl.'
+  en: 'For people who have trained for at least six months a muscle''s weekly sets adapt to how it responds,
+    in small steps and within the volume band: from week 2, one set fewer the next week if an exercise for
+    that muscle missed its target reps or if the muscle was still sore at the start of two sessions; one
+    set more if half or more of the muscle''s exercises improved and there was no soreness. At most three
+    sets more and two fewer than the plan, never under two sets per exercise, never in the deload, and
+    everything starts from zero each mesocycle. Adjusting load by RIR or velocity gives results similar
+    to percentages, and the evidence on adjusting volume is scarce and mixed (Hickmott 2022); books by
+    evidence-based authors suggest nudging sets a little when fatigue is lower or higher than expected
+    (Israetel) and reading performance and recovery to decide (Helms). The thresholds, the one-set step
+    and the limits are Barbl design choices.'
+evidence: low
+status: provisional
+reviewedBy: null
+feeds:
+- parameters/volumeAdapt
+sources:
+- id: hickmott-2022-autoregulation
+  access: abstract_only
+- id: israetel-scientific-principles-strength
+  pages:
+  - 157
+  - 158
+  - 159
+  - 160
+  access: full_text
+  note: autoregolare la fatica; ritoccare di poco le serie quando la fatica è più bassa o più alta del previsto
+- id: helms-pyramid-training-v2
+  pages:
+  - 217
+  - 218
+  access: full_text
+  note: personalizzare il programma leggendo prestazioni e recupero
+- id: barbl-design
+  access: full_text
+  note: soglie, passo di una serie, limiti +3/-2, domanda sull'indolenzimento all'avvio della seduta; scelta
+    di Vincenzo del 18/12/2026 (prestazioni + domanda all'avvio)

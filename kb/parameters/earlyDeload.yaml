@@ -1,0 +1,9 @@
+group: earlyDeload
+target: parameters
+ruleId: EARLY-DELOAD
+values:
+  fromWeek: 2
+  missedExercises: 3
+provisional: true
+principles:
+- P-EARLY-DELOAD

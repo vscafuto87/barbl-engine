@@ -87,7 +87,10 @@ void main() {
             final plan = _plan(
               _profile(days: d, duration: dur, gym: gym, experience: x),
             );
-            expect(plan['schemaVersion'], '3.7');
+            expect(
+              plan['schemaVersion'],
+              x == 'under_6_months' ? '3.7' : '3.8',
+            );
             expect(plan['goal'], 'general_fitness');
             expect(planSchemaErrors(plan, _planSchema), isEmpty);
           }
@@ -144,9 +147,9 @@ void main() {
     }
   });
 
-  test('gli altri obiettivi restano con il piano 3.6', () {
+  test('gli altri obiettivi non hanno il 3.7 (3.8 dai sei mesi)', () {
     final plan = _plan(_profile(goal: 'muscle_gain', schemaVersion: '1.0'));
-    expect(plan['schemaVersion'], '3.6');
+    expect(plan['schemaVersion'], '3.8');
     expect(_ruleIds(plan), isNot(contains('GENERAL-FITNESS')));
   });
 }

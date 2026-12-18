@@ -21,6 +21,10 @@ import 'result.dart';
 const String _planSchemaVersion = '3.6';
 const String _newGoalsPlanSchemaVersion = '3.7';
 
+/// Il contratto 3.8 aggiunge i gruppi `volumeAdapt` ed `earlyDeload`: lo scrive
+/// solo un piano per chi si allena da almeno sei mesi (contiene la 3.7).
+const String _adaptivePlanSchemaVersion = '3.8';
+
 /// Motivazione del mesociclo per obiettivo (`P-GENERAL-FITNESS`, `P-FAT-LOSS`):
 /// i valori di `goal` del contratto 3.7 e la motivazione che ciascuno cita.
 const Map<String, String> _goalRuleIds = {
@@ -326,6 +330,15 @@ Map<String, Object?> assemblePlan({
   }
   final goalRuleId = _goalRuleIds[profile.goal];
   if (goalRuleId != null) cited.add(goalRuleId);
+  // Volume che si adatta e scarico anticipato: le motivazioni entrano con i
+  // loro gruppi, per chi si allena da almeno sei mesi.
+  final adaptive = _hasAdaptive(profile, kb);
+  if (adaptive) {
+    for (final g in adaptiveGroups) {
+      final ruleId = kb.parameterGroups[g]?.ruleId;
+      if (ruleId != null) cited.add(ruleId);
+    }
+  }
   // Anche le regole dei ruoli (il finisher dell'addome) entrano solo se un
   // esercizio le cita.
   final onlyWhenCited = {
@@ -334,6 +347,7 @@ Map<String, Object?> assemblePlan({
       for (final role in p.roles.values) ...role.ruleIds,
     ?kb.parameterGroups[volumeRampGroup]?.ruleId,
     ?kb.parameterGroups[_linearGroup]?.ruleId,
+    for (final g in adaptiveGroups) ?kb.parameterGroups[g]?.ruleId,
   };
   final rationales = [
     for (final r in buildRationales(kb))
@@ -347,7 +361,9 @@ Map<String, Object?> assemblePlan({
         ...(b! as Map<String, Object?>)['exercises']! as List<Object?>,
   ].any((e) => (e! as Map<String, Object?>).containsKey('lastSet'));
   final plan = <String, Object?>{
-    'schemaVersion': _goalRuleIds.containsKey(profile.goal)
+    'schemaVersion': adaptive
+        ? _adaptivePlanSchemaVersion
+        : _goalRuleIds.containsKey(profile.goal)
         ? _newGoalsPlanSchemaVersion
         : _planSchemaVersion,
     'id': '${template.id}-${profile.gymType}',
@@ -365,6 +381,7 @@ Map<String, Object?> assemblePlan({
       kb,
       withTechniques: hasLastSet,
       withRamp: _hasRamp(profile, kb),
+      withAdaptive: adaptive,
       profile: profile,
     ),
   };
@@ -378,6 +395,12 @@ bool _hasRamp(Profile profile, KnowledgeBase kb) {
   final selected = selectPrescription(profile, kb);
   return selected is Ok<KbPrescription> && selected.value.rampRoles.isNotEmpty;
 }
+
+/// Vero se il piano ha il volume che si adatta e lo scarico anticipato: chi
+/// si allena da almeno sei mesi, con i gruppi nella KB.
+bool _hasAdaptive(Profile profile, KnowledgeBase kb) =>
+    profile.experience != experienceBeginner &&
+    adaptiveGroups.every(kb.parameterGroups.containsKey);
 
 bool _hasRationale(KnowledgeBase kb, String ruleId) =>
     kb.rationales.any((r) => r.ruleId == ruleId && r.inPlan);

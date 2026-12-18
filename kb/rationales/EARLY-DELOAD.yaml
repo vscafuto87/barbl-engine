@@ -1,0 +1,10 @@
+ruleId: EARLY-DELOAD
+key: recovery.earlyDeload
+level: mesocycle
+text:
+  it: 'Lo scarico arriva prima del previsto: nella settimana scorsa diversi esercizi non hanno raggiunto
+    le ripetizioni, segno di fatica accumulata. Una settimana più leggera chiude il ciclo e prepara il
+    prossimo.'
+  en: 'The deload comes earlier than planned: last week several exercises fell short of their reps, a
+    sign of built-up fatigue. A lighter week closes the cycle and sets up the next one.'
+sourcesFrom: parameters/earlyDeload

@@ -1,0 +1,40 @@
+id: P-EARLY-DELOAD
+topic: recovery
+statement:
+  it: 'Per chi si allena da almeno sei mesi lo scarico può arrivare prima del previsto: se in una settimana
+    di carico, dalla settimana 2 e prima della penultima, tre o più esercizi diversi hanno mancato le
+    ripetizioni previste, l''app propone di fare lo scarico la settimana dopo e di chiudere lì il mesociclo.
+    La persona sceglie; senza un sì il piano non cambia. Helms suggerisce di decidere lo scarico guardando
+    prestazioni e recupero invece che solo il calendario; Israetel avverte che scarichi fuori programma
+    troppo frequenti tolgono settimane di lavoro, per questo la proposta arriva solo con più segnali insieme
+    e una volta per settimana. La soglia di tre esercizi è una scelta di design di Barbl.'
+  en: 'For people who have trained for at least six months the deload can come earlier than planned: if
+    in a loading week, from week 2 and before the second-to-last, three or more different exercises missed
+    their target reps, the app suggests doing the deload the next week and ending the mesocycle there. The
+    person chooses; without a yes the plan does not change. Helms suggests deciding the deload from performance
+    and recovery rather than the calendar alone; Israetel warns that unplanned deloads taken too often
+    cost weeks of work, which is why the suggestion needs several signals together and comes once a week.
+    The three-exercise threshold is a Barbl design choice.'
+evidence: low
+status: provisional
+reviewedBy: null
+feeds:
+- parameters/earlyDeload
+sources:
+- id: helms-pyramid-training-v2
+  pages:
+  - 217
+  - 218
+  access: full_text
+  note: scarico deciso da un controllo di prestazioni e recupero, non solo dal calendario
+- id: israetel-scientific-principles-strength
+  pages:
+  - 158
+  - 159
+  - 160
+  access: full_text
+  note: gli scarichi non previsti troppo frequenti riducono il rapporto tra accumulo e scarico
+- id: barbl-design
+  access: full_text
+  note: soglia di tre esercizi, proposta e non scelta automatica, scarico che chiude il ciclo; scelta di
+    Vincenzo del 18/12/2026
