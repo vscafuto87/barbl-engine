@@ -87,3 +87,4 @@ technique:
   status: provisional
   reviewedBy: null
 jointStress: [elbow]
+lengthenedPartials: true

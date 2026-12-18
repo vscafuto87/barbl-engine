@@ -2,8 +2,8 @@
   "plans": 7680,
   "criteria": {
     "volume_below_band": {
-      "plans": 3770,
-      "findings": 16303
+      "plans": 3745,
+      "findings": 16302
     },
     "volume_over_cap": {
       "plans": 122,

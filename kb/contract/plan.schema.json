@@ -213,8 +213,8 @@
           "description": "true = esercizio facoltativo (dal contratto 3.1): si può saltare senza lasciare la seduta a metà. Il motore lo scrive solo quando è vero"
         },
         "lastSet": {
-          "enum": ["failure", "drop_set", "myo_reps"],
-          "description": "Tecnica dell'ultima serie (dal contratto 3.2): cedimento, drop set o myo-reps. Il motore la scrive solo quando c'è. Vale dalla settimana intensityTechniques.fromWeek, mai nello scarico"
+          "enum": ["failure", "drop_set", "myo_reps", "lengthened_partials"],
+          "description": "Tecnica dell'ultima serie (dal contratto 3.2): cedimento, drop set o myo-reps; dal contratto 3.9 anche lengthened_partials (cedimento con l'escursione completa, poi mezze ripetizioni nella metà allungata, non registrate). Il motore la scrive solo quando c'è. Vale dalla settimana intensityTechniques.fromWeek, mai nello scarico"
         },
         "rirFloor": {
           "type": "integer",
@@ -654,7 +654,8 @@
             "myoMiniSetReps": { "$ref": "#/$defs/repsRange" },
             "myoRestSeconds": { "type": "integer", "minimum": 0 },
             "myoMaxMiniSets": { "type": "integer", "minimum": 1 },
-            "myoStopWhenRepsBelow": { "type": "integer", "minimum": 1 }
+            "myoStopWhenRepsBelow": { "type": "integer", "minimum": 1 },
+            "partialReps": { "$ref": "#/$defs/repsRange", "description": "Mezze ripetizioni indicative dopo il cedimento con lengthened_partials (dal contratto 3.9). Facoltativo" }
           }
         },
         "stall": {
@@ -901,7 +902,7 @@
   },
   "properties": {
     "schemaVersion": {
-      "enum": ["3.0", "3.1", "3.2", "3.3", "3.4", "3.5", "3.6", "3.7", "3.8"]
+      "enum": ["3.0", "3.1", "3.2", "3.3", "3.4", "3.5", "3.6", "3.7", "3.8", "3.9"]
     },
     "id": {
       "type": "string"

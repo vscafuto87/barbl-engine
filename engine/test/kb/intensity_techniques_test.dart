@@ -222,7 +222,8 @@ void main() {
       expect(
         () => KnowledgeBase.fromJson(_bundle(blocks)),
         _rejects(
-          'templates.adv.lower_a: 2 slot con drop_set o myo_reps, '
+          'templates.adv.lower_a: 2 slot con drop_set o myo_reps o '
+          'lengthened_partials, '
           'al più 1',
         ),
       );

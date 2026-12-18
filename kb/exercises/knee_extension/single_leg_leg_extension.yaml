@@ -79,3 +79,4 @@ technique:
   status: provisional
   reviewedBy: null
 jointStress: [knee]
+lengthenedPartials: true

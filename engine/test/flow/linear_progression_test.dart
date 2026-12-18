@@ -84,7 +84,7 @@ void main() {
   ]) {
     test('$name: nessun esercizio lineare né motivazione', () {
       final plan = _plan(_golden(name));
-      expect(plan['schemaVersion'], '3.8');
+      expect(plan['schemaVersion'], name.contains('advanced') ? '3.9' : '3.8');
       expect(
         _exercises(plan).where((e) => e.containsKey('progression')),
         isEmpty,

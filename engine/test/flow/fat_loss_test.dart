@@ -89,7 +89,11 @@ void main() {
             );
             expect(
               plan['schemaVersion'],
-              x == 'under_6_months' ? '3.7' : '3.8',
+              x == 'under_6_months'
+                  ? '3.7'
+                  : x == 'over_2_years' && d != 2
+                  ? '3.9'
+                  : '3.8',
             );
             expect(plan['goal'], 'fat_loss');
             expect(planSchemaErrors(plan, _planSchema), isEmpty);

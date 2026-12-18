@@ -415,3 +415,19 @@ conflicts:
       belowBand.engineConstraints.bandByGoal) e la prescrizione avanzata non ha la rampa del volume; carichi,
       ripetizioni, RIR e tecniche restano quelli della massa. Negli avanzati a 5 e 6 giorni alcuni
       muscoli restano a 13-14 serie, perché il template ne dà già tante di base.'
+- id: C-PARTIALS-AFTER-FAILURE
+  status: open
+  date: '2026-12-18'
+  between:
+  - P-FULL-ROM
+  - P-LENGTHENED-PARTIALS
+  summary:
+    it: L'escursione completa resta la regola (P-FULL-ROM) e i parziali al posto dell'escursione completa non
+      aggiungono nulla; i parziali in allungamento dopo il cedimento hanno solo due piccoli studi sul polpaccio,
+      con un vantaggio incerto e confuso dal volume in più (Larsen 2025), mentre Nippard li usa nei programmi
+      avanzati.
+  resolution:
+    it: 'Proposta del 18 dicembre 2026 (KB 0.61.0), scelta da Vincenzo come unico miglioramento della fase 4,
+      da rivedere con un coach: parziali solo dopo il cedimento con l''escursione completa, solo per gli
+      avanzati, solo sugli isolamenti con lengthenedPartials, nelle settimane delle tecniche e mai nello
+      scarico; contano nel tetto di due tecniche per seduta e non si registrano.'
