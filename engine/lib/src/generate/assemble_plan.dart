@@ -13,22 +13,9 @@ import 'rationales.dart';
 import 'result.dart';
 
 // Costanti di formato del contratto del piano.
-/// Ogni piano ha i gruppi `stall`, `nextCycle` e `linearProgression` (contratto
-/// 3.6, che contiene i campi della 3.2 del livello avanzato, della 3.3 e della
-/// 3.5). Il contratto 3.7 aggiunge solo i valori `general_fitness` e
-/// `fat_loss` di `goal`: lo scrive solo un piano con uno di quegli obiettivi,
-/// così gli altri piani restano leggibili da un'app che conosce la 3.6.
-const String _planSchemaVersion = '3.6';
-const String _newGoalsPlanSchemaVersion = '3.7';
-
-/// Il contratto 3.8 aggiunge i gruppi `volumeAdapt` ed `earlyDeload`: lo scrive
-/// solo un piano per chi si allena da almeno sei mesi (contiene la 3.7).
-const String _adaptivePlanSchemaVersion = '3.8';
-
-/// Il contratto 3.9 aggiunge `lengthened_partials` di `lastSet` e
-/// `intensityTechniques.partialReps`: lo scrive ogni piano con le tecniche
-/// dell'ultima serie (contiene la 3.8).
-const String _techniquesPlanSchemaVersion = '3.9';
+/// Ogni piano ha i gruppi `loadGuard` e `layoff` e le `spareSets` delle sedute
+/// (contratto 3.10, che contiene tutte le versioni precedenti).
+const String _planSchemaVersion = '3.10';
 
 /// Motivazione del mesociclo per obiettivo (`P-GENERAL-FITNESS`, `P-FAT-LOSS`):
 /// i valori di `goal` del contratto 3.7 e la motivazione che ciascuno cita.
@@ -165,6 +152,7 @@ List<Map<String, Object?>> _alternatives(
         'equipment': alt.equipment,
         'muscles': [alt.primaryMuscle, ...alt.secondaryMuscles],
         if (alt.stepKg != null) 'stepKg': alt.stepKg,
+        if (alt.barKg != null) 'barKg': alt.barKg,
         'initialLoad': {'kg': null, 'source': LoadSource.manual.json},
       },
   ];
@@ -272,6 +260,7 @@ Map<String, Object?> _exercise(
     'warmup': pe.warmup,
     'initialLoad': {'kg': load.kg, 'source': load.source.json},
     if (ex.stepKg != null) 'stepKg': ex.stepKg,
+    if (ex.barKg != null) 'barKg': ex.barKg,
     'rules': rules,
     if (pe.askLoad) 'askLoad': true,
     if (pe.optional) 'optional': true,
@@ -333,6 +322,31 @@ Map<String, Object?> _block(
   };
 }
 
+/// Quante serie in più stanno nella durata scelta (`P-SPARE-SETS`): i secondi
+/// che restano divisi per il tempo medio di una serie della seduta, recupero
+/// compreso. Null senza la stima per esercizio.
+int? _spareSets(PrescribedSession s, Profile profile, KnowledgeBase kb) {
+  final selected = selectPrescription(profile, kb);
+  if (selected is! Ok<KbPrescription>) return null;
+  final model = selected.value.perExercise;
+  if (model == null) return null;
+  var sets = 0;
+  var seconds = 0;
+  for (final b in s.blocks) {
+    for (final e in b.exercises) {
+      if (e.optional) continue;
+      sets += e.sets;
+      seconds +=
+          e.sets *
+          (model.executionSeconds(e.repsMin, e.repsMax) +
+              (e.restSeconds ?? b.restSeconds ?? 0));
+    }
+  }
+  final left =
+      (profile.sessionDurationMin - s.estimatedDurationMin) * secondsPerMinute;
+  return left <= 0 || seconds == 0 ? 0 : left * sets ~/ seconds;
+}
+
 /// Passi 5 e 6: compone il piano del contratto e ne controlla la coerenza.
 /// I controlli lanciano [StateError]: segnalano un errore della KB o del
 /// motore, non un problema del profilo.
@@ -361,6 +375,7 @@ Map<String, Object?> assemblePlan({
         'name': s.nameIt,
         'focus': s.focus,
         'estimatedDurationMin': s.estimatedDurationMin,
+        'spareSets': ?_spareSets(s, profile, kb),
         'blocks': [
           for (final b in s.blocks)
             _block(
@@ -423,13 +438,7 @@ Map<String, Object?> assemblePlan({
         ...(b! as Map<String, Object?>)['exercises']! as List<Object?>,
   ].any((e) => (e! as Map<String, Object?>).containsKey('lastSet'));
   final plan = <String, Object?>{
-    'schemaVersion': hasLastSet
-        ? _techniquesPlanSchemaVersion
-        : adaptive
-        ? _adaptivePlanSchemaVersion
-        : _goalRuleIds.containsKey(profile.goal)
-        ? _newGoalsPlanSchemaVersion
-        : _planSchemaVersion,
+    'schemaVersion': _planSchemaVersion,
     'id': '${template.id}-${profile.gymType}',
     'generatedBy': {
       'engine': 'barbl-engine $engineVersion',

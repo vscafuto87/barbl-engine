@@ -1,0 +1,24 @@
+id: P-LAYOFF
+topic: progression
+statement:
+  it: 'La forza si conserva per circa tre settimane senza allenarsi e poi cala piano, più in fretta con
+    le pause più lunghe; al ritorno si recupera in poche settimane. Dopo una pausa di almeno tre settimane
+    conviene ripartire un po'' più leggeri e risalire.'
+  en: 'Strength holds for about three weeks without training and then declines slowly, faster with longer
+    breaks; it comes back within a few weeks. After a break of three weeks or more it pays to start again
+    a little lighter and build back up.'
+evidence: medium
+status: provisional
+reviewedBy: null
+feeds:
+- parameters/layoff
+sources:
+- id: halonen-2024-training-break
+  access: full_text
+  note: Dieci settimane di pausa, forza dei principali esercizi in calo del 4-5% circa, recuperata in cinque settimane.
+- id: mcmaster-2013-detraining
+  access: abstract_only
+  note: Forza massima mantenuta fino a tre settimane di pausa, poi in calo.
+- id: barbl-design
+  access: summary
+  note: Le percentuali tolte al carico (5, 10 e 15) sono scelte di design, prudenti rispetto ai cali misurati.

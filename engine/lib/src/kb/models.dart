@@ -104,6 +104,7 @@ class KbExercise {
     required this.primaryMuscle,
     required this.secondaryMuscles,
     required this.stepKg,
+    this.barKg,
     required this.whenLoadUnknown,
     this.substitutes = const [],
     this.technique,
@@ -131,6 +132,7 @@ class KbExercise {
       primaryMuscle: stringAt(muscles, 'primary', '$path.muscles'),
       secondaryMuscles: stringsOrEmpty(muscles, 'secondary', '$path.muscles'),
       stepKg: doubleOrNull(loading, 'stepKg', '$path.loading'),
+      barKg: doubleOrNull(loading, 'barKg', '$path.loading'),
       whenLoadUnknown: stringAt(loading, 'whenLoadUnknown', '$path.loading'),
       substitutes: stringsOrEmpty(json, 'substitutes', path),
       mechanics: stringOrNull(json, 'mechanics', path),
@@ -242,6 +244,10 @@ class KbExercise {
 
   /// Passo di carico in kg; nullo per gli esercizi a corpo libero.
   final double? stepKg;
+
+  /// Peso della sua barra quando non è quella della palestra
+  /// (`P-EXERCISE-BAR`).
+  final double? barKg;
   final String whenLoadUnknown;
 }
 

@@ -1,0 +1,13 @@
+ruleId: LOAD-RESET
+key: progression.loadReset
+level: set
+text:
+  it: 'La volta scorsa {fromKg} kg erano troppi (serie da {reps} ripetizioni): oggi si riparte da
+    {kg} kg, il carico adatto alle ripetizioni previste.'
+  en: 'Last time {fromKg} kg was too much and you stopped at {reps} reps: today you start from {kg} kg,
+    the load that fits the target reps.'
+exampleValues:
+  fromKg: 100
+  reps: 3
+  kg: 87.5
+sourcesFrom: parameters/loadGuard

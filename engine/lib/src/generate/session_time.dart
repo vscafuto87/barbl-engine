@@ -226,12 +226,12 @@ int sessionMinutes(
   if (model == null) {
     return flatSets * prescription.minutesPerSet! + techniqueMinutes;
   }
-  return (seconds + _secondsPerMinute - 1) ~/ _secondsPerMinute +
+  return (seconds + secondsPerMinute - 1) ~/ secondsPerMinute +
       techniqueMinutes;
 }
 
 // Costante di formato: secondi in un minuto.
-const int _secondsPerMinute = 60;
+const int secondsPerMinute = 60;
 
 /// Come [sessionMinutes] per una seduta scelta.
 int chosenSessionMinutes(

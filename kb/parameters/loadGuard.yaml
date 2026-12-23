@@ -1,0 +1,17 @@
+group: loadGuard
+target: parameters
+values:
+  maxStepPct: 10
+  extraReps: 6
+  missedReps: 2
+  maxCorrectionPct: 25
+  missedSetsShare: 0.5
+  raiseRir: 3
+  stepRuleId: LOAD-STEP
+  resetRuleId: LOAD-RESET
+  correctionRuleId: LOAD-CORRECTION
+  raiseRuleId: LOAD-RAISE
+provisional: true
+principles:
+- P-LOAD-STEP-MAX
+- P-LOAD-RECOMPUTE

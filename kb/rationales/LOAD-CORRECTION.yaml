@@ -1,0 +1,13 @@
+ruleId: LOAD-CORRECTION
+key: correction.setMissed
+level: set
+text:
+  it: 'Serie {setNumber} da {reps} ripetizioni, meno del previsto: per la {nextSetNumber} ti propongo **{kg}
+    kg**.'
+  en: 'Set {setNumber} ended at {reps} reps, below target: for set {nextSetNumber} I suggest **{kg} kg**.'
+exampleValues:
+  setNumber: 1
+  reps: 3
+  nextSetNumber: 2
+  kg: 87.5
+sourcesFrom: parameters/loadGuard
