@@ -1,37 +1,415 @@
 {
-  "plans": 7680,
-  "criteria": {
-    "volume_below_band": {
-      "plans": 3745,
-      "findings": 16302
+  "matrix": {
+    "plans": 7680,
+    "score": {
+      "mean": 94.9,
+      "p5": 78.8,
+      "min": 60.8
     },
-    "volume_over_cap": {
-      "plans": 122,
-      "findings": 208
-    },
-    "session_volume_over": {
-      "plans": 0,
-      "findings": 0
-    },
-    "frequency_below_2": {
-      "plans": 457,
-      "findings": 603
-    },
-    "pattern_missing": {
-      "plans": 0,
-      "findings": 0
-    },
-    "isolation_before_compound": {
-      "plans": 0,
-      "findings": 0
-    },
-    "lower_back_to_back": {
-      "plans": 0,
-      "findings": 0
-    },
-    "duplicate_in_week": {
-      "plans": 261,
-      "findings": 281
+    "criteria": {
+      "volume_below_band": {
+        "plans": 2925,
+        "findings": 14491
+      },
+      "muscle_neglected": {
+        "plans": 1733,
+        "findings": 2657
+      },
+      "volume_over_cap": {
+        "plans": 40,
+        "findings": 40
+      },
+      "session_volume_over": {
+        "plans": 0,
+        "findings": 0
+      },
+      "priority_inversion": {
+        "plans": 14,
+        "findings": 14
+      },
+      "push_pull_imbalance": {
+        "plans": 158,
+        "findings": 158
+      },
+      "quad_ham_imbalance": {
+        "plans": 134,
+        "findings": 134
+      },
+      "pattern_missing": {
+        "plans": 0,
+        "findings": 0
+      },
+      "frequency_below_2": {
+        "plans": 223,
+        "findings": 291
+      },
+      "strength_frequency": {
+        "plans": 0,
+        "findings": 0
+      },
+      "strength_heavy_share": {
+        "plans": 280,
+        "findings": 280
+      },
+      "lower_back_to_back": {
+        "plans": 0,
+        "findings": 0
+      },
+      "upper_back_to_back": {
+        "plans": 0,
+        "findings": 0
+      },
+      "axial_session": {
+        "plans": 117,
+        "findings": 117
+      },
+      "axial_back_to_back": {
+        "plans": 46,
+        "findings": 46
+      },
+      "isolation_before_compound": {
+        "plans": 0,
+        "findings": 0
+      },
+      "same_muscle_adjacent": {
+        "plans": 16,
+        "findings": 16
+      },
+      "pattern_overload": {
+        "plans": 434,
+        "findings": 434
+      },
+      "superset_far": {
+        "plans": 723,
+        "findings": 779
+      },
+      "superset_grip": {
+        "plans": 0,
+        "findings": 0
+      },
+      "superset_shared_muscle": {
+        "plans": 0,
+        "findings": 0
+      },
+      "superset_uneven": {
+        "plans": 390,
+        "findings": 399
+      },
+      "session_underused": {
+        "plans": 428,
+        "findings": 871
+      },
+      "too_many_exercises": {
+        "plans": 0,
+        "findings": 0
+      },
+      "too_few_exercises": {
+        "plans": 86,
+        "findings": 86
+      },
+      "duplicate_in_week": {
+        "plans": 205,
+        "findings": 205
+      },
+      "no_alternatives": {
+        "plans": 222,
+        "findings": 224
+      },
+      "alternative_off_target": {
+        "plans": 965,
+        "findings": 965
+      },
+      "contract_invalid": {
+        "plans": 0,
+        "findings": 0
+      },
+      "duration_over": {
+        "plans": 0,
+        "findings": 0
+      },
+      "duration_mismatch": {
+        "plans": 0,
+        "findings": 0
+      },
+      "duplicate_in_session": {
+        "plans": 0,
+        "findings": 0
+      },
+      "equipment_missing": {
+        "plans": 0,
+        "findings": 0
+      },
+      "excluded_used": {
+        "plans": 0,
+        "findings": 0
+      },
+      "kb_mismatch": {
+        "plans": 0,
+        "findings": 0
+      },
+      "alternative_invalid": {
+        "plans": 0,
+        "findings": 0
+      },
+      "reps_unsuitable": {
+        "plans": 0,
+        "findings": 0
+      },
+      "sets_out_of_range": {
+        "plans": 0,
+        "findings": 0
+      },
+      "unsafe_technique": {
+        "plans": 0,
+        "findings": 0
+      },
+      "warmup_missing": {
+        "plans": 0,
+        "findings": 0
+      },
+      "rir_invalid": {
+        "plans": 0,
+        "findings": 0
+      },
+      "schedule_invalid": {
+        "plans": 0,
+        "findings": 0
+      },
+      "load_invalid": {
+        "plans": 0,
+        "findings": 0
+      },
+      "rationale_invalid": {
+        "plans": 0,
+        "findings": 0
+      },
+      "superset_same_primary": {
+        "plans": 0,
+        "findings": 0
+      },
+      "superset_main_strength": {
+        "plans": 0,
+        "findings": 0
+      },
+      "beginner_too_technical": {
+        "plans": 0,
+        "findings": 0
+      },
+      "emphasis_loss": {
+        "plans": 0,
+        "findings": 0
+      },
+      "not_deterministic": {
+        "plans": 0,
+        "findings": 0
+      }
     }
+  },
+  "wide": {
+    "plans": 525,
+    "score": {
+      "mean": 94.6,
+      "p5": 74.1,
+      "min": 60.6
+    },
+    "criteria": {
+      "volume_below_band": {
+        "plans": 205,
+        "findings": 968
+      },
+      "muscle_neglected": {
+        "plans": 112,
+        "findings": 196
+      },
+      "volume_over_cap": {
+        "plans": 12,
+        "findings": 16
+      },
+      "session_volume_over": {
+        "plans": 4,
+        "findings": 4
+      },
+      "priority_inversion": {
+        "plans": 1,
+        "findings": 2
+      },
+      "push_pull_imbalance": {
+        "plans": 3,
+        "findings": 3
+      },
+      "quad_ham_imbalance": {
+        "plans": 1,
+        "findings": 1
+      },
+      "pattern_missing": {
+        "plans": 4,
+        "findings": 4
+      },
+      "frequency_below_2": {
+        "plans": 11,
+        "findings": 14
+      },
+      "strength_frequency": {
+        "plans": 0,
+        "findings": 0
+      },
+      "strength_heavy_share": {
+        "plans": 32,
+        "findings": 32
+      },
+      "lower_back_to_back": {
+        "plans": 0,
+        "findings": 0
+      },
+      "upper_back_to_back": {
+        "plans": 0,
+        "findings": 0
+      },
+      "axial_session": {
+        "plans": 8,
+        "findings": 8
+      },
+      "axial_back_to_back": {
+        "plans": 1,
+        "findings": 1
+      },
+      "isolation_before_compound": {
+        "plans": 0,
+        "findings": 0
+      },
+      "same_muscle_adjacent": {
+        "plans": 0,
+        "findings": 0
+      },
+      "pattern_overload": {
+        "plans": 34,
+        "findings": 45
+      },
+      "superset_far": {
+        "plans": 57,
+        "findings": 58
+      },
+      "superset_grip": {
+        "plans": 0,
+        "findings": 0
+      },
+      "superset_shared_muscle": {
+        "plans": 0,
+        "findings": 0
+      },
+      "superset_uneven": {
+        "plans": 25,
+        "findings": 25
+      },
+      "session_underused": {
+        "plans": 24,
+        "findings": 44
+      },
+      "too_many_exercises": {
+        "plans": 6,
+        "findings": 9
+      },
+      "too_few_exercises": {
+        "plans": 5,
+        "findings": 6
+      },
+      "duplicate_in_week": {
+        "plans": 64,
+        "findings": 76
+      },
+      "no_alternatives": {
+        "plans": 15,
+        "findings": 15
+      },
+      "alternative_off_target": {
+        "plans": 56,
+        "findings": 65
+      },
+      "contract_invalid": {
+        "plans": 0,
+        "findings": 0
+      },
+      "duration_over": {
+        "plans": 0,
+        "findings": 0
+      },
+      "duration_mismatch": {
+        "plans": 0,
+        "findings": 0
+      },
+      "duplicate_in_session": {
+        "plans": 0,
+        "findings": 0
+      },
+      "equipment_missing": {
+        "plans": 0,
+        "findings": 0
+      },
+      "excluded_used": {
+        "plans": 0,
+        "findings": 0
+      },
+      "kb_mismatch": {
+        "plans": 0,
+        "findings": 0
+      },
+      "alternative_invalid": {
+        "plans": 0,
+        "findings": 0
+      },
+      "reps_unsuitable": {
+        "plans": 0,
+        "findings": 0
+      },
+      "sets_out_of_range": {
+        "plans": 0,
+        "findings": 0
+      },
+      "unsafe_technique": {
+        "plans": 0,
+        "findings": 0
+      },
+      "warmup_missing": {
+        "plans": 0,
+        "findings": 0
+      },
+      "rir_invalid": {
+        "plans": 0,
+        "findings": 0
+      },
+      "schedule_invalid": {
+        "plans": 0,
+        "findings": 0
+      },
+      "load_invalid": {
+        "plans": 0,
+        "findings": 0
+      },
+      "rationale_invalid": {
+        "plans": 0,
+        "findings": 0
+      },
+      "superset_same_primary": {
+        "plans": 0,
+        "findings": 0
+      },
+      "superset_main_strength": {
+        "plans": 0,
+        "findings": 0
+      },
+      "beginner_too_technical": {
+        "plans": 0,
+        "findings": 0
+      },
+      "emphasis_loss": {
+        "plans": 0,
+        "findings": 0
+      },
+      "not_deterministic": {
+        "plans": 0,
+        "findings": 0
+      }
+    },
+    "notCovered": 0
   }
 }

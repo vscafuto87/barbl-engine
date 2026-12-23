@@ -621,7 +621,7 @@ extensions:
     equivalent: 3
     candidates:
     - seated_leg_curl
-    - lying_leg_curl
+    - leg_curl
     - standing_leg_curl
     - single_leg_curl
     - dumbbell_leg_curl
