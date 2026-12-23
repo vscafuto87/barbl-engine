@@ -51,6 +51,7 @@ List<ChosenSession> addBackOffSets(
       ))
         i,
   };
+  final axialMax = kb.axialArea == null ? null : kb.axialMaxSets;
   final touched = <int>{};
   final blocked = <(int, int, int)>{};
   while (true) {
@@ -69,6 +70,13 @@ List<ChosenSession> addBackOffSets(
           }
           final sets = slot.sets ?? prescription.roles[slot.slot.role]!.sets;
           if (sets >= backOff.maxSets) continue;
+          // Troppo lavoro sulla zona lombare nella stessa seduta (squat e
+          // stacco insieme, `P-AXIAL-SESSION-CAP`).
+          if (axialMax != null &&
+              slot.exercise.jointStress.contains(kb.axialArea) &&
+              _axialSets(blocks, kb.axialArea!, prescription) >= axialMax) {
+            continue;
+          }
           final v = volume[slot.exercise.primaryMuscle] ?? 0;
           if (v < bestVolume) {
             bestVolume = v;
@@ -110,4 +118,21 @@ List<ChosenSession> addBackOffSets(
     for (var i = 0; i < work.length; i++)
       touched.contains(i) ? work[i] : sessions[i],
   ];
+}
+
+/// Serie di [blocks] degli esercizi multiarticolari che caricano [area].
+int _axialSets(
+  List<ChosenBlock> blocks,
+  String area,
+  KbPrescription prescription,
+) {
+  var total = 0;
+  for (final b in blocks) {
+    for (final s in b.slots) {
+      if (s.exercise.isCompound && s.exercise.jointStress.contains(area)) {
+        total += s.sets ?? prescription.roles[s.slot.role]!.sets;
+      }
+    }
+  }
+  return total;
 }

@@ -463,6 +463,34 @@ class KnowledgeBase {
     return v is num ? v.toDouble() : null;
   }
 
+  Object? _fill(String key) => parameterGroups['sessionFill']?.values[key];
+
+  /// Serie fino a cui un esercizio già nel piano cresce per un muscolo sotto
+  /// il minimo della fascia (`parameters/sessionFill`, `P-VOL-RAISE`); nullo =
+  /// il passo non c'è.
+  int? get raiseMaxSets => switch (_fill('raiseMaxSets')) {
+    final num v => v.toInt(),
+    _ => null,
+  };
+
+  /// Superset della seduta fino a cui il taglio per la durata accoppia due
+  /// esercizi leggeri prima di togliere serie (`P-SUPERSET-TRIM`); nullo = mai.
+  int? get trimMaxSupersets => switch (_fill('trimMaxSupersets')) {
+    final num v => v.toInt(),
+    _ => null,
+  };
+
+  /// Serie della seduta che caricano [axialArea] oltre le quali le serie di
+  /// back-off non ne aggiungono altre (`P-AXIAL-SESSION-CAP`); nullo = nessun
+  /// limite.
+  int? get axialMaxSets => switch (_fill('axialMaxSets')) {
+    final num v => v.toInt(),
+    _ => null,
+  };
+
+  /// Zona (`jointStress`) di [axialMaxSets].
+  String? get axialArea => _fill('axialArea') as String?;
+
   /// Quota della fascia sotto cui un muscolo non cede serie all'enfasi
   /// (`parameters/belowBand`, `engineConstraints.emphasisTrade.donorFloorShare`,
   /// `P-EMPHASIS-TRADE`): la soglia è bandMin + quota × (tetto − bandMin).

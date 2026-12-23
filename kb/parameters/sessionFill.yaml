@@ -1,0 +1,19 @@
+group: sessionFill
+target: engine
+# Come il motore riempie il tempo della seduta: non è un gruppo del contratto del piano.
+values:
+  # Un muscolo ancora sotto il minimo della fascia riceve una serie in più su un esercizio che ha già,
+  # fino a questo numero di serie (P-VOL-RAISE): costa meno tempo di un esercizio nuovo.
+  raiseMaxSets: 4
+  # Quando una seduta non ci sta, due esercizi leggeri per muscoli diversi vanno in superset prima di
+  # togliere serie (P-SUPERSET-TRIM), fino a questo numero di superset nella seduta.
+  trimMaxSupersets: 2
+  # Forza: serie della seduta che caricano la zona lombare oltre le quali le serie di back-off non ne
+  # aggiungono altre (P-AXIAL-SESSION-CAP).
+  axialMaxSets: 9
+  axialArea: lower_back
+provisional: true
+principles:
+- P-VOL-RAISE
+- P-SUPERSET-TRIM
+- P-AXIAL-SESSION-CAP

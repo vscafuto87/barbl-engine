@@ -115,7 +115,10 @@ List<ChosenSession> extendToDuration(
 
   // Le estensioni non guardano l'enfasi del profilo: il piano di base è lo
   // stesso con e senza enfasi, e l'enfasi viene dopo (`applyEmphasis`).
-  for (var n = 0; n < template.extensions.length; n++) {
+  final left = [for (var n = 0; n < template.extensions.length; n++) n];
+  while (left.isNotEmpty) {
+    final n = _neediest(left, template, volume, profile, kb);
+    left.remove(n);
     final extension = template.extensions[n];
     // Le estensioni garantite per la durata del profilo le decide
     // `fillToMinimum`, prima di questo passo.
@@ -356,6 +359,39 @@ List<ChosenSession> extendToDuration(
           ? sessions[i]
           : ChosenSession(sessions[i].session, arranged(i)),
   ];
+}
+
+/// La prossima estensione tra quelle rimaste [left]: quella il cui muscolo è
+/// più lontano, in proporzione, dal suo minimo della fascia; a parità, o se
+/// nessun muscolo è sotto il minimo, la prima del template (`P-TIME-EXTEND`).
+int _neediest(
+  List<int> left,
+  KbTemplate template,
+  Map<String, double> volume,
+  Profile profile,
+  KnowledgeBase kb,
+) {
+  final excluded = kb.volumeExcludedMuscles;
+  var best = left.first;
+  var bestGap = 0.0;
+  for (final n in left) {
+    final candidates = availableCandidates(
+      template.extensions[n].slot,
+      profile,
+      kb,
+    );
+    if (candidates.isEmpty) continue;
+    final muscle = candidates.first.primaryMuscle;
+    if (excluded.contains(muscle)) continue;
+    final floor = kb.weeklyVolumeMinFor(muscle, profile.goal);
+    if (floor == null) continue;
+    final gap = (floor - (volume[muscle] ?? 0)) / floor;
+    if (gap > bestGap + 1e-9) {
+      bestGap = gap;
+      best = n;
+    }
+  }
+  return best;
 }
 
 /// Per un'estensione di un muscolo grande (`trimProtectedMuscles`) che è sotto

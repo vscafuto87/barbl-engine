@@ -12,6 +12,7 @@ import 'extend_to_duration.dart';
 import 'fill_to_minimum.dart';
 import 'fit_to_duration.dart';
 import 'prescribe.dart';
+import 'raise_to_band.dart';
 import 'result.dart';
 import 'select_template.dart';
 import 'trim_to_cap.dart';
@@ -68,17 +69,28 @@ GenerationResult generatePlanForProfile(Profile profile, KnowledgeBase kb) {
   // La rampa del volume usa il tempo che resta dopo estensioni ed enfasi
   // (P-VOL-RAMP): una serie in più dalla settimana `fromWeek`. Poi le
   // estensioni che non ci stavano da sole entrano in superset
-  // (P-SUPERSET-FILL). Infine nessun muscolo sopra il tetto del livello
+  // (P-SUPERSET-FILL). Prima della rampa e alla fine, una serie in più agli
+  // esercizi dei muscoli ancora sotto il minimo (P-VOL-RAISE). Infine nessun muscolo sopra il tetto del livello
   // (P-VOL-BAND-CAP): conta per chi ha meno di sei mesi, il cui tetto è sotto le
   // serie di alcuni template.
   List<ChosenSession> complete(List<ChosenSession> s, Profile p) => trimToCap(
-    extendToDuration(
-      addVolumeRamp(s, p, chosenPrescription, kb),
-      selected,
+    raiseToBand(
+      extendToDuration(
+        addVolumeRamp(
+          raiseToBand(s, p, chosenPrescription, kb),
+          p,
+          chosenPrescription,
+          kb,
+        ),
+        selected,
+        p,
+        chosenPrescription,
+        kb,
+        supersetFill: true,
+      ),
       p,
       chosenPrescription,
       kb,
-      supersetFill: true,
     ),
     p,
     chosenPrescription,

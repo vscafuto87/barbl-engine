@@ -4,6 +4,7 @@ import '../kb/models.dart';
 import 'add_back_off_sets.dart';
 import 'choose_exercises.dart';
 import 'session_time.dart';
+import 'superset_fill.dart';
 import 'weekly_volume.dart';
 
 /// Priorità di rimozione per ruolo: il numero più basso si toglie per primo.
@@ -63,6 +64,7 @@ List<ChosenSession> fitToDuration(
   final protectedMuscles = kb.trimProtectedMuscles;
   final share = prescription.heavySetShare;
   final minSets = prescription.minSetsPerExercise;
+  final maxSupersets = kb.trimMaxSupersets;
   bool over(int i) =>
       !missingRole(work[i]) &&
       !stuck.contains(i) &&
@@ -81,6 +83,23 @@ List<ChosenSession> fitToDuration(
         if (over(i)) i,
     ];
     if (overIdx.isEmpty) break;
+    // Prima di togliere lavoro, due esercizi leggeri per muscoli diversi si
+    // alternano in superset (`P-SUPERSET-TRIM`).
+    if (maxSupersets != null) {
+      var paired = false;
+      for (final i in overIdx) {
+        final blocks = work[i].blocks;
+        if (blocks.where((b) => b.type == 'superset').length >= maxSupersets) {
+          continue;
+        }
+        final next = pairSingles(blocks, profile, prescription, kb);
+        if (next == null) continue;
+        work[i] = ChosenSession(work[i].session, next);
+        touched.add(i);
+        paired = true;
+      }
+      if (paired) continue;
+    }
     final volume = weeklyVolume(work, prescription, kb);
     // Il muscolo non protetto (e non escluso) con più serie: un muscolo grande
     // protetto cede una serie solo se dopo resta almeno a questo volume.

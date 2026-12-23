@@ -1,0 +1,125 @@
+import '../contract/profile.dart';
+import '../kb/knowledge_base.dart';
+import '../kb/models.dart';
+import 'choose_exercises.dart';
+import 'session_time.dart';
+import 'weekly_volume.dart';
+
+// Valore dell'obiettivo del profilo (formato del contratto).
+const String _goalStrength = 'strength';
+
+/// Dopo le estensioni, nel tempo che resta: finché un muscolo della fascia è
+/// sotto il minimo, una serie in più a un esercizio del piano che lo ha come
+/// primario (`P-VOL-RAISE`), fino a `raiseMaxSets` serie. Parte dal muscolo
+/// più lontano, in proporzione, dal minimo e dall'esercizio con meno serie.
+/// Una serie entra solo se la seduta resta nel tempo scelto e nessun muscolo
+/// supera il tetto della settimana (rampa compresa) o della seduta. Con
+/// l'obiettivo forza, che non ha una fascia da riempire, o senza il valore
+/// nella KB restituisce [sessions].
+List<ChosenSession> raiseToBand(
+  List<ChosenSession> sessions,
+  Profile profile,
+  KbPrescription prescription,
+  KnowledgeBase kb,
+) {
+  final maxSets = kb.raiseMaxSets;
+  final cap = kb.weeklyVolumeCapFor(profile.experience, profile.goal);
+  if (maxSets == null || cap == null || profile.goal == _goalStrength) {
+    return sessions;
+  }
+  final excluded = kb.volumeExcludedMuscles;
+  final work = [
+    for (final s in sessions)
+      ChosenSession(s.session, [
+        for (final b in s.blocks) ChosenBlock(b.type, b.label, [...b.slots]),
+      ]),
+  ];
+  final touched = <int>{};
+  final stuck = <String>{};
+  while (true) {
+    final volume = weeklyVolume(work, prescription, kb);
+    String? muscle;
+    var worst = 0.0;
+    for (final s in work) {
+      for (final b in s.blocks) {
+        for (final slot in b.slots) {
+          final m = slot.exercise.primaryMuscle;
+          if (stuck.contains(m) || excluded.contains(m)) continue;
+          final floor = kb.weeklyVolumeMinFor(m, profile.goal);
+          if (floor == null) continue;
+          final gap = (floor - (volume[m] ?? 0)) / floor;
+          if (gap > worst + 1e-9) {
+            worst = gap;
+            muscle = m;
+          }
+        }
+      }
+    }
+    if (muscle == null) break;
+    final peak = weeklyVolume(work, prescription, kb, includeRamp: true);
+    final options = <({int s, int b, int j, int sets})>[];
+    for (var i = 0; i < work.length; i++) {
+      final blocks = work[i].blocks;
+      for (var b = 0; b < blocks.length; b++) {
+        for (var j = 0; j < blocks[b].slots.length; j++) {
+          final slot = blocks[b].slots[j];
+          final role = prescription.roles[slot.slot.role];
+          if (role == null ||
+              role.optional ||
+              !role.countsTowardDuration ||
+              slot.exercise.primaryMuscle != muscle) {
+            continue;
+          }
+          final sets = slot.sets ?? role.sets;
+          if (sets + (slot.rampSets ?? 0) < maxSets) {
+            options.add((s: i, b: b, j: j, sets: sets));
+          }
+        }
+      }
+    }
+    options.sort((a, b) {
+      final bySets = a.sets.compareTo(b.sets);
+      if (bySets != 0) return bySets;
+      final bySession = a.s.compareTo(b.s);
+      if (bySession != 0) return bySession;
+      final byBlock = a.b.compareTo(b.b);
+      return byBlock != 0 ? byBlock : a.j.compareTo(b.j);
+    });
+    var raised = false;
+    for (final at in options) {
+      final slots = work[at.s].blocks[at.b].slots;
+      final slot = slots[at.j];
+      final next = Map<String, double>.of(peak);
+      addSets(next, slot.exercise, 1, kb);
+      if ([
+        slot.exercise.primaryMuscle,
+        ...slot.exercise.secondaryMuscles,
+      ].any((m) => (next[m] ?? 0) > cap + 1e-9)) {
+        continue;
+      }
+      if (overSessionCap(
+        sessionVolume(work[at.s].blocks, prescription, kb, includeRamp: true),
+        slot.exercise,
+        1,
+        profile.goal,
+        kb,
+      )) {
+        continue;
+      }
+      slots[at.j] = slot.withSets(at.sets + 1);
+      if (chosenSessionMinutes(work[at.s], profile, prescription, kb) >
+          profile.sessionDurationMin) {
+        slots[at.j] = slot;
+        continue;
+      }
+      touched.add(at.s);
+      raised = true;
+      break;
+    }
+    if (!raised) stuck.add(muscle);
+  }
+  return [
+    for (var i = 0; i < work.length; i++)
+      touched.contains(i) ? work[i] : sessions[i],
+  ];
+}
