@@ -17,9 +17,10 @@ const String _goalStrength = 'strength';
 /// supera il tetto della settimana (rampa compresa) o della seduta.
 /// Con [pairToFit] (l'ultimo passo) la serie che da sola non ci sta entra se
 /// due esercizi singoli della seduta si possono mettere in superset, con le
-/// regole e il numero massimo di `P-SUPERSET-TRIM`. Con l'obiettivo forza, che
-/// non ha una fascia da riempire, o senza il valore nella KB restituisce
-/// [sessions].
+/// regole e il numero massimo di `P-SUPERSET-TRIM`. Alla fine il tempo che
+/// resta dà serie ai muscoli grandi (`trimProtectedMuscles`), dal più lontano dal
+/// tetto, senza altri superset. Con l'obiettivo forza, che non ha una fascia da
+/// riempire, o senza il valore nella KB restituisce [sessions].
 List<ChosenSession> raiseToBand(
   List<ChosenSession> sessions,
   Profile profile,
@@ -41,6 +42,10 @@ List<ChosenSession> raiseToBand(
   ];
   final touched = <int>{};
   final stuck = <String>{};
+  // Con [pairToFit], quando nessun muscolo si può più portare al minimo, il
+  // tempo che resta va ai muscoli grandi.
+  var spare = false;
+  final large = kb.trimProtectedMuscles;
   while (true) {
     final volume = weeklyVolume(work, prescription, kb);
     String? muscle;
@@ -50,9 +55,11 @@ List<ChosenSession> raiseToBand(
         for (final slot in b.slots) {
           final m = slot.exercise.primaryMuscle;
           if (stuck.contains(m) || excluded.contains(m)) continue;
-          final floor = kb.weeklyVolumeMinFor(m, profile.goal);
-          if (floor == null) continue;
-          final gap = (floor - (volume[m] ?? 0)) / floor;
+          final num? target = spare
+              ? (large.contains(m) ? cap : null)
+              : kb.weeklyVolumeMinFor(m, profile.goal);
+          if (target == null) continue;
+          final gap = (target - (volume[m] ?? 0)) / target;
           if (gap > worst + 1e-9) {
             worst = gap;
             muscle = m;
@@ -60,7 +67,12 @@ List<ChosenSession> raiseToBand(
         }
       }
     }
-    if (muscle == null) break;
+    if (muscle == null) {
+      if (spare || !pairToFit) break;
+      spare = true;
+      stuck.clear();
+      continue;
+    }
     final peak = weeklyVolume(work, prescription, kb, includeRamp: true);
     final options = <({int s, int b, int j, int sets})>[];
     for (var i = 0; i < work.length; i++) {
@@ -94,6 +106,14 @@ List<ChosenSession> raiseToBand(
     for (final at in options) {
       final slots = work[at.s].blocks[at.b].slots;
       final slot = slots[at.j];
+      // Il tempo che resta non sbilancia un superset.
+      if (spare &&
+          slots.any(
+            (o) =>
+                at.sets - (o.sets ?? prescription.roles[o.slot.role]!.sets) > 0,
+          )) {
+        continue;
+      }
       final next = Map<String, double>.of(peak);
       addSets(next, slot.exercise, 1, kb);
       if ([
@@ -123,7 +143,7 @@ List<ChosenSession> raiseToBand(
       slots[at.j] = slot.withSets(at.sets + 1);
       if (chosenSessionMinutes(work[at.s], profile, prescription, kb) >
           profile.sessionDurationMin) {
-        final paired = pairToFit
+        final paired = pairToFit && !spare
             ? pairedToFit(work[at.s], profile, prescription, kb)
             : null;
         if (paired == null) {

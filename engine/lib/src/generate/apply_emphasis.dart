@@ -253,6 +253,19 @@ List<ChosenSession> applyEmphasis(
           roleSets--;
         }
       }
+      if (!place &&
+          cap != null &&
+          _overCap(
+            weeklyVolume(work, prescription, kb, includeRamp: true),
+            exercise,
+            minSets ?? fullSets,
+            cap,
+            kb,
+          )) {
+        // Il posto non c'è perché il muscolo è già al tetto, non per il tempo.
+        atCap.add(id);
+        continue;
+      }
       tried.add(id);
       if (!place) continue;
       final added = ChosenSlot(placement.slot, exercise, fromEmphasis: true);

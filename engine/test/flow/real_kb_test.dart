@@ -426,7 +426,7 @@ void main() {
   });
 
   test(
-    'le alternative sono sostituti della KB, eseguibili e fuori dalla seduta',
+    'le alternative sono sostituti o esercizi per lo stesso muscolo, eseguibili e fuori dalla seduta',
     () {
       var total = 0;
       for (final gym in [
@@ -460,7 +460,15 @@ void main() {
               for (final a in alts.cast<Map>()) {
                 total++;
                 final id = a['exerciseId'] as String;
-                expect(allowed, contains(id), reason: '${m['exerciseId']}');
+                // Un sostituto dichiarato o, se non ce n'è uno vicino, un
+                // esercizio per lo stesso muscolo (P-SWAP-FALLBACK).
+                expect(
+                  allowed.contains(id) ||
+                      kb.exercises[id]!.primaryMuscle ==
+                          kb.exercises[m['exerciseId']]!.primaryMuscle,
+                  isTrue,
+                  reason: '${m['exerciseId']} → $id',
+                );
                 expect(inSession, isNot(contains(id)));
                 expect(
                   kb.exercises[id]!.requires.every(gym.$2.contains),

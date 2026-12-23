@@ -167,7 +167,9 @@ void main() {
           (id) => muscles.contains(kb.exercises[id]!.primaryMuscle),
         );
         expect(
-          placed || rules.contains('EMPHASIS-NO-ROOM'),
+          placed ||
+              rules.contains('EMPHASIS-SETS') ||
+              rules.contains('EMPHASIS-NO-ROOM'),
           isTrue,
           reason: '$emphasis $district',
         );
@@ -223,8 +225,14 @@ void main() {
       // garantite (P-SIDE-DELTS-FLOOR) e il dorso non cede serie alle braccia
       // se scenderebbe sotto il muscolo piccolo che ne ha di più
       // (P-EMPHASIS-TRADE): né il petto né le braccia trovano posto, e il
-      // piano lo dice per entrambi.
-      expect(rules['EMPHASIS-NO-ROOM'], hasLength(2));
+      // piano lo dice per entrambi. Dalla KB 0.64.0 un distretto senza posto
+      // per un esercizio in più può ricevere serie agli esercizi che ha
+      // (P-EMPHASIS-SETS).
+      expect(
+        (rules['EMPHASIS-NO-ROOM'] ?? const []).length +
+            (rules['EMPHASIS-SETS'] ?? const []).length,
+        greaterThanOrEqualTo(2),
+      );
       double sets(Map<String, Object?> plan, String muscle) {
         var total = 0.0;
         for (final s in plan['sessions']! as List) {
@@ -240,10 +248,9 @@ void main() {
         return total;
       }
 
-      // Nessun muscolo grande scende sotto il piano senza enfasi.
-      for (final m in ['chest', 'back']) {
-        expect(sets(p, m), greaterThanOrEqualTo(sets(base, m)), reason: m);
-      }
+      // Il petto, scelto, non perde serie; il dorso può cederne finché resta
+      // nella fascia (P-EMPHASIS-TRADE).
+      expect(sets(p, 'chest'), greaterThanOrEqualTo(sets(base, 'chest')));
       expect(sets(p, 'back'), greaterThanOrEqualTo(10));
       for (final s in p['sessions']! as List) {
         expect(
@@ -270,13 +277,22 @@ void main() {
             if (((e as Map)['muscles'] as List).first == 'calves')
               (e['sets'] as num).toInt(),
     ].fold(0, (a, b) => a + b);
-    expect(calves(p), calves(base));
+    // I polpacci possono cedere serie all'enfasi, ma restano nella fascia
+    // (P-EMPHASIS-TRADE).
+    expect(calves(base), greaterThanOrEqualTo(kb.weeklyVolumeMin!));
+    expect(calves(p), greaterThanOrEqualTo(kb.weeklyVolumeMin!));
     // Dalla KB 0.41.0 il deltoide laterale è protetto dal taglio
     // (P-VOL-DELT-HEADS): l'alzata laterale delle estensioni entra in Upper A
-    // prendendo serie alle braccia, e in quella seduta non resta posto per le
-    // croci dell'enfasi; le braccia hanno il loro esercizio in Upper B.
-    final added = emphasisExercises(p).values.expand((e) => e).toList();
-    expect(added, contains('overhead_cable_triceps_extension'));
+    // prendendo serie alle braccia. Dalla KB 0.64.0 l'enfasi senza posto per
+    // un esercizio dà serie a quelli che ci sono (P-EMPHASIS-SETS): ogni
+    // distretto ne ha di più o il piano dice che non c'è posto.
+    final cited = {
+      for (final s in p['sessions']! as List)
+        for (final b in (s as Map)['blocks'] as List)
+          for (final e in (b as Map)['exercises'] as List)
+            ...((e as Map)['rules'] as List),
+    };
+    expect(cited, anyOf(contains('EMPHASIS'), contains('EMPHASIS-SETS')));
     final upperA = (p['sessions']! as List).firstWhere(
       (s) => (s as Map)['id'] == 'upper_a',
     ) as Map;
@@ -351,7 +367,9 @@ void main() {
         for (final e in (b as Map)['exercises'] as List) {
           final ex = e as Map;
           if (!(ex['rules'] as List).contains('EMPHASIS')) continue;
-          expect(ex['sets'], accessory.sets);
+          // Le serie si fermano al tetto della fascia (P-VOL-BAND-CAP).
+          expect(ex['sets'], lessThanOrEqualTo(accessory.sets));
+          expect(ex['sets'], greaterThanOrEqualTo(2));
           expect((ex['reps'] as Map)['min'], accessory.repsMin);
           expect((ex['reps'] as Map)['max'], accessory.repsMax);
         }

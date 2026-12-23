@@ -46,11 +46,12 @@ expect:
       triceps: 10
       shoulders: 3
       side_delts: 8
-      hamstrings: 12
-      glutes: 12.5
+      hamstrings: 10
+      glutes: 10
       calves: 4
   validAgainst: contract/plan.schema.json
 origin:
   it: 'Livello avanzato (KB 0.31.0, P-ADV-STRUCTURE). Mesociclo RIR 2, 1, 1, 1 e scarico; tecniche
     dell''ultima serie dalla settimana 3, mai su un multiarticolare pesante; la durata resta un
-    vincolo.'
+    vincolo. Dalla KB 0.64.0 una seduta ha al più 10 esercizi più l''addome (P-SESSION-MAX-EXERCISES;
+    prima Full A ne aveva 15): femorali e glutei restano nella fascia con meno serie.'

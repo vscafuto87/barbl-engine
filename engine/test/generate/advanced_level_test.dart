@@ -412,10 +412,12 @@ void main() {
         testProfile(equipment: _withMachine, sessionDurationMin: 24),
       );
       expect(_exercises(plan).map((e) => e['exerciseId']), [
+        // L'isolamento dei quadricipiti non sta subito dopo lo squat
+        // (P-ISOLATION-SPREAD).
         'squat',
-        'leg_ext',
         'leg_curl',
         'calf_raise',
+        'leg_ext',
       ]);
       expect(_session(plan)['estimatedDurationMin'], 21);
     });

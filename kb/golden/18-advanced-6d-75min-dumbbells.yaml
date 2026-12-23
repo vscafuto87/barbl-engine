@@ -15,7 +15,7 @@ expect:
   durationWithinProfile: true
   durationWithRampWithinProfile: true
   rampWithinBandMax: true
-  rampSetsAtLeast: 19
+  rampSetsAtLeast: 15
   supersetsWithout:
     roles:
     - main
@@ -46,4 +46,5 @@ expect:
   validAgainst: contract/plan.schema.json
 origin:
   it: 'Piano a 6 giorni del livello avanzato con soli manubri e panca (KB 0.33.0): ogni slot ha un
-    candidato con manubri; il volume resta nella fascia.'
+    candidato con manubri; il volume resta nella fascia. Dalla KB 0.64.0 più serie
+    ci sono già dalla settimana 1 (P-VOL-RAISE) e la rampa ne aggiunge un po'' meno.'

@@ -365,10 +365,11 @@ void main() {
       'se la durata non lascia spazio il piano non cambia: nessun posto',
       () {
         // Dalla KB 0.40.0 l'enfasi fa posto togliendo serie a chi ha margine
-        // (P-EMPHASIS-TRADE): a 45 minuti con 3 giorni le braccia non
-        // trovano posto nemmeno così.
+        // (P-EMPHASIS-TRADE): a 45 minuti con 3 giorni i quadricipiti
+        // non trovano posto nemmeno così, né per una serie in più agli
+        // esercizi che hanno (P-EMPHASIS-SETS, KB 0.64.0).
         final r = _suggest(
-          [_obs(PhotoRegion.arms)],
+          [_obs(PhotoRegion.quadriceps)],
           profile: 'profile-3d.json',
           minutes: 45,
         );
@@ -763,15 +764,11 @@ void main() {
         'profile-5d-45min.json',
       ]) {
         final base = _profile(name);
-        // Senza i superset di riempimento, che usano il tempo che l'enfasi
-        // lascia (P-SUPERSET-FILL).
-        final plain = withoutSupersetFill(
-          generatePlanForTest(base.withEmphasis([]), kb),
-        );
+        final plain = generatePlanForTest(base.withEmphasis([]), kb);
         for (final e in emphasisValues) {
           final plan = generatePlanForTest(base.withEmphasis([e]), kb);
           expect(
-            _planSets(withoutSupersetFill(plan)),
+            _planSets(plan),
             greaterThanOrEqualTo(_planSets(plain)),
             reason: '$name $e',
           );

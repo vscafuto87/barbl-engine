@@ -899,7 +899,11 @@ List<String> _emphasisViolations(
     if (_kb.volumeExcludedMuscles.contains(m)) continue;
     // Il minimo del muscolo (`bandMinByMuscle`, P-SIDE-DELTS-FLOOR).
     final min = _kb.weeklyVolumeMinFor(m)!;
-    if (entry.value + 1e-9 >= min && (withEmphasis[m] ?? 0) + 1e-9 < min) {
+    // Con la forza la fascia non è un obiettivo (P-STRENGTH-REP-ZONE): una
+    // serie frazionaria può mancare quando l'esercizio dell'enfasi ne sposta.
+    final slack = c.goal == 'strength' ? 1 : 0;
+    if (entry.value + 1e-9 >= min &&
+        (withEmphasis[m] ?? 0) + slack + 1e-9 < min) {
       out.add('$m: ${withEmphasis[m]} sotto la soglia $min per l\'enfasi');
     }
   }
@@ -909,6 +913,8 @@ List<String> _emphasisViolations(
   final emphasised = {
     for (final id in c.emphasis) ...?_kb.emphases[id]?.muscles,
   };
+  // (P-EMPHASIS-TRADE). Il motore confronta prima degli ultimi riempimenti:
+  // qui vale il minore tra il piano senza enfasi e quello con.
   var largestSmall = 0.0;
   for (final e in withoutEmphasis.entries) {
     if (_kb.trimProtectedMuscles.contains(e.key) ||
@@ -916,7 +922,9 @@ List<String> _emphasisViolations(
         emphasised.contains(e.key)) {
       continue;
     }
-    if (e.value > largestSmall) largestSmall = e.value;
+    final now = withEmphasis[e.key] ?? 0;
+    final small = now < e.value ? now : e.value;
+    if (small > largestSmall) largestSmall = small;
   }
   for (final ex in _exercisesOf(plan)) {
     final rules = ex['rules']! as List<Object?>;
@@ -976,7 +984,7 @@ List<String> _emphasisViolations(
         // minime in più, passerebbe il tetto (P-VOL-BAND-CAP).
         final muscle = _kb.exercises[pl.slot.candidates.first]!.primaryMuscle;
         final peak = _weeklySets(plan, includeRamp: true)[muscle] ?? 0;
-        if (pl.onlyBelowCap &&
+        if ((pl.onlyBelowCap || cited.contains(emphasisAtCapRuleId)) &&
             peak + minSets > _kb.weeklyVolumeCapFor(c.experience)!) {
           blocked++;
           continue;
@@ -988,6 +996,9 @@ List<String> _emphasisViolations(
         if (available.every(inSession.contains)) blocked++;
       }
     }
+    // Un distretto che ha ricevuto serie al posto di un esercizio
+    // (P-EMPHASIS-SETS) può aver liberato minuti togliendo un esercizio.
+    if (cited.contains(emphasisSetsRuleId)) continue;
     if (got < want - blocked && minutes + slotMinutes <= c.duration) {
       out.add(
         'seduta $id: ${want - got} posti non applicati con $minutes '
