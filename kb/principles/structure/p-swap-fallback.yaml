@@ -1,0 +1,22 @@
+id: P-SWAP-FALLBACK
+topic: structure
+statement:
+  it: '«Sostituisci» propone prima i sostituti dichiarati di un esercizio. Quando nessuno si può fare, per
+    esempio con i soli manubri o con molti esercizi esclusi, propone altri esercizi della KB per lo stesso
+    muscolo e dello stesso tipo (multiarticolare o isolamento), prima quelli con lo stesso schema di
+    movimento, al più 4. Restano fuori gli esercizi che non reggono le ripetizioni dello slot, quelli
+    esclusi e, per chi comincia, quelli impegnativi. È una scelta di design di Barbl: un''alternativa
+    simile è meglio di nessuna.'
+  en: 'Swap first offers the substitutes declared for an exercise. When none can be done, for example with
+    dumbbells only or with many excluded exercises, it offers other exercises for the same muscle and of
+    the same kind (compound or isolation), those with the same movement pattern first, 4 at most.
+    Exercises that do not suit the slot''s reps, excluded ones and, for beginners, demanding ones are left
+    out. This is a Barbl design choice: a similar alternative is better than none.'
+evidence: design
+status: provisional
+reviewedBy: null
+feeds:
+- parameters/sessionFill
+sources:
+- id: barbl-design
+  access: full_text

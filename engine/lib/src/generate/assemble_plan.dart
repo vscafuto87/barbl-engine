@@ -110,7 +110,8 @@ List<Map<String, Object?>> _schedule(KbTemplate template, Profile profile) {
 /// ([lastSetFor]: niente esercizi `noFailure`, drop set e myo-reps solo sugli
 /// isolamenti). E restano solo quelle che si possono fare alle ripetizioni dello
 /// slot, [repsMin]-[repsMax] ([fitsReps]), perché l'app le conserva: lo stacco da
-/// terra non prende il posto di uno stacco rumeno a 8-12.
+/// terra non prende il posto di uno stacco rumeno a 8-12. Senza sostituti
+/// eseguibili valgono quelli di [_fallbackAlternatives].
 List<Map<String, Object?>> _alternatives(
   KbExercise ex,
   Set<String> inSession,
@@ -121,22 +122,35 @@ List<Map<String, Object?>> _alternatives(
   bool withoutHeavy = false,
   String? lastSet,
 }) {
-  final usable = <KbExercise>[];
-  for (final id in ex.substitutes) {
-    final alt = kb.exercises[id];
-    if (alt == null || id == ex.id || inSession.contains(id)) continue;
-    if (!alt.requires.every(profile.equipment.contains)) continue;
+  bool canReplace(KbExercise alt) {
+    if (alt.id == ex.id || inSession.contains(alt.id)) return false;
+    if (!alt.requires.every(profile.equipment.contains)) return false;
     // Mai un esercizio escluso dal profilo (`P-EXCLUDED-EXERCISE`).
-    if (profile.excludedExercises.contains(id)) continue;
-    if (withoutHeavy && alt.heavyCompound) continue;
-    if (!fitsReps(alt, repsMin, repsMax)) continue;
+    if (profile.excludedExercises.contains(alt.id)) return false;
+    if (withoutHeavy && alt.heavyCompound) return false;
+    if (!fitsReps(alt, repsMin, repsMax)) return false;
     // Con una tecnica, l'alternativa deve riceverla uguale: il contratto non
     // permette all'app di cambiare `lastSet` dopo una sostituzione.
-    if (lastSet != null && lastSetFor(lastSet, alt, profile) != lastSet) {
-      continue;
-    }
-    usable.add(alt);
+    return lastSet == null || lastSetFor(lastSet, alt, profile) == lastSet;
   }
+
+  final listed = [
+    for (final id in ex.substitutes)
+      if (kb.exercises[id] case final alt?)
+        if (canReplace(alt)) alt,
+  ];
+  // Un sostituto che allena un altro muscolo con un altro schema resta solo se
+  // non ce n'è uno più vicino.
+  final close = [
+    for (final alt in listed)
+      if (alt.primaryMuscle == ex.primaryMuscle || alt.pattern == ex.pattern)
+        alt,
+  ];
+  final usable = close.isNotEmpty
+      ? close
+      : listed.isNotEmpty
+      ? listed
+      : _fallbackAlternatives(ex, profile, kb, canReplace);
   // Con zone protette, le alternative che le caricano restano solo se non ce
   // n'è un'altra (`P-PROTECT-AREA`).
   final gentle = [
@@ -154,6 +168,39 @@ List<Map<String, Object?>> _alternatives(
         'initialLoad': {'kg': null, 'source': LoadSource.manual.json},
       },
   ];
+}
+
+/// Quando nessun sostituto dichiarato si può fare (pochi attrezzi, molti
+/// esclusi), gli esercizi della KB per lo stesso muscolo primario e dello
+/// stesso tipo, prima quelli dello stesso schema di movimento
+/// (`P-SWAP-FALLBACK`). Le riserve senza carico (`loadFallback`) e, per chi
+/// comincia, gli esercizi impegnativi restano fuori.
+List<KbExercise> _fallbackAlternatives(
+  KbExercise ex,
+  Profile profile,
+  KnowledgeBase kb,
+  bool Function(KbExercise) canReplace,
+) {
+  final same = [
+    for (final alt in kb.exercises.values)
+      if (alt.primaryMuscle == ex.primaryMuscle &&
+          alt.mechanics == ex.mechanics &&
+          !alt.loadFallback &&
+          !(alt.technicalDemandHigh &&
+              profile.experience == experienceBeginner) &&
+          canReplace(alt))
+        alt,
+  ];
+  final samePattern = [
+    for (final alt in same)
+      if (alt.pattern == ex.pattern) alt,
+  ];
+  final most = kb.swapFallbackMax;
+  return [
+    ...samePattern,
+    for (final alt in same)
+      if (alt.pattern != ex.pattern) alt,
+  ].take(most).toList();
 }
 
 Map<String, Object?> _exercise(

@@ -65,6 +65,7 @@ backOffSets:
   - main
   patterns:
   - vertical_push
+  - horizontal_pull
 supersetRestSeconds: 90
 # Superset di due complementari antagonisti (P-SUPERSET-COMPOUND): 120 s tra i giri.
 compoundSupersetRestSeconds: 120

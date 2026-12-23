@@ -12,8 +12,12 @@ values:
   # aggiungono altre (P-AXIAL-SESSION-CAP).
   axialMaxSets: 9
   axialArea: lower_back
+  # «Sostituisci»: quando nessun sostituto dichiarato si può fare, al più tanti esercizi della KB per lo
+  # stesso muscolo (P-SWAP-FALLBACK).
+  swapFallbackMax: 4
 provisional: true
 principles:
 - P-VOL-RAISE
 - P-SUPERSET-TRIM
 - P-AXIAL-SESSION-CAP
+- P-SWAP-FALLBACK

@@ -1,0 +1,19 @@
+id: P-ISOLATION-SPREAD
+topic: structure
+statement:
+  it: 'Nella coda della seduta due isolamenti per lo stesso muscolo non stanno uno dopo l''altro se un
+    altro isolamento li può separare: il muscolo recupera mentre lavora qualcos''altro e la seconda
+    serie di esercizi parte più fresca. L''ordine degli esercizi cambia poco la crescita
+    (P-EXERCISE-ORDER), quindi è una scelta di design di Barbl per rendere la seduta più scorrevole.'
+  en: 'In the tail of the session two isolation exercises for the same muscle do not come one after the
+    other if another isolation exercise can separate them: the muscle recovers while something else works
+    and the second exercise starts fresher. Exercise order changes growth very little (P-EXERCISE-ORDER),
+    so this is a Barbl design choice to make the session flow better.'
+evidence: design
+status: provisional
+reviewedBy: null
+feeds:
+- templates
+sources:
+- id: barbl-design
+  access: full_text

@@ -488,6 +488,13 @@ class KnowledgeBase {
     _ => null,
   };
 
+  /// Alternative di riserva di «Sostituisci» quando nessun sostituto
+  /// dichiarato si può fare (`P-SWAP-FALLBACK`); 0 = nessuna.
+  int get swapFallbackMax => switch (_fill('swapFallbackMax')) {
+    final num v => v.toInt(),
+    _ => 0,
+  };
+
   /// Zona (`jointStress`) di [axialMaxSets].
   String? get axialArea => _fill('axialArea') as String?;
 

@@ -13,6 +13,7 @@ import 'fill_to_minimum.dart';
 import 'fit_to_duration.dart';
 import 'prescribe.dart';
 import 'raise_to_band.dart';
+import 'spread_isolations.dart';
 import 'result.dart';
 import 'select_template.dart';
 import 'trim_to_cap.dart';
@@ -109,7 +110,13 @@ GenerationResult generatePlanForProfile(Profile profile, KnowledgeBase kb) {
           kb: kb,
         );
 
-  final prescribed = prescribe(capped, profile, kb);
+  final prescribed = prescribe(
+    // Due isolamenti per lo stesso muscolo non stanno vicini
+    // (P-ISOLATION-SPREAD).
+    spreadIsolations(capped, chosenPrescription),
+    profile,
+    kb,
+  );
   if (prescribed is Rejected<List<PrescribedSession>>) return prescribed.reason;
   final sessions = (prescribed as Ok<List<PrescribedSession>>).value;
 

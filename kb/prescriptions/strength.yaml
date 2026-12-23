@@ -67,6 +67,7 @@ backOffSets:
   - main
   patterns:
   - vertical_push
+  - horizontal_pull
 supersetRestSeconds: 120
 timeBudget:
   # Stima per esercizio (P-TIME-ESTIMATE): esecuzione di una serie 15 s più 3 s per
