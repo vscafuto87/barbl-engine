@@ -3,6 +3,7 @@ import '../kb/knowledge_base.dart';
 import '../kb/models.dart';
 import 'choose_exercises.dart';
 import 'session_time.dart';
+import 'superset_fill.dart';
 import 'weekly_volume.dart';
 
 // Valore dell'obiettivo del profilo (formato del contratto).
@@ -13,15 +14,19 @@ const String _goalStrength = 'strength';
 /// primario (`P-VOL-RAISE`), fino a `raiseMaxSets` serie. Parte dal muscolo
 /// più lontano, in proporzione, dal minimo e dall'esercizio con meno serie.
 /// Una serie entra solo se la seduta resta nel tempo scelto e nessun muscolo
-/// supera il tetto della settimana (rampa compresa) o della seduta. Con
-/// l'obiettivo forza, che non ha una fascia da riempire, o senza il valore
-/// nella KB restituisce [sessions].
+/// supera il tetto della settimana (rampa compresa) o della seduta.
+/// Con [pairToFit] (l'ultimo passo) la serie che da sola non ci sta entra se
+/// due esercizi singoli della seduta si possono mettere in superset, con le
+/// regole e il numero massimo di `P-SUPERSET-TRIM`. Con l'obiettivo forza, che
+/// non ha una fascia da riempire, o senza il valore nella KB restituisce
+/// [sessions].
 List<ChosenSession> raiseToBand(
   List<ChosenSession> sessions,
   Profile profile,
   KbPrescription prescription,
-  KnowledgeBase kb,
-) {
+  KnowledgeBase kb, {
+  bool pairToFit = false,
+}) {
   final maxSets = kb.raiseMaxSets;
   final cap = kb.weeklyVolumeCapFor(profile.experience, profile.goal);
   if (maxSets == null || cap == null || profile.goal == _goalStrength) {
@@ -118,8 +123,14 @@ List<ChosenSession> raiseToBand(
       slots[at.j] = slot.withSets(at.sets + 1);
       if (chosenSessionMinutes(work[at.s], profile, prescription, kb) >
           profile.sessionDurationMin) {
-        slots[at.j] = slot;
-        continue;
+        final paired = pairToFit
+            ? _pairedToFit(work[at.s], profile, prescription, kb)
+            : null;
+        if (paired == null) {
+          slots[at.j] = slot;
+          continue;
+        }
+        work[at.s] = paired;
       }
       touched.add(at.s);
       raised = true;
@@ -131,4 +142,25 @@ List<ChosenSession> raiseToBand(
     for (var i = 0; i < work.length; i++)
       touched.contains(i) ? work[i] : sessions[i],
   ];
+}
+
+/// [session] con due singoli in superset, se così sta nel tempo; altrimenti
+/// null.
+ChosenSession? _pairedToFit(
+  ChosenSession session,
+  Profile profile,
+  KbPrescription prescription,
+  KnowledgeBase kb,
+) {
+  final most = kb.trimMaxSupersets ?? 0;
+  if (session.blocks.where((b) => b.type == 'superset').length >= most) {
+    return null;
+  }
+  final next = pairSingles(session.blocks, profile, prescription, kb);
+  if (next == null) return null;
+  final paired = ChosenSession(session.session, relabelSupersets(next));
+  return chosenSessionMinutes(paired, profile, prescription, kb) <=
+          profile.sessionDurationMin
+      ? paired
+      : null;
 }

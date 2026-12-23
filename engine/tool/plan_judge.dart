@@ -145,7 +145,7 @@ void main(List<String> args) {
     stdout.writeln('\n== $crit (${criteria[crit]!.about})');
     final sorted = byGroup.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
-    for (final e in sorted.take(only == null ? 6 : 400)) {
+    for (final e in sorted.take(only == null ? 6 : 1 << 30)) {
       stdout.writeln('  ${e.value.toString().padLeft(5)}  ${examples[e.key]}');
     }
   }

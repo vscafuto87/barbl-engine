@@ -71,9 +71,9 @@ GenerationResult generatePlanForProfile(Profile profile, KnowledgeBase kb) {
   // (P-VOL-RAMP): una serie in più dalla settimana `fromWeek`. Poi le
   // estensioni che non ci stavano da sole entrano in superset
   // (P-SUPERSET-FILL). Prima della rampa e alla fine, una serie in più agli
-  // esercizi dei muscoli ancora sotto il minimo (P-VOL-RAISE). Infine nessun muscolo sopra il tetto del livello
-  // (P-VOL-BAND-CAP): conta per chi ha meno di sei mesi, il cui tetto è sotto le
-  // serie di alcuni template.
+  // esercizi dei muscoli ancora sotto il minimo (P-VOL-RAISE). Infine nessun
+  // muscolo sopra il tetto del livello (P-VOL-BAND-CAP): conta dove il tetto è
+  // sotto le serie di alcuni template.
   List<ChosenSession> complete(List<ChosenSession> s, Profile p) => trimToCap(
     raiseToBand(
       extendToDuration(
@@ -92,6 +92,7 @@ GenerationResult generatePlanForProfile(Profile profile, KnowledgeBase kb) {
       p,
       chosenPrescription,
       kb,
+      pairToFit: true,
     ),
     p,
     chosenPrescription,
