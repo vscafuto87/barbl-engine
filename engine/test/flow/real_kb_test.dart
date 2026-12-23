@@ -425,65 +425,62 @@ void main() {
     );
   });
 
-  test(
-    'le alternative sono sostituti o esercizi per lo stesso muscolo, eseguibili e fuori dalla seduta',
-    () {
-      var total = 0;
-      for (final gym in [
-        (
-          'full',
-          <String>[
-            'barbell',
-            'rack',
-            'bench',
-            'dumbbells',
-            'machines',
-            'cables',
-            'smith_machine',
-          ],
-        ),
-        ('home', ['barbell', 'rack', 'bench', 'dumbbells']),
-        ('dumbbells', ['dumbbells', 'bench']),
-      ]) {
-        final p = plan(profile(gymType: gym.$1, equipment: gym.$2));
-        for (final s in p['sessions']! as List) {
-          final inSession = <String>{
-            for (final b in (s as Map)['blocks'] as List)
-              for (final e in (b as Map)['exercises'] as List)
-                (e as Map)['exerciseId'] as String,
-          };
-          for (final b in s['blocks'] as List) {
-            for (final e in (b as Map)['exercises'] as List) {
-              final m = e as Map;
-              final alts = (m['alternatives'] as List?) ?? const [];
-              final allowed = kb.exercises[m['exerciseId']]!.substitutes;
-              for (final a in alts.cast<Map>()) {
-                total++;
-                final id = a['exerciseId'] as String;
-                // Un sostituto dichiarato o, se non ce n'è uno vicino, un
-                // esercizio per lo stesso muscolo (P-SWAP-FALLBACK).
-                expect(
-                  allowed.contains(id) ||
-                      kb.exercises[id]!.primaryMuscle ==
-                          kb.exercises[m['exerciseId']]!.primaryMuscle,
-                  isTrue,
-                  reason: '${m['exerciseId']} → $id',
-                );
-                expect(inSession, isNot(contains(id)));
-                expect(
-                  kb.exercises[id]!.requires.every(gym.$2.contains),
-                  isTrue,
-                  reason: '$id in ${gym.$1}',
-                );
-                expect(a['initialLoad'], {'kg': null, 'source': 'manual'});
-              }
+  test('le alternative sono sostituti o esercizi per lo stesso muscolo, eseguibili e fuori dalla seduta', () {
+    var total = 0;
+    for (final gym in [
+      (
+        'full',
+        <String>[
+          'barbell',
+          'rack',
+          'bench',
+          'dumbbells',
+          'machines',
+          'cables',
+          'smith_machine',
+        ],
+      ),
+      ('home', ['barbell', 'rack', 'bench', 'dumbbells']),
+      ('dumbbells', ['dumbbells', 'bench']),
+    ]) {
+      final p = plan(profile(gymType: gym.$1, equipment: gym.$2));
+      for (final s in p['sessions']! as List) {
+        final inSession = <String>{
+          for (final b in (s as Map)['blocks'] as List)
+            for (final e in (b as Map)['exercises'] as List)
+              (e as Map)['exerciseId'] as String,
+        };
+        for (final b in s['blocks'] as List) {
+          for (final e in (b as Map)['exercises'] as List) {
+            final m = e as Map;
+            final alts = (m['alternatives'] as List?) ?? const [];
+            final allowed = kb.exercises[m['exerciseId']]!.substitutes;
+            for (final a in alts.cast<Map>()) {
+              total++;
+              final id = a['exerciseId'] as String;
+              // Un sostituto dichiarato o, se non ce n'è uno vicino, un
+              // esercizio per lo stesso muscolo (P-SWAP-FALLBACK).
+              expect(
+                allowed.contains(id) ||
+                    kb.exercises[id]!.primaryMuscle ==
+                        kb.exercises[m['exerciseId']]!.primaryMuscle,
+                isTrue,
+                reason: '${m['exerciseId']} → $id',
+              );
+              expect(inSession, isNot(contains(id)));
+              expect(
+                kb.exercises[id]!.requires.every(gym.$2.contains),
+                isTrue,
+                reason: '$id in ${gym.$1}',
+              );
+              expect(a['initialLoad'], {'kg': null, 'source': 'manual'});
             }
           }
         }
       }
-      expect(total, greaterThan(0));
-    },
-  );
+    }
+    expect(total, greaterThan(0));
+  });
 
   group('varietà dei piani', () {
     Set<String> ids(Map<String, Object?> p) => {

@@ -51,9 +51,8 @@ void main() {
       for (final e in (b as Map)['exercises'] as List) e as Json,
   ];
   Json first(Json plan) => exercises(sessions(plan).first).first;
-  Json find(Json plan, bool Function(Json) test) => [
-    for (final s in sessions(plan)) ...exercises(s),
-  ].firstWhere(test);
+  Json find(Json plan, bool Function(Json) test) =>
+      [for (final s in sessions(plan)) ...exercises(s)].firstWhere(test);
   void become(Map<Object?, Object?> e, String id) {
     final x = run.kb.exercises[id]!;
     e
@@ -113,8 +112,9 @@ void main() {
     'warmup_missing': (profile(), (p) => first(p)['warmup'] = false),
     'rir_invalid': (
       profile(),
-      (p) => (((p['mesocycle']! as Map)['weeks'] as List)[1]
-          as Map)['rirTarget'] = 5,
+      (p) =>
+          (((p['mesocycle']! as Map)['weeks'] as List)[1] as Map)['rirTarget'] =
+              5,
     ),
     'schedule_invalid': (
       profile(),
@@ -128,10 +128,7 @@ void main() {
         'source': 'estimate',
       },
     ),
-    'rationale_invalid': (
-      profile(),
-      (p) => (p['rationales']! as List).clear(),
-    ),
+    'rationale_invalid': (profile(), (p) => (p['rationales']! as List).clear()),
     'superset_same_primary': (
       profile(),
       (p) {

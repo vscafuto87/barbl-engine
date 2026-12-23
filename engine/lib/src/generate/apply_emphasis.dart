@@ -351,31 +351,34 @@ List<ChosenSession> applyEmphasis(
           .sets;
       bool raiseOne() {
         final volume = weeklyVolume(work, prescription, kb, includeRamp: true);
-        final options = <(int, int, int, int)>[
-          for (var i = 0; i < work.length; i++)
-            if (!hasMissingRole(i))
-              for (var b = 0; b < work[i].blocks.length; b++)
-                for (var j = 0; j < work[i].blocks[b].slots.length; j++)
-                  if (work[i].blocks[b].slots[j] case final slot
-                      when emphasis.muscles.contains(
-                            slot.exercise.primaryMuscle,
-                          ) &&
-                          slot.slot.role != _roleMain &&
-                          !prescription.roles[slot.slot.role]!.optional &&
-                          (slot.sets ??
-                                  prescription.roles[slot.slot.role]!.sets) <
-                              maxSets)
-                    (
-                      slot.sets ?? prescription.roles[slot.slot.role]!.sets,
-                      i,
-                      b,
-                      j,
-                    ),
-        ]..sort((a, b) {
-          if (a.$1 != b.$1) return a.$1 - b.$1;
-          if (a.$2 != b.$2) return a.$2 - b.$2;
-          return a.$3 != b.$3 ? a.$3 - b.$3 : a.$4 - b.$4;
-        });
+        final options =
+            <(int, int, int, int)>[
+              for (var i = 0; i < work.length; i++)
+                if (!hasMissingRole(i))
+                  for (var b = 0; b < work[i].blocks.length; b++)
+                    for (var j = 0; j < work[i].blocks[b].slots.length; j++)
+                      if (work[i].blocks[b].slots[j] case final slot
+                          when emphasis.muscles.contains(
+                                slot.exercise.primaryMuscle,
+                              ) &&
+                              slot.slot.role != _roleMain &&
+                              !prescription.roles[slot.slot.role]!.optional &&
+                              (slot.sets ??
+                                      prescription
+                                          .roles[slot.slot.role]!
+                                          .sets) <
+                                  maxSets)
+                        (
+                          slot.sets ?? prescription.roles[slot.slot.role]!.sets,
+                          i,
+                          b,
+                          j,
+                        ),
+            ]..sort((a, b) {
+              if (a.$1 != b.$1) return a.$1 - b.$1;
+              if (a.$2 != b.$2) return a.$2 - b.$2;
+              return a.$3 != b.$3 ? a.$3 - b.$3 : a.$4 - b.$4;
+            });
         for (final (sets, i, b, j) in options) {
           final slot = work[i].blocks[b].slots[j];
           if (_overCap(volume, slot.exercise, 1, cap, kb) ||
@@ -398,9 +401,7 @@ List<ChosenSession> applyEmphasis(
             for (final block in work[i].blocks)
               ChosenBlock(block.type, block.label, [
                 for (final s in block.slots)
-                  s.exercise.id == slot.exercise.id
-                      ? s.withSets(sets + 1)
-                      : s,
+                  s.exercise.id == slot.exercise.id ? s.withSets(sets + 1) : s,
               ]),
           ]);
           final before = work[i];

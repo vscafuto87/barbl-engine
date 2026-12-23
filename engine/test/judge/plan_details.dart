@@ -58,8 +58,8 @@ List<Finding> judgeDetails(
   void add(String criterion, String detail) =>
       out.add(Finding(criterion, detail));
   final profile = (readProfile(profileJson) as ProfileOk).profile;
-  final prescription = (selectPrescription(profile, kb) as Ok<KbPrescription>)
-      .value;
+  final prescription =
+      (selectPrescription(profile, kb) as Ok<KbPrescription>).value;
   final beginner = profile.experience == 'under_6_months';
   final strength = profile.goal == 'strength';
   final limited = profile.hasLimitations;
@@ -262,8 +262,7 @@ List<Finding> judgeDetails(
   // Equilibrio della settimana. Con zone protette o esclusi il piano può
   // perdere un pattern per scelta della persona.
   if (!limited) {
-    int sum(Set<String> ps) =>
-        ps.fold(0, (n, p) => n + (patternSets[p] ?? 0));
+    int sum(Set<String> ps) => ps.fold(0, (n, p) => n + (patternSets[p] ?? 0));
     final push = sum({'horizontal_push', 'vertical_push'});
     final pull = sum({
       'horizontal_pull',
@@ -329,7 +328,10 @@ List<Finding> judgeDetails(
     ];
     if (below.isNotEmpty) {
       for (final u in underused) {
-        add('session_underused', '$u; sotto: ${below.map((b) => b.$1).join(', ')}');
+        add(
+          'session_underused',
+          '$u; sotto: ${below.map((b) => b.$1).join(', ')}',
+        );
       }
     }
     final major = [
@@ -345,7 +347,9 @@ List<Finding> judgeDetails(
       }
       for (final m in smallMuscles) {
         final min = kb.weeklyVolumeMinFor(m, profile.goal);
-        if (min != null && (week[m] ?? 0) > min + 2 && (directSets[m] ?? 0) > 0) {
+        if (min != null &&
+            (week[m] ?? 0) > min + 2 &&
+            (directSets[m] ?? 0) > 0) {
           add('priority_inversion', '$m ${week[m]}, ${major.join(', ')} sotto');
         }
       }
@@ -402,7 +406,8 @@ void _checkSuperset(
         add('superset_shared_muscle', where);
       }
       if (!kb.nearby(a, b)) add('superset_far', where);
-      if (gripPatterns.contains(a.pattern) && gripPatterns.contains(b.pattern)) {
+      if (gripPatterns.contains(a.pattern) &&
+          gripPatterns.contains(b.pattern)) {
         add('superset_grip', where);
       }
       if (((ea['sets'] as int) - (eb['sets'] as int)).abs() >= 2) {
@@ -429,9 +434,13 @@ void _checkExercise(
   void Function(String, String) add,
 ) {
   bool same(List<Object?> a, List<Object?> b) =>
-      a.length == b.length && [for (var i = 0; i < a.length; i++) a[i] == b[i]].every((v) => v);
+      a.length == b.length &&
+      [for (var i = 0; i < a.length; i++) a[i] == b[i]].every((v) => v);
   bool matches(Map<String, Object?> json, KbExercise k) =>
-      same(json['muscles']! as List, [k.primaryMuscle, ...k.secondaryMuscles]) &&
+      same(json['muscles']! as List, [
+        k.primaryMuscle,
+        ...k.secondaryMuscles,
+      ]) &&
       (json['name'] as Map)['it'] == k.nameIt &&
       (json['name'] as Map)['en'] == k.nameEn &&
       json['equipment'] == k.equipment;
@@ -468,8 +477,7 @@ void _checkExercise(
     if (last != null && (k.heavyCompound || k.noFailure)) {
       add('unsafe_technique', '$where alternativa $id $last');
     }
-    if (k.primaryMuscle != x.primaryMuscle &&
-        !(k.pattern == x.pattern)) {
+    if (k.primaryMuscle != x.primaryMuscle && !(k.pattern == x.pattern)) {
       add('alternative_off_target', '$where → $id (${k.primaryMuscle})');
     }
   }
@@ -481,7 +489,8 @@ void _checkExercise(
   if (source == 'trial_set' && x.equipment != 'barbell') {
     add('load_invalid', '$where prova senza bilanciere');
   }
-  if ((source == 'profile' || source == 'estimate') && (kg == null || kg <= 0)) {
+  if ((source == 'profile' || source == 'estimate') &&
+      (kg == null || kg <= 0)) {
     add('load_invalid', '$where $source $kg');
   }
   if (kg != null) {
@@ -526,7 +535,8 @@ int? _minutes(Map<String, Object?> session, KbPrescription p) {
       final sets = (e['sets'] as int) + ((e['rampSets'] as int?) ?? 0);
       final reps = e['reps'] as Map;
       seconds +=
-          sets * model.executionSeconds(reps['min'] as int, reps['max'] as int) +
+          sets *
+              model.executionSeconds(reps['min'] as int, reps['max'] as int) +
           model.changeoverSeconds;
       if (e['warmup'] == true) seconds += model.warmupSeconds;
       if (e['lastSet'] != null) extra += p.techniqueMinutes[e['lastSet']] ?? 0;
@@ -627,7 +637,8 @@ void _checkRationales(
       if (t.isEmpty) add('rationale_invalid', '$id senza testo $l');
       names[l] = {for (final m in _placeholder.allMatches(t)) m.group(1)!};
       for (final n in names[l]!) {
-        if (!values.contains(n)) add('rationale_invalid', '$id: {$n} senza valore');
+        if (!values.contains(n))
+          add('rationale_invalid', '$id: {$n} senza valore');
       }
     }
     if (names['it']!.difference(names['en']!).isNotEmpty ||

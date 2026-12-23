@@ -40,7 +40,10 @@ Map<String, Object?> section(Map<String, List<Finding>> judged) => {
 };
 
 /// Dove [now] è peggio di [baseline]; vuoto = nessuna regressione.
-List<String> regressions(Map<String, Object?> now, Map<String, Object?> baseline) {
+List<String> regressions(
+  Map<String, Object?> now,
+  Map<String, Object?> baseline,
+) {
   final worse = <String>[];
   if (now['plans'] != baseline['plans']) {
     worse.add('piani: ${now['plans']} invece di ${baseline['plans']}');

@@ -15,7 +15,6 @@ import 'package:barbl_engine/src/bundle/eval_runner.dart';
 import 'package:test/test.dart';
 import 'package:yaml/yaml.dart';
 
-
 // Dimensioni della matrice: gli enum di kb/contract/profile.schema.json.
 const List<int> _days = [2, 3, 4, 5];
 
@@ -1380,7 +1379,7 @@ void main() {
       stats.all + stats.some + stats.none,
       _emphasisCombos.where((c) => _outcomes[c.key] is Generated).length,
     );
-    expect((stats.all, stats.some, stats.none), (463, 277, 520));
+    expect((stats.all, stats.some, stats.none), (482, 219, 559));
   });
 
   test('nessuno slot main dei template ha una tecnica dell\'ultima serie', () {

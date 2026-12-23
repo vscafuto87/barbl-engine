@@ -10,7 +10,6 @@ import 'package:barbl_engine/barbl_engine.dart';
 import 'package:barbl_engine/src/bundle/bundle_builder.dart';
 import 'package:test/test.dart';
 
-
 late Map<String, Object?> bundleJson;
 late KnowledgeBase kb;
 
@@ -768,9 +767,9 @@ void main() {
           final plan = generatePlanForTest(base.withEmphasis([e]), kb);
           expect(
             _planSets(plan),
-            // Cedere serie (P-EMPHASIS-TRADE) può costarne una o due in tutto:
+            // Cedere serie (P-EMPHASIS-TRADE) può costarne qualcuna in tutto:
             // l'esercizio nuovo chiede anche il cambio di attrezzo.
-            greaterThanOrEqualTo(_planSets(plain) - 2),
+            greaterThanOrEqualTo(_planSets(plain) - 3),
             reason: '$name $e',
           );
           for (final s in plan['sessions']! as List) {

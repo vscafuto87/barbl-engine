@@ -173,7 +173,8 @@ List<ChosenBlock>? pairSingles(
         kb,
         (candidate) {
           final pair = candidate.lastWhere(
-            (b) => b.type == 'superset' && b.slots.last.exercise == slot.exercise,
+            (b) =>
+                b.type == 'superset' && b.slots.last.exercise == slot.exercise,
           );
           final gap = (setsOf(pair.slots.first) - sets).abs();
           return sameSets ? gap == 0 : gap == 1;

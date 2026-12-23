@@ -15,27 +15,42 @@ import 'judge_matrix.dart';
 /// Attrezzature oltre alle tre palestre dell'app: con e senza sbarra e
 /// parallele, e combinazioni parziali che un profilo può contenere.
 const Map<String, (String, List<String>)> wideGyms = {
-  'full': ('full', [
-    'barbell', 'rack', 'bench', 'dumbbells', 'machines', 'cables', //
-    'smith_machine', 'pull_up_bar', 'dip_station',
-  ]),
-  'full_no_bars': ('full', [
-    'barbell', 'rack', 'bench', 'dumbbells', 'machines', 'cables', //
-    'smith_machine',
-  ]),
+  'full': (
+    'full',
+    [
+      'barbell', 'rack', 'bench', 'dumbbells', 'machines', 'cables', //
+      'smith_machine', 'pull_up_bar', 'dip_station',
+    ],
+  ),
+  'full_no_bars': (
+    'full',
+    [
+      'barbell', 'rack', 'bench', 'dumbbells', 'machines', 'cables', //
+      'smith_machine',
+    ],
+  ),
   'home': ('home', ['barbell', 'rack', 'bench', 'dumbbells']),
-  'home_bar': ('home', [
-    'barbell', 'rack', 'bench', 'dumbbells', 'pull_up_bar', //
-  ]),
-  'home_bars': ('home', [
-    'barbell', 'rack', 'bench', 'dumbbells', 'pull_up_bar', 'dip_station', //
-  ]),
+  'home_bar': (
+    'home',
+    [
+      'barbell', 'rack', 'bench', 'dumbbells', 'pull_up_bar', //
+    ],
+  ),
+  'home_bars': (
+    'home',
+    [
+      'barbell', 'rack', 'bench', 'dumbbells', 'pull_up_bar', 'dip_station', //
+    ],
+  ),
   'dumbbells': ('dumbbells', ['dumbbells', 'bench']),
   'dumbbells_bar': ('dumbbells', ['dumbbells', 'bench', 'pull_up_bar']),
   'machines_only': ('full', ['machines', 'cables', 'bench', 'dumbbells']),
-  'no_machines': ('full', [
-    'barbell', 'rack', 'bench', 'dumbbells', 'cables', 'pull_up_bar', //
-  ]),
+  'no_machines': (
+    'full',
+    [
+      'barbell', 'rack', 'bench', 'dumbbells', 'cables', 'pull_up_bar', //
+    ],
+  ),
 };
 
 const Map<String, List<String>> wideEmphasis = {
@@ -280,7 +295,11 @@ List<WideCase> coveringCases(KnowledgeBase kb, int t) => [
 
 /// [count] profili a caso dal seme [seed]: ogni campo libero, anche valori che
 /// il disegno non elenca (esclusi, carichi, manubri e giorni qualsiasi).
-List<WideCase> fuzzCases(KnowledgeBase kb, {required int seed, required int count}) {
+List<WideCase> fuzzCases(
+  KnowledgeBase kb, {
+  required int seed,
+  required int count,
+}) {
   final rng = Prng(seed);
   final ids = kb.exercises.keys.toList()..sort();
   List<T> some<T>(List<T> of, int max) {
