@@ -211,7 +211,7 @@
         ]
       },
       "uniqueItems": true,
-      "minItems": 3,
+      "minItems": 2,
       "maxItems": 6,
       "description": "Facoltativo: i giorni della settimana in cui l'utente si allena. Se presente ha tanti elementi quanti daysPerWeek (controllo del lettore, lo schema non lo esprime). Assente = il motore usa il calendario predefinito del template. Ammesso con ogni schemaVersion; il modello scrive 1.5 solo quando è presente (1.6 se daysPerWeek è 6)."
     },

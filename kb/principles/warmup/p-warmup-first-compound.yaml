@@ -1,0 +1,21 @@
+id: P-WARMUP-FIRST-COMPOUND
+topic: warmup
+statement:
+  it: 'Il primo multiarticolare di ogni seduta ha sempre le sue serie di riscaldamento, qualunque ruolo
+    abbia. Di solito è l''esercizio principale, che le ha già; quando le limitazioni del profilo lo tolgono,
+    il riscaldamento passa al multiarticolare che viene per primo, e il suo tempo conta nella durata. Che
+    il riscaldamento utile sia quello con lo stesso esercizio a carichi crescenti viene da
+    P-WARMUP-SPECIFIC; garantirne uno per seduta è una scelta di design di Barbl.'
+  en: 'The first compound lift of every session always has its warm-up sets, whatever its role. It is
+    usually the main lift, which already has them; when the profile limitations remove it, the warm-up
+    moves to the compound lift that comes first, and its time counts in the duration. That the useful
+    warm-up is the one with the same exercise at rising loads comes from P-WARMUP-SPECIFIC; making sure
+    there is one per session is a Barbl design choice.'
+evidence: design
+status: provisional
+reviewedBy: null
+feeds:
+- prescriptions
+sources:
+- id: barbl-design
+  access: full_text

@@ -93,20 +93,22 @@ void main() {
   });
 
   test('superset: il recupero conta una volta per giro', () {
-    // 3 + 3 serie × 40 s + 2 cambi + 3 giri × 60 s = 240 + 40 + 180 = 460 s.
+    // 3 + 3 serie × 40 s + 2 cambi + 3 giri × 60 s = 240 + 40 + 180 = 460 s,
+    // più 120 s: lo squat è il primo multiarticolare della seduta e si scalda
+    // anche da complementare (P-WARMUP-FIRST-COMPOUND).
     final superset = [
       ChosenBlock('superset', 'A', [
         _slot(kb, 'fly', 'accessory'),
         _slot(kb, 'squat', 'accessory'),
       ]),
     ];
-    expect(sessionMinutes('legs', superset, profile, prescription, kb), 8);
-    // Gli stessi esercizi in due blocchi singoli: 2 × (3 × 120 + 20) = 760 s.
+    expect(sessionMinutes('legs', superset, profile, prescription, kb), 10);
+    // Gli stessi esercizi in due blocchi singoli: 2 × (3 × 120 + 20) + 120 = 880 s.
     final singles = [
       ChosenBlock('single', null, [_slot(kb, 'fly', 'accessory')]),
       ChosenBlock('single', null, [_slot(kb, 'squat', 'accessory')]),
     ];
-    expect(sessionMinutes('legs', singles, profile, prescription, kb), 13);
+    expect(sessionMinutes('legs', singles, profile, prescription, kb), 15);
   });
 
   test('la rampa conta: sets + rampSets, nella settimana più lunga', () {
@@ -138,8 +140,9 @@ void main() {
         _slot(kb, 'squat', 'accessory'),
       ]),
     ];
-    // 4 + 3 serie × 40 s + 2 cambi + 4 giri × 60 s = 280 + 40 + 240 = 560 s.
-    expect(sessionMinutes('legs', superset, profile, prescription, kb), 10);
+    // 4 + 3 serie × 40 s + 2 cambi + 4 giri × 60 s = 280 + 40 + 240 = 560 s,
+    // più 120 s di riscaldamento dello squat.
+    expect(sessionMinutes('legs', superset, profile, prescription, kb), 12);
   });
 
   test('superset: la rampa sulla voce con meno serie non aggiunge giri', () {
@@ -154,13 +157,14 @@ void main() {
     int minutes(List<ChosenBlock> blocks) =>
         sessionMinutes('legs', blocks, profile, prescription, kb);
     // Fly 1 + 1 serie, squat 3: i giri restano 3 (la voce con più serie).
-    // 2 × 40 + 3 × 40 + 2 cambi + 3 giri × 60 = 80 + 120 + 40 + 180 = 420 s.
-    expect(minutes(superset(1, ramp: true)), 7);
+    // 2 × 40 + 3 × 40 + 2 cambi + 3 giri × 60 = 80 + 120 + 40 + 180 = 420 s,
+    // più 120 s di riscaldamento dello squat, qui e sotto.
+    expect(minutes(superset(1, ramp: true)), 9);
     // Senza rampa: 40 + 120 + 40 + 180 = 380 s, sempre 3 giri.
-    expect(minutes(superset(1, ramp: false)), 7);
+    expect(minutes(superset(1, ramp: false)), 9);
     // Fly 2 + 1 serie, squat 3: ancora 3 giri, 460 s contro 420 s.
-    expect(minutes(superset(2, ramp: true)), 8);
-    expect(minutes(superset(2, ramp: false)), 7);
+    expect(minutes(superset(2, ramp: true)), 10);
+    expect(minutes(superset(2, ramp: false)), 9);
   });
 
   test(
@@ -179,14 +183,15 @@ void main() {
       // 240 + 40 + 3 giri × 120 + riscaldamento del primo di ogni pattern
       // (2 × 120) = 240 + 40 + 360 + 240 = 880 s, 15 minuti.
       expect(sessionMinutes('legs', compound, profile, prescription, kb), 15);
-      // Senza uno slot secondary resta il recupero dei superset.
+      // Senza uno slot secondary resta il recupero dei superset (460 s, più i
+      // 120 s di riscaldamento dello squat).
       final isolations = [
         ChosenBlock('superset', 'A', [
           _slot(kb, 'fly', 'accessory'),
           _slot(kb, 'squat', 'accessory'),
         ]),
       ];
-      expect(sessionMinutes('legs', isolations, profile, prescription, kb), 8);
+      expect(sessionMinutes('legs', isolations, profile, prescription, kb), 10);
       // Un secondary con un isolamento non è una coppia di multiarticolari:
       // recupero dei superset. 3 × 40 + 20 + 120 (riscaldamento) + 3 × 40 + 20
       // + 3 giri × 60 = 580 s, 10 minuti (con 120 s sarebbero 13).

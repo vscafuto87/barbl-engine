@@ -290,15 +290,14 @@ void main() {
     test('enfasi $emphasis a 75 minuti: posti applicati, nessun primario in '
         'giorni consecutivi', () {
       final plan = _plan(_profile(duration: 75, emphasis: [emphasis]));
-      // I quadricipiti sono già al tetto di belowBand: nessun posto
-      // (kb/emphasis/quadriceps.yaml).
-      final expectAdded = emphasis != 'quadriceps';
+      // Anche i quadricipiti: a 75 minuti restano sotto il tetto con un
+      // esercizio in più (`onlyBelowCap`, kb/emphasis/quadriceps.yaml).
       final added = [
         for (final s in _sessions(plan))
           for (final e in _exercisesOf(s))
             if ((e['rules']! as List).contains(emphasisRuleId)) e,
       ];
-      expect(added.isNotEmpty, expectAdded);
+      expect(added, isNotEmpty);
       final days = _dayOf(plan);
       final primaries = {
         for (final s in _sessions(plan))

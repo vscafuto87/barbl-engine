@@ -362,11 +362,11 @@ void main() {
         kb.rationales
                 .where((r) => r.inPlan && !r.ruleId.startsWith('ADV-'))
                 .length -
-            // EMPHASIS, VOL-RAMP (entra solo se un esercizio ha rampSets) e
+            // EMPHASIS, EMPHASIS-AT-CAP, VOL-RAMP (entra solo se un esercizio ha rampSets) e
             // LINEAR-LOAD (solo nei piani di chi ha meno di sei mesi) e
             // GENERAL-FITNESS e FAT-LOSS (solo con l'obiettivo «Forma
             // generale» o «Definizione»).
-            5,
+            6,
       ),
     );
   });

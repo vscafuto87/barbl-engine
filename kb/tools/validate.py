@@ -450,6 +450,14 @@ def main() -> int:
         if not isinstance(parameters.get("belowBand", {}).get("values", {}).get("bandMax"), (int, float)):
             r.error("parameters/belowBand.yaml", "manca bandMax, il tetto di volume delle estensioni")
 
+    # Riserve delle limitazioni (P-SQUAT-RESERVE): pattern ed esercizi della KB.
+    for pat, ids in parameters.get("limitations", {}).get("values", {}).get("reservesByPattern", {}).items():
+        if pat not in patterns:
+            r.error("limitations", f"reservesByPattern: pattern sconosciuto '{pat}'")
+        for ex_id in ids:
+            if ex_id not in exercises:
+                r.error("limitations", f"reservesByPattern.{pat}: esercizio sconosciuto '{ex_id}'")
+
     # Parametri e contratto
     for group, spec in contract_groups.items():
         if group not in parameters:
@@ -760,6 +768,10 @@ def check_golden(r, principles, exercises, templates, prescriptions, parameters,
                     seen.add(pick["pattern"])
                     mode = role.get("warmup", False)
                     warm = mode is True or (mode == "firstCompoundOfPattern" and first and pick["mechanics"] == "compound")
+                    # Il primo multiarticolare della seduta si scalda sempre (P-WARMUP-FIRST-COMPOUND).
+                    if pick["mechanics"] == "compound" and "" not in seen:
+                        seen.add("")
+                        warm = True
                     if not timed_role(role):
                         continue
                     lst = last_set_of(it["slot"], pick)

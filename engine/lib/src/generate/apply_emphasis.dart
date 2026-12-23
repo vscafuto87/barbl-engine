@@ -1,8 +1,10 @@
 import '../contract/profile.dart';
 import '../kb/knowledge_base.dart';
 import '../kb/models.dart';
+import 'add_volume_ramp.dart';
 import 'choose_exercises.dart';
 import 'session_time.dart';
+import 'trim_to_cap.dart';
 import 'weekly_volume.dart';
 
 /// Ruoli che non cedono mai serie all'enfasi: gli esercizi principali.
@@ -35,14 +37,20 @@ const String _roleMain = 'main';
 /// non trova posto in nessuna seduta cita `EMPHASIS-NO-ROOM` nel primo
 /// esercizio del piano che allena il distretto (o, se non ce n'è, nel primo
 /// esercizio della seduta del suo primo posto). Le citazioni ci sono solo se
-/// la KB ha le motivazioni. Senza enfasi restituisce [sessions].
+/// la KB ha le motivazioni. Un posto `onlyBelowCap` entra solo se il muscolo
+/// dell'esercizio resta entro il tetto della fascia (`P-VOL-BAND-CAP`): se
+/// l'enfasi non entra solo per questo, il piano cita `EMPHASIS-AT-CAP` al posto
+/// di `EMPHASIS-NO-ROOM`. Con [place] falso non aggiunge nulla e dice soltanto
+/// che posto non ce n'è (`emphasiseWithoutLoss`). Senza enfasi restituisce
+/// [sessions].
 List<ChosenSession> applyEmphasis(
   List<ChosenSession> sessions,
   KbTemplate template,
   Profile profile,
   KbPrescription prescription,
-  KnowledgeBase kb,
-) {
+  KnowledgeBase kb, {
+  bool place = true,
+}) {
   if (profile.emphasis.isEmpty) return sessions;
   // I blocchi non si cambiano mai sul posto: chi cambia un blocco lo
   // sostituisce, così le sedute e i blocchi non toccati restano gli stessi.
@@ -68,6 +76,8 @@ List<ChosenSession> applyEmphasis(
   final base = weeklyVolume(work, prescription, kb);
   final traded = <String>{}; // «seduta|esercizio» che hanno ceduto serie
   final applied = <String>{}; // enfasi con almeno un posto applicato
+  final atCap = <String>{}; // enfasi con almeno un posto fermo al tetto
+  final tried = <String>{}; // enfasi con almeno un posto provato
 
   bool fits(int i, List<ChosenBlock> blocks) =>
       sessionMinutes(
@@ -223,8 +233,27 @@ List<ChosenSession> applyEmphasis(
       ], profile);
       final exercise = fresh.isEmpty ? null : fresh.first;
       if (exercise == null) continue;
+      final fullSets = prescription.roles[placement.slot.role]!.sets;
+      var roleSets = fullSets;
+      if (placement.onlyBelowCap && cap != null) {
+        // Le serie che entrano sotto il tetto, mai meno del minimo per
+        // esercizio.
+        final volume = weeklyVolume(work, prescription, kb, includeRamp: true);
+        final least = minSets ?? fullSets;
+        while (roleSets >= least &&
+            _overCap(volume, exercise, roleSets, cap, kb)) {
+          roleSets--;
+        }
+        if (roleSets < least) {
+          atCap.add(id);
+          continue;
+        }
+      }
+      tried.add(id);
+      if (!place) continue;
+      final added = ChosenSlot(placement.slot, exercise, fromEmphasis: true);
       final block = ChosenBlock('single', null, [
-        ChosenSlot(placement.slot, exercise, fromEmphasis: true),
+        roleSets == fullSets ? added : added.withSets(roleSets),
       ]);
       final withBlock = insertBeforeOptionalTail(work[i].blocks, [
         block,
@@ -267,7 +296,6 @@ List<ChosenSession> applyEmphasis(
       }
       // Senza altre serie da prendere, l'esercizio dell'enfasi entra con il
       // minimo di serie per esercizio, se così ci sta.
-      final roleSets = prescription.roles[placement.slot.role]!.sets;
       if (!placed && minSets != null && minSets < roleSets) {
         final reduced = ChosenBlock('single', null, [
           block.slots.single.withSets(minSets),
@@ -292,14 +320,23 @@ List<ChosenSession> applyEmphasis(
     }
   }
 
-  if (applied.isEmpty && !_inPlan(kb, emphasisNoRoomRuleId)) return sessions;
+  if (applied.isEmpty &&
+      !_inPlan(kb, emphasisNoRoomRuleId) &&
+      !_inPlan(kb, emphasisAtCapRuleId)) {
+    return sessions;
+  }
   final tradeRule = _inPlan(kb, emphasisTradeRuleId);
   final noRoomRule = _inPlan(kb, emphasisNoRoomRuleId);
-  // Dove citare EMPHASIS-NO-ROOM: «seduta|esercizio» per enfasi.
+  final atCapRule = _inPlan(kb, emphasisAtCapRuleId);
+  // Dove citare EMPHASIS-NO-ROOM ed EMPHASIS-AT-CAP: «seduta|esercizio» per
+  // enfasi.
   final noRoom = <String>{};
-  if (noRoomRule) {
+  final full = <String>{};
+  if (noRoomRule || atCapRule) {
     for (final id in profile.emphasis) {
       if (applied.contains(id)) continue;
+      final onlyCap = atCap.contains(id) && !tried.contains(id);
+      if (onlyCap ? !atCapRule : !noRoomRule) continue;
       final emphasis = kb.emphases[id];
       final placements = emphasis?.placements[template.id];
       if (emphasis == null || placements == null || placements.isEmpty) {
@@ -325,7 +362,7 @@ List<ChosenSession> applyEmphasis(
           target = '${work[i!].session.id}|${first.exercise.id}';
         }
       }
-      if (target != null) noRoom.add(target);
+      if (target != null) (onlyCap ? full : noRoom).add(target);
     }
   }
   if (!tradeRule) traded.clear();
@@ -334,6 +371,7 @@ List<ChosenSession> applyEmphasis(
     return [
       if (traded.contains(key) && slot.sets != null) emphasisTradeRuleId,
       if (noRoom.contains(key)) emphasisNoRoomRuleId,
+      if (full.contains(key)) emphasisAtCapRuleId,
     ];
   }
 
@@ -357,6 +395,108 @@ List<ChosenSession> applyEmphasis(
               ]),
         ]),
   ];
+}
+
+/// Vero se [sets] serie in più di [exercise] portano il suo muscolo primario
+/// oltre [cap] serie a settimana.
+bool _overCap(
+  Map<String, double> volume,
+  KbExercise exercise,
+  int sets,
+  num cap,
+  KnowledgeBase kb,
+) {
+  final next = Map<String, double>.of(volume);
+  addSets(next, exercise, sets, kb);
+  return (next[exercise.primaryMuscle] ?? 0) > cap + 1e-9;
+}
+
+/// Il piano di [profile] con l'enfasi, mai con meno serie per i distretti
+/// scelti del piano senza ([base], già completo). [complete] porta a termine un
+/// piano a cui l'enfasi ha aggiunto i suoi esercizi (rampa, superset di
+/// riempimento, tetto).
+///
+/// Nell'ordine (`P-EMPHASIS-NO-LOSS`): l'enfasi prima della rampa e dei
+/// superset di riempimento, che usano il tempo che resta; se così un distretto
+/// scelto perde serie (l'esercizio dell'enfasi ha preso il posto di un superset
+/// di riempimento), l'enfasi sul piano [base], che cede solo dove
+/// `P-EMPHASIS-TRADE` lo permette; se nemmeno così va, [base] com'è, e il piano
+/// dice che non c'è posto.
+List<ChosenSession> emphasiseWithoutLoss({
+  required List<ChosenSession> extended,
+  required List<ChosenSession> base,
+  required List<ChosenSession> Function(List<ChosenSession>) complete,
+  required KbTemplate template,
+  required Profile profile,
+  required KbPrescription prescription,
+  required KnowledgeBase kb,
+}) {
+  final first = complete(
+    applyEmphasis(extended, template, profile, prescription, kb),
+  );
+  bool keeps(List<ChosenSession> plan, {required bool everyMuscleAtPeak}) =>
+      _keepsAreas(
+        plan,
+        base,
+        profile,
+        prescription,
+        kb,
+        everyMuscleAtPeak: everyMuscleAtPeak,
+      );
+  if (keeps(first, everyMuscleAtPeak: true)) return first;
+  final onBase = trimToCap(
+    rampWithinCap(
+      applyEmphasis(base, template, profile, prescription, kb),
+      profile,
+      prescription,
+      kb,
+    ),
+    profile,
+    prescription,
+    kb,
+  );
+  if (keeps(onBase, everyMuscleAtPeak: true)) return onBase;
+  if (keeps(first, everyMuscleAtPeak: false)) return first;
+  if (keeps(onBase, everyMuscleAtPeak: false)) return onBase;
+  return applyEmphasis(base, template, profile, prescription, kb, place: false);
+}
+
+/// Vero se in [plan] ogni muscolo dei distretti scelti ha almeno le serie di
+/// [base], ogni distretto con un esercizio dell'enfasi ne ha di più, e nella
+/// settimana più carica (con la rampa) il distretto non ne ha meno. In quella
+/// settimana il guadagno può essere nullo: la rampa del piano senza enfasi
+/// porta già il muscolo al tetto. Con [everyMuscleAtPeak] lì il confronto vale
+/// anche per ogni muscolo da solo.
+bool _keepsAreas(
+  List<ChosenSession> plan,
+  List<ChosenSession> base,
+  Profile profile,
+  KbPrescription prescription,
+  KnowledgeBase kb, {
+  required bool everyMuscleAtPeak,
+}) {
+  final added = {
+    for (final s in plan)
+      for (final b in s.blocks)
+        for (final slot in b.slots)
+          if (slot.fromEmphasis) slot.exercise.primaryMuscle,
+  };
+  for (final ramp in [false, true]) {
+    final now = weeklyVolume(plan, prescription, kb, includeRamp: ramp);
+    final before = weeklyVolume(base, prescription, kb, includeRamp: ramp);
+    for (final id in profile.emphasis) {
+      final muscles = kb.emphases[id]?.muscles ?? const <String>[];
+      var gain = 0.0;
+      for (final m in muscles) {
+        final delta = (now[m] ?? 0) - (before[m] ?? 0);
+        if (delta < -1e-9 && (!ramp || everyMuscleAtPeak)) return false;
+        gain += delta;
+      }
+      if (gain < -1e-9) return false;
+      if (!ramp && muscles.any(added.contains) && gain <= 1e-9) return false;
+    }
+  }
+  return true;
 }
 
 bool _inPlan(KnowledgeBase kb, String ruleId) =>

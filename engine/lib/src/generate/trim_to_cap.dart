@@ -127,7 +127,7 @@ List<ChosenSession> trimToCap(
       case 0:
         final ramp = slot.rampSets! - 1;
         slots[at.j] = slot.withRampSets(ramp);
-        if (ramp == 0) slots[at.j] = _withoutRamp(slots[at.j]);
+        if (ramp == 0) slots[at.j] = slots[at.j].withoutRamp();
       case 1:
         slots[at.j] = slot.withSets(
           (slot.sets ?? prescription.roles[slot.slot.role]!.sets) - 1,
@@ -144,17 +144,6 @@ List<ChosenSession> trimToCap(
   }
   return work;
 }
-
-ChosenSlot _withoutRamp(ChosenSlot s) => ChosenSlot(
-  s.slot,
-  s.exercise,
-  fromEmphasis: s.fromEmphasis,
-  fromExtension: s.fromExtension,
-  guaranteed: s.guaranteed,
-  sets: s.sets,
-  rules: s.rules,
-  rotation: s.rotation,
-);
 
 /// Ordine dei ruoli: prima il finisher, poi gli isolamenti, poi i
 /// complementari (nomi di ruolo del formato del template).

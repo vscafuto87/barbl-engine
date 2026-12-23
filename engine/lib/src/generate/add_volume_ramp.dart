@@ -122,6 +122,50 @@ List<ChosenSession> addVolumeRamp(
   return changed ? current() : sessions;
 }
 
+/// Toglie le serie della rampa che portano un muscolo oltre il tetto della
+/// fascia nella settimana più carica (`P-VOL-RAMP`): serve quando l'enfasi
+/// aggiunge un esercizio a un piano che ha già la rampa. Prima dagli esercizi
+/// che hanno il muscolo come primario, poi da chi lo allena come secondario,
+/// partendo dall'ultimo della settimana. I muscoli che cedono per primi non
+/// contano, come in [addVolumeRamp].
+List<ChosenSession> rampWithinCap(
+  List<ChosenSession> sessions,
+  Profile profile,
+  KbPrescription prescription,
+  KnowledgeBase kb,
+) {
+  final cap = kb.weeklyVolumeCapFor(profile.experience, profile.goal);
+  if (cap == null) return sessions;
+  final cedeFirst = kb.cedeFirstMuscles;
+  final work = [
+    for (final s in sessions)
+      ChosenSession(s.session, [
+        for (final b in s.blocks) ChosenBlock(b.type, b.label, [...b.slots]),
+      ]),
+  ];
+  final volume = weeklyVolume(work, prescription, kb, includeRamp: true);
+  bool over(String m) =>
+      !cedeFirst.contains(m) && (volume[m] ?? 0) > cap + 1e-9;
+  var changed = false;
+  for (final secondary in [false, true]) {
+    for (final session in work.reversed) {
+      for (final block in session.blocks.reversed) {
+        for (var i = block.slots.length - 1; i >= 0; i--) {
+          final slot = block.slots[i];
+          final ramp = slot.rampSets ?? 0;
+          final ex = slot.exercise;
+          final muscles = secondary ? ex.secondaryMuscles : [ex.primaryMuscle];
+          if (ramp == 0 || !muscles.any(over)) continue;
+          addSets(volume, ex, -ramp, kb);
+          block.slots[i] = slot.withoutRamp();
+          changed = true;
+        }
+      }
+    }
+  }
+  return changed ? work : sessions;
+}
+
 /// Vero se [slot] può ricevere la rampa: ruolo in `rampRoles`, presente nella
 /// prescrizione e che conta nella durata, senza serie della rampa già date.
 bool _admitted(ChosenSlot slot, KbPrescription prescription) {

@@ -69,6 +69,10 @@
             "session": {
               "type": "string"
             },
+            "onlyBelowCap": {
+              "description": "Vero: il posto vale solo se il muscolo dell'esercizio, con le serie in più, resta entro il tetto della fascia (P-VOL-BAND-CAP); altrimenti il piano cita EMPHASIS-AT-CAP.",
+              "type": "boolean"
+            },
             "slot": {
               "type": "object",
               "additionalProperties": false,

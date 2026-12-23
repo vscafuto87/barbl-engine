@@ -1,0 +1,12 @@
+ruleId: EMPHASIS-AT-CAP
+key: emphasis.atCap
+level: session
+text:
+  it: 'Hai chiesto di dare più spazio a questo distretto, ma nella tua settimana è già al massimo utile di
+    serie, o molto vicino. Un esercizio in più porterebbe più fatica che risultati, quindi non lo aggiungo.'
+  en: 'You asked to give this area more room, but in your week it is already at the useful maximum of sets,
+    or very close to it. One more exercise would bring more fatigue than results, so I do not add it.'
+principles:
+- P-VOL-BAND-CAP
+- P-VOL-DIMINISHING
+- P-EMPHASIS
