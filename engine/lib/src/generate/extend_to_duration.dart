@@ -167,7 +167,8 @@ List<ChosenSession> extendToDuration(
             c.primaryMuscle,
             ...c.secondaryMuscles,
           ].any((m) => (next[m] ?? 0) > cap) ||
-          overSessionCap(inThisSession, c, n, profile.goal, kb);
+          overSessionCap(inThisSession, c, n, profile.goal, kb) ||
+          overAxialCap(arranged(i), c, n, prescription, kb);
     }
 
     // Le serie con cui il candidato sta sotto i tetti: quelle del ruolo o,

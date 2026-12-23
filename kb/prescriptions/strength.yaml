@@ -67,6 +67,9 @@ backOffSets:
   - main
   patterns:
   - vertical_push
+  # I rematori crescono con le spinte, per l'equilibrio della settimana (P-PATTERNS), ma non sono
+  # alzate principali: il taglio per la durata li può togliere.
+  extraPatterns:
   - horizontal_pull
 supersetRestSeconds: 120
 timeBudget:

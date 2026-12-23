@@ -67,6 +67,13 @@ List<Finding> judgeDetails(
     for (final s in plan['sessions']! as List) s as Map<String, Object?>,
   ];
 
+  final verticalPull = kb.exercises.values.any(
+    (x) =>
+        x.pattern == 'vertical_pull' &&
+        x.requires.every(profile.equipment.contains) &&
+        !profile.excludedExercises.contains(x.id),
+  );
+
   _checkRationales(plan, add);
   _checkRir(plan, kb, beginner, add);
   final dayOf = _checkSchedule(plan, sessions, profile, add);
@@ -218,9 +225,14 @@ List<Finding> judgeDetails(
           !_separable(singles),
     );
     for (final p in inSession.entries) {
+      // Senza sbarra né cavi le tirate sono tutte rematori.
+      if (p.key == 'horizontal_pull' && !verticalPull) continue;
       if (p.value >= 3) add('pattern_overload', '$sid: ${p.key} ${p.value}');
     }
-    final most = beginner ? maxExercisesBeginner : maxExercises;
+    // L'enfasi, scelta della persona, può aggiungere un esercizio.
+    final most =
+        (beginner ? maxExercisesBeginner : maxExercises) +
+        (profile.emphasis.isEmpty ? 0 : 1);
     if (required > most) add('too_many_exercises', '$sid: $required');
     if (required < minExercises) add('too_few_exercises', '$sid: $required');
     if ((axialBySession[sid] ?? 0) > axialSessionMax) {
@@ -252,7 +264,10 @@ List<Finding> judgeDetails(
   if (strength) {
     final share = prescription.heavySetShare;
     // La quota è due terzi scritta con due cifre: 44 su 66 la rispetta.
-    if (share != null && heavy < (share.minShare - 0.005) * total) {
+    // Con i soli manubri lo squat resta a 8-12 (goblet, `P-REPS-FLOOR`).
+    if (share != null &&
+        profile.equipment.contains('barbell') &&
+        heavy < (share.minShare - 0.005) * total) {
       add('strength_heavy_share', '$heavy di $total');
     }
     if (!limited &&

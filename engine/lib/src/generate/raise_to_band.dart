@@ -106,6 +106,15 @@ List<ChosenSession> raiseToBand(
       )) {
         continue;
       }
+      if (overAxialCap(
+        work[at.s].blocks,
+        slot.exercise,
+        1,
+        prescription,
+        kb,
+      )) {
+        continue;
+      }
       slots[at.j] = slot.withSets(at.sets + 1);
       if (chosenSessionMinutes(work[at.s], profile, prescription, kb) >
           profile.sessionDurationMin) {

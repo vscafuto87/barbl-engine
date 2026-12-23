@@ -1,27 +1,76 @@
+import '../contract/profile.dart';
+import '../kb/knowledge_base.dart';
 import '../kb/models.dart';
 import 'choose_exercises.dart';
+import 'session_time.dart';
 
 /// Ultimo passo sull'ordine: due isolamenti per lo stesso muscolo non stanno
 /// uno dopo l'altro se un altro esercizio li può separare, così il muscolo
 /// recupera mentre lavora qualcos'altro (`P-ISOLATION-SPREAD`). Cambia solo
 /// l'ordine dentro una fila di blocchi di isolamento: i multiarticolari e il
-/// finisher facoltativo restano dove sono, quindi `P-EXERCISE-ORDER` vale
-/// ancora. Le sedute senza vicini uguali restano le stesse.
+/// finisher facoltativo restano dove sono, salvo un multiarticolare arrivato
+/// dopo un isolamento per lo stesso muscolo, che passa prima
+/// (`P-EXERCISE-ORDER`). L'ordine nuovo vale solo se la seduta resta nel tempo. Le sedute senza vicini uguali restano le stesse.
 List<ChosenSession> spreadIsolations(
   List<ChosenSession> sessions,
+  Profile profile,
   KbPrescription prescription,
+  KnowledgeBase kb,
 ) => [
-  for (final s in sessions)
-    switch (_spread(s.blocks, prescription)) {
-      final next? => ChosenSession(s.session, next),
-      null => s,
-    },
+  for (final s in sessions) _ordered(s, profile, prescription, kb),
 ];
 
-List<ChosenBlock>? _spread(
+ChosenSession _ordered(
+  ChosenSession session,
+  Profile profile,
+  KbPrescription prescription,
+  KnowledgeBase kb,
+) {
+  final next = _spread(session.blocks, prescription);
+  if (next == null) return session;
+  final ordered = ChosenSession(session.session, next);
+  // Il riscaldamento dipende dall'ordine dei multiarticolari.
+  final fits =
+      chosenSessionMinutes(ordered, profile, prescription, kb) <=
+      profile.sessionDurationMin;
+  return fits ? ordered : session;
+}
+
+/// Un multiarticolare arrivato in coda (l'enfasi, una riserva) va prima del
+/// primo isolamento per lo stesso muscolo (`P-EXERCISE-ORDER`).
+List<ChosenBlock> _compoundsFirst(
   List<ChosenBlock> blocks,
   KbPrescription prescription,
 ) {
+  final out = [...blocks];
+  for (var j = 1; j < out.length; j++) {
+    final block = out[j];
+    if (block.slots.length != 1) continue;
+    final slot = block.slots.single;
+    if (!slot.exercise.isCompound ||
+        (prescription.roles[slot.slot.role]?.optional ?? false)) {
+      continue;
+    }
+    final i = out.indexWhere(
+      (b) => b.slots.any(
+        (s) =>
+            s.exercise.isIsolation &&
+            s.exercise.primaryMuscle == slot.exercise.primaryMuscle,
+      ),
+    );
+    if (i < 0 || i >= j) continue;
+    out
+      ..removeAt(j)
+      ..insert(i, block);
+  }
+  return out;
+}
+
+List<ChosenBlock>? _spread(
+  List<ChosenBlock> original,
+  KbPrescription prescription,
+) {
+  final blocks = _compoundsFirst(original, prescription);
   // Un superset separa sempre: nessun muscolo da confrontare.
   String? muscleOf(ChosenBlock b) =>
       b.slots.length == 1 ? b.slots.single.exercise.primaryMuscle : null;
@@ -31,7 +80,9 @@ List<ChosenBlock>? _spread(
         !(prescription.roles[s.slot.role]?.optional ?? false),
   );
   final out = <ChosenBlock>[];
-  var changed = false;
+  var changed = [
+    for (var k = 0; k < blocks.length; k++) !identical(blocks[k], original[k]),
+  ].contains(true);
   var i = 0;
   while (i < blocks.length) {
     if (!movable(blocks[i])) {

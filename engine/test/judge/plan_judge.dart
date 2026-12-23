@@ -363,6 +363,13 @@ List<Finding> judgePlan(
   final bandMax = (band?['bandMax'] as num?)?.toDouble();
   final rampFrom = ((params['volumeRamp'] as Map?)?['fromWeek'] as num?);
   final sessionCap = _sessionCap(kb);
+  // I muscoli dell'enfasi, scelta della persona, vanno oltre il tetto per seduta
+  // e oltre quello del livello, mai oltre il tetto più alto della KB.
+  final chosen = {
+    for (final id in (profile?['emphasis'] as List?) ?? const [])
+      ...?kb.emphases[id]?.muscles,
+  };
+  final highest = kb.weeklyVolumeCapFor('over_2_years') ?? 0;
 
   final sessions = [
     for (final s in plan['sessions']! as List) s as Map<String, Object?>,
@@ -432,7 +439,7 @@ List<Finding> judgePlan(
 
     if (hypertrophy) {
       for (final m in vol.entries) {
-        if (excluded.contains(m.key)) continue;
+        if (excluded.contains(m.key) || chosen.contains(m.key)) continue;
         if (m.value > sessionCap + 1e-9) {
           findings.add(
             Finding(
@@ -474,11 +481,12 @@ List<Finding> judgePlan(
   }
   if (bandMax != null) {
     for (final m in peak.entries) {
-      if (m.value > bandMax + 1e-9) {
+      final top = chosen.contains(m.key) ? highest : bandMax;
+      if (m.value > top + 1e-9) {
         findings.add(
           Finding(
             'volume_over_cap',
-            '${m.key} ${_fmt(m.value)} > ${_fmt(bandMax)}',
+            '${m.key} ${_fmt(m.value)} > ${_fmt(top)}',
           ),
         );
       }
@@ -498,7 +506,10 @@ List<Finding> judgePlan(
     final fresh = [
       for (final s in ex?.substitutes ?? const <String>[])
         if (kb.exercises[s] case final x?)
-          if (!used.contains(s) &&
+          // Un esercizio che nessun template propone arriva solo da
+          // «Sostituisci» per scelta.
+          if (_proposed(kb).contains(s) &&
+              !used.contains(s) &&
               feasible(x) &&
               x.pattern == ex!.pattern &&
               x.primaryMuscle == ex.primaryMuscle)
@@ -548,6 +559,21 @@ List<Finding> judgePlan(
   }
   return findings;
 }
+
+final Map<KnowledgeBase, Set<String>> _proposedBy = {};
+
+/// Esercizi candidati in almeno uno slot dei template.
+Set<String> _proposed(KnowledgeBase kb) => _proposedBy.putIfAbsent(kb, () {
+  final templates = kb.templates;
+  return {
+    for (final t in templates) ...[
+      for (final s in t.sessions)
+        for (final b in s.blocks)
+          for (final slot in b.slots) ...slot.candidates,
+      for (final e in t.extensions) ...e.slot.candidates,
+    ],
+  };
+});
 
 double _sessionCap(KnowledgeBase kb) {
   final v =

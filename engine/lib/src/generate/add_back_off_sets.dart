@@ -51,7 +51,7 @@ List<ChosenSession> addBackOffSets(
       ))
         i,
   };
-  final axialMax = kb.axialArea == null ? null : kb.axialMaxSets;
+  final axialMax = kb.axialMaxSets;
   final touched = <int>{};
   final blocked = <(int, int, int)>{};
   while (true) {
@@ -64,17 +64,24 @@ List<ChosenSession> addBackOffSets(
       for (var b = 0; b < blocks.length; b++) {
         for (var j = 0; j < blocks[b].slots.length; j++) {
           final slot = blocks[b].slots[j];
-          if (!isBackOffLift(slot, prescription) ||
+          if (!(isBackOffLift(slot, prescription) ||
+                  backOff.extraPatterns.contains(slot.slot.pattern)) ||
               blocked.contains((i, b, j))) {
             continue;
           }
           final sets = slot.sets ?? prescription.roles[slot.slot.role]!.sets;
           if (sets >= backOff.maxSets) continue;
+          // In un superset i due esercizi crescono insieme.
+          if (blocks[b].slots.any(
+            (o) => (o.sets ?? prescription.roles[o.slot.role]!.sets) < sets,
+          )) {
+            continue;
+          }
           // Troppo lavoro sulla zona lombare nella stessa seduta (squat e
           // stacco insieme, `P-AXIAL-SESSION-CAP`).
           if (axialMax != null &&
-              slot.exercise.jointStress.contains(kb.axialArea) &&
-              _axialSets(blocks, kb.axialArea!, prescription) >= axialMax) {
+              loadsAxially(slot.exercise, kb) &&
+              axialSets(blocks, prescription, kb) >= axialMax) {
             continue;
           }
           final v = volume[slot.exercise.primaryMuscle] ?? 0;
@@ -118,21 +125,4 @@ List<ChosenSession> addBackOffSets(
     for (var i = 0; i < work.length; i++)
       touched.contains(i) ? work[i] : sessions[i],
   ];
-}
-
-/// Serie di [blocks] degli esercizi multiarticolari che caricano [area].
-int _axialSets(
-  List<ChosenBlock> blocks,
-  String area,
-  KbPrescription prescription,
-) {
-  var total = 0;
-  for (final b in blocks) {
-    for (final s in b.slots) {
-      if (s.exercise.isCompound && s.exercise.jointStress.contains(area)) {
-        total += s.sets ?? prescription.roles[s.slot.role]!.sets;
-      }
-    }
-  }
-  return total;
 }

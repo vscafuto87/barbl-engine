@@ -505,6 +505,13 @@ class KnowledgeBase {
     _ => 0,
   };
 
+  /// Pattern limitati dalla presa: due non vanno nello stesso superset di
+  /// riempimento (`P-SUPERSET-TRIM`).
+  Set<String> get gripPatterns => switch (_fill('gripPatterns')) {
+    final List<Object?> v => {for (final p in v) '$p'},
+    _ => const {},
+  };
+
   /// Zona (`jointStress`) di [axialMaxSets].
   String? get axialArea => _fill('axialArea') as String?;
 

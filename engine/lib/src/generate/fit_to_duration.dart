@@ -151,10 +151,11 @@ List<ChosenSession> fitToDuration(
           final sets = slot.sets ?? role.sets;
           // Un'alzata principale della forza (`backOffSets`,
           // `P-STRENGTH-BACKOFF`, come la distensione sopra la testa) perde
-          // serie fino al minimo ed esce solo se non c'è altro da togliere.
-          final lastBackOff =
-              isBackOffLift(slot, prescription) &&
-              (minSets == null || sets <= minSets);
+          // serie fino al minimo ma non esce.
+          if (isBackOffLift(slot, prescription) &&
+              (minSets == null || sets <= minSets)) {
+            continue;
+          }
           // Un muscolo grande non scende sotto i muscoli piccoli.
           final protectedOk =
               !protectedMuscles.contains(m) ||
@@ -177,7 +178,6 @@ List<ChosenSession> fitToDuration(
               !(minSets != null && sets > minSets) &&
               compoundSlots[slot.slot.pattern] == 1;
           final tier =
-              (lastBackOff ? 16 : 0) +
               (lastOfPattern ? 8 : 0) +
               (protectedOk && supersetOk
                   ? 0

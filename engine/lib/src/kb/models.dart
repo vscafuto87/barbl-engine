@@ -958,6 +958,7 @@ class KbPrescription {
               maxSets: intAt(backOff, 'maxSets', bpath),
               roles: stringsAt(backOff, 'roles', bpath),
               patterns: stringsOrEmpty(backOff, 'patterns', bpath),
+              extraPatterns: stringsOrEmpty(backOff, 'extraPatterns', bpath),
             ),
       rampRoles: stringsOrEmpty(json, 'rampRoles', path).toSet(),
       rampSets: json['rampSets'] == null ? null : intAt(json, 'rampSets', path),
@@ -1084,11 +1085,16 @@ class KbBackOffSets {
     required this.maxSets,
     required this.roles,
     this.patterns = const [],
+    this.extraPatterns = const [],
   });
 
   final int maxSets;
   final List<String> roles;
   final List<String> patterns;
+
+  /// Pattern che ricevono le serie in più senza essere alzate principali (i
+  /// rematori): il taglio per la durata li può togliere.
+  final List<String> extraPatterns;
 }
 
 /// Gruppo del blocco `parameters` del contratto (o il mesociclo).

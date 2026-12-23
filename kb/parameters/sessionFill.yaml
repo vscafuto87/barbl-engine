@@ -8,6 +8,13 @@ values:
   # Quando una seduta non ci sta, due esercizi leggeri per muscoli diversi vanno in superset prima di
   # togliere serie (P-SUPERSET-TRIM), fino a questo numero di superset nella seduta.
   trimMaxSupersets: 2
+  # Pattern limitati dalla presa: due non vanno nello stesso superset scelto dal motore (P-SUPERSET-TRIM).
+  gripPatterns:
+  - horizontal_pull
+  - vertical_pull
+  - hinge
+  - scapular_elevation
+  - forearm_isolation
   # Esercizi oltre i quali la seduta non ne riceve altri (P-SESSION-MAX-EXERCISES): il tempo che resta va
   # in serie agli esercizi che ha già.
   maxExercises:

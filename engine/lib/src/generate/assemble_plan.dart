@@ -171,9 +171,9 @@ List<Map<String, Object?>> _alternatives(
 }
 
 /// Quando nessun sostituto dichiarato si può fare (pochi attrezzi, molti
-/// esclusi), gli esercizi della KB per lo stesso muscolo primario e dello
-/// stesso tipo, prima quelli dello stesso schema di movimento
-/// (`P-SWAP-FALLBACK`). Le riserve senza carico (`loadFallback`) e, per chi
+/// esclusi), gli esercizi della KB per lo stesso muscolo primario:
+/// prima lo stesso schema di movimento, poi lo stesso tipo (isolamento o
+/// multiarticolare), poi gli altri (`P-SWAP-FALLBACK`). Le riserve senza carico (`loadFallback`) e, per chi
 /// comincia, gli esercizi impegnativi restano fuori.
 List<KbExercise> _fallbackAlternatives(
   KbExercise ex,
@@ -184,7 +184,6 @@ List<KbExercise> _fallbackAlternatives(
   final same = [
     for (final alt in kb.exercises.values)
       if (alt.primaryMuscle == ex.primaryMuscle &&
-          alt.mechanics == ex.mechanics &&
           !alt.loadFallback &&
           !(alt.technicalDemandHigh &&
               profile.experience == experienceBeginner) &&
@@ -199,7 +198,9 @@ List<KbExercise> _fallbackAlternatives(
   return [
     ...samePattern,
     for (final alt in same)
-      if (alt.pattern != ex.pattern) alt,
+      if (alt.pattern != ex.pattern && alt.mechanics == ex.mechanics) alt,
+    for (final alt in same)
+      if (alt.pattern != ex.pattern && alt.mechanics != ex.mechanics) alt,
   ].take(most).toList();
 }
 

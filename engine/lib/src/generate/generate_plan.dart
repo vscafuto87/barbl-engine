@@ -113,7 +113,7 @@ GenerationResult generatePlanForProfile(Profile profile, KnowledgeBase kb) {
   final prescribed = prescribe(
     // Due isolamenti per lo stesso muscolo non stanno vicini
     // (P-ISOLATION-SPREAD).
-    spreadIsolations(capped, chosenPrescription),
+    spreadIsolations(capped, profile, chosenPrescription, kb),
     profile,
     kb,
   );

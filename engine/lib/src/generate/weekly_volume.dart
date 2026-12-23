@@ -99,3 +99,40 @@ bool overSessionCap(
     ...exercise.secondaryMuscles,
   ].any((m) => !excluded.contains(m) && (next[m] ?? 0) > cap + 1e-9);
 }
+
+/// Vero se [exercise] è un multiarticolare che carica la zona di
+/// `P-AXIAL-SESSION-CAP` (la zona lombare).
+bool loadsAxially(KbExercise exercise, KnowledgeBase kb) =>
+    exercise.isCompound && exercise.jointStress.contains(kb.axialArea);
+
+/// Serie di [blocks] che caricano quella zona.
+int axialSets(
+  Iterable<ChosenBlock> blocks,
+  KbPrescription prescription,
+  KnowledgeBase kb,
+) {
+  var total = 0;
+  for (final b in blocks) {
+    for (final s in b.slots) {
+      if (loadsAxially(s.exercise, kb)) {
+        total += s.sets ?? prescription.roles[s.slot.role]?.sets ?? 0;
+      }
+    }
+  }
+  return total;
+}
+
+/// Vero se [sets] serie in più di [exercise] portano la seduta [blocks] oltre il
+/// tetto di `P-AXIAL-SESSION-CAP`.
+bool overAxialCap(
+  Iterable<ChosenBlock> blocks,
+  KbExercise exercise,
+  int sets,
+  KbPrescription prescription,
+  KnowledgeBase kb,
+) {
+  final max = kb.axialMaxSets;
+  return max != null &&
+      loadsAxially(exercise, kb) &&
+      axialSets(blocks, prescription, kb) + sets > max;
+}

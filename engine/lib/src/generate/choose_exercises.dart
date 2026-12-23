@@ -234,6 +234,13 @@ List<KbExercise> _samePatternInKb(
   ];
 }
 
+/// Vero se il muscolo primario di uno dei due esercizi lavora anche
+/// nell'altro.
+bool _shareMuscle(KbExercise a, KbExercise b) =>
+    a.primaryMuscle == b.primaryMuscle ||
+    a.secondaryMuscles.contains(b.primaryMuscle) ||
+    b.secondaryMuscles.contains(a.primaryMuscle);
+
 /// Le motivazioni delle limitazioni da citare per [chosen] in [slot]: tra i
 /// candidati equivalenti che lo slot avrebbe avuto senza limitazioni c'era un
 /// esercizio escluso (`excludedRuleId`), o uno che carica una zona protetta
@@ -464,12 +471,19 @@ Result<List<ChosenSession>> chooseExercises(
         // In un superset, tra i candidati equivalenti si preferiscono quelli
         // vicini agli esercizi già scelti del blocco (P-SUPERSET-NEARBY); se
         // nessuno lo è, la scelta resta quella di sempre.
-        final near = block.type == 'superset' && slots.isNotEmpty
+        final closest = block.type == 'superset' && slots.isNotEmpty
             ? [
                 for (final e in pool.take(width))
                   if (slots.every((s) => kb.nearby(s.exercise, e))) e,
               ]
             : const <KbExercise>[];
+        // Tra i vicini, prima quelli che non allenano un muscolo del compagno
+        // (`P-SUPERSET-ANTAGONIST`).
+        final apart = [
+          for (final e in closest)
+            if (slots.every((s) => !_shareMuscle(s.exercise, e))) e,
+        ];
+        final near = apart.isNotEmpty ? apart : closest;
         // Gli esercizi tenuti che hanno il loro posto in un altro slot valgono
         // come già usati: qui si preferisce un equivalente.
         final taken = nextCycle == null
