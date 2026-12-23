@@ -2,7 +2,7 @@ id: glute_ham_raise
 name:
   it: Glute-ham raise
   en: Glute-ham raise
-equipment: machine
+equipment: bodyweight
 requires:
 - machines
 pattern: knee_flexion

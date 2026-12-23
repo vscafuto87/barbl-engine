@@ -128,7 +128,7 @@ Result<List<PrescribedSession>> prescribe(
     // Pattern già incontrati nella seduta, per il riscaldamento del primo
     // multiarticolare di ogni pattern.
     final seenPatterns = <String>{};
-    for (final cb in cs.blocks) {
+    for (final cb in relabelSupersets(cs.blocks)) {
       final isSuperset = cb.type == 'superset';
       final exercises = <PrescribedExercise>[];
       for (final chosenSlot in cb.slots) {
