@@ -325,6 +325,22 @@ Result<List<ChosenSession>> chooseExercises(
           kb,
           exclude: chosenInSession,
         );
+        if (profile.hasLimitations &&
+            pool.isNotEmpty &&
+            pool.every((e) => chosenInSession.contains(e.id)) &&
+            availableCandidates(
+              slot,
+              profile.withoutLimitations(),
+              kb,
+              exclude: chosenInSession,
+            ).any((e) => !chosenInSession.contains(e.id))) {
+          // Le limitazioni lasciano solo esercizi già nella seduta, mentre
+          // senza ce ne sarebbe un altro: lo slot si salta, come quando gli
+          // esclusi lo svuotano. Un secondo esercizio uguale non aggiunge
+          // nulla, e il volume si recupera con le estensioni.
+          skipped = true;
+          continue;
+        }
         // Per la forza la specificità vince: gli esercizi principali e
         // secondari non si scambiano (P-STRENGTH-SPECIFICITY); l'isolamento sì.
         var width = equivalentWidth(slot, profile, pool.length);
@@ -357,15 +373,21 @@ Result<List<ChosenSession>> chooseExercises(
                   if (slots.every((s) => kb.nearby(s.exercise, e))) e,
               ]
             : const <KbExercise>[];
+        // Gli esercizi tenuti che hanno il loro posto in un altro slot valgono
+        // come già usati: qui si preferisce un equivalente.
+        final taken = nextCycle == null
+            ? chosenInWeek
+            : {...chosenInWeek, ...nextCycle.keptElsewhere(slotKey)};
         final usual = pool.isEmpty
             ? null
             : near.isNotEmpty
-            ? pickFresh(near, near.length, hashKey, chosenInWeek)
-            : pickFresh(pool, width, hashKey, chosenInWeek);
+            ? pickFresh(near, near.length, hashKey, taken)
+            : pickFresh(pool, width, hashKey, taken);
         final next = nextCycle == null || usual == null
             ? null
             : nextCycle.choose(
                 slot: slot,
+                slotKey: slotKey,
                 pool: pool,
                 usual: usual,
                 pick: (candidates) {
@@ -379,8 +401,8 @@ Result<List<ChosenSession>> chooseExercises(
                         ]
                       : const <KbExercise>[];
                   return nearby.isNotEmpty
-                      ? pickFresh(nearby, nearby.length, hashKey, chosenInWeek)
-                      : pickFresh(candidates, w, hashKey, chosenInWeek);
+                      ? pickFresh(nearby, nearby.length, hashKey, taken)
+                      : pickFresh(candidates, w, hashKey, taken);
                 },
               );
         final found = next?.exercise ?? usual;
@@ -432,7 +454,7 @@ Result<List<ChosenSession>> chooseExercises(
     sessions.add(
       ChosenSession(
         session,
-        compoundsFirst(skipped ? _relabel(blocks) : blocks),
+        compoundsFirst(skipped ? relabelSupersets(blocks) : blocks),
       ),
     );
   }
@@ -442,10 +464,10 @@ Result<List<ChosenSession>> chooseExercises(
 const String _singleBlock = 'single';
 const String _supersetBlock = 'superset';
 
-/// [blocks] con i superset rinominati A, B, … nell'ordine: serve quando uno
-/// slot saltato ha trasformato un superset in un blocco singolo e le lettere
-/// che restano non sono più di seguito. Senza buchi, [blocks] com'è.
-List<ChosenBlock> _relabel(List<ChosenBlock> blocks) {
+/// [blocks] con i superset rinominati A, B, … nell'ordine: uno slot saltato,
+/// un taglio per la durata o un superset di riempimento lasciano buchi o
+/// lettere fuori ordine. Con le lettere già in ordine, [blocks] com'è.
+List<ChosenBlock> relabelSupersets(List<ChosenBlock> blocks) {
   final first = 'A'.codeUnitAt(0);
   var i = 0;
   final inOrder = blocks
@@ -535,12 +557,13 @@ typedef NextCycleChoice = ({KbExercise exercise, List<String> rules});
 
 /// Le regole di `previousCycle` (`P-NEXT-CYCLE-ROTATION`,
 /// `P-NEXT-CYCLE-STALE`, `P-STRENGTH-SPECIFICITY`):
-/// - slot `main` e `secondary`: un esercizio di `keep` nel pool si sceglie,
-///   anche fuori dai primi `equivalent`, ma solo nello slot del piano in cui
-///   sta più avanti nella lista dei candidati (il suo posto: la panca tenuta
-///   non prende il posto della panca inclinata della seduta B, dove è solo
-///   una riserva); altrimenti si tolgono gli esercizi di `avoid` finché ne
-///   resta uno;
+/// - slot `main` e `secondary`: ogni esercizio di `keep` ha un solo posto
+///   nella settimana e ogni slot un solo esercizio tenuto ([_homes]). Il posto
+///   è uno slot in cui sta più avanti nella lista dei candidati, anche fuori
+///   dai primi `equivalent`, oppure uno in cui è tra gli equivalenti: la panca
+///   tenuta non prende il posto della panca inclinata della seduta B, dove è
+///   solo una riserva. Negli altri slot si tolgono gli esercizi di `avoid`
+///   finché ne resta uno;
 /// - altri slot (isolamento, finisher): si tolgono gli esercizi di `avoid`
 ///   finché ne resta uno, `keep` non vale;
 /// - obiettivo forza: gli slot `main` e `secondary` non cambiano.
@@ -550,24 +573,28 @@ class _NextCycle {
   _NextCycle._(
     this.profile,
     this.kb,
-    this.keep,
     this.avoid,
     this.keepRule,
     this.swapRule,
-    this.home,
+    this.keptIn,
   );
 
   final Profile profile;
   final KnowledgeBase kb;
 
-  final List<String> keep;
   final Set<String> avoid;
   final String? keepRule;
   final String? swapRule;
 
-  /// Per ogni id di `keep`: la posizione più alta che ha nei pool degli slot
-  /// multiarticolari del piano.
-  final Map<String, int> home;
+  /// L'esercizio tenuto di uno slot (`seduta|posizione`), al più uno per
+  /// slot e ogni esercizio in un solo slot.
+  final Map<String, String> keptIn;
+
+  /// Gli esercizi tenuti che stanno in uno slot diverso da [slotKey].
+  Iterable<String> keptElsewhere(String slotKey) => [
+    for (final e in keptIn.entries)
+      if (e.key != slotKey) e.value,
+  ];
 
   static _NextCycle? of(
     KbTemplate template,
@@ -584,37 +611,98 @@ class _NextCycle {
           : null;
     }
 
-    final home = <String, int>{};
+    return _NextCycle._(
+      profile,
+      kb,
+      previous.avoid.toSet(),
+      rule(_keepRuleIdKey),
+      rule(_swapRuleIdKey),
+      _homes(template, profile, kb, previous.keep),
+    );
+  }
+
+  /// Dà un posto a più esercizi di [keep] possibile: chi ne ha più di uno lo
+  /// cede a chi ne ha uno solo (abbinamento con cammini alternanti). A parità
+  /// valgono la posizione tra i candidati e l'ordine delle sedute.
+  static Map<String, String> _homes(
+    KbTemplate template,
+    Profile profile,
+    KnowledgeBase kb,
+    List<String> keep,
+  ) {
+    // Per la forza gli slot multiarticolari non cambiano.
+    if (profile.goal == _goalStrength) return const {};
+    final places = <String, List<({String key, int at, bool equivalent})>>{};
     for (final session in template.sessions) {
       for (final block in sessionLayout(template, session, profile)) {
-        for (final (templateSlot, _) in block.slots) {
+        for (final (templateSlot, slotIndex) in block.slots) {
           final slot = templateSlot.forGoal(profile.goal);
           if (!compoundRoles.contains(slot.role)) continue;
           final pool = availableCandidates(slot, profile, kb);
+          final width = equivalentWidth(slot, profile, pool.length);
           for (var i = 0; i < pool.length; i++) {
-            final id = pool[i].id;
-            if (!previous.keep.contains(id)) continue;
-            final best = home[id];
-            if (best == null || i < best) home[id] = i;
+            if (!keep.contains(pool[i].id)) continue;
+            (places[pool[i].id] ??= []).add((
+              key: '${session.id}|$slotIndex',
+              at: i,
+              equivalent: i < width,
+            ));
           }
         }
       }
     }
-    return _NextCycle._(
-      profile,
-      kb,
-      previous.keep,
-      previous.avoid.toSet(),
-      rule(_keepRuleIdKey),
-      rule(_swapRuleIdKey),
-      home,
-    );
+    final best = {
+      for (final e in places.entries)
+        e.key: e.value.map((p) => p.at).reduce((a, b) => a < b ? a : b),
+    };
+    final options = {
+      for (final e in places.entries)
+        e.key: [
+          // Prima i posti più avanti nella lista, poi l'ordine del template.
+          for (final (_, p)
+              in ([
+                for (final (i, p) in e.value.indexed)
+                  if (p.equivalent || p.at == best[e.key]) (i, p),
+              ]..sort((a, b) {
+                final byPlace = a.$2.at.compareTo(b.$2.at);
+                return byPlace != 0 ? byPlace : a.$1.compareTo(b.$1);
+              })))
+            p.key,
+        ],
+    };
+    final keptIn = <String, String>{};
+    bool place(String id, Set<String> seen) {
+      for (final key in options[id]!) {
+        if (!seen.add(key)) continue;
+        final other = keptIn[key];
+        if (other == null || place(other, seen)) {
+          keptIn[key] = id;
+          return true;
+        }
+      }
+      return false;
+    }
+
+    final order = [
+      for (final id in keep.toSet())
+        if (options.containsKey(id)) id,
+    ];
+    final rank = {for (final (i, id) in order.indexed) id: i};
+    order.sort((a, b) {
+      final byBest = best[a]!.compareTo(best[b]!);
+      return byBest != 0 ? byBest : rank[a]!.compareTo(rank[b]!);
+    });
+    for (final id in order) {
+      place(id, {});
+    }
+    return keptIn;
   }
 
   /// La scelta di [slot] dal suo [pool]; [usual] è la scelta di sempre e
   /// [pick] la ripete su un altro pool. Null = la scelta di sempre.
   NextCycleChoice? choose({
     required KbSlot slot,
+    required String slotKey,
     required List<KbExercise> pool,
     required KbExercise usual,
     required KbExercise Function(List<KbExercise>) pick,
@@ -624,18 +712,9 @@ class _NextCycle {
     // (P-STRENGTH-SPECIFICITY): né tenuti né tolti.
     if (compound && profile.goal == _goalStrength) return null;
     if (compound) {
-      // Regola del «posto» di un esercizio tenuto: vale solo nello slot in cui
-      // sta più avanti tra i candidati del piano ([home]), così non prende
-      // il posto di un altro esercizio dove è solo una riserva della lista.
-      // La posizione nel pool completo dello slot, come in [home] (il pool
-      // di [pool] non ha gli esercizi già scelti nella seduta).
-      final full = [
-        for (final e in availableCandidates(slot, profile, kb)) e.id,
-      ];
+      final kept = keptIn[slotKey];
       for (final e in pool) {
-        if (keep.contains(e.id) && home[e.id] == full.indexOf(e.id)) {
-          return (exercise: e, rules: [?keepRule]);
-        }
+        if (e.id == kept) return (exercise: e, rules: [?keepRule]);
       }
     }
     // SWAP solo quando la scelta solita (con il seme di questo profilo) è un

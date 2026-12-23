@@ -2,6 +2,16 @@
 
 Versioni della knowledge base (`kb/VERSION`, semver). Ogni modifica che cambia un piano generato alza la versione. Il tag di rilascio ha la forma `vX.Y.Z` e coincide con `kb/VERSION`. Si crea con il workflow «Crea tag» (Actions, Run workflow), che controlla `kb/VERSION` e questa pagina; il workflow «Tag di rilascio» lo ricontrolla a tag creato.
 
+## 0.62.0 — 2026-12-23
+
+Quattro difetti trovati dalla scansione del codice del 22-23 dicembre, correzioni approvate da Vincenzo. Contratto, template e parametri non cambiano.
+
+- Mesociclo successivo (`P-NEXT-CYCLE-ROTATION`): ogni multiarticolare di `keep` ha un solo posto nella settimana e ogni slot al più un esercizio tenuto. Prima due slot con la stessa lista prendevano lo stesso esercizio e un altro, anche lui salito, spariva. Il posto è lo slot dove l'esercizio sta più avanti nella lista o uno in cui è tra gli equivalenti, assegnato in modo da tenerne il più possibile; negli altri slot si preferisce un equivalente non tenuto. Su 156 profili per la massa con tutti i multiarticolari in `keep`: cicli in cui uno sparisce e un altro raddoppia 74 → 14, esercizi persi 222 → 120 su 1806. Quelli che restano stanno nelle estensioni o in slot tolti per la durata, che `keep` non governa.
+- Zone da proteggere ed esclusi (`P-PROTECT-AREA`, `P-EXCLUDED-EXERCISE`): se lasciano in uno slot solo esercizi già nella seduta, lo slot si salta e il volume si recupera con le estensioni. Prima il goblet squat compariva due volte nella stessa seduta con il ginocchio da proteggere, a casa o con soli manubri.
+- Glute-ham raise: `equipment: bodyweight` (resta `requires: machines`), come il nordic curl. L'app aggiunge ripetizioni e non più «+2,5 kg» (regola 20).
+- Superset: lettere A, B, C sempre nell'ordine della seduta, anche dopo un superset di riempimento o un taglio per la durata.
+- Test nuovo `engine/test/flow/next_cycle_keep_test.dart`; nessun criterio del giudice peggiora.
+
 ## 0.61.0 — 2026-12-18
 
 Parziali in allungamento per gli avanzati, fase 4 della roadmap dei programmi per livello (via di Vincenzo del 18 dicembre: niente specializzazione, basta l'Enfasi; specifica approvata, `docs/superpowers/specs/2026-12-18-parziali-allungamento-design.md` dell'app; registrazione scelta: solo etichetta «+ Parziali», nessuna riga in più).
