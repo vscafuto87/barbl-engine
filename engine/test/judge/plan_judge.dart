@@ -7,9 +7,33 @@ library;
 
 import 'package:barbl_engine/barbl_engine.dart';
 
+import 'plan_details.dart';
+
+/// Quanto pesa un difetto: [error] non è mai accettabile (il test vuole zero),
+/// [warning] è un compromesso che la baseline tiene fermo.
+enum Severity { error, warning }
+
+/// Parte della scheda a punti a cui appartiene un criterio.
+enum Area { safety, volume, balance, recovery, structure, time, variety }
+
+/// Un criterio del giudice: gravità, area del punteggio, punti tolti da ogni
+/// difetto (se il difetto non dice i suoi) e cosa controlla.
+class Criterion {
+  const Criterion(this.area, this.points, this.about) : severity = Severity.warning;
+  const Criterion.error(this.about)
+    : severity = Severity.error,
+      area = Area.safety,
+      points = 100;
+
+  final Severity severity;
+  final Area area;
+  final double points;
+  final String about;
+}
+
 /// Un difetto trovato in un piano.
 class Finding {
-  const Finding(this.criterion, this.detail);
+  const Finding(this.criterion, this.detail, [this.points]);
 
   /// Identificativo del criterio (chiave di [criteria]).
   final String criterion;
@@ -17,35 +41,248 @@ class Finding {
   /// Dove e perché, in poche parole.
   final String detail;
 
+  /// Punti tolti alla sua area; nullo = quelli del criterio.
+  final double? points;
+
+  double get cost => points ?? criteria[criterion]!.points;
+
   @override
   String toString() => '$criterion: $detail';
 }
 
 /// Criteri del giudice, con il principio da cui vengono.
-const Map<String, String> criteria = {
-  'volume_below_band':
-      'P-VOL-MIN-10: un muscolo della fascia sotto il minimo nella settimana 1 '
-      '(massa ed entrambi)',
-  'volume_over_cap':
-      'P-VOL-BAND-CAP: un muscolo sopra il tetto della fascia nella settimana '
-      'più carica',
-  'session_volume_over':
-      'P-VOL-SESSION-CAP: più serie frazionarie di quante ne rendono in una '
-      'sola seduta per lo stesso muscolo (massa ed entrambi)',
-  'frequency_below_2':
-      'P-FREQ-MIN-2: un grande gruppo muscolare allenato in meno di due sedute',
-  'pattern_missing':
-      'P-PATTERNS: la settimana non ha spinta e tirata orizzontali e verticali, '
-      'uno squat o affondo e uno stacco',
-  'isolation_before_compound':
-      'P-EXERCISE-ORDER: un isolamento prima di un multiarticolare che allena '
-      'lo stesso muscolo come primario',
-  'lower_back_to_back':
-      'P-RECOVERY-48H: lo stesso muscolo della parte bassa allenato con molte '
-      'serie in due giorni di fila',
-  'duplicate_in_week':
-      'P-WEEK-VARIATION: lo stesso esercizio in due sedute della settimana '
-      '(fuori dagli slot di forza)',
+const Map<String, Criterion> criteria = {
+  // Volume.
+  'volume_below_band': Criterion(
+    Area.volume,
+    10,
+    'P-VOL-MIN-10: un muscolo della fascia sotto il minimo nella settimana 1 '
+    '(tutti gli obiettivi tranne la forza)',
+  ),
+  'muscle_neglected': Criterion(
+    Area.volume,
+    15,
+    'P-VOL-MIN-10: un muscolo della fascia a meno di metà del minimo',
+  ),
+  'volume_over_cap': Criterion(
+    Area.volume,
+    10,
+    'P-VOL-BAND-CAP: un muscolo sopra il tetto della fascia nella settimana '
+    'più carica',
+  ),
+  'session_volume_over': Criterion(
+    Area.volume,
+    20,
+    'P-VOL-SESSION-CAP: più serie frazionarie di quante ne rendono in una '
+    'sola seduta per lo stesso muscolo (non per la forza)',
+  ),
+  'priority_inversion': Criterion(
+    Area.volume,
+    20,
+    'P-TIME-TRIM: un muscolo grande è sotto il minimo di almeno 2 serie mentre '
+    'il piano dà lavoro diretto a trapezi, avambracci o adduttori, o più di 2 '
+    'serie sopra il minimo a braccia o polpacci',
+  ),
+  // Equilibrio.
+  'push_pull_imbalance': Criterion(
+    Area.balance,
+    40,
+    'P-PATTERNS: serie di spinta e di tirata della settimana oltre 1,6 a 1',
+  ),
+  'quad_ham_imbalance': Criterion(
+    Area.balance,
+    40,
+    'P-PATTERNS: femorali a meno di metà dei quadricipiti, o il contrario',
+  ),
+  'pattern_missing': Criterion(
+    Area.balance,
+    40,
+    'P-PATTERNS: la settimana non ha spinta e tirata orizzontali e verticali, '
+    'uno squat o affondo e uno stacco',
+  ),
+  'frequency_below_2': Criterion(
+    Area.balance,
+    20,
+    'P-FREQ-MIN-2: un grande gruppo muscolare allenato in meno di due sedute',
+  ),
+  'strength_frequency': Criterion(
+    Area.balance,
+    40,
+    'P-FREQ-STR: con la forza e il bilanciere, spinta e squat pesanti in meno '
+    'di due sedute o nessuno stacco pesante',
+  ),
+  'strength_heavy_share': Criterion(
+    Area.balance,
+    30,
+    'P-STRENGTH-REP-ZONE: quota di serie pesanti sotto quella della '
+    'prescrizione',
+  ),
+  // Recupero.
+  'lower_back_to_back': Criterion(
+    Area.recovery,
+    40,
+    'P-RECOVERY-48H: lo stesso muscolo della parte bassa allenato con molte '
+    'serie in due giorni di fila (calendario predefinito)',
+  ),
+  'upper_back_to_back': Criterion(
+    Area.recovery,
+    25,
+    'P-RECOVERY-48H: petto, dorso o spalle con almeno 6 serie dirette in due '
+    'giorni di fila (calendario predefinito)',
+  ),
+  'axial_session': Criterion(
+    Area.recovery,
+    30,
+    'P-HINGE-FLOOR: più di 9 serie che caricano la zona lombare nella stessa '
+    'seduta',
+  ),
+  'axial_back_to_back': Criterion(
+    Area.recovery,
+    25,
+    'P-RECOVERY-48H: zona lombare caricata in due giorni di fila, almeno 3 '
+    'serie ciascuno e 9 in tutto (calendario predefinito)',
+  ),
+  // Struttura.
+  'isolation_before_compound': Criterion(
+    Area.structure,
+    25,
+    'P-EXERCISE-ORDER: un isolamento prima di un multiarticolare che allena '
+    'lo stesso muscolo come primario',
+  ),
+  'same_muscle_adjacent': Criterion(
+    Area.structure,
+    10,
+    'P-WEEK-VARIATION: due isolamenti per lo stesso muscolo uno dopo l\'altro '
+    'quando un altro esercizio della seduta li poteva separare',
+  ),
+  'pattern_overload': Criterion(
+    Area.structure,
+    15,
+    'P-WEEK-VARIATION: tre o più esercizi dello stesso pattern nella seduta',
+  ),
+  'superset_far': Criterion(
+    Area.structure,
+    10,
+    'P-SUPERSET-NEARBY: superset tra esercizi in posti diversi della palestra',
+  ),
+  'superset_grip': Criterion(
+    Area.structure,
+    10,
+    'P-SUPERSET-ANTAGONIST: superset tra due esercizi limitati dalla presa',
+  ),
+  'superset_shared_muscle': Criterion(
+    Area.structure,
+    15,
+    'P-SUPERSET-ANTAGONIST: il muscolo primario di un esercizio del superset '
+    'lavora anche nell\'altro',
+  ),
+  'superset_uneven': Criterion(
+    Area.structure,
+    5,
+    'P-SUPERSET-FILL: le serie dei due esercizi differiscono di 2 o più',
+  ),
+  // Tempo.
+  'session_underused': Criterion(
+    Area.time,
+    25,
+    'P-TIME-EXTEND: meno di tre quarti del tempo scelto, con un muscolo sotto '
+    'il minimo o con l\'obiettivo forza',
+  ),
+  'too_many_exercises': Criterion(
+    Area.time,
+    15,
+    'P-TIME-EXTEND: più di 10 esercizi non facoltativi (8 per chi comincia)',
+  ),
+  'too_few_exercises': Criterion(
+    Area.time,
+    25,
+    'P-TIME-TRIM: meno di 4 esercizi non facoltativi',
+  ),
+  // Varietà.
+  'duplicate_in_week': Criterion(
+    Area.variety,
+    15,
+    'P-WEEK-VARIATION: lo stesso esercizio in due sedute della settimana '
+    '(fuori dagli slot di forza) con un equivalente libero',
+  ),
+  'no_alternatives': Criterion(
+    Area.variety,
+    8,
+    '«Sostituisci» senza alternative per un esercizio non facoltativo',
+  ),
+  'alternative_off_target': Criterion(
+    Area.variety,
+    3,
+    'un\'alternativa allena un altro muscolo primario',
+  ),
+  // Errori: mai accettabili.
+  'contract_invalid': Criterion.error('il piano non rispetta lo schema'),
+  'duration_over': Criterion.error('la seduta stimata supera il tempo scelto'),
+  'duration_mismatch': Criterion.error(
+    'P-TIME-ESTIMATE: la durata scritta non è quella dei suoi blocchi',
+  ),
+  'duplicate_in_session': Criterion.error(
+    'lo stesso esercizio due volte nella seduta',
+  ),
+  'equipment_missing': Criterion.error(
+    'un esercizio o un\'alternativa chiede attrezzi che non ci sono',
+  ),
+  'excluded_used': Criterion.error(
+    'P-EXCLUDED-EXERCISE: un esercizio escluso nel piano o tra le alternative',
+  ),
+  'kb_mismatch': Criterion.error(
+    'muscoli, nome o attrezzo diversi da quelli della KB',
+  ),
+  'alternative_invalid': Criterion.error(
+    'un\'alternativa è l\'esercizio stesso, è già nella seduta, è ripetuta o non '
+    'regge le ripetizioni dello slot',
+  ),
+  'reps_unsuitable': Criterion.error(
+    'P-REPS-FLOOR, P-HINGE-FLOOR: ripetizioni fuori da quelle che '
+    'l\'esercizio regge',
+  ),
+  'sets_out_of_range': Criterion.error(
+    'P-SETS-MIN-2: meno serie del minimo o più di 6 per esercizio',
+  ),
+  'unsafe_technique': Criterion.error(
+    'P-ADV-FAILURE-LAST-SET: tecnica dell\'ultima serie su un esercizio che '
+    'non la regge, o diversa dal cedimento in un superset',
+  ),
+  'warmup_missing': Criterion.error(
+    'P-WARMUP-FIRST-COMPOUND: il primo multiarticolare della seduta senza '
+    'riscaldamento',
+  ),
+  'rir_invalid': Criterion.error(
+    'P-RIR-SEQUENCE: RIR che risale nelle settimane di carico, sotto il minimo '
+    'del livello, o nessuno scarico alla fine',
+  ),
+  'schedule_invalid': Criterion.error(
+    'il calendario non ha ogni seduta una volta, o non nei giorni scelti',
+  ),
+  'load_invalid': Criterion.error(
+    'P-KNOWN-LOAD-RIR: carico iniziale nullo o negativo, sopra il massimale '
+    'stimato, fuori dai manubri della palestra, o prova dove non si può fare',
+  ),
+  'rationale_invalid': Criterion.error(
+    'una regola senza motivazione, un testo vuoto in una lingua o un '
+    'segnaposto senza valore',
+  ),
+  'superset_same_primary': Criterion.error(
+    'P-SUPERSET-ANTAGONIST: superset tra due esercizi per lo stesso muscolo',
+  ),
+  'superset_main_strength': Criterion.error(
+    'P-SUPERSET-COMPOUND: alzata principale in superset con la forza',
+  ),
+  'beginner_too_technical': Criterion.error(
+    'P-BEGINNER-SIMPLER: esercizio impegnativo per chi comincia quando la '
+    'palestra ne offre uno semplice per lo stesso schema',
+  ),
+  'emphasis_loss': Criterion.error(
+    'P-EMPHASIS-NO-LOSS: un distretto scelto con meno serie che senza enfasi',
+  ),
+  'not_deterministic': Criterion.error(
+    'lo stesso profilo dà due piani diversi',
+  ),
 };
 
 /// Grandi gruppi muscolari per la frequenza (`P-FREQ-MIN-2`): quelli che i
@@ -100,10 +337,20 @@ List<Finding> judgePlan(
   KnowledgeBase kb, {
   required Set<String> equipment,
   required String experience,
+  Map<String, Object?>? profile,
 }) {
-  final findings = <Finding>[];
+  final findings = <Finding>[
+    if (profile != null) ...judgeDetails(plan, kb, profile),
+  ];
+  final chosenDays = ((profile?['weekdays'] as List?) ?? const []).isNotEmpty;
   final goal = plan['goal'] as String;
+  // Un esercizio che la persona ha escluso, o che carica una zona da
+  // proteggere, non è un'alternativa libera.
+  final banned = {...(profile?['excludedExercises'] as List?) ?? const []};
+  final areas = {...(profile?['protectedAreas'] as List?) ?? const []};
   bool feasible(KbExercise x) =>
+      !banned.contains(x.id) &&
+      !x.jointStress.any(areas.contains) &&
       equipment.containsAll(x.requires) &&
       !(experience == 'under_6_months' && x.technicalDemandHigh);
   final hypertrophy = goal != 'strength';
@@ -201,14 +448,26 @@ List<Finding> judgePlan(
     // Anche i muscoli che il piano non allena affatto (zero serie).
     final bandMuscles = week1.keys.toSet()
       ..addAll([for (final e in kb.exercises.values) e.primaryMuscle]);
+    final bandCount = bandMuscles.where((m) => !excluded.contains(m)).length;
     for (final m in bandMuscles) {
       if (excluded.contains(m)) continue;
       final min = kb.weeklyVolumeMinFor(m, goal);
       final v = week1[m] ?? 0;
       if (min != null && v + 1e-9 < min) {
+        final share = (min - v) / min;
         findings.add(
-          Finding('volume_below_band', '$m ${_fmt(v)} < ${_fmt(min)}'),
+          Finding(
+            'volume_below_band',
+            '$m ${_fmt(v)} < ${_fmt(min)}',
+            // Il deficit pesa in proporzione: tutti i muscoli a zero = 0 punti.
+            100 * share / bandCount,
+          ),
         );
+        if (v < min / 2) {
+          findings.add(
+            Finding('muscle_neglected', '$m ${_fmt(v)} su ${_fmt(min)}'),
+          );
+        }
       }
     }
   }
@@ -266,6 +525,8 @@ List<Finding> judgePlan(
     final m = d as Map;
     byDay[_week.indexOf(m['day'] as String)] = m['sessionId'] as String;
   }
+  // Con i giorni scelti dalla persona il recupero è suo: lo avvisa l'app.
+  if (chosenDays) return findings;
   for (final e in byDay.entries) {
     final next = byDay[(e.key + 1) % 7];
     if (next == null || byId[next] == null) continue;

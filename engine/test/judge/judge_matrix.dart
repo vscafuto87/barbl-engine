@@ -3,13 +3,16 @@
 /// [judgePlan]. Lo usano il test di regressione e `tool/plan_judge.dart`.
 library;
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:barbl_engine/barbl_engine.dart';
 import 'package:barbl_engine/src/bundle/bundle_builder.dart';
+import 'package:json_schema/json_schema.dart';
 import 'package:yaml/yaml.dart';
 
 import 'plan_judge.dart';
+import 'wide_profiles.dart';
 
 const List<int> days = [2, 3, 4, 5];
 const List<int> durations = [45, 60, 75, 90];
@@ -121,6 +124,80 @@ class JudgeRun {
     if (c.seed != null) 'variantSeed': c.seed,
   };
 
+  /// Difetti di un piano generato da [profile].
+  List<Finding> judge(
+    Map<String, Object?> plan,
+    Map<String, Object?> profile,
+  ) => judgePlan(
+    plan,
+    kb,
+    equipment: {
+      for (final e in (profile['gym']! as Map)['equipment'] as List) '$e',
+    },
+    experience: profile['experience']! as String,
+    profile: profile,
+  );
+
+  /// I profili larghi, giudicati più a fondo: oltre ai criteri del piano, lo
+  /// schema del contratto (se c'è [schema]), il determinismo e, con
+  /// un'enfasi, il confronto con lo stesso profilo senza enfasi. I non
+  /// coperti vanno in [notCovered].
+  Map<String, List<Finding>> judgeWide(
+    Iterable<WideCase> cases, {
+    JsonSchema? schema,
+    List<String>? notCovered,
+  }) {
+    final out = <String, List<Finding>>{};
+    for (final c in cases) {
+      final r = generatePlan(c.profile, kb);
+      if (r is InvalidProfile) {
+        throw StateError('${c.key}: profilo non valido ${r.errors}');
+      }
+      if (r is! Generated) {
+        notCovered?.add(c.key);
+        continue;
+      }
+      final found = judge(r.plan, c.profile);
+      final json = jsonEncode(r.plan);
+      final again = generatePlan(c.profile, kb);
+      if (again is! Generated || jsonEncode(again.plan) != json) {
+        found.add(const Finding('not_deterministic', 'secondo giro diverso'));
+      }
+      if (schema != null) {
+        final checked = schema.validate(jsonDecode(json));
+        for (final e in checked.errors) {
+          found.add(Finding('contract_invalid', '$e'));
+        }
+      }
+      final emphasis = c.profile['emphasis'] as List?;
+      if (emphasis != null) {
+        final plain = generatePlan({...c.profile}..remove('emphasis'), kb);
+        if (plain is Generated) {
+          found.addAll(_emphasisLoss(r.plan, plain.plan, emphasis));
+        }
+      }
+      out[c.key] = found;
+    }
+    return out;
+  }
+
+  Iterable<Finding> _emphasisLoss(
+    Map<String, Object?> plan,
+    Map<String, Object?> plain,
+    List<Object?> emphasis,
+  ) sync* {
+    final a = weekSets(plan, kb);
+    final b = weekSets(plain, kb);
+    for (final district in emphasis) {
+      final muscles = kb.emphases[district]!.muscles;
+      double sum(Map<String, double> of) =>
+          muscles.fold(0, (n, m) => n + (of[m] ?? 0));
+      if (sum(a) < sum(b) - 1e-9) {
+        yield Finding('emphasis_loss', '$district ${sum(b)} → ${sum(a)}');
+      }
+    }
+  }
+
   /// Piani giudicati: chiave del profilo → difetti; i profili non coperti
   /// non compaiono.
   Map<String, List<Finding>> judgeAll([List<Combo>? combos]) {
@@ -128,12 +205,7 @@ class JudgeRun {
     for (final c in combos ?? allCombos()) {
       final r = generatePlan(profile(c), kb);
       if (r is Generated) {
-        out[c.key] = judgePlan(
-          r.plan,
-          kb,
-          equipment: equipmentByGym[c.gym]!.toSet(),
-          experience: c.experience,
-        );
+        out[c.key] = judge(r.plan, profile(c));
       }
       if (r is InvalidProfile) {
         throw StateError('${c.key}: profilo non valido ${r.errors}');
@@ -160,3 +232,51 @@ Map<String, Map<String, int>> summarize(Map<String, List<Finding>> judged) {
   }
   return out;
 }
+
+/// Serie frazionarie della settimana 1 per muscolo.
+Map<String, double> weekSets(Map<String, Object?> plan, KnowledgeBase kb) {
+  final out = <String, double>{};
+  for (final s in plan['sessions']! as List) {
+    for (final b in (s as Map)['blocks'] as List) {
+      for (final e in (b as Map)['exercises'] as List) {
+        final muscles = (e as Map)['muscles'] as List;
+        for (final (i, m) in muscles.indexed) {
+          final w = i == 0 ? kb.primaryWeight : kb.secondaryWeight;
+          out['$m'] = (out['$m'] ?? 0) + (e['sets'] as int) * w;
+        }
+      }
+    }
+  }
+  return out;
+}
+
+/// Schema del piano del contratto.
+JsonSchema planSchema(String kbDir) => JsonSchema.create(
+  jsonDecode(File('$kbDir/contract/plan.schema.json').readAsStringSync()),
+);
+
+/// Semi che danno sedute con esercizi uguali: per ogni profilo senza seme,
+/// quanti piani diversi danno i semi della matrice.
+int distinctBySeed(JudgeRun run, Combo base) => {
+  for (final s in seeds)
+    if (generatePlan(
+          run.profile(
+            Combo(
+              base.days,
+              base.duration,
+              base.goal,
+              base.gym,
+              base.experience,
+              s,
+            ),
+          ),
+          run.kb,
+        )
+        case Generated(:final plan))
+      [
+        for (final x in plan['sessions']! as List)
+          for (final b in (x as Map)['blocks'] as List)
+            for (final e in (b as Map)['exercises'] as List)
+              (e as Map)['exerciseId'],
+      ].join(','),
+}.length;
