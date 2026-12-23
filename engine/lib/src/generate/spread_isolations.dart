@@ -16,9 +16,7 @@ List<ChosenSession> spreadIsolations(
   Profile profile,
   KbPrescription prescription,
   KnowledgeBase kb,
-) => [
-  for (final s in sessions) _ordered(s, profile, prescription, kb),
-];
+) => [for (final s in sessions) _ordered(s, profile, prescription, kb)];
 
 ChosenSession _ordered(
   ChosenSession session,

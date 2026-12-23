@@ -32,7 +32,7 @@ void main() {
     expect(kb.rulesVersion, '0.64.0');
     expect(kb.exercises, hasLength(186));
     expect(kb.templates, hasLength(8));
-    expect(kb.parameterGroups, hasLength(20));
+    expect(kb.parameterGroups, hasLength(22));
     expect(kb.rationales, hasLength(43));
     expect(kb.emphases.keys, [
       'arms',

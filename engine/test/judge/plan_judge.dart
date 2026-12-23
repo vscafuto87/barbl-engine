@@ -19,7 +19,8 @@ enum Area { safety, volume, balance, recovery, structure, time, variety }
 /// Un criterio del giudice: gravità, area del punteggio, punti tolti da ogni
 /// difetto (se il difetto non dice i suoi) e cosa controlla.
 class Criterion {
-  const Criterion(this.area, this.points, this.about) : severity = Severity.warning;
+  const Criterion(this.area, this.points, this.about)
+    : severity = Severity.warning;
   const Criterion.error(this.about)
     : severity = Severity.error,
       area = Area.safety,

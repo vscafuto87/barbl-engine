@@ -119,14 +119,7 @@ List<ChosenSession> extendToDuration(
   // stesso con e senza enfasi, e l'enfasi viene dopo (`applyEmphasis`).
   final left = [for (var n = 0; n < template.extensions.length; n++) n];
   while (left.isNotEmpty) {
-    final n = _neediest(
-      left,
-      template,
-      volume,
-      profile,
-      prescription,
-      kb,
-    );
+    final n = _neediest(left, template, volume, profile, prescription, kb);
     left.remove(n);
     final extension = template.extensions[n];
     // Le estensioni garantite per la durata del profilo le decide

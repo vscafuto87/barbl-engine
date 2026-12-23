@@ -305,7 +305,7 @@ void main() {
   group('piano avanzato', () {
     test('lastSet sugli esercizi, schemaVersion 3.9 e intensityTechniques', () {
       final plan = _plan(_kb(), testProfile(equipment: _withMachine));
-      expect(plan['schemaVersion'], '3.9');
+      expect(plan['schemaVersion'], '3.10');
       expect(_byId(plan, 'leg_ext')['lastSet'], 'drop_set');
       expect(_byId(plan, 'leg_ext_machine')['lastSet'], 'myo_reps');
       expect(_byId(plan, 'leg_curl')['lastSet'], 'failure');
@@ -452,7 +452,7 @@ void main() {
 
     test('parziali in allungamento sull\'esercizio che li regge', () {
       final plan = _plan(partials(), testProfile(equipment: _withMachine));
-      expect(plan['schemaVersion'], '3.9');
+      expect(plan['schemaVersion'], '3.10');
       expect(_byId(plan, 'calf_long')['lastSet'], 'lengthened_partials');
       final rules = _byId(plan, 'calf_long')['rules']! as List;
       expect(rules, contains('ADV-PARTIALS'));
@@ -575,7 +575,7 @@ void main() {
         _kb(heavyFloor: false),
         testProfile(experience: '6_months_2_years'),
       );
-      expect(plan['schemaVersion'], '3.6');
+      expect(plan['schemaVersion'], '3.10');
       expect(
         (plan['parameters']! as Map).containsKey('intensityTechniques'),
         isFalse,
@@ -590,7 +590,7 @@ void main() {
       // nessuna tecnica, ma lo squat riceve il RIR minimo dell'esperienza.
       final plan = _plan(_kb(advanced: false), testProfile());
       expect(_byId(plan, 'squat')['rirFloor'], 1);
-      expect(plan['schemaVersion'], '3.6');
+      expect(plan['schemaVersion'], '3.10');
       expect(
         (plan['parameters']! as Map).containsKey('intensityTechniques'),
         isFalse,
