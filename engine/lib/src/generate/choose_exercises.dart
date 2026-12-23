@@ -418,7 +418,10 @@ Result<List<ChosenSession>> chooseExercises(
           // Per chi comincia una riserva semplice vale più dell'unico
           // candidato rimasto, se è impegnativo (`P-BEGINNER-SIMPLER`).
           final simple = [
-            for (final e in limitationReserves(slot, profile, kb))
+            for (final e in {
+              ...limitationReserves(slot, profile, kb),
+              ..._samePatternInKb(slot, pool, profile, kb),
+            })
               if (!e.technicalDemandHigh && !chosenInSession.contains(e.id)) e,
           ];
           if (simple.isNotEmpty) {
