@@ -25,7 +25,7 @@ const int upperHeavySets = 6;
 
 /// Esercizi non facoltativi oltre i quali la seduta è una lista della spesa.
 const int maxExercises = 10;
-const int maxExercisesBeginner = 8;
+const int maxExercisesBeginner = 9;
 const int minExercises = 4;
 
 /// Quota del tempo scelto sotto la quale la seduta è corta.
@@ -235,7 +235,12 @@ List<Finding> judgeDetails(
         ps.fold(0, (n, p) => n + (patternSets[p] ?? 0));
     final push = sum({'horizontal_push', 'vertical_push'});
     final pull = sum({'horizontal_pull', 'vertical_pull'});
-    if (math.max(push, pull) > pushPullMaxRatio * math.min(push, pull)) {
+    // Le spinte allenano petto e spalle, le tirate solo il dorso: conta lo
+    // squilibrio solo se anche il muscolo dalla parte debole ne ha meno.
+    final chest = week['chest'] ?? 0;
+    final back = week['back'] ?? 0;
+    if ((push > pushPullMaxRatio * pull && back < chest) ||
+        (pull > pushPullMaxRatio * push && chest < back)) {
       add('push_pull_imbalance', 'spinta $push, tirata $pull');
     }
     final quads = week['quadriceps'] ?? 0;
@@ -263,7 +268,16 @@ List<Finding> judgeDetails(
         if (got < n) add('strength_frequency', '$p pesante in $got sedute');
       }
     }
+    // Una seduta corta va bene se i suoi muscoli sono già al tetto.
+    final cap = kb.weeklyVolumeCapFor(profile.experience, profile.goal);
     for (final u in underused) {
+      final sid = u.split(' ').first;
+      final muscles = directBySession[sid]!.keys.where(
+        (m) => !kb.volumeExcludedMuscles.contains(m),
+      );
+      if (cap != null && muscles.every((m) => (week[m] ?? 0) >= cap - 3)) {
+        continue;
+      }
       add('session_underused', u);
     }
   } else {

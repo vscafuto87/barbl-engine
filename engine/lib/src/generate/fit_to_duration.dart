@@ -38,7 +38,8 @@ const Map<String, int> _removalOrder = {
 /// serie se ne ha più di `timeBudget.minSetsPerExercise` (`P-SETS-MIN-2`),
 /// altrimenti lo toglie. L'ultimo superset della seduta perde serie ma non
 /// esercizi, anche a costo di togliere una serie a un muscolo grande; esce solo
-/// se non c'è altro da togliere. Gli esercizi principali restano interi. Un superset
+/// se non c'è altro da togliere. Gli esercizi principali non escono; perdono
+/// serie, fino a `timeBudget.minSetsMain`, solo al posto di un esercizio intero. Un superset
 /// che resta con un solo slot diventa un blocco singolo; un blocco vuoto
 /// sparisce. Se una seduta non ci sta nemmeno così, resta com'è e la
 /// prescrizione rifiuta il profilo per la durata.
@@ -64,6 +65,7 @@ List<ChosenSession> fitToDuration(
   final protectedMuscles = kb.trimProtectedMuscles;
   final share = prescription.heavySetShare;
   final minSets = prescription.minSetsPerExercise;
+  final mainMin = prescription.minSetsMain;
   final maxSupersets = kb.trimMaxSupersets;
   bool over(int i) =>
       !missingRole(work[i]) &&
@@ -214,6 +216,16 @@ List<ChosenSession> fitToDuration(
     }
     touched.add(at.s);
     final blocks = work[at.s].blocks;
+    // Prima che esca un esercizio intero, un principale cede una serie fino a
+    // `minSetsMain`: quattro serie di panca non valgono uno stacco rumeno in meno.
+    if (bestKey.reduce == 1 && mainMin != null) {
+      final main = _mainToShorten(blocks, mainMin, prescription);
+      if (main != null) {
+        final (b, j, sets) = main;
+        blocks[b].slots[j] = blocks[b].slots[j].withSets(sets - 1);
+        continue;
+      }
+    }
     final slot = blocks[at.b].slots[at.j];
     final sets = slot.sets ?? prescription.roles[slot.slot.role]!.sets;
     if (minSets != null && sets > minSets) {
@@ -233,4 +245,22 @@ List<ChosenSession> fitToDuration(
     for (var i = 0; i < work.length; i++)
       if (stuck.contains(i) || !touched.contains(i)) sessions[i] else work[i],
   ];
+}
+
+/// Il principale di [blocks] con più serie sopra [min]: blocco, posto e serie.
+(int, int, int)? _mainToShorten(
+  List<ChosenBlock> blocks,
+  int min,
+  KbPrescription prescription,
+) {
+  (int, int, int)? best;
+  for (var b = 0; b < blocks.length; b++) {
+    for (var j = 0; j < blocks[b].slots.length; j++) {
+      final slot = blocks[b].slots[j];
+      if (slot.slot.role != 'main') continue;
+      final sets = slot.sets ?? prescription.roles['main']!.sets;
+      if (sets > min && sets >= (best?.$3 ?? 0)) best = (b, j, sets);
+    }
+  }
+  return best;
 }

@@ -488,6 +488,16 @@ class KnowledgeBase {
     _ => null,
   };
 
+  /// Esercizi di una seduta oltre i quali il motore non ne aggiunge altri, per
+  /// livello di esperienza (`maxExercises`, `P-SESSION-MAX-EXERCISES`); nullo =
+  /// nessun limite.
+  int? maxExercisesFor(String experience) {
+    final v = _fill('maxExercises');
+    if (v is! Map) return null;
+    final n = v[experience] ?? v['default'];
+    return n is num ? n.toInt() : null;
+  }
+
   /// Alternative di riserva di «Sostituisci» quando nessun sostituto
   /// dichiarato si può fare (`P-SWAP-FALLBACK`); 0 = nessuna.
   int get swapFallbackMax => switch (_fill('swapFallbackMax')) {

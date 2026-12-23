@@ -168,9 +168,9 @@ sessions:
       - pull_up
       - chin_up
       - neutral_grip_pull_up
+      - assisted_pull_up
       - dumbbell_row
       - chest_supported_dumbbell_row
-      - assisted_pull_up
       - elbows_out_dumbbell_row
   - type: superset
     label: A
@@ -468,8 +468,8 @@ sessions:
       - neutral_grip_pull_up
       - single_arm_lat_pulldown
       - underhand_lat_pulldown
-      - dumbbell_row
       - assisted_pull_up
+      - dumbbell_row
       - elbows_out_dumbbell_row
   - type: single
     slots:

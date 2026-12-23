@@ -87,7 +87,8 @@ const Map<String, Criterion> criteria = {
   'push_pull_imbalance': Criterion(
     Area.balance,
     40,
-    'P-PATTERNS: serie di spinta e di tirata della settimana oltre 1,6 a 1',
+    'P-PATTERNS: serie di spinta e di tirata della settimana oltre 1,6 a 1, '
+    'con il muscolo dalla parte debole che ha anche meno volume',
   ),
   'quad_ham_imbalance': Criterion(
     Area.balance,
@@ -191,7 +192,7 @@ const Map<String, Criterion> criteria = {
   'too_many_exercises': Criterion(
     Area.time,
     15,
-    'P-TIME-EXTEND: più di 10 esercizi non facoltativi (8 per chi comincia)',
+    'P-TIME-EXTEND: più di 10 esercizi non facoltativi (9 per chi comincia)',
   ),
   'too_few_exercises': Criterion(
     Area.time,

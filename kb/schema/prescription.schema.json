@@ -451,6 +451,11 @@
           "minimum": 1,
           "description": "Serie minime di un esercizio quando la seduta si accorcia (fitToDuration toglie prima serie e poi esercizi, P-TIME-TRIM) o quando un esercizio cede serie all'enfasi (P-EMPHASIS-TRADE). Assente = gli esercizi non perdono serie, si tolgono interi."
         },
+        "minSetsMain": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Serie fino a cui scende un esercizio principale quando l'alternativa è togliere dalla seduta un esercizio intero (P-TIME-TRIM). Assente = i principali restano interi."
+        },
         "perExercise": {
           "type": "object",
           "description": "Ogni esercizio di un blocco singolo costa serie × (setSeconds + repSeconds × media delle ripetizioni + recupero del ruolo) + changeoverSeconds, più warmupSeconds se fa il riscaldamento; un superset costa le esecuzioni, il recupero del blocco una volta per giro e, per esercizio, riscaldamento e cambio. Totale arrotondato per eccesso al minuto.",

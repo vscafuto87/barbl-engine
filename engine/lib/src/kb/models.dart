@@ -928,6 +928,7 @@ class KbPrescription {
     required this.minutesPerSet,
     this.perExercise,
     this.minSetsPerExercise,
+    this.minSetsMain,
     this.heavySetShare,
     this.experience = const [],
     this.techniqueMinutes = const {},
@@ -999,6 +1000,9 @@ class KbPrescription {
       minSetsPerExercise: budget['minSetsPerExercise'] == null
           ? null
           : intAt(budget, 'minSetsPerExercise', '$path.timeBudget'),
+      minSetsMain: budget['minSetsMain'] == null
+          ? null
+          : intAt(budget, 'minSetsMain', '$path.timeBudget'),
       perExercise: budget['perExercise'] == null
           ? null
           : KbTimeModel.fromJson(
@@ -1035,6 +1039,12 @@ class KbPrescription {
   /// all'enfasi (`timeBudget.minSetsPerExercise`, `P-SETS-MIN-2`); null = gli
   /// esercizi non perdono serie.
   final int? minSetsPerExercise;
+
+  /// Serie fino a cui scende un esercizio principale quando la seduta è troppo
+  /// lunga e l'alternativa sarebbe togliere un esercizio intero
+  /// (`timeBudget.minSetsMain`, `P-TIME-TRIM`); nullo = i principali restano
+  /// interi.
+  final int? minSetsMain;
 
   /// Quota minima di serie pesanti della settimana (`heavySetShare`,
   /// `P-STRENGTH-REP-ZONE`): una serie è pesante se il massimo delle sue

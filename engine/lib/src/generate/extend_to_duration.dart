@@ -117,7 +117,14 @@ List<ChosenSession> extendToDuration(
   // stesso con e senza enfasi, e l'enfasi viene dopo (`applyEmphasis`).
   final left = [for (var n = 0; n < template.extensions.length; n++) n];
   while (left.isNotEmpty) {
-    final n = _neediest(left, template, volume, profile, kb);
+    final n = _neediest(
+      left,
+      template,
+      volume,
+      profile,
+      prescription,
+      kb,
+    );
     left.remove(n);
     final extension = template.extensions[n];
     // Le estensioni garantite per la durata del profilo le decide
@@ -127,6 +134,9 @@ List<ChosenSession> extendToDuration(
     if (i == null || skip.contains(i)) continue;
     final role = prescription.roles[extension.slot.role];
     if (role == null) continue;
+    // Una seduta con già molti esercizi non ne riceve altri: il tempo che
+    // resta va in serie agli esercizi che ha (`P-SESSION-MAX-EXERCISES`).
+    if (sessionIsFull(arranged(i), profile, prescription, kb)) continue;
     // Il secondo passo non ripete un'estensione già entrata.
     if (supersetFill &&
         sessions[i].blocks.any(
@@ -361,33 +371,58 @@ List<ChosenSession> extendToDuration(
   ];
 }
 
-/// La prossima estensione tra quelle rimaste [left]: quella il cui muscolo è
-/// più lontano, in proporzione, dal suo minimo della fascia; a parità, o se
-/// nessun muscolo è sotto il minimo, la prima del template (`P-TIME-EXTEND`).
+/// La prossima estensione tra quelle rimaste [left]: quella che avvicina di più
+/// i muscoli della fascia al loro minimo per ogni secondo di seduta
+/// (`P-TIME-EXTEND`). Il vuoto di un muscolo è la quota del minimo che gli manca,
+/// al quadrato: conta di più chi è più lontano, e un multiarticolare vale per
+/// tutti i muscoli che allena. Se nessuna aiuta un muscolo sotto il minimo, la
+/// prima del template.
 int _neediest(
   List<int> left,
   KbTemplate template,
   Map<String, double> volume,
   Profile profile,
+  KbPrescription prescription,
   KnowledgeBase kb,
 ) {
   final excluded = kb.volumeExcludedMuscles;
+  final model = prescription.perExercise;
+  double need(String m, double sets) {
+    if (excluded.contains(m)) return 0;
+    final floor = kb.weeklyVolumeMinFor(m, profile.goal);
+    if (floor == null || sets >= floor) return 0;
+    final gap = (floor - sets) / floor;
+    return gap * gap;
+  }
+
   var best = left.first;
-  var bestGap = 0.0;
+  var bestScore = 0.0;
   for (final n in left) {
-    final candidates = availableCandidates(
-      template.extensions[n].slot,
-      profile,
-      kb,
-    );
-    if (candidates.isEmpty) continue;
-    final muscle = candidates.first.primaryMuscle;
-    if (excluded.contains(muscle)) continue;
-    final floor = kb.weeklyVolumeMinFor(muscle, profile.goal);
-    if (floor == null) continue;
-    final gap = (floor - (volume[muscle] ?? 0)) / floor;
-    if (gap > bestGap + 1e-9) {
-      bestGap = gap;
+    final slot = template.extensions[n].slot;
+    final role = prescription.roles[slot.role];
+    final candidates = availableCandidates(slot, profile, kb);
+    if (candidates.isEmpty || role == null) continue;
+    final x = candidates.first;
+    var gain = 0.0;
+    void count(String m, double weight) {
+      final now = volume[m] ?? 0;
+      gain += need(m, now) - need(m, now + role.sets * weight);
+    }
+
+    count(x.primaryMuscle, kb.primaryWeight);
+    for (final m in x.secondaryMuscles) {
+      count(m, kb.secondaryWeight);
+    }
+    final seconds = model == null
+        ? role.sets
+        : role.sets *
+                  (model.executionSeconds(role.repsMin, role.repsMax) +
+                      role.restUpper) +
+              model.changeoverSeconds +
+              (x.isCompound ? model.warmupSeconds : 0);
+    final score = gain / seconds;
+    if (score > bestScore + 1e-12) {
+      bestScore = score;
       best = n;
     }
   }

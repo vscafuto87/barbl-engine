@@ -254,10 +254,10 @@ sessions:
       - machine_pulldown
       - pull_up
       - chin_up
-      - chest_supported_dumbbell_row
-      - dumbbell_row
       - neutral_grip_pull_up
       - assisted_pull_up
+      - chest_supported_dumbbell_row
+      - dumbbell_row
       - elbows_out_dumbbell_row
     - pattern: vertical_push
       role: secondary
