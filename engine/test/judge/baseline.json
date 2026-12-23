@@ -2,38 +2,38 @@
   "matrix": {
     "plans": 7680,
     "score": {
-      "mean": 94.9,
+      "mean": 95.0,
       "p5": 78.8,
       "min": 60.8
     },
     "criteria": {
       "volume_below_band": {
-        "plans": 2925,
-        "findings": 14491
+        "plans": 2927,
+        "findings": 14368
       },
       "muscle_neglected": {
-        "plans": 1733,
-        "findings": 2657
+        "plans": 1738,
+        "findings": 2665
       },
       "volume_over_cap": {
-        "plans": 40,
-        "findings": 40
+        "plans": 39,
+        "findings": 39
       },
       "session_volume_over": {
         "plans": 0,
         "findings": 0
       },
       "priority_inversion": {
-        "plans": 14,
-        "findings": 14
+        "plans": 12,
+        "findings": 12
       },
       "push_pull_imbalance": {
-        "plans": 158,
-        "findings": 158
+        "plans": 160,
+        "findings": 160
       },
       "quad_ham_imbalance": {
-        "plans": 134,
-        "findings": 134
+        "plans": 114,
+        "findings": 114
       },
       "pattern_missing": {
         "plans": 0,
@@ -64,8 +64,8 @@
         "findings": 117
       },
       "axial_back_to_back": {
-        "plans": 46,
-        "findings": 46
+        "plans": 58,
+        "findings": 58
       },
       "isolation_before_compound": {
         "plans": 0,
@@ -76,8 +76,8 @@
         "findings": 16
       },
       "pattern_overload": {
-        "plans": 434,
-        "findings": 434
+        "plans": 210,
+        "findings": 210
       },
       "superset_far": {
         "plans": 723,
@@ -92,8 +92,8 @@
         "findings": 0
       },
       "superset_uneven": {
-        "plans": 390,
-        "findings": 399
+        "plans": 446,
+        "findings": 455
       },
       "session_underused": {
         "plans": 428,
@@ -108,16 +108,16 @@
         "findings": 86
       },
       "duplicate_in_week": {
-        "plans": 205,
-        "findings": 205
+        "plans": 179,
+        "findings": 179
       },
       "no_alternatives": {
-        "plans": 222,
-        "findings": 224
+        "plans": 216,
+        "findings": 216
       },
       "alternative_off_target": {
-        "plans": 965,
-        "findings": 965
+        "plans": 941,
+        "findings": 941
       },
       "contract_invalid": {
         "plans": 0,
@@ -208,42 +208,42 @@
   "wide": {
     "plans": 525,
     "score": {
-      "mean": 94.6,
+      "mean": 94.7,
       "p5": 74.1,
       "min": 60.6
     },
     "criteria": {
       "volume_below_band": {
         "plans": 205,
-        "findings": 968
+        "findings": 958
       },
       "muscle_neglected": {
-        "plans": 112,
-        "findings": 196
+        "plans": 108,
+        "findings": 192
       },
       "volume_over_cap": {
-        "plans": 12,
-        "findings": 16
+        "plans": 8,
+        "findings": 8
       },
       "session_volume_over": {
-        "plans": 4,
-        "findings": 4
+        "plans": 1,
+        "findings": 1
       },
       "priority_inversion": {
         "plans": 1,
         "findings": 2
       },
       "push_pull_imbalance": {
-        "plans": 3,
-        "findings": 3
+        "plans": 5,
+        "findings": 5
       },
       "quad_ham_imbalance": {
         "plans": 1,
         "findings": 1
       },
       "pattern_missing": {
-        "plans": 4,
-        "findings": 4
+        "plans": 5,
+        "findings": 5
       },
       "frequency_below_2": {
         "plans": 11,
@@ -254,8 +254,8 @@
         "findings": 0
       },
       "strength_heavy_share": {
-        "plans": 32,
-        "findings": 32
+        "plans": 37,
+        "findings": 37
       },
       "lower_back_to_back": {
         "plans": 0,
@@ -282,8 +282,8 @@
         "findings": 0
       },
       "pattern_overload": {
-        "plans": 34,
-        "findings": 45
+        "plans": 25,
+        "findings": 32
       },
       "superset_far": {
         "plans": 57,
@@ -298,32 +298,32 @@
         "findings": 0
       },
       "superset_uneven": {
-        "plans": 25,
-        "findings": 25
+        "plans": 30,
+        "findings": 31
       },
       "session_underused": {
         "plans": 24,
         "findings": 44
       },
       "too_many_exercises": {
-        "plans": 6,
-        "findings": 9
+        "plans": 5,
+        "findings": 8
       },
       "too_few_exercises": {
         "plans": 5,
         "findings": 6
       },
       "duplicate_in_week": {
-        "plans": 64,
-        "findings": 76
+        "plans": 66,
+        "findings": 78
       },
       "no_alternatives": {
         "plans": 15,
         "findings": 15
       },
       "alternative_off_target": {
-        "plans": 56,
-        "findings": 65
+        "plans": 53,
+        "findings": 61
       },
       "contract_invalid": {
         "plans": 0,
