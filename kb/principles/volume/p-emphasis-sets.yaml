@@ -1,0 +1,24 @@
+id: P-EMPHASIS-SETS
+topic: volume
+statement:
+  it: 'Quando per il distretto scelto non c''è posto per un esercizio in più, le serie in più vanno agli
+    esercizi che il piano ha già per quel distretto: una alla volta, da quello che ne ha meno, al più
+    quante ne avrebbe l''esercizio nuovo e fino a 4 per esercizio (P-VOL-RAISE). Una serie in più costa
+    meno tempo di un esercizio nuovo, che chiede anche il cambio di attrezzo. Per farla entrare valgono le
+    stesse regole: due esercizi in superset (P-SUPERSET-TRIM) o una serie da un muscolo con margine
+    (P-EMPHASIS-TRADE). È una scelta di design di Barbl; che più serie diano più crescita viene da
+    P-VOL-DOSE-HYP.'
+  en: 'When there is no room for one more exercise for the chosen area, the extra sets go to the exercises
+    the plan already has for that area: one at a time, starting from the one with the fewest, at most as
+    many as the new exercise would have and up to 4 per exercise (P-VOL-RAISE). An extra set costs less
+    time than a new exercise, which also needs an equipment change. The same rules make it fit: two
+    exercises in a superset (P-SUPERSET-TRIM) or a set from a muscle with margin (P-EMPHASIS-TRADE). This
+    is a Barbl design choice; that more sets give more growth comes from P-VOL-DOSE-HYP.'
+evidence: design
+status: provisional
+reviewedBy: null
+feeds:
+- emphasis
+sources:
+- id: barbl-design
+  access: full_text

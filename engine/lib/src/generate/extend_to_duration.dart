@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../contract/profile.dart';
 import '../kb/knowledge_base.dart';
 import '../kb/models.dart';
@@ -187,7 +189,7 @@ List<ChosenSession> extendToDuration(
 
     // Gli esercizi fermi del ciclo scorso si evitano finché resta altro
     // (`previousCycle.avoid`).
-    final pool = withoutAvoided([
+    var pool = withoutAvoided([
       for (final c in availableCandidates(extension.slot, profile, kb))
         if (!inSession[i]!.contains(c.id) &&
             // Per chi comincia un esercizio impegnativo non vale il tempo che
@@ -209,8 +211,14 @@ List<ChosenSession> extendToDuration(
         ))
           c.id,
       };
-      pool.retainWhere((c) => equivalentIds.contains(c.id));
-      if (pool.isEmpty) continue;
+      final equivalents = [
+        for (final c in pool)
+          if (equivalentIds.contains(c.id)) c,
+      ];
+      if (equivalents.isEmpty && supersetFill) continue;
+      if (equivalents.isNotEmpty) {
+        pool = equivalents;
+      }
     }
     final fresh = [
       for (final c in pool)
@@ -227,6 +235,20 @@ List<ChosenSession> extendToDuration(
       '${sessions[i].session.id}|$n',
     );
     final allowed = capSets(exercise)!;
+    // Un muscolo piccolo già nella fascia non supera i muscoli grandi solo
+    // perché c'è tempo (`P-TIME-TRIM`).
+    final own = exercise.primaryMuscle;
+    final ownFloor = kb.weeklyVolumeMinFor(own, profile.goal);
+    if (!protectedMuscles.contains(own) &&
+        !excluded.contains(own) &&
+        ownFloor != null &&
+        (volume[own] ?? 0) >= ownFloor) {
+      final large = [for (final m in protectedMuscles) ?volume[m]];
+      if (large.isNotEmpty &&
+          (volume[own] ?? 0) + allowed > large.reduce(math.min) + 1e-9) {
+        continue;
+      }
+    }
     final block = ChosenBlock('single', null, [
       ChosenSlot(
         extension.slot,

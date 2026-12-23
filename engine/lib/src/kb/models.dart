@@ -12,6 +12,10 @@ const String regionLower = 'lower';
 /// Regola che il motore cita negli esercizi aggiunti per enfasi.
 const String emphasisRuleId = 'EMPHASIS';
 
+/// Motivazione di un esercizio del piano che riceve le serie di un'enfasi senza
+/// posto per un esercizio in più (`P-EMPHASIS-SETS`).
+const String emphasisSetsRuleId = 'EMPHASIS-SETS';
+
 /// Regola che il motore cita negli esercizi aggiunti per usare il tempo che
 /// resta (estensioni dei template).
 const String extensionRuleId = 'TIME-EXTEND';

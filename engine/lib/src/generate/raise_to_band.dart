@@ -124,7 +124,7 @@ List<ChosenSession> raiseToBand(
       if (chosenSessionMinutes(work[at.s], profile, prescription, kb) >
           profile.sessionDurationMin) {
         final paired = pairToFit
-            ? _pairedToFit(work[at.s], profile, prescription, kb)
+            ? pairedToFit(work[at.s], profile, prescription, kb)
             : null;
         if (paired == null) {
           slots[at.j] = slot;
@@ -146,7 +146,7 @@ List<ChosenSession> raiseToBand(
 
 /// [session] con due singoli in superset, se così sta nel tempo; altrimenti
 /// null.
-ChosenSession? _pairedToFit(
+ChosenSession? pairedToFit(
   ChosenSession session,
   Profile profile,
   KbPrescription prescription,
