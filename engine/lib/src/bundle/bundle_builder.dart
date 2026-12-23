@@ -313,6 +313,23 @@ BundleResult buildBundle(Directory kbDir, {String? kbCommit}) {
               _asMapOrNull(s)!['id'] as String,
         },
   };
+  // Le riserve delle limitazioni sono esercizi e pattern della KB.
+  final reserves = _asMapOrNull(
+    _asMapOrNull(
+      _asMapOrNull(parameters['limitations'])?['values'],
+    )?['reservesByPattern'],
+  );
+  for (final e in (reserves ?? <String, Object?>{}).entries) {
+    const ctx = 'parameters/limitations.yaml: reservesByPattern';
+    if (!patternIds.contains(e.key)) {
+      errors.add('$ctx: pattern ${e.key} non esiste in vocab/patterns.yaml');
+    }
+    for (final id in _asListOrEmpty(e.value)) {
+      if (!exercises.containsKey(id)) {
+        errors.add('$ctx.${e.key}: esercizio $id non esiste');
+      }
+    }
+  }
   for (final d in emphasisDocs) {
     final eid = d.data['id'];
     final ectx = '${d.path}: enfasi $eid';

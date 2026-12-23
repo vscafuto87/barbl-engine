@@ -5,12 +5,14 @@ statement:
     esercizi aggiunti, né tra le alternative. A parità di stimolo per il muscolo, esercizi diversi dello
     stesso movimento danno risultati simili (la variazione sistematica non cambia in modo costante i
     risultati), mentre un esercizio sgradito rischia di non essere fatto. Se in uno slot non resta nessun
-    candidato, lo slot si salta e il volume si recupera con gli esercizi aggiunti per il tempo che resta.'
+    candidato, o restano solo esercizi già nella seduta, entra una riserva del suo pattern
+    (P-SQUAT-RESERVE); senza riserve lo slot si salta e il volume si recupera con gli esercizi aggiunti per il tempo che resta.'
   en: 'An exercise the person asks not to be offered does not come back in the plan: not in the slots,
     not among the added exercises, not among the alternatives. For the same stimulus on the muscle,
     different exercises of the same movement give similar results (systematic variation does not
     consistently change outcomes), while a disliked exercise risks not being done. If no candidate is left
-    in a slot, the slot is skipped and the volume is recovered with the exercises added for the remaining
+    in a slot, or only exercises already in the session are left, a reserve of its pattern takes the slot
+    (P-SQUAT-RESERVE); without reserves the slot is skipped and the volume is recovered with the exercises added for the remaining
     time.'
 evidence: low
 status: provisional

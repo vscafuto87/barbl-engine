@@ -55,6 +55,7 @@ const Map<String, String> _lastSetRuleIds = {
 };
 final Set<String> _onlyWhenCited = {
   emphasisRuleId,
+  emphasisAtCapRuleId,
   extensionRuleId,
   supersetFillRuleId,
   _supersetRuleId,
@@ -107,12 +108,16 @@ List<Map<String, Object?>> _schedule(KbTemplate template, Profile profile) {
 /// aggiungere `rirFloor` dopo una sostituzione. Per lo stesso motivo, con una
 /// tecnica [lastSet] restano solo le alternative che la ricevono uguale
 /// ([lastSetFor]: niente esercizi `noFailure`, drop set e myo-reps solo sugli
-/// isolamenti).
+/// isolamenti). E restano solo quelle che si possono fare alle ripetizioni dello
+/// slot, [repsMin]-[repsMax] ([fitsReps]), perché l'app le conserva: lo stacco da
+/// terra non prende il posto di uno stacco rumeno a 8-12.
 List<Map<String, Object?>> _alternatives(
   KbExercise ex,
   Set<String> inSession,
   Profile profile,
   KnowledgeBase kb, {
+  required int repsMin,
+  required int repsMax,
   bool withoutHeavy = false,
   String? lastSet,
 }) {
@@ -124,6 +129,7 @@ List<Map<String, Object?>> _alternatives(
     // Mai un esercizio escluso dal profilo (`P-EXCLUDED-EXERCISE`).
     if (profile.excludedExercises.contains(id)) continue;
     if (withoutHeavy && alt.heavyCompound) continue;
+    if (!fitsReps(alt, repsMin, repsMax)) continue;
     // Con una tecnica, l'alternativa deve riceverla uguale: il contratto non
     // permette all'app di cambiare `lastSet` dopo una sostituzione.
     if (lastSet != null && lastSetFor(lastSet, alt, profile) != lastSet) {
@@ -230,6 +236,8 @@ Map<String, Object?> _exercise(
         inSession,
         profile,
         kb,
+        repsMin: pe.repsMin,
+        repsMax: pe.repsMax,
         // Un esercizio con una tecnica, o senza il RIR minimo in un piano che
         // lo applica, non si sostituisce con un multiarticolare pesante: la
         // tecnica o la mancanza del minimo passerebbero all'alternativa. Un

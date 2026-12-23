@@ -80,7 +80,7 @@ void main() {
     expect(skipped, greaterThan(0));
   });
 
-  test('con soli manubri e il goblet squat escluso lo slot si salta, il piano '
+  test('con soli manubri e il goblet squat escluso entra una riserva, il piano '
       'resta', () {
     final c = combos.firstWhere(
       (c) =>

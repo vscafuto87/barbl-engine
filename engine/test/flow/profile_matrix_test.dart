@@ -881,8 +881,9 @@ List<String> _emphasisViolations(
         (_kb.emphases[e]!.placements[template] ?? const []).isNotEmpty;
     if (hasPlacements &&
         gained <= 1e-9 &&
-        !cited.contains(emphasisNoRoomRuleId)) {
-      out.add('enfasi $e: nessuna serie in più e nessun $emphasisNoRoomRuleId');
+        !cited.contains(emphasisNoRoomRuleId) &&
+        !cited.contains(emphasisAtCapRuleId)) {
+      out.add('enfasi $e: nessuna serie in più e nessuna frase che lo dica');
     }
   }
   // Un esercizio con serie diverse dal suo ruolo è dell'enfasi o ha ceduto
@@ -976,6 +977,15 @@ List<String> _emphasisViolations(
     for (final e in c.emphasis) {
       for (final pl in _kb.emphases[e]!.placements[template] ?? const []) {
         if (pl.session != id) continue;
+        // Un posto `onlyBelowCap` resta vuoto se il muscolo, con le serie
+        // minime in più, passerebbe il tetto (P-VOL-BAND-CAP).
+        final muscle = _kb.exercises[pl.slot.candidates.first]!.primaryMuscle;
+        final peak = _weeklySets(plan, includeRamp: true)[muscle] ?? 0;
+        if (pl.onlyBelowCap &&
+            peak + minSets > _kb.weeklyVolumeCapFor(c.experience)!) {
+          blocked++;
+          continue;
+        }
         final available = [
           for (final x in pl.slot.candidates)
             if (_kb.exercises[x]!.requires.every(equipment.contains)) x,
@@ -1113,27 +1123,31 @@ const Map<String, (int, int)> _expectedEmphasis = {
   // serie totali della settimana non scendono in nessuna durata. Dalla KB
   // 0.51.0 i quattro esercizi nuovi con i manubri danno all'enfasi del piano a
   // 5 e 6 giorni qualche posto in più (a 5 giorni e 60 minuti due in meno).
-  'advanced_ppl_6d 45': (63, 126),
-  'advanced_ppl_6d 60': (75, 126),
-  'advanced_ppl_6d 75': (99, 126),
-  'advanced_ppl_6d 90': (105, 126),
+  // Dalla KB 0.63.0 un'enfasi che lascerebbe il distretto con meno serie del
+  // piano senza non entra (P-EMPHASIS-NO-LOSS): a 2, 3, 4 e 5 giorni qualche
+  // posto in meno, e erano posti che non davano serie in più. A 6 giorni i
+  // quadricipiti hanno due posti, solo sotto il tetto.
+  'advanced_ppl_6d 45': (64, 144),
+  'advanced_ppl_6d 60': (70, 144),
+  'advanced_ppl_6d 75': (105, 144),
+  'advanced_ppl_6d 90': (121, 144),
   // Dalla KB 0.58.0 il piano a 2 giorni (full_body_2d): due full body con
   // le estensioni dei muscoli sotto la fascia prima dell'enfasi
   // (C-TWO-DAYS-VOLUME), quindi l'enfasi entra di rado a ogni durata.
-  'full_body_2d 45': (14, 144),
+  'full_body_2d 45': (12, 144),
   'full_body_2d 60': (14, 144),
   'full_body_2d 75': (7, 144),
-  'full_body_2d 90': (37, 144),
+  'full_body_2d 90': (31, 144),
   'full_body_3d 45': (18, 144),
   'full_body_3d 60': (30, 144),
-  'full_body_3d 75': (49, 144),
+  'full_body_3d 75': (41, 144),
   'full_body_3d 90': (142, 144),
-  'upper_lower_4d 45': (9, 126),
+  'upper_lower_4d 45': (3, 126),
   'upper_lower_4d 60': (39, 126),
   'upper_lower_4d 75': (114, 126),
   'upper_lower_4d 90': (122, 126),
   'ppl_ul_5d 45': (32, 126),
-  'ppl_ul_5d 60': (85, 126),
+  'ppl_ul_5d 60': (83, 126),
   'ppl_ul_5d 75': (119, 126),
   'ppl_ul_5d 90': (121, 126),
 };
@@ -1356,7 +1370,7 @@ void main() {
       stats.all + stats.some + stats.none,
       _emphasisCombos.where((c) => _outcomes[c.key] is Generated).length,
     );
-    expect((stats.all, stats.some, stats.none), (495, 284, 481));
+    expect((stats.all, stats.some, stats.none), (463, 277, 520));
   });
 
   test('nessuno slot main dei template ha una tecnica dell\'ultima serie', () {

@@ -65,31 +65,37 @@ GenerationResult generatePlanForProfile(Profile profile, KnowledgeBase kb) {
     chosenPrescription,
     kb,
   );
-  final emphasised = applyEmphasis(
-    extended,
-    selected,
-    profile,
-    chosenPrescription,
-    kb,
-  );
   // La rampa del volume usa il tempo che resta dopo estensioni ed enfasi
-  // (P-VOL-RAMP): una serie in più dalla settimana `fromWeek`.
-  final withRamp = addVolumeRamp(emphasised, profile, chosenPrescription, kb);
-
-  // Le estensioni che non ci stavano da sole entrano in superset nel tempo
-  // che resta dopo l'enfasi e la rampa (P-SUPERSET-FILL).
-  final ramped = extendToDuration(
-    withRamp,
-    selected,
-    profile,
+  // (P-VOL-RAMP): una serie in più dalla settimana `fromWeek`. Poi le
+  // estensioni che non ci stavano da sole entrano in superset
+  // (P-SUPERSET-FILL). Infine nessun muscolo sopra il tetto del livello
+  // (P-VOL-BAND-CAP): conta per chi ha meno di sei mesi, il cui tetto è sotto le
+  // serie di alcuni template.
+  List<ChosenSession> complete(List<ChosenSession> s, Profile p) => trimToCap(
+    extendToDuration(
+      addVolumeRamp(s, p, chosenPrescription, kb),
+      selected,
+      p,
+      chosenPrescription,
+      kb,
+      supersetFill: true,
+    ),
+    p,
     chosenPrescription,
     kb,
-    supersetFill: true,
   );
-
-  // Nessun muscolo sopra il tetto del livello (P-VOL-BAND-CAP): conta per chi
-  // ha meno di sei mesi, il cui tetto è sotto le serie di alcuni template.
-  final capped = trimToCap(ramped, profile, chosenPrescription, kb);
+  final base = complete(extended, profile.withEmphasis(const []));
+  final capped = profile.emphasis.isEmpty
+      ? base
+      : emphasiseWithoutLoss(
+          extended: extended,
+          base: base,
+          complete: (s) => complete(s, profile),
+          template: selected,
+          profile: profile,
+          prescription: chosenPrescription,
+          kb: kb,
+        );
 
   final prescribed = prescribe(capped, profile, kb);
   if (prescribed is Rejected<List<PrescribedSession>>) return prescribed.reason;

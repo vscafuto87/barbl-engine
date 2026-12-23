@@ -29,11 +29,11 @@ void main() {
     final result = buildBundle(Directory('../kb'));
     expect(result.errors, isEmpty);
     final kb = KnowledgeBase.fromJson(result.json);
-    expect(kb.rulesVersion, '0.62.0');
+    expect(kb.rulesVersion, '0.63.0');
     expect(kb.exercises, hasLength(186));
     expect(kb.templates, hasLength(8));
     expect(kb.parameterGroups, hasLength(19));
-    expect(kb.rationales, hasLength(42));
+    expect(kb.rationales, hasLength(43));
     expect(kb.emphases.keys, [
       'arms',
       'back',
@@ -54,14 +54,31 @@ void main() {
           'advanced_ul_ppl_5d',
         ]),
       );
-      // Nel 6 giorni i quadricipiti sono già al tetto di belowBand: nessun
-      // posto (kb/emphasis/quadriceps.yaml).
+      // Nel 6 giorni i posti dei quadricipiti valgono solo sotto il tetto di
+      // belowBand (kb/emphasis/quadriceps.yaml).
       expect(
-        em.placements.containsKey('advanced_ppl_6d'),
-        em.id != 'quadriceps',
+        em.placements['advanced_ppl_6d']!.every((p) => p.onlyBelowCap),
+        em.id == 'quadriceps',
         reason: em.id,
       );
     }
+  });
+
+  test('una riserva delle limitazioni che non esiste è un errore', () {
+    final dir = kbCopy();
+    final file = File('${dir.path}/parameters/limitations.yaml');
+    file.writeAsStringSync(
+      file.readAsStringSync().replaceFirst(
+        '- dumbbell_step_up',
+        '- esercizio_inesistente',
+      ),
+    );
+    expect(
+      buildBundle(dir).errors,
+      contains(
+        allOf(contains('reservesByPattern'), contains('esercizio_inesistente')),
+      ),
+    );
   });
 
   test('un\'enfasi verso una seduta inesistente è un errore con file', () {

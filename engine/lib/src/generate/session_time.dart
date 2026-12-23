@@ -77,6 +77,16 @@ int? slotSets(ChosenSlot slot, KbPrescription prescription) {
   return base;
 }
 
+/// Vero se [exercise] si può fare a [min]-[max] ripetizioni: non oltre il suo
+/// `repsCeiling` né sotto il suo `repsFloor` (`P-HINGE-FLOOR`,
+/// `P-REPS-FLOOR`).
+bool fitsReps(KbExercise exercise, int min, int max) {
+  final ceiling = exercise.repsCeiling;
+  final floor = exercise.repsFloor;
+  return (ceiling == null || max <= ceiling.max) &&
+      (floor == null || min >= floor.min);
+}
+
 /// Vero se [slot] alterna le ripetizioni con la rotazione di [role]: un
 /// isolamento senza `repsOverride` né fascia del suo muscolo primario.
 bool rotatesReps(ChosenSlot slot, KbRole role) =>
@@ -88,9 +98,17 @@ bool rotatesReps(ChosenSlot slot, KbRole role) =>
 /// Vero se l'esercizio di [slot] fa il riscaldamento specifico, con i pattern
 /// già incontrati nella seduta in [seenPatterns] (che aggiorna): sempre per un
 /// ruolo `always`, solo per il primo multiarticolare di ogni pattern per
-/// `firstCompoundOfPattern`.
+/// `firstCompoundOfPattern`. Il primo multiarticolare della seduta lo fa in
+/// ogni caso (`P-WARMUP-FIRST-COMPOUND`): quando le limitazioni del profilo
+/// saltano il principale, la seduta non resta senza. Un ruolo che non conta
+/// nella durata (il finisher facoltativo) non lo fa per questa via.
 bool warmupOf(KbRole role, ChosenSlot slot, Set<String> seenPatterns) {
   final firstOfPattern = seenPatterns.add(slot.exercise.pattern);
+  if (slot.exercise.isCompound &&
+      seenPatterns.add(_compoundSeen) &&
+      role.countsTowardDuration) {
+    return true;
+  }
   return switch (role.warmupMode) {
     KbWarmupMode.always => true,
     KbWarmupMode.firstCompoundOfPattern =>
@@ -98,6 +116,10 @@ bool warmupOf(KbRole role, ChosenSlot slot, Set<String> seenPatterns) {
     KbWarmupMode.never => false,
   };
 }
+
+// Segno, tra i pattern incontrati, che la seduta ha già un multiarticolare
+// (nessun pattern della KB è vuoto).
+const String _compoundSeen = '';
 
 /// Tecnica dell'ultima serie di [slot] con l'esercizio scelto [exercise]
 /// (vedi [lastSetFor]).

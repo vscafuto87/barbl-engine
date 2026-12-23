@@ -24,6 +24,10 @@ const String emphasisTradeRuleId = 'EMPHASIS-TRADE';
 /// seduta (`P-EMPHASIS-TRADE`).
 const String emphasisNoRoomRuleId = 'EMPHASIS-NO-ROOM';
 
+/// Motivazione citata quando un'enfasi non aggiunge nulla perché il distretto è
+/// già al tetto di serie della settimana (`onlyBelowCap`, `P-VOL-BAND-CAP`).
+const String emphasisAtCapRuleId = 'EMPHASIS-AT-CAP';
+
 /// Regola citata negli esercizi di un superset che il motore forma per far
 /// entrare un'estensione di isolamento nel tempo della seduta
 /// (`P-SUPERSET-FILL`).
@@ -470,6 +474,17 @@ class KbSlot {
   /// (`P-STRENGTH-STRUCTURE`), altrimenti lo slot com'è.
   KbSlot forGoal(String goal) => byGoal[goal] ?? this;
 
+  /// Lo stesso slot con altri candidati (le riserve delle limitazioni).
+  KbSlot withCandidates(List<String> candidates) => KbSlot(
+    pattern: pattern,
+    role: role,
+    candidates: candidates,
+    askLoad: askLoad,
+    repsOverride: repsOverride,
+    equivalent: equivalent,
+    lastSet: lastSet,
+  );
+
   /// Varianti dello slot per obiettivo (`byGoal` del template), già unite con
   /// i campi dello slot.
   final Map<String, KbSlot> byGoal;
@@ -657,6 +672,7 @@ class KbEmphasisPlacement {
     required this.session,
     required this.slot,
     this.allowRepeatPattern = false,
+    this.onlyBelowCap = false,
     this.fillToMinimum,
   });
 
@@ -669,6 +685,7 @@ class KbEmphasisPlacement {
       session: stringAt(json, 'session', path),
       slot: KbSlot.fromJson(mapAt(json, 'slot', path), '$path.slot'),
       allowRepeatPattern: boolOr(json, 'allowRepeatPattern', path, false),
+      onlyBelowCap: boolOr(json, 'onlyBelowCap', path, false),
       fillToMinimum: fill == null
           ? null
           : KbFillToMinimum(
@@ -687,6 +704,10 @@ class KbEmphasisPlacement {
   /// Solo per le estensioni: entra anche se la seduta ha già il pattern dello
   /// slot, con un esercizio diverso (`P-EXTEND-REPEAT-PATTERN`).
   final bool allowRepeatPattern;
+
+  /// Solo per l'enfasi: il posto vale finché il muscolo dell'esercizio, con le
+  /// serie minime in più, resta entro il tetto della fascia (`P-VOL-BAND-CAP`).
+  final bool onlyBelowCap;
 
   /// Solo per le estensioni: estensione garantita finché il suo muscolo è
   /// sotto il minimo della fascia (`P-SIDE-DELTS-FLOOR`); null = normale.

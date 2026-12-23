@@ -5,7 +5,17 @@ target: engine
 values:
   protectRuleId: PROTECT-AREA
   excludedRuleId: EXCLUDED-EXERCISE
+  # Riserve per pattern (P-SQUAT-RESERVE), in ordine: entrano solo quando le limitazioni lasciano uno slot
+  # di quel pattern senza esercizi, o solo con esercizi già nella seduta. Non sono tra i candidati dei
+  # template, così i piani senza limitazioni non cambiano.
+  reservesByPattern:
+    squat:
+    - dumbbell_reverse_lunge
+    - dumbbell_step_up
+    - dumbbell_walking_lunge
+    - bulgarian_split_squat
 provisional: true
 principles:
 - P-PROTECT-AREA
 - P-EXCLUDED-EXERCISE
+- P-SQUAT-RESERVE

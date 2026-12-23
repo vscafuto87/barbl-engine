@@ -1,0 +1,23 @@
+id: P-SQUAT-RESERVE
+topic: structure
+statement:
+  it: 'Se gli esercizi esclusi o le zone da proteggere tolgono da una seduta ogni accosciata, al suo posto
+    entra un affondo o uno step-up con i manubri: allenano gli stessi muscoli, quadricipiti e glutei, con
+    la stessa attrezzatura. Senza questa riserva chi ha solo i manubri e non vuole il goblet squat poteva
+    restare con poche serie per i quadricipiti, o nessuna. Prima vengono i due esercizi che caricano meno
+    il ginocchio e chiedono meno tecnica. Quali esercizi e in che ordine è una scelta di design di Barbl,
+    da rivedere con un coach.'
+  en: 'If excluded exercises or areas to protect remove every squat from a session, a dumbbell lunge or
+    step-up takes its place: they train the same muscles, quads and glutes, with the same equipment.
+    Without this reserve, people who only have dumbbells and do not want the goblet squat could be left
+    with few sets for the quads, or none. The two exercises that load the knee less and need less
+    technique come first. Which exercises, and in which order, is a Barbl design choice, to be reviewed
+    with a coach.'
+evidence: design
+status: provisional
+reviewedBy: null
+feeds:
+- parameters/limitations
+sources:
+- id: barbl-design
+  access: full_text

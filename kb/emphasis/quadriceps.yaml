@@ -122,10 +122,33 @@ placements:
       - sissy_squat
       - bulgarian_split_squat
       - dumbbell_step_up
+  advanced_ppl_6d:
+  - session: legs_a
+    onlyBelowCap: true
+    slot:
+      pattern: knee_extension
+      role: accessory
+      candidates:
+      - leg_extension
+      - sissy_squat
+      - dumbbell_step_up
+      - dumbbell_reverse_lunge
+  - session: legs_b
+    onlyBelowCap: true
+    slot:
+      pattern: knee_extension
+      role: accessory
+      candidates:
+      - leg_extension
+      - sissy_squat
+      - dumbbell_step_up
+      - dumbbell_reverse_lunge
 principles:
 - P-EMPHASIS
+- P-EMPHASIS-NO-LOSS
 - P-VOL-DOSE-HYP
 - P-SEX-RESPONSE
+- P-VOL-BAND-CAP
 provisional: true
 notes:
-  it: 'Leg extension nelle sedute della parte bassa che non l''hanno già (Lower A del template a 4 giorni la ha: si aggiunge solo Lower B). Senza macchine si ricade su un affondo o su uno squat con manubrio, scelto diverso dall''affondo già presente nella seduta. Il template a 6 giorni non ha posti: i quadricipiti arrivano già a 15,5-16 serie, al tetto di belowBand (P-VOL-BAND-CAP), e un leg extension in più toglierebbe l''affondo delle estensioni, con meno volume di prima.'
+  it: 'Leg extension nelle sedute della parte bassa che non l''hanno già (Lower A del template a 4 giorni la ha: si aggiunge solo Lower B). Senza macchine si ricade su un affondo o su uno squat con manubrio, scelto diverso dall''affondo già presente nella seduta. Nel template a 6 giorni i quadricipiti hanno già molte serie, a volte fino al tetto di belowBand (P-VOL-BAND-CAP): i due posti valgono solo finché restano sotto il tetto (onlyBelowCap); se nessuno entra, il piano lo dice (EMPHASIS-AT-CAP al tetto, EMPHASIS-NO-ROOM senza tempo).'

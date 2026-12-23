@@ -58,6 +58,18 @@ class ChosenSlot {
     rotation: rotation,
   );
 
+  /// Lo stesso slot senza le serie della rampa.
+  ChosenSlot withoutRamp() => ChosenSlot(
+    slot,
+    exercise,
+    fromEmphasis: fromEmphasis,
+    fromExtension: fromExtension,
+    guaranteed: guaranteed,
+    sets: sets,
+    rules: rules,
+    rotation: rotation,
+  );
+
   /// Volte che il muscolo primario dell'esercizio è già comparso in un
   /// isolamento delle sedute precedenti della settimana, per la rotazione delle
   /// ripetizioni (`P-REPS-ROTATION`); 0 per gli slot aggiunti dopo la scelta.
@@ -171,6 +183,27 @@ bool stressesProtectedArea(KbExercise exercise, Profile profile) =>
 const String limitationsGroup = 'limitations';
 const String _protectRuleIdKey = 'protectRuleId';
 const String _excludedRuleIdKey = 'excludedRuleId';
+const String _reservesKey = 'reservesByPattern';
+
+/// Riserve di [slot] quando le limitazioni del profilo lo lasciano senza
+/// esercizi (`reservesByPattern` del gruppo `limitations`, `P-SQUAT-RESERVE`):
+/// esercizi di un altro pattern per gli stessi muscoli, per esempio gli affondi
+/// al posto dello squat. Valgono gli stessi filtri degli altri candidati. Senza
+/// limitazioni non servono mai, quindi non cambiano gli altri piani.
+List<KbExercise> limitationReserves(
+  KbSlot slot,
+  Profile profile,
+  KnowledgeBase kb,
+) {
+  final byPattern = kb.parameterGroups[limitationsGroup]?.values[_reservesKey];
+  final ids = byPattern is Map ? byPattern[slot.pattern] : null;
+  if (ids is! List) return const [];
+  return availableCandidates(
+    slot.withCandidates([for (final id in ids) '$id']),
+    profile,
+    kb,
+  );
+}
 
 /// Le motivazioni delle limitazioni da citare per [chosen] in [slot]: tra i
 /// candidati equivalenti che lo slot avrebbe avuto senza limitazioni c'era un
@@ -325,25 +358,32 @@ Result<List<ChosenSession>> chooseExercises(
           kb,
           exclude: chosenInSession,
         );
+        var usedReserve = false;
         if (profile.hasLimitations &&
-            pool.isNotEmpty &&
             pool.every((e) => chosenInSession.contains(e.id)) &&
-            availableCandidates(
-              slot,
-              profile.withoutLimitations(),
-              kb,
-              exclude: chosenInSession,
-            ).any((e) => !chosenInSession.contains(e.id))) {
-          // Le limitazioni lasciano solo esercizi già nella seduta, mentre
-          // senza ce ne sarebbe un altro: lo slot si salta, come quando gli
-          // esclusi lo svuotano. Un secondo esercizio uguale non aggiunge
+            equippedCandidates(slot, profile, kb).isNotEmpty) {
+          // Le limitazioni non lasciano nulla, o solo esercizi già nella
+          // seduta (anche quando è stata un'esclusione a spostarli lì): si
+          // prova con le riserve del pattern; senza riserve lo slot si salta
+          // (`P-EXCLUDED-EXERCISE`). Un secondo esercizio uguale non aggiunge
           // nulla, e il volume si recupera con le estensioni.
-          skipped = true;
-          continue;
+          pool = [
+            for (final e in limitationReserves(slot, profile, kb))
+              if (!chosenInSession.contains(e.id)) e,
+          ];
+          if (pool.isEmpty) {
+            skipped = true;
+            continue;
+          }
+          usedReserve = true;
         }
         // Per la forza la specificità vince: gli esercizi principali e
         // secondari non si scambiano (P-STRENGTH-SPECIFICITY); l'isolamento sì.
-        var width = equivalentWidth(slot, profile, pool.length);
+        // Tra le riserve tutte valgono: si preferisce quella che la settimana
+        // non usa ancora.
+        var width = usedReserve
+            ? pool.length
+            : equivalentWidth(slot, profile, pool.length);
         final slotKey = '${session.id}|$slotIndex';
         final hashKey = '${variantKey(profile)}|$slotKey';
         final compound = compoundRoles.contains(slot.role);
@@ -392,7 +432,9 @@ Result<List<ChosenSession>> chooseExercises(
                 usual: usual,
                 pick: (candidates) {
                   // Mai oltre gli equivalenti dello slot ([width]).
-                  final all = equivalentWidth(slot, profile, candidates.length);
+                  final all = usedReserve
+                      ? candidates.length
+                      : equivalentWidth(slot, profile, candidates.length);
                   final w = all < width ? all : width;
                   final nearby = block.type == 'superset' && slots.isNotEmpty
                       ? [
@@ -406,15 +448,6 @@ Result<List<ChosenSession>> chooseExercises(
                 },
               );
         final found = next?.exercise ?? usual;
-        if (found == null &&
-            profile.excludedExercises.isNotEmpty &&
-            equippedCandidates(slot, profile, kb).isNotEmpty) {
-          // Tutti i candidati eseguibili sono esclusi dal profilo: lo slot si
-          // salta (`P-EXCLUDED-EXERCISE`), il volume si recupera con le
-          // estensioni.
-          skipped = true;
-          continue;
-        }
         if (found == null) {
           return Rejected(
             NotCovered(

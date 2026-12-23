@@ -2,6 +2,21 @@
 
 Versioni della knowledge base (`kb/VERSION`, semver). Ogni modifica che cambia un piano generato alza la versione. Il tag di rilascio ha la forma `vX.Y.Z` e coincide con `kb/VERSION`. Si crea con il workflow «Crea tag» (Actions, Run workflow), che controlla `kb/VERSION` e questa pagina; il workflow «Tag di rilascio» lo ricontrolla a tag creato.
 
+## 0.63.0 — 2026-12-23
+
+Otto difetti trovati dalla scansione del motore del 23 dicembre, correzioni approvate da Vincenzo. I piani senza limitazioni e senza enfasi non cambiano, tranne la lista delle alternative e i testi delle motivazioni (3840 piani confrontati con la 0.62.0).
+
+- Esercizi esclusi (`P-EXCLUDED-EXERCISE`): uno slot in cui restano solo esercizi già nella seduta non li ripete più, anche quando è stata l'esclusione a spostarli lì.
+- Accosciata con i soli manubri (`P-SQUAT-RESERVE`, scelta di design): se esclusi e zone da proteggere tolgono ogni accosciata, entra un affondo o uno step-up con i manubri. Le riserve stanno in `parameters/limitations.yaml` (`reservesByPattern`) e non tra i candidati dei template, dove avrebbero cambiato anche i piani senza limitazioni. Senza goblet squat i quadricipiti scendevano fino a metà o a zero in 174 piani su 22076, ora in 2.
+- Riscaldamento (`P-WARMUP-FIRST-COMPOUND`, scelta di design): il primo multiarticolare di ogni seduta si scalda sempre, qualunque ruolo abbia, e il tempo conta nella durata.
+- Enfasi (`P-EMPHASIS-NO-LOSS`, scelta di design): il distretto scelto non ha mai meno serie che senza sceglierlo; con due distretti vale per entrambi. Il motore confronta il piano con e senza enfasi, prova ad aggiungere l'esercizio al piano completo e, se il distretto perde comunque serie, tiene il piano senza enfasi e cita `EMPHASIS-NO-ROOM`. Nella settimana più carica il distretto può restare pari, perché la rampa lo porta già al tetto. Su 4608 piani con un distretto, quelli con meno serie passano da 33 a 0.
+- Quadricipiti nel piano a 6 giorni: due posti dell'enfasi in Gambe A e B, validi solo sotto il tetto della fascia (campo nuovo `onlyBelowCap`). Su 48 profili 19 hanno l'esercizio, 19 citano `EMPHASIS-NO-ROOM` e 10 la motivazione nuova `EMPHASIS-AT-CAP` (livello `session`); prima il piano non cambiava e non lo diceva.
+- Alternative di Sostituisci: solo esercizi che si possono fare alle ripetizioni dello slot (`repsCeiling`, `repsFloor`). Lo stacco da terra non è più un'alternativa per uno slot a 8-12.
+- Testi: `EMPHASIS-TRADE` non dice più che il muscolo resta nella parte alta della fascia; `EMPHASIS`, `EMPHASIS-NO-ROOM` ed `EXCLUDED-EXERCISE` corretti di conseguenza, in italiano e inglese.
+- Profilo: lo schema ammette `weekdays` con 2 giorni (`minItems` 2), come il piano a 2 giorni.
+- Matrice dell'enfasi: i 6 giorni passano da 126 a 144 posti; negli altri template qualche posto in meno, dove l'enfasi non dava serie in più.
+- Test nuovo `engine/test/flow/limits_and_emphasis_test.dart`; nessun criterio del giudice cambia.
+
 ## 0.62.0 — 2026-12-23
 
 Quattro difetti trovati dalla scansione del codice del 22-23 dicembre, correzioni approvate da Vincenzo. Contratto, template e parametri non cambiano.
