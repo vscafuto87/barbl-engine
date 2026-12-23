@@ -500,6 +500,12 @@ List<Finding> judgePlan(
     if (n < 2) findings.add(Finding('frequency_below_2', '$m in $n sedute'));
   }
 
+  // Un esercizio impegnativo (le trazioni alla sbarra) non si pretende da chi
+  // comincia (`P-BEGINNER-SIMPLER`).
+  bool suitable(KbExercise x) =>
+      !(x.technicalDemandHigh && profile?['experience'] == 'under_6_months');
+  final previous = profile?['previousCycle'] as Map?;
+  final avoided = {...?(previous?['avoid'] as List?)};
   // Un doppione conta solo se c'era un sostituto fattibile non usato.
   for (final (id, a, b) in duplicates) {
     final ex = kb.exercises[id];
@@ -510,6 +516,8 @@ List<Finding> judgePlan(
           // «Sostituisci» per scelta.
           if (_proposed(kb).contains(s) &&
               !used.contains(s) &&
+              !avoided.contains(s) &&
+              suitable(x) &&
               feasible(x) &&
               x.pattern == ex!.pattern &&
               x.primaryMuscle == ex.primaryMuscle)
@@ -524,7 +532,7 @@ List<Finding> judgePlan(
 
   for (final req in requiredPatterns.entries) {
     final possible = kb.exercises.values.any(
-      (x) => req.value.contains(x.pattern) && feasible(x),
+      (x) => req.value.contains(x.pattern) && feasible(x) && suitable(x),
     );
     if (possible && patterns.intersection(req.value).isEmpty) {
       findings.add(Finding('pattern_missing', req.key));

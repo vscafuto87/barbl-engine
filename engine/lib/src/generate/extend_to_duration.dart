@@ -189,7 +189,13 @@ List<ChosenSession> extendToDuration(
     // (`previousCycle.avoid`).
     final pool = withoutAvoided([
       for (final c in availableCandidates(extension.slot, profile, kb))
-        if (!inSession[i]!.contains(c.id) && capSets(c) != null) c,
+        if (!inSession[i]!.contains(c.id) &&
+            // Per chi comincia un esercizio impegnativo non vale il tempo che
+            // resta (`P-BEGINNER-SIMPLER`).
+            !(profile.experience == experienceBeginner &&
+                c.technicalDemandHigh) &&
+            capSets(c) != null)
+          c,
     ], profile);
     if (pool.isEmpty) continue;
     // Nel secondo passo si sceglie solo tra gli equivalenti del template: in

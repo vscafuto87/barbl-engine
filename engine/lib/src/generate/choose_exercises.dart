@@ -451,6 +451,16 @@ Result<List<ChosenSession>> chooseExercises(
         var width = usedReserve
             ? pool.length
             : equivalentWidth(slot, profile, pool.length);
+        if (!usedReserve && compoundRoles.contains(slot.role)) {
+          // Con poca attrezzatura gli equivalenti possono arrivare alle riserve
+          // di un altro schema (i rematori al posto delle trazioni): valgono
+          // solo se quello dello slot non c'è (`P-PATTERNS`).
+          final own = pool
+              .take(width)
+              .takeWhile((e) => e.pattern == slot.pattern)
+              .length;
+          if (own > 0) width = own;
+        }
         final slotKey = '${session.id}|$slotIndex';
         final hashKey = '${variantKey(profile)}|$slotKey';
         final compound = compoundRoles.contains(slot.role);
