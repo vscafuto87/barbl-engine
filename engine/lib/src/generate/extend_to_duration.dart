@@ -198,11 +198,10 @@ List<ChosenSession> extendToDuration(
           c,
     ], profile);
     if (pool.isEmpty) continue;
-    // Nel secondo passo si sceglie solo tra gli equivalenti del template: in
-    // coda al gruppo stanno le riserve (per esempio il calf seduto,
-    // `P-MUSCLE-LENGTH`), che non devono entrare solo perché gli altri sono
-    // già nella seduta o nella settimana.
-    if (supersetFill) {
+    // Si sceglie tra gli equivalenti del template: in coda al gruppo stanno le
+    // riserve (per esempio il calf seduto, `P-MUSCLE-LENGTH`), che non devono
+    // entrare solo perché gli altri sono già nella seduta o nella settimana.
+    {
       final all = availableCandidates(extension.slot, profile, kb);
       final equivalentIds = {
         for (final c in all.take(

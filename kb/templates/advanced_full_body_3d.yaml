@@ -308,6 +308,20 @@ sessions:
       - bulgarian_split_squat
       - smith_machine_bulgarian_split_squat
       - goblet_squat
+      byGoal:
+        strength:
+          pattern: knee_flexion
+          equivalent: 3
+          lastSet: null
+          candidates:
+          - seated_leg_curl
+          - standing_leg_curl
+          - dumbbell_leg_curl
+          - single_leg_curl
+          - leg_curl
+          - sliding_leg_curl
+          reason:
+            it: Con la forza gli squat della settimana allenano già i quadricipiti; i femorali hanno solo lo stacco (P-PATTERNS).
   - type: single
     slots:
     - pattern: elbow_flexion

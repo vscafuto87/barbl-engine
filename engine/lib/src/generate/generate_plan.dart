@@ -74,30 +74,29 @@ GenerationResult generatePlanForProfile(Profile profile, KnowledgeBase kb) {
   // esercizi dei muscoli ancora sotto il minimo (P-VOL-RAISE). Infine nessun
   // muscolo sopra il tetto del livello (P-VOL-BAND-CAP): conta dove il tetto è
   // sotto le serie di alcuni template.
-  List<ChosenSession> complete(List<ChosenSession> s, Profile p) => trimToCap(
-    raiseToBand(
-      extendToDuration(
-        addVolumeRamp(
-          raiseToBand(s, p, chosenPrescription, kb),
-          p,
-          chosenPrescription,
-          kb,
-        ),
-        selected,
-        p,
-        chosenPrescription,
-        kb,
-        supersetFill: true,
-      ),
+  List<ChosenSession> complete(List<ChosenSession> start, Profile p) {
+    final raised = raiseToBand(start, p, chosenPrescription, kb);
+    final ramped = addVolumeRamp(raised, p, chosenPrescription, kb);
+    final paired = extendToDuration(
+      ramped,
+      selected,
+      p,
+      chosenPrescription,
+      kb,
+      supersetFill: true,
+    );
+    final full = raiseToBand(
+      paired,
       p,
       chosenPrescription,
       kb,
       pairToFit: true,
-    ),
-    p,
-    chosenPrescription,
-    kb,
-  );
+    );
+    final capped = trimToCap(full, p, chosenPrescription, kb);
+    // Senza tempo per la rampa, la rampa viene dalle serie che ci sono.
+    return deferToRamp(capped, p, chosenPrescription, kb);
+  }
+
   final base = complete(extended, profile.withEmphasis(const []));
   final capped = profile.emphasis.isEmpty
       ? base

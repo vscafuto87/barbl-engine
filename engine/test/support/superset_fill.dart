@@ -14,7 +14,12 @@ Map<String, Object?> withoutSupersetFill(Map<String, Object?> plan) {
           ((e! as Map<String, Object?>)['rules']! as List<Object?>).contains(
             'SUPERSET-FILL',
           );
-      if (exercises.length == 2 && exercises.every(fill)) {
+      // Un esercizio del piano messo in superset per far entrare altre serie
+      // (`P-SUPERSET-TRIM`) non è un riempimento: resta.
+      final added =
+          ((exercises.last! as Map<String, Object?>)['rules']! as List<Object?>)
+              .contains('TIME-EXTEND');
+      if (exercises.length == 2 && exercises.every(fill) && added) {
         exercises.removeLast();
       }
     }

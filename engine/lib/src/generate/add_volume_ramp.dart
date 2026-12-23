@@ -122,6 +122,77 @@ List<ChosenSession> addVolumeRamp(
   return changed ? current() : sessions;
 }
 
+/// Se nessun esercizio ha ricevuto la rampa perché il tempo è già tutto usato,
+/// la rampa viene dalle serie che ci sono (`P-VOL-RAMP`): per ogni muscolo
+/// sopra il minimo della fascia, un esercizio con più serie del minimo parte con
+/// `rampSets` serie in meno e le riprende dalla settimana `fromWeek`. La
+/// settimana più carica, i tetti e la durata non cambiano, e nessun muscolo
+/// dell'esercizio che era nella fascia ne esce nelle prime settimane. I
+/// distretti dell'enfasi non cedono serie. Con l'obiettivo forza, che non ha
+/// una fascia, o con una rampa già data restituisce [sessions].
+List<ChosenSession> deferToRamp(
+  List<ChosenSession> sessions,
+  Profile profile,
+  KbPrescription prescription,
+  KnowledgeBase kb,
+) {
+  final extra = prescription.rampSets;
+  final minSets = prescription.minSetsPerExercise;
+  if (kb.volumeRampFromWeek == null ||
+      prescription.rampRoles.isEmpty ||
+      prescription.heavySetShare != null ||
+      extra == null ||
+      minSets == null ||
+      sessions.any(
+        (s) => s.blocks.any((b) => b.slots.any((x) => x.rampSets != null)),
+      )) {
+    return sessions;
+  }
+  final volume = weeklyVolume(sessions, prescription, kb);
+  final done = <String>{
+    for (final id in profile.emphasis) ...?kb.emphases[id]?.muscles,
+  };
+  bool staysInBand(String muscle, double weight) {
+    final floor = kb.weeklyVolumeMinFor(muscle, profile.goal);
+    final now = volume[muscle] ?? 0;
+    return kb.volumeExcludedMuscles.contains(muscle) ||
+        floor == null ||
+        now + 1e-9 < floor ||
+        now - extra * weight + 1e-9 >= floor;
+  }
+
+  ChosenSlot deferred(ChosenSlot slot) {
+    final ex = slot.exercise;
+    final sets = slot.sets ?? prescription.roles[slot.slot.role]?.sets;
+    final floor = kb.weeklyVolumeMinFor(ex.primaryMuscle, profile.goal);
+    if (sets == null ||
+        floor == null ||
+        sets - extra < minSets ||
+        slot.fromEmphasis ||
+        done.contains(ex.primaryMuscle) ||
+        kb.volumeExcludedMuscles.contains(ex.primaryMuscle) ||
+        (volume[ex.primaryMuscle] ?? 0) + 1e-9 < floor ||
+        !_admitted(slot, prescription) ||
+        !staysInBand(ex.primaryMuscle, kb.primaryWeight) ||
+        ex.secondaryMuscles.any(
+          (m) => done.contains(m) || !staysInBand(m, kb.secondaryWeight),
+        )) {
+      return slot;
+    }
+    addSets(volume, ex, -extra, kb);
+    done.add(ex.primaryMuscle);
+    return slot.withSets(sets - extra).withRampSets(extra);
+  }
+
+  return [
+    for (final s in sessions)
+      ChosenSession(s.session, [
+        for (final b in s.blocks)
+          ChosenBlock(b.type, b.label, [for (final x in b.slots) deferred(x)]),
+      ]),
+  ];
+}
+
 /// Toglie le serie della rampa che portano un muscolo oltre il tetto della
 /// fascia nella settimana più carica (`P-VOL-RAMP`): serve quando l'enfasi
 /// aggiunge un esercizio a un piano che ha già la rampa. Prima dagli esercizi

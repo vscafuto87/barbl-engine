@@ -15,7 +15,6 @@ import 'package:barbl_engine/src/bundle/eval_runner.dart';
 import 'package:test/test.dart';
 import 'package:yaml/yaml.dart';
 
-import '../support/superset_fill.dart';
 
 // Dimensioni della matrice: gli enum di kb/contract/profile.schema.json.
 const List<int> _days = [2, 3, 4, 5];
@@ -849,13 +848,9 @@ Map<String, int> _placementCounts(_Combo c, String template) {
 /// solo se la seduta non ha spazio per le sue serie (durata).
 List<String> _emphasisViolations(
   _Combo c,
-  Map<String, Object?> fullPlan,
-  Map<String, Object?> fullBasePlan,
+  Map<String, Object?> plan,
+  Map<String, Object?> basePlan,
 ) {
-  // L'enfasi viene prima dei superset di riempimento (P-SUPERSET-FILL): i
-  // confronti valgono sui piani senza le estensioni entrate così.
-  final plan = withoutSupersetFill(fullPlan);
-  final basePlan = withoutSupersetFill(fullBasePlan);
   final out = <String>[];
   final withEmphasis = _weeklySets(plan);
   final withoutEmphasis = _weeklySets(basePlan);
