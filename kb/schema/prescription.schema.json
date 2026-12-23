@@ -409,7 +409,7 @@
         "maxSets": {"type": "integer", "minimum": 1},
         "roles": {"type": "array", "items": {"enum": ["main", "secondary", "accessory", "core"]}},
         "patterns": {"type": "array", "items": {"type": "string"}},
-        "extraPatterns": {"type": "array", "items": {"type": "string"}, "description": "Pattern che ricevono le serie in più ma che il taglio per la durata può togliere."}
+        "extraPatterns": {"type": "array", "items": {"type": "string"}, "description": "Pattern che ricevono le serie in più ma che il taglio per la durata può togliere, dopo gli altri."}
       }
     },
     "supersetRestSeconds": {

@@ -176,7 +176,14 @@ List<ChosenSession> fitToDuration(
           final lastOfPattern =
               slot.exercise.isCompound &&
               !(minSets != null && sets > minSets) &&
-              compoundSlots[slot.slot.pattern] == 1;
+              (compoundSlots[slot.slot.pattern] == 1 ||
+                  // Con la forza anche i rematori: le spinte sono alzate
+                  // principali e non escono mai, quindi toglierli
+                  // sbilancerebbe la settimana (P-STRENGTH-BACKOFF).
+                  (prescription.backOffSets?.extraPatterns.contains(
+                        slot.slot.pattern,
+                      ) ??
+                      false));
           final tier =
               (lastOfPattern ? 8 : 0) +
               (protectedOk && supersetOk

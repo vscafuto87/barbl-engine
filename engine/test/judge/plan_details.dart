@@ -103,6 +103,11 @@ List<Finding> judgeDetails(
     }
 
     final ids = <String>{};
+    final allIds = {
+      for (final b in s['blocks']! as List)
+        for (final e in (b as Map)['exercises']! as List)
+          (e as Map)['exerciseId'],
+    };
     final inSession = <String, int>{};
     var required = 0;
     var compoundSeen = false;
@@ -178,7 +183,21 @@ List<Finding> judgeDetails(
         if (!optional) {
           required++;
           inSession.update(x.pattern, (n) => n + 1, ifAbsent: () => 1);
-          if (((e['alternatives'] as List?) ?? const []).isEmpty) {
+          // Solo se la KB ne ha una fattibile per lo stesso muscolo: con i soli
+          // manubri le scrollate non hanno un sostituto.
+          if (((e['alternatives'] as List?) ?? const []).isEmpty &&
+              kb.exercises.values.any(
+                (o) =>
+                    o.id != id &&
+                    o.primaryMuscle == x.primaryMuscle &&
+                    o.isCompound == x.isCompound &&
+                    !(beginner && o.technicalDemandHigh) &&
+                    !(o.loadFallback && !x.loadFallback) &&
+                    !allIds.contains(o.id) &&
+                    !profile.excludedExercises.contains(o.id) &&
+                    !o.jointStress.any(profile.protectedAreas.contains) &&
+                    o.requires.every(profile.equipment.contains),
+              )) {
             add('no_alternatives', where);
           }
           patternSets.update(x.pattern, (n) => n + sets, ifAbsent: () => sets);
@@ -246,7 +265,12 @@ List<Finding> judgeDetails(
     int sum(Set<String> ps) =>
         ps.fold(0, (n, p) => n + (patternSets[p] ?? 0));
     final push = sum({'horizontal_push', 'vertical_push'});
-    final pull = sum({'horizontal_pull', 'vertical_pull'});
+    final pull = sum({
+      'horizontal_pull',
+      'vertical_pull',
+      // I pullover allenano il dorso senza essere rematori.
+      'shoulder_extension',
+    });
     // Le spinte allenano petto e spalle, le tirate solo il dorso: conta lo
     // squilibrio solo se anche il muscolo dalla parte debole ne ha meno.
     final chest = week['chest'] ?? 0;
