@@ -1,6 +1,7 @@
-/// Regressione del giudice dei piani: su tutta la matrice (profili × semi) i
-/// difetti di ogni criterio non superano la baseline in `baseline.json`.
-/// Se una modifica li riduce, si riscrive la baseline con
+/// Regressione del giudice dei piani: sulla matrice intera (profili × semi) e
+/// sui profili larghi (copertura a coppie più un fuzz fisso) gli errori sono
+/// zero, e avvisi e punteggi non peggiorano rispetto a `baseline.json`.
+/// Se una modifica migliora, si riscrive la baseline con
 /// `dart run tool/plan_judge.dart --update-baseline` nella stessa pull request.
 library;
 
@@ -9,30 +10,38 @@ import 'dart:io';
 
 import 'package:test/test.dart';
 
+import 'baseline.dart';
 import 'judge_matrix.dart';
 
 void main() {
-  test('nessun criterio del giudice peggiora rispetto alla baseline', () {
-    final baseline = jsonDecode(
-      File('test/judge/baseline.json').readAsStringSync(),
-    ) as Map<String, Object?>;
-    final judged = JudgeRun.load('../kb').judgeAll();
-    expect(judged.length, baseline['plans']);
-    final summary = summarize(judged);
-    final expected = baseline['criteria']! as Map<String, Object?>;
-    final worse = <String>[];
-    for (final e in summary.entries) {
-      final b = expected[e.key] as Map<String, Object?>?;
-      if (b == null) {
-        worse.add('${e.key}: manca nella baseline');
-        continue;
-      }
-      for (final k in ['plans', 'findings']) {
-        if (e.value[k]! > (b[k]! as num)) {
-          worse.add('${e.key}.$k: ${e.value[k]} > ${b[k]}');
-        }
+  final run = JudgeRun.load('../kb');
+  final baseline =
+      jsonDecode(File(baselinePath).readAsStringSync()) as Map<String, Object?>;
+
+  void compare(Map<String, Object?> now, String part) {
+    final worse = regressions(now, baseline[part]! as Map<String, Object?>);
+    expect(worse, isEmpty, reason: worse.join('\n'));
+  }
+
+  test('matrice: nessun errore, nessun criterio peggiora', () {
+    compare(section(run.judgeAll()), 'matrix');
+  });
+
+  test('profili larghi: nessun errore, nessun criterio peggiora', () {
+    compare(measureWide(run), 'wide');
+  });
+
+  test('i semi danno piani diversi', () {
+    // «Rigenera piano» deve proporre altro: con una palestra completa i dieci
+    // semi della matrice danno almeno otto piani diversi.
+    for (final d in days) {
+      for (final x in experiences) {
+        expect(
+          distinctBySeed(run, Combo(d, 60, 'muscle_gain', 'full', x, null)),
+          greaterThanOrEqualTo(8),
+          reason: '$d giorni, $x',
+        );
       }
     }
-    expect(worse, isEmpty, reason: worse.join('\n'));
   });
 }
