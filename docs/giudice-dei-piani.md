@@ -114,6 +114,34 @@ dart run tool/plan_judge.dart --update-baseline        # dopo una correzione, ne
 
 Dopo una modifica del motore o della KB si guardano, in ordine: gli errori (zero), i criteri che peggiorano, i peggiori 20, e una ventina di piani diversi con `--show`. I numeri non vedono tutto.
 
+## Stato (KB 0.68.0)
+
+Sul tempo che non basta (`P-REST-SHORT`, `P-VOL-FLOOR`). Piani / difetti con lo stesso giudice, sui piani della 0.67.0 e della 0.68.0; i larghi sono quelli della baseline. I criteri che mancano non cambiano.
+
+| Criterio | Matrice, prima | Matrice, dopo | Larghi, prima | Larghi, dopo |
+| --- | --- | --- | --- | --- |
+| `volume_below_band` | 3047 / 16237 | 2551 / 14145 | 206 / 1054 | 172 / 899 |
+| `muscle_neglected` | 1550 / 2792 | 1148 / 2368 | 107 / 211 | 77 / 194 |
+| `volume_over_cap` | 0 / 0 | 0 / 0 | 3 / 3 | 4 / 4 |
+| `muscle_absent` | 534 / 534 | 84 / 84 | 47 / 48 | 3 / 3 |
+| `priority_inversion` | 12 / 12 | 0 / 0 | 2 / 2 | 0 / 0 |
+| `push_pull_imbalance` | 290 / 290 | 303 / 303 | 8 / 8 | 11 / 11 |
+| `quad_ham_imbalance` | 129 / 129 | 132 / 132 | 1 / 1 | 1 / 1 |
+| `pattern_missing` | 0 / 0 | 0 / 0 | 2 / 2 | 3 / 3 |
+| `frequency_below_2` | 315 / 415 | 277 / 383 | 19 / 25 | 15 / 24 |
+| `axial_session` | 114 / 114 | 0 / 0 | 8 / 8 | 1 / 1 |
+| `axial_back_to_back` | 75 / 75 | 79 / 79 | 2 / 2 | 3 / 3 |
+| `superset_uneven` | 256 / 267 | 129 / 140 | 33 / 35 | 19 / 20 |
+| `session_underused` | 406 / 833 | 406 / 833 | 20 / 36 | 22 / 44 |
+
+| Voto | Matrice, prima | Matrice, dopo | Larghi, prima | Larghi, dopo |
+| --- | --- | --- | --- | --- |
+| media | 94,5 | 95,5 | 94,3 | 95,3 |
+| quinto percentile | 74,7 | 78,2 | 70,2 | 75,5 |
+| minimo | 60,8 | 50,0 | 60,8 | 56,8 |
+
+Peggiorano di poco `push_pull_imbalance`, `quad_ham_imbalance` e `axial_back_to_back`, e il minimo: sono quasi tutti piani da 45 minuti a 2 giorni, dove le serie per un muscolo che non ne aveva nessuna (i polpacci) vengono da una tirata. Il resto dei muscoli sotto la fascia è tempo che manca: due sedute a settimana, tre fino a 60 minuti e tutte le sedute da 45.
+
 ## Stato (KB 0.66.0)
 
 Il giudice della 0.66.0 sui piani della 0.65.0 e della 0.66.0: piani / difetti. I larghi sono 2531 (terne più 1500 di fuzz, seme 5). Dopo, gli errori sono a zero.

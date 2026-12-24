@@ -18,7 +18,7 @@ const String _goalStrength = 'strength';
 /// Con [pairToFit] (l'ultimo passo) la serie che da sola non ci sta entra se
 /// due esercizi singoli della seduta si possono mettere in superset, con le
 /// regole e il numero massimo di `P-SUPERSET-TRIM`, o se un isolamento di un
-/// muscolo piccolo sopra il minimo le cede una serie. Alla fine il tempo che
+/// muscolo sopra il minimo le cede una serie o, da estensione, il posto. Alla fine il tempo che
 /// resta dà serie ai muscoli grandi (`trimProtectedMuscles`), dal più lontano dal
 /// tetto, senza altri superset. Con l'obiettivo forza, che non ha una fascia da
 /// riempire, o senza il valore nella KB restituisce [sessions].
@@ -107,12 +107,10 @@ List<ChosenSession> raiseToBand(
     for (final at in options) {
       final slots = work[at.s].blocks[at.b].slots;
       final slot = slots[at.j];
-      // Il tempo che resta non sbilancia un superset.
-      if (spare &&
-          slots.any(
-            (o) =>
-                at.sets - (o.sets ?? prescription.roles[o.slot.role]!.sets) > 0,
-          )) {
+      // Una serie in più non sbilancia un superset: al più una di differenza.
+      if (slots.any(
+        (o) => at.sets - (o.sets ?? prescription.roles[o.slot.role]!.sets) > 0,
+      )) {
         continue;
       }
       final next = Map<String, double>.of(peak);
@@ -143,7 +141,7 @@ List<ChosenSession> raiseToBand(
             : null;
         final fitted =
             paired ??
-            (pairToFit && !spare && large.contains(muscle)
+            (pairToFit && !spare
                 ? _withDonatedSets(
                     work[at.s],
                     muscle,
@@ -171,10 +169,38 @@ List<ChosenSession> raiseToBand(
   ];
 }
 
-/// [session] con meno serie agli isolamenti dei muscoli piccoli,
-/// quante ne servono per stare nel tempo (`P-VOL-RAISE`): chi cede resta sopra
-/// il suo minimo e sopra [muscle], che riceve la serie; altrimenti null.
-/// [volume] è quello della settimana prima della serie nuova.
+/// [session] con lo slot [j] del blocco [b] a [sets] serie; 0 = tolto.
+ChosenSession withSlotSets(ChosenSession session, int b, int j, int sets) {
+  final blocks = <ChosenBlock>[];
+  for (var k = 0; k < session.blocks.length; k++) {
+    final block = session.blocks[k];
+    if (k != b) {
+      blocks.add(block);
+      continue;
+    }
+    final slots = [
+      for (var n = 0; n < block.slots.length; n++)
+        if (n != j)
+          block.slots[n]
+        else if (sets > 0)
+          block.slots[n].withSets(sets),
+    ];
+    if (slots.isEmpty) continue;
+    blocks.add(
+      block.type == 'superset' && slots.length == 1
+          ? ChosenBlock('single', null, slots)
+          : ChosenBlock(block.type, block.label, slots),
+    );
+  }
+  return ChosenSession(session.session, blocks);
+}
+
+/// [session] con meno serie agli isolamenti dei muscoli che ne hanno più del
+/// minimo, quante ne servono per stare nel tempo (`P-VOL-RAISE`): una serie
+/// alla volta fino al minimo per esercizio, poi un'estensione intera. Chi cede,
+/// e chi lavora con lui, resta sopra il suo minimo e sopra [muscle], che riceve
+/// la serie; altrimenti null. [volume] è quello della settimana prima della
+/// serie nuova.
 ChosenSession? _withDonatedSets(
   ChosenSession session,
   String muscle,
@@ -186,22 +212,26 @@ ChosenSession? _withDonatedSets(
   final minSets = prescription.minSetsPerExercise;
   if (minSets == null) return null;
   final spared = {
-    ...kb.trimProtectedMuscles,
     for (final id in profile.emphasis) ...?kb.emphases[id]?.muscles,
   };
   final excluded = kb.volumeExcludedMuscles;
   final vol = Map<String, double>.of(volume);
-  final blocks = [
-    for (final b in session.blocks) ChosenBlock(b.type, b.label, [...b.slots]),
-  ];
-  final next = ChosenSession(session.session, blocks);
+  var next = session;
   int setsOf(ChosenSlot s) => s.sets ?? prescription.roles[s.slot.role]!.sets;
+  bool keeps(String m, double less) {
+    if (excluded.contains(m)) return true;
+    final floor = kb.weeklyVolumeMinFor(m, profile.goal) ?? 0;
+    final now = vol[m] ?? 0;
+    return now < floor ? false : now - less + 1e-9 >= floor;
+  }
+
   while (true) {
-    ({List<ChosenSlot> slots, int j})? best;
+    ({int b, int j, int sets})? best;
     var most = double.negativeInfinity;
-    for (final b in blocks) {
-      for (var j = 0; j < b.slots.length; j++) {
-        final slot = b.slots[j];
+    for (var b = 0; b < next.blocks.length; b++) {
+      final slots = next.blocks[b].slots;
+      for (var j = 0; j < slots.length; j++) {
+        final slot = slots[j];
         final role = prescription.roles[slot.slot.role];
         final m = slot.exercise.primaryMuscle;
         if (role == null ||
@@ -210,30 +240,41 @@ ChosenSession? _withDonatedSets(
             !slot.exercise.isIsolation ||
             slot.fromEmphasis ||
             slot.guaranteed ||
+            m == muscle ||
             spared.contains(m) ||
-            setsOf(slot) <= minSets ||
             // Un superset resta equilibrato.
-            b.slots.any((o) => setsOf(o) > setsOf(slot))) {
+            slots.any((o) => setsOf(o) > setsOf(slot))) {
           continue;
         }
-        final after = (vol[m] ?? 0) - kb.primaryWeight;
-        final floor = excluded.contains(m)
-            ? 0
-            : (kb.weeklyVolumeMinFor(m, profile.goal) ?? 0);
-        if (after < floor || after < (volume[muscle] ?? 0) + kb.primaryWeight) {
+        final sets = setsOf(slot);
+        final int after;
+        if (sets > minSets) {
+          after = sets - 1;
+        } else if (slot.fromExtension) {
+          after = 0;
+        } else {
           continue;
         }
-        if (after >= most) {
-          most = after;
-          best = (slots: b.slots, j: j);
+        final given = sets - after;
+        final left = (vol[m] ?? 0) - given * kb.primaryWeight;
+        if (!keeps(m, given * kb.primaryWeight) ||
+            !slot.exercise.secondaryMuscles
+                .where((x) => x != muscle)
+                .every((x) => keeps(x, given * kb.secondaryWeight)) ||
+            left < (volume[muscle] ?? 0) + kb.primaryWeight) {
+          continue;
+        }
+        if (left >= most) {
+          most = left;
+          best = (b: b, j: j, sets: after);
         }
       }
     }
     final at = best;
     if (at == null) return null;
-    final slot = at.slots[at.j];
-    at.slots[at.j] = slot.withSets(setsOf(slot) - 1);
-    addSets(vol, slot.exercise, -1, kb);
+    final slot = next.blocks[at.b].slots[at.j];
+    addSets(vol, slot.exercise, at.sets - setsOf(slot), kb);
+    next = withSlotSets(next, at.b, at.j, at.sets);
     if (chosenSessionMinutes(next, profile, prescription, kb) <=
         profile.sessionDurationMin) {
       return next;

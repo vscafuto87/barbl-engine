@@ -37,6 +37,10 @@ const String emphasisAtCapRuleId = 'EMPHASIS-AT-CAP';
 /// (`P-SUPERSET-FILL`).
 const String supersetFillRuleId = 'SUPERSET-FILL';
 
+/// Regola citata negli esercizi con il recupero più corto, quando serve a far
+/// entrare le serie che mancano (`P-REST-SHORT`).
+const String restShortRuleId = 'REST-SHORT';
+
 /// Valori di `mechanics` e `technicalDemand` degli esercizi (formato della KB).
 const String mechanicsCompound = 'compound';
 const String mechanicsIsolation = 'isolation';
@@ -835,6 +839,22 @@ class KbRole {
     this.repsRotation = const [],
   });
 
+  /// Lo stesso ruolo con altri recuperi.
+  KbRole withRest(int upper, int lower) => KbRole(
+    sets: sets,
+    repsMin: repsMin,
+    repsMax: repsMax,
+    restUpper: upper,
+    restLower: lower,
+    rirFollowsMesocycle: rirFollowsMesocycle,
+    warmupMode: warmupMode,
+    optional: optional,
+    countsTowardDuration: countsTowardDuration,
+    ruleIds: ruleIds,
+    repsByMuscle: repsByMuscle,
+    repsRotation: repsRotation,
+  );
+
   factory KbRole.fromJson(Map<String, Object?> json, String path) {
     final reps = mapAt(json, 'reps', path);
     final rest = mapAt(json, 'restSeconds', path);
@@ -943,6 +963,9 @@ class KbTimeModel {
   final int changeoverSeconds;
 }
 
+// Nome del ruolo degli isolamenti nelle prescrizioni (formato della KB).
+const String _roleAccessory = 'accessory';
+
 /// Prescrizione per obiettivo.
 class KbPrescription {
   const KbPrescription({
@@ -962,6 +985,8 @@ class KbPrescription {
     this.rampSets,
     this.compoundSupersetRestSeconds,
     this.uniqueCompoundsInWeek = false,
+    this.shortRest,
+    this.supersetRestShort,
   });
 
   factory KbPrescription.fromJson(Map<String, Object?> json, String path) {
@@ -976,7 +1001,16 @@ class KbPrescription {
         ? null
         : mapAt(json, 'backOffSets', path);
     final bpath = '$path.backOffSets';
+    final short = json['shortRest'] == null
+        ? null
+        : mapAt(json, 'shortRest', path);
     final prescription = KbPrescription(
+      shortRest: short == null
+          ? null
+          : (
+              accessory: intAt(short, 'accessorySeconds', '$path.shortRest'),
+              superset: intAt(short, 'supersetSeconds', '$path.shortRest'),
+            ),
       backOffSets: backOff == null
           ? null
           : KbBackOffSets(
@@ -1104,6 +1138,50 @@ class KbPrescription {
   /// (`compoundSupersetRestSeconds`): al posto di [supersetRestSeconds] quando
   /// il blocco accoppia multiarticolari; null = vale [supersetRestSeconds].
   final int? compoundSupersetRestSeconds;
+
+  /// Recuperi più corti di isolamenti e superset con un isolamento
+  /// (`shortRest`, `P-REST-SHORT`), per i piani in cui altrimenti un muscolo
+  /// resta sotto il minimo; null = mai.
+  final ({int accessory, int superset})? shortRest;
+
+  /// Recupero dei superset con un isolamento quando valgono i recuperi corti
+  /// (vedi [withShortRest]); null = quelli di sempre.
+  final int? supersetRestShort;
+
+  /// La stessa prescrizione con i recuperi di [shortRest]; null se la KB non
+  /// li dà.
+  KbPrescription? withShortRest() {
+    final short = shortRest;
+    if (short == null) return null;
+    int least(int a, int b) => a < b ? a : b;
+    return KbPrescription(
+      id: id,
+      appliesTo: appliesTo,
+      experience: experience,
+      roles: {
+        for (final e in roles.entries)
+          e.key: e.key == _roleAccessory
+              ? e.value.withRest(
+                  least(e.value.restUpper, short.accessory),
+                  least(e.value.restLower, short.accessory),
+                )
+              : e.value,
+      },
+      supersetRestSeconds: supersetRestSeconds,
+      minutesPerSet: minutesPerSet,
+      perExercise: perExercise,
+      minSetsPerExercise: minSetsPerExercise,
+      minSetsMain: minSetsMain,
+      heavySetShare: heavySetShare,
+      techniqueMinutes: techniqueMinutes,
+      backOffSets: backOffSets,
+      rampRoles: rampRoles,
+      rampSets: rampSets,
+      compoundSupersetRestSeconds: compoundSupersetRestSeconds,
+      uniqueCompoundsInWeek: uniqueCompoundsInWeek,
+      supersetRestShort: least(supersetRestSeconds, short.superset),
+    );
+  }
 
   /// Vero se un multiarticolare non torna in due slot multiarticolari della
   /// settimana finché c'è un equivalente (`uniqueCompoundsInWeek`,

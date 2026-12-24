@@ -417,6 +417,16 @@
     "supersetRestSeconds": {
       "type": "integer"
     },
+    "shortRest": {
+      "description": "Recuperi più corti di isolamenti e superset con un isolamento, solo nelle sedute in cui servono perché un muscolo non resti sotto il minimo della fascia (P-REST-SHORT). Assente = mai.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["accessorySeconds", "supersetSeconds"],
+      "properties": {
+        "accessorySeconds": {"type": "integer", "minimum": 1},
+        "supersetSeconds": {"type": "integer", "minimum": 1}
+      }
+    },
     "compoundSupersetRestSeconds": {
       "type": "integer",
       "minimum": 0,

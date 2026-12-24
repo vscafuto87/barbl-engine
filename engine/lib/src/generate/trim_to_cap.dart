@@ -211,3 +211,65 @@ bool _keepsOthersInBand(
   }
   return true;
 }
+
+/// Porta le serie che caricano la zona lombare di ogni seduta entro il tetto di
+/// `P-AXIAL-SESSION-CAP`: una alla volta, dall'esercizio non principale che ne ha
+/// di più (a parità, l'ultimo), mai sotto `timeBudget.minSetsPerExercise`. Il
+/// tempo che si libera va ai passi seguenti. Con l'obiettivo forza, dove il
+/// tetto vale solo per le serie di back-off, restituisce [sessions].
+List<ChosenSession> trimAxial(
+  List<ChosenSession> sessions,
+  KbPrescription prescription,
+  KnowledgeBase kb,
+) {
+  final max = kb.axialMaxSets;
+  final minSets = prescription.minSetsPerExercise;
+  if (max == null || minSets == null || prescription.heavySetShare != null) {
+    return sessions;
+  }
+  return [
+    for (final s in sessions) _axialWithin(s, max, minSets, prescription, kb),
+  ];
+}
+
+ChosenSession _axialWithin(
+  ChosenSession session,
+  int max,
+  int minSets,
+  KbPrescription prescription,
+  KnowledgeBase kb,
+) {
+  var now = session;
+  while (axialSets(now.blocks, prescription, kb) > max) {
+    ({int b, int j, int sets})? most;
+    for (var b = 0; b < now.blocks.length; b++) {
+      final slots = now.blocks[b].slots;
+      for (var j = 0; j < slots.length; j++) {
+        final slot = slots[j];
+        final sets = slot.sets ?? prescription.roles[slot.slot.role]?.sets;
+        if (sets == null ||
+            sets <= minSets ||
+            slot.slot.role == 'main' ||
+            !loadsAxially(slot.exercise, kb)) {
+          continue;
+        }
+        if (most == null || sets >= most.sets) most = (b: b, j: j, sets: sets);
+      }
+    }
+    if (most == null) return now;
+    final at = most;
+    now = ChosenSession(now.session, [
+      for (var b = 0; b < now.blocks.length; b++)
+        if (b != at.b)
+          now.blocks[b]
+        else
+          ChosenBlock(now.blocks[b].type, now.blocks[b].label, [
+            for (var j = 0; j < now.blocks[b].slots.length; j++)
+              j == at.j
+                  ? now.blocks[b].slots[j].withSets(at.sets - 1)
+                  : now.blocks[b].slots[j],
+          ]),
+    ]);
+  }
+  return now;
+}

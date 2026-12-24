@@ -639,12 +639,19 @@ List<String> _planViolations(
   // muscolo grande nemmeno a 90 minuti: il compromesso è dichiarato in
   // C-TWO-DAYS-VOLUME.
   if (c.days == 2) return out;
+  // Con i recuperi corti il tempo era già finito (P-REST-SHORT): al più una
+  // serie sotto il minimo.
+  final slack =
+      _exercisesOf(plan)
+          .any((e) => (e['rules']! as List<Object?>).contains('REST-SHORT'))
+      ? 1
+      : 0;
   for (final muscle in [
     ..._volumeMuscles,
     ...?_extraVolumeMusclesByDays[c.days],
   ]) {
     final sets = totals[muscle] ?? 0;
-    if (sets + 1e-9 < _bandMin) {
+    if (sets + slack + 1e-9 < _bandMin) {
       out.add(
         'volume $muscle: $sets serie frazionarie sotto la soglia $_bandMin',
       );
@@ -1142,7 +1149,7 @@ const Map<String, (int, int)> _expectedEmphasis = {
   // Dalla KB 0.66.0 gli esercizi a un lato alla volta contano il tempo dei due
   // lati (P-TIME-ESTIMATE): a 2 giorni e 75 minuti il tempo che sembrava libero
   // non c'era e l'enfasi dà serie agli esercizi che ci sono.
-  'advanced_ppl_6d 45': (50, 144),
+  'advanced_ppl_6d 45': (46, 144),
   'advanced_ppl_6d 60': (52, 144),
   'advanced_ppl_6d 75': (62, 144),
   'advanced_ppl_6d 90': (71, 144),
@@ -1151,17 +1158,17 @@ const Map<String, (int, int)> _expectedEmphasis = {
   // (C-TWO-DAYS-VOLUME), quindi l'enfasi entra di rado a ogni durata.
   'full_body_2d 45': (0, 144),
   'full_body_2d 60': (13, 144),
-  'full_body_2d 75': (4, 144),
-  'full_body_2d 90': (19, 144),
+  'full_body_2d 75': (16, 144),
+  'full_body_2d 90': (25, 144),
   'full_body_3d 45': (0, 144),
-  'full_body_3d 60': (11, 144),
-  'full_body_3d 75': (54, 144),
-  'full_body_3d 90': (109, 144),
-  'upper_lower_4d 45': (5, 126),
-  'upper_lower_4d 60': (33, 126),
+  'full_body_3d 60': (3, 144),
+  'full_body_3d 75': (50, 144),
+  'full_body_3d 90': (111, 144),
+  'upper_lower_4d 45': (11, 126),
+  'upper_lower_4d 60': (53, 126),
   'upper_lower_4d 75': (80, 126),
   'upper_lower_4d 90': (93, 126),
-  'ppl_ul_5d 45': (33, 126),
+  'ppl_ul_5d 45': (43, 126),
   'ppl_ul_5d 60': (86, 126),
   'ppl_ul_5d 75': (88, 126),
   'ppl_ul_5d 90': (93, 126),
@@ -1386,7 +1393,7 @@ void main() {
       _emphasisCombos.where((c) => _outcomes[c.key] is Generated).length,
     );
     // Dalla KB 0.66.0 13 enfasi doppie entrano a metà: il tempo dei due lati.
-    expect((stats.all, stats.some, stats.none), (295, 308, 657));
+    expect((stats.all, stats.some, stats.none), (301, 332, 627));
   });
 
   test('nessuno slot main dei template ha una tecnica dell\'ultima serie', () {

@@ -1,0 +1,28 @@
+id: P-REST-SHORT
+topic: recovery
+statement:
+  it: 'Quando nel tempo scelto un muscolo resterebbe sotto il minimo settimanale, gli isolamenti recuperano
+    60 secondi invece di 90 e i superset con un isolamento 90 secondi invece di 120: i minuti risparmiati
+    diventano serie. Per la crescita il vantaggio delle pause oltre i 60 secondi è piccolo e incerto
+    (P-REST-NEUTRAL), mentre passare da poche serie a qualcuna in più conta di più (P-VOL-DIMINISHING).
+    I multiarticolari, da soli o in coppia tra loro, tengono il loro recupero, e con l’obiettivo forza non
+    cambia nulla. Nelle sedute che stanno nel tempo con i recuperi di sempre restano quelli. I due valori e
+    il momento in cui valgono sono una scelta di design di Barbl.'
+  en: 'When a muscle would stay below its weekly minimum in the time chosen, isolation exercises rest 60
+    seconds instead of 90 and supersets with an isolation exercise 90 seconds instead of 120: the minutes
+    saved become sets. For growth the advantage of rests longer than 60 seconds is small and uncertain
+    (P-REST-NEUTRAL), while going from few sets to some more matters more (P-VOL-DIMINISHING). Compound
+    lifts, alone or paired with each other, keep their rest, and with the strength goal nothing changes.
+    Sessions that fit in the time with the usual rests keep them. The two values and when they apply are a
+    Barbl design choice.'
+evidence: design
+status: provisional
+reviewedBy: null
+feeds:
+- prescriptions
+sources:
+- id: singer-2024-rest-hypertrophy
+  access: full_text
+  note: Vantaggio piccolo e incerto oltre i 60 secondi; nessuna differenza apprezzabile oltre i 90.
+- id: barbl-design
+  access: full_text

@@ -3,11 +3,13 @@ topic: structure
 statement:
   it: 'Con l’obiettivo forza, squat e stacco nella stessa seduta caricano la stessa zona lombare: le serie
     di back-off (P-STRENGTH-BACKOFF) non portano le serie che la caricano oltre 9 nella seduta, per esempio
-    5 di stacco e 4 di squat. Il tempo che resta va alle alzate per la parte alta e ai rematori. È una
+    5 di stacco e 4 di squat. Il tempo che resta va alle alzate per la parte alta e ai rematori. Con gli
+    altri obiettivi nessuna seduta parte oltre lo stesso tetto: le serie in più le perde un complementare. È una
     scelta di design di Barbl, da rivedere con il coach.'
   en: 'With the strength goal, squat and deadlift in the same session load the same lower-back area:
     back-off sets (P-STRENGTH-BACKOFF) do not take the sets that load it past 9 in the session, for example
-    5 of deadlift and 4 of squat. The remaining time goes to upper-body lifts and rows. This is a Barbl
+    5 of deadlift and 4 of squat. The remaining time goes to upper-body lifts and rows. With the
+    other goals no session starts past the same ceiling: an accessory lift loses the extra sets. This is a Barbl
     design choice, to be reviewed with the coach.'
 evidence: design
 status: provisional

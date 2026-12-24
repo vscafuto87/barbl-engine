@@ -106,15 +106,21 @@ Result<KbPrescription> selectPrescription(Profile profile, KnowledgeBase kb) {
 
 /// Passo 3: serie, ripetizioni e recuperi dalla prescrizione dell'obiettivo,
 /// poi controllo della durata (limite incluso). Le serie non si toccano: gli
-/// slot in eccesso li ha già tolti `fitToDuration`.
+/// slot in eccesso li ha già tolti `fitToDuration`. Con [short] le sedute che
+/// con i recuperi di sempre superano il tempo hanno quelli corti
+/// (`P-REST-SHORT`).
 Result<List<PrescribedSession>> prescribe(
   List<ChosenSession> chosen,
   Profile profile,
-  KnowledgeBase kb,
-) {
+  KnowledgeBase kb, {
+  KbPrescription? short,
+}) {
   final selected = selectPrescription(profile, kb);
   if (selected is Rejected<KbPrescription>) return Rejected(selected.reason);
-  final prescription = (selected as Ok<KbPrescription>).value;
+  final normal = (selected as Ok<KbPrescription>).value;
+  final citeShort =
+      short != null &&
+      kb.rationales.any((r) => r.ruleId == restShortRuleId && r.inPlan);
 
   final sessions = <PrescribedSession>[];
   for (final cs in chosen) {
@@ -124,6 +130,16 @@ Result<List<PrescribedSession>> prescribe(
     if (!supportedFocuses.contains(focus)) {
       throw StateError('unsupported focus: $focus');
     }
+    // I recuperi corti solo nelle sedute che senza non stanno nel tempo.
+    final prescription =
+        short != null &&
+            cs.blocks.every(
+              (b) => b.slots.every((s) => normal.roles[s.slot.role] != null),
+            ) &&
+            sessionMinutes(focus, cs.blocks, profile, normal, kb) >
+                profile.sessionDurationMin
+        ? short
+        : normal;
     final blocks = <PrescribedBlock>[];
     // Pattern già incontrati nella seduta, per il riscaldamento del primo
     // multiarticolare di ogni pattern.
@@ -148,6 +164,18 @@ Result<List<PrescribedSession>> prescribe(
         final int? rest = isSuperset
             ? null
             : restFor(focus, role, chosenSlot.exercise, kb);
+        final shorter =
+            citeShort &&
+            (isSuperset
+                ? supersetRestFor(cb, prescription) <
+                      supersetRestFor(cb, normal)
+                : rest! <
+                      restFor(
+                        focus,
+                        normal.roles[slot.role]!,
+                        chosenSlot.exercise,
+                        kb,
+                      ));
         final warmup = warmupOf(role, chosenSlot, seenPatterns);
         exercises.add(
           PrescribedExercise(
@@ -163,7 +191,11 @@ Result<List<PrescribedSession>> prescribe(
             fromEmphasis: chosenSlot.fromEmphasis,
             fromExtension: chosenSlot.fromExtension,
             optional: role.optional,
-            ruleIds: [...role.ruleIds, ...chosenSlot.rules],
+            ruleIds: [
+              ...role.ruleIds,
+              ...chosenSlot.rules,
+              if (shorter) restShortRuleId,
+            ],
             lastSet: effectiveLastSet(slot, chosenSlot.exercise, profile),
             rampSets: chosenSlot.rampSets,
           ),
