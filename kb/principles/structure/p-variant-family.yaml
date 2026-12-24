@@ -8,7 +8,8 @@ statement:
     già (P-VOL-RAISE), poi entra uno davvero diverso, come il calf da seduto accanto a quello in piedi. Lo
     stesso vale per le varianti dello stacco rumeno e, dalla KB 0.66.0, per due distensioni con lo stesso
     angolo (panca piana e floor press, due panche inclinate): nella stessa seduta la seconda cambia angolo o
-    schema, se la palestra lo permette. Tra sedute diverse la varietà resta utile (P-WEEK-VARIATION). Quali esercizi stanno in una famiglia è una
+    schema, se la palestra lo permette; dalla KB 0.69.0 per due tirate dall’alto che cambiano solo presa o
+    attrezzo (lat machine e trazioni). Tra sedute diverse la varietà resta utile (P-WEEK-VARIATION). Quali esercizi stanno in una famiglia è una
     scelta di design di Barbl, da rivedere con un coach.'
   en: 'Two isolation exercises that move the same joint the same way, such as two straight-knee calf raises
     or two lateral raises, are almost the same exercise within one session: the second needs other equipment
@@ -17,7 +18,8 @@ statement:
     truly different one comes in, such as a seated calf raise next to a standing one. The same
     holds for the Romanian deadlift variations and, from KB 0.66.0, for two presses at the same angle (flat
     bench and floor press, two incline presses): within a session the second one changes angle or movement, if
-    the gym allows it. Across sessions variety
+    the gym allows it; from KB 0.69.0 also for two vertical pulls that change only the grip or the station
+    (pulldowns and pull-ups). Across sessions variety
     stays useful (P-WEEK-VARIATION). Which exercises share a family is a Barbl design choice, to be reviewed
     with a coach.'
 evidence: design

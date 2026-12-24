@@ -28,13 +28,15 @@ const Map<String, int> _removalOrder = {
 /// ricevono anche volume indiretto dai multiarticolari, e non lascia senza
 /// lavoro un muscolo grande. Un muscolo grande (`trimProtectedMuscles`) cede
 /// una serie solo se dopo resta almeno al volume del muscolo non protetto che
-/// ne ha di più; se nessuno slot rispetta questa regola, vale il volume più
+/// ne ha di più, e petto e dorso solo se non finiscono uno sotto l'altro
+/// (`balancedMuscles`); se nessuno slot rispetta questa regola, vale il volume più
 /// alto. Con una quota di serie pesanti (`heavySetShare`, la forza), a parità
 /// di queste regole cede prima il lavoro a ripetizioni moderate. A parità di volume vale l'ordine dei ruoli (prima
 /// il finisher facoltativo che conta nel tempo, poi gli isolamenti, poi i
 /// complementari) e poi l'ultimo della seduta. L'ultimo multiarticolare di un
 /// pattern nella settimana esce solo se non c'è altro da togliere
-/// (`P-PATTERNS`), ma perde serie come gli altri. Allo slot scelto toglie una
+/// (`P-PATTERNS`), subito dopo l'unico esercizio che dà a un muscolo grande la
+/// seconda seduta della settimana (`P-FREQ-MIN-2`), ma perde serie come gli altri. Allo slot scelto toglie una
 /// serie se ne ha più di `timeBudget.minSetsPerExercise` (`P-SETS-MIN-2`),
 /// altrimenti lo toglie. L'ultimo superset della seduta perde serie ma non
 /// esercizi, anche a costo di togliere una serie a un muscolo grande; esce solo
@@ -63,6 +65,7 @@ List<ChosenSession> fitToDuration(
   final excluded = kb.volumeExcludedMuscles;
   final cedeFirst = kb.cedeFirstMuscles;
   final protectedMuscles = kb.trimProtectedMuscles;
+  final opposites = kb.oppositeMuscles;
   final share = prescription.heavySetShare;
   final minSets = prescription.minSetsPerExercise;
   final mainMin = prescription.minSetsMain;
@@ -128,6 +131,17 @@ List<ChosenSession> fitToDuration(
         }
       }
     }
+    // In quante sedute ogni muscolo grande ha un esercizio suo: la seconda della
+    // settimana esce dopo gli isolamenti dei muscoli piccoli (`P-FREQ-MIN-2`).
+    int slotsFor(ChosenSession s, String m) => [
+      for (final b in s.blocks)
+        for (final x in b.slots)
+          if (x.exercise.primaryMuscle == m) x,
+    ].length;
+    final sessionsOf = {
+      for (final m in protectedMuscles)
+        m: work.where((s) => slotsFor(s, m) > 0).length,
+    };
     ({int s, int b, int j})? best;
     var bestKey = (tier: 1 << 30, volume: 0.0, reduce: 1, rank: 0);
     for (final i in overIdx) {
@@ -157,9 +171,12 @@ List<ChosenSession> fitToDuration(
             continue;
           }
           // Un muscolo grande non scende sotto i muscoli piccoli.
+          final after = v - kb.primaryWeight;
+          final opposite = opposites[m];
           final protectedOk =
-              !protectedMuscles.contains(m) ||
-              v - kb.primaryWeight >= smallest - 1e-9;
+              (!protectedMuscles.contains(m) || after >= smallest - 1e-9) &&
+              // Né petto e dorso uno sotto l'altro (`P-PATTERNS`).
+              (opposite == null || after + 1e-9 >= (volume[opposite] ?? 0));
           // L'ultimo superset della seduta perde serie ma non esercizi (i
           // superset degli avanzati, P-ADV-STRUCTURE).
           final supersetOk =
@@ -184,8 +201,15 @@ List<ChosenSession> fitToDuration(
                         slot.slot.pattern,
                       ) ??
                       false));
+          // E un muscolo grande resta allenato in due sedute finché c'è altro da
+          // togliere (`P-FREQ-MIN-2`).
+          final lastOfWeek =
+              !(minSets != null && sets > minSets) &&
+              sessionsOf[m] == 2 &&
+              slotsFor(work[i], m) == 1;
           final tier =
-              (lastOfPattern ? 8 : 0) +
+              (lastOfPattern ? 16 : 0) +
+              (lastOfWeek ? 8 : 0) +
               (protectedOk && supersetOk
                   ? 0
                   : supersetOk

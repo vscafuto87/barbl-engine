@@ -10,6 +10,7 @@
 ///   dart run tool/plan_judge.dart --where 4d-strength # solo le chiavi che
 ///                                                     # contengono il testo
 ///   dart run tool/plan_judge.dart --show CHIAVE       # il piano e i difetti
+///                                                     # (più chiavi con la virgola)
 ///   dart run tool/plan_judge.dart --update-baseline   # riscrive la baseline
 library;
 
@@ -152,7 +153,7 @@ void main(List<String> args) {
 }
 
 bool _selected(String key, String? where, String? show) =>
-    (show == null || key == show) && (where == null || key.contains(where));
+    (show == null || show.split(',').any((s) => s == key || key.startsWith('$s '))) && (where == null || key.contains(where));
 
 void _show(
   JudgeRun run,

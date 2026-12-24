@@ -77,6 +77,12 @@ const Map<String, Criterion> criteria = {
     'P-VOL-SESSION-CAP: più serie frazionarie di quante ne rendono in una '
     'sola seduta per lo stesso muscolo (non per la forza)',
   ),
+  'strength_muscle_low': Criterion(
+    Area.volume,
+    20,
+    'P-VOL-FLOOR: con la forza, un grande gruppo muscolare sotto le 4 serie '
+    'frazionarie a settimana',
+  ),
   'muscle_absent': Criterion(
     Area.volume,
     20,
@@ -200,6 +206,13 @@ const Map<String, Criterion> criteria = {
     20,
     'P-SCHEDULE-A-FIRST: la settimana comincia dalla seduta B di una coppia '
     'A e B',
+  ),
+  'unregulated_load': Criterion(
+    Area.structure,
+    15,
+    'P-LOAD-REGULATED: un esercizio a corpo libero senza carico regolabile (nordic, '
+    'sissy squat, piegamenti) quando la palestra ne offre uno con il carico '
+    'per lo stesso schema',
   ),
   'superset_uneven': Criterion(
     Area.structure,
@@ -558,6 +571,20 @@ List<Finding> judgePlan(
       }
     }
   }
+  final strengthFloor = kb.weeklyVolumeFloor;
+  if (!hypertrophy && strengthFloor != null) {
+    for (final m in majorMuscles) {
+      final v = week1[m] ?? 0;
+      if (v + 1e-9 < strengthFloor) {
+        findings.add(
+          Finding(
+            'strength_muscle_low',
+            '$m ${_fmt(v)} < ${_fmt(strengthFloor)}',
+          ),
+        );
+      }
+    }
+  }
   if (bandMax != null) {
     for (final m in peak.entries) {
       final top = chosen.contains(m.key) ? highest : bandMax;
@@ -598,10 +625,13 @@ List<Finding> judgePlan(
               !avoided.contains(s) &&
               suitable(x) &&
               feasible(x) &&
+              // Una riserva senza carico regolabile non vale chi ce l'ha
+              // (`P-LOAD-REGULATED`).
+              !(x.loadFallback && !ex!.loadFallback) &&
               !(experience == 'under_6_months' &&
                   kb.uncommonExercises.contains(s)) &&
               x.pattern == ex!.pattern &&
-              x.primaryMuscle == ex.primaryMuscle)
+              x.primaryMuscle == ex!.primaryMuscle)
             s,
     ];
     if (fresh.isNotEmpty) {

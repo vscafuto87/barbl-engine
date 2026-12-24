@@ -6,6 +6,8 @@ equipment: bodyweight
 requires: []
 pattern: knee_extension
 mechanics: isolation
+# Riserva: solo se lo slot non offre un esercizio con carico regolabile (P-LOAD-REGULATED).
+loadFallback: true
 technicalDemand: high
 muscles:
   primary: quadriceps

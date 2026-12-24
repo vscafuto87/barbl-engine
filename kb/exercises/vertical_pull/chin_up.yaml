@@ -7,6 +7,8 @@ requires:
 - pull_up_bar
 pattern: vertical_pull
 mechanics: compound
+# Chi comincia di solito ne fa poche o nessuna (P-PULL-UP-CAPACITY).
+technicalDemand: high
 muscles:
   primary: back
   secondary:

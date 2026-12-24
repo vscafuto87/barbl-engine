@@ -15,7 +15,9 @@ statement:
     tempo il volume settimanale di alcuni muscoli può scendere sotto la soglia: è un compromesso dichiarato
     (C-TIME-VOLUME), non una dimenticanza. Dalla KB 0.64.0, con gli obiettivi che non sono la forza, se tolti
     gli altri esercizi la seduta non sta ancora nel tempo, un esercizio principale scende al più a 3 serie:
-    meglio una serie in meno su un’alzata che un pattern intero fuori dalla settimana.'
+    meglio una serie in meno su un’alzata che un pattern intero fuori dalla settimana. Dalla KB 0.69.0 l’unico
+    esercizio che dà a un muscolo grande la seconda seduta della settimana (P-FREQ-MIN-2) esce solo dopo gli
+    isolamenti dei muscoli piccoli, e petto e dorso cedono serie solo se non finiscono uno sotto l’altro.'
   en: 'When a session does not fit the time the person declared, it is shortened instead of refusing the
     profile: at each step the non-main exercise of the muscle with the most fractional sets in the week gives
     way, so the trim falls on muscles that already have more work (often the arms, which also get indirect
@@ -29,7 +31,10 @@ statement:
     whole. With less time the weekly volume of some muscles can fall below the threshold: it is a declared
     trade-off (C-TIME-VOLUME), not an oversight. From KB 0.64.0, with goals other than strength, if the
     session still does not fit after the other exercises have given way, a main exercise goes down to 3 sets
-    at most: one set less on a lift is better than a whole pattern missing from the week.'
+    at most: one set less on a lift is better than a whole pattern missing from the week. From KB 0.69.0 the
+    only exercise that gives a large muscle its second session of the week (P-FREQ-MIN-2) leaves only after
+    the isolation work of the small muscles, and chest and back give sets only if neither ends up below the
+    other.'
 evidence: design
 status: provisional
 reviewedBy: null

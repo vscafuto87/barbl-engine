@@ -1,0 +1,29 @@
+id: P-LOAD-REGULATED
+topic: structure
+statement:
+  it: 'Un esercizio si programma con ripetizioni e RIR solo se il carico si può regolare. Nordic, glute-ham
+    raise, reverse nordic, sissy squat e piegamenti a mani strette chiedono tutto il peso del corpo o quasi:
+    per qualcuno sono impossibili a 8-15 ripetizioni, per altri troppo facili, e l’app può solo aggiungere
+    ripetizioni. Nel nordic su un piano orizzontale 15 uomini hanno perso il controllo della discesa in media
+    a circa 58° di flessione del ginocchio, quindi una buona parte dell’escursione non era allenata. Per
+    questo il motore li sceglie solo se la palestra non offre un esercizio dello stesso schema con il carico
+    regolabile, come leg curl, leg extension o un’estensione dei tricipiti (loadFallback); restano tra le
+    alternative di «Sostituisci». Quali esercizi segnare è una scelta di design di Barbl.'
+  en: 'An exercise can be programmed with reps and RIR only if its load can be adjusted. Nordic curls,
+    glute-ham raises, reverse nordics, sissy squats and close-grip push-ups ask for all or most of your body
+    weight: for some people 8-15 reps are impossible, for others too easy, and the app can only add reps. In
+    the nordic on a flat surface 15 men lost control of the descent at about 58° of knee flexion on average,
+    so a good part of the range was not trained. So the engine picks them only if the gym offers no exercise
+    of the same pattern with an adjustable load, such as a leg curl, a leg extension or a triceps extension
+    (loadFallback); they stay among the swap alternatives. Which exercises are marked is a Barbl design
+    choice.'
+evidence: design
+status: provisional
+reviewedBy: null
+feeds:
+- templates
+sources:
+- id: soga-2021-nordic-slope
+  access: abstract_only
+- id: barbl-design
+  access: full_text

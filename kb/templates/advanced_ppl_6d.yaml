@@ -117,19 +117,6 @@ sessions:
       - egyptian_lateral_raise
       - machine_lateral_raise
       - cable_upright_row
-      byGoal:
-        strength:
-          pattern: horizontal_push
-          role: secondary
-          candidates:
-          - close_grip_bench_press
-          - decline_bench_press
-          - dumbbell_floor_press
-          - incline_dumbbell_press
-          equivalent: 1
-          lastSet: null
-          reason:
-            it: Con la forza un multiarticolare pesante al posto di un isolamento (P-STRENGTH-STRUCTURE, P-STRENGTH-REP-ZONE).
 - id: pull_a
   name:
     it: Pull A
@@ -211,6 +198,20 @@ sessions:
       - barbell_curl
       - zottman_curl
       - dumbbell_preacher_curl
+      byGoal:
+        strength:
+          pattern: horizontal_pull
+          role: secondary
+          candidates:
+          - chest_supported_t_bar_row
+          - seated_cable_row
+          - chest_supported_dumbbell_row
+          - dumbbell_row
+          - machine_row
+          equivalent: 1
+          lastSet: null
+          reason:
+            it: Con la forza un secondo rematore pesante al posto di un isolamento, perché le tirate stiano dietro alle spinte (P-STRENGTH-STRUCTURE, P-PATTERNS).
 - id: legs_a
   name:
     it: Gambe A
@@ -529,6 +530,20 @@ sessions:
       - dumbbell_preacher_curl
       - ez_bar_preacher_curl
       - spider_curl
+      byGoal:
+        strength:
+          pattern: horizontal_pull
+          role: secondary
+          candidates:
+          - chest_supported_dumbbell_row
+          - machine_row
+          - chest_supported_t_bar_row
+          - dumbbell_row
+          - seated_cable_row
+          equivalent: 1
+          lastSet: null
+          reason:
+            it: Con la forza un secondo rematore pesante al posto di un isolamento, perché le tirate stiano dietro alle spinte (P-STRENGTH-STRUCTURE, P-PATTERNS).
 - id: legs_b
   name:
     it: Gambe B
