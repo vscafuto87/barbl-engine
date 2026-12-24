@@ -42,6 +42,7 @@ List<ChosenSession> extendToDuration(
   KbPrescription prescription,
   KnowledgeBase kb, {
   bool supersetFill = false,
+  bool minorOnly = false,
 }) {
   final cap = kb.weeklyVolumeCapFor(profile.experience, profile.goal);
   if (template.extensions.isEmpty || cap == null) return sessions;
@@ -264,7 +265,9 @@ List<ChosenSession> extendToDuration(
     final own = exercise.primaryMuscle;
     // I muscoli fuori dalla fascia aspettano: prima il tempo va alle serie dei
     // muscoli della fascia ancora sotto il minimo (`P-VOL-RAISE`).
-    if (!supersetFill && kb.cedeFirstMuscles.contains(own)) continue;
+    // Entrano nel passo a parte ([minorOnly]) o in superset.
+    final minor = kb.cedeFirstMuscles.contains(own);
+    if (!supersetFill && minor != minorOnly) continue;
     final ownFloor = kb.weeklyVolumeMinFor(own, profile.goal);
     if (!protectedMuscles.contains(own) &&
         !excluded.contains(own) &&

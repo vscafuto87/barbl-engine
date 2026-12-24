@@ -80,7 +80,17 @@ GenerationResult generatePlanForProfile(Profile profile, KnowledgeBase kb) {
   // sotto le serie di alcuni template.
   List<ChosenSession> complete(List<ChosenSession> start, Profile p) {
     final raised = raiseToBand(start, p, chosenPrescription, kb);
-    final ramped = addVolumeRamp(raised, p, chosenPrescription, kb);
+    // I muscoli fuori dalla fascia (trapezi, avambracci, adduttori) entrano solo
+    // adesso, nel tempo che gli altri non hanno usato.
+    final minor = extendToDuration(
+      raised,
+      selected,
+      p,
+      chosenPrescription,
+      kb,
+      minorOnly: true,
+    );
+    final ramped = addVolumeRamp(minor, p, chosenPrescription, kb);
     final paired = extendToDuration(
       ramped,
       selected,
