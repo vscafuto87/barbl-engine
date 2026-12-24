@@ -234,6 +234,25 @@ void main() {
       profile(),
       (p) => first(p)['rules'] = ['TIME-EXTEND', 'EMPHASIS-NO-ROOM'],
     ),
+    'unregulated_load': (
+      profile(),
+      (p) => become(
+        find(p, (e) => '${e['exerciseId']}'.contains('leg_curl')),
+        'nordic_curl',
+      ),
+    ),
+    'strength_muscle_low': (
+      profile(goal: 'strength'),
+      (p) {
+        for (final s in sessions(p)) {
+          for (final e in exercises(s)) {
+            if (((e['muscles']! as List).cast<String>()).contains('back')) {
+              become(e, 'cable_curl');
+            }
+          }
+        }
+      },
+    ),
     'no_alternatives': (profile(), (p) => first(p)['alternatives'] = <Json>[]),
     'axial_session': (
       profile(goal: 'strength'),

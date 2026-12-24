@@ -2,18 +2,18 @@
   "matrix": {
     "plans": 7680,
     "score": {
-      "mean": 95.5,
-      "p5": 78.2,
-      "min": 50.0
+      "mean": 95.8,
+      "p5": 79.0,
+      "min": 62.0
     },
     "criteria": {
       "volume_below_band": {
-        "plans": 2551,
-        "findings": 14145
+        "plans": 2569,
+        "findings": 13870
       },
       "muscle_neglected": {
-        "plans": 1148,
-        "findings": 2368
+        "plans": 1144,
+        "findings": 2557
       },
       "volume_over_cap": {
         "plans": 0,
@@ -23,37 +23,41 @@
         "plans": 0,
         "findings": 0
       },
+      "strength_muscle_low": {
+        "plans": 123,
+        "findings": 143
+      },
       "muscle_absent": {
-        "plans": 84,
-        "findings": 84
+        "plans": 30,
+        "findings": 30
       },
       "priority_inversion": {
-        "plans": 0,
-        "findings": 0
+        "plans": 2,
+        "findings": 4
       },
       "push_pull_imbalance": {
-        "plans": 303,
-        "findings": 303
+        "plans": 101,
+        "findings": 101
       },
       "quad_ham_imbalance": {
-        "plans": 132,
-        "findings": 132
+        "plans": 69,
+        "findings": 69
       },
       "pattern_missing": {
         "plans": 0,
         "findings": 0
       },
       "frequency_below_2": {
-        "plans": 277,
-        "findings": 383
+        "plans": 194,
+        "findings": 244
       },
       "strength_frequency": {
         "plans": 0,
         "findings": 0
       },
       "strength_heavy_share": {
-        "plans": 194,
-        "findings": 194
+        "plans": 186,
+        "findings": 186
       },
       "lower_back_to_back": {
         "plans": 0,
@@ -68,8 +72,8 @@
         "findings": 0
       },
       "axial_back_to_back": {
-        "plans": 79,
-        "findings": 79
+        "plans": 82,
+        "findings": 82
       },
       "isolation_before_compound": {
         "plans": 0,
@@ -80,12 +84,12 @@
         "findings": 0
       },
       "pattern_overload": {
-        "plans": 130,
-        "findings": 130
+        "plans": 25,
+        "findings": 25
       },
       "superset_far": {
-        "plans": 764,
-        "findings": 859
+        "plans": 503,
+        "findings": 563
       },
       "superset_grip": {
         "plans": 0,
@@ -107,25 +111,29 @@
         "plans": 0,
         "findings": 0
       },
+      "unregulated_load": {
+        "plans": 0,
+        "findings": 0
+      },
       "superset_uneven": {
-        "plans": 129,
-        "findings": 140
+        "plans": 113,
+        "findings": 122
       },
       "session_underused": {
-        "plans": 406,
-        "findings": 833
+        "plans": 360,
+        "findings": 717
       },
       "too_many_exercises": {
         "plans": 0,
         "findings": 0
       },
       "too_few_exercises": {
-        "plans": 160,
-        "findings": 163
+        "plans": 215,
+        "findings": 227
       },
       "duplicate_in_week": {
-        "plans": 207,
-        "findings": 207
+        "plans": 200,
+        "findings": 200
       },
       "beginner_uncommon": {
         "plans": 0,
@@ -232,18 +240,18 @@
   "wide": {
     "plans": 525,
     "score": {
-      "mean": 95.3,
-      "p5": 75.5,
-      "min": 56.8
+      "mean": 95.6,
+      "p5": 73.9,
+      "min": 64.8
     },
     "criteria": {
       "volume_below_band": {
         "plans": 172,
-        "findings": 899
+        "findings": 901
       },
       "muscle_neglected": {
-        "plans": 77,
-        "findings": 194
+        "plans": 71,
+        "findings": 193
       },
       "volume_over_cap": {
         "plans": 4,
@@ -252,6 +260,10 @@
       "session_volume_over": {
         "plans": 0,
         "findings": 0
+      },
+      "strength_muscle_low": {
+        "plans": 4,
+        "findings": 4
       },
       "muscle_absent": {
         "plans": 3,
@@ -262,8 +274,8 @@
         "findings": 0
       },
       "push_pull_imbalance": {
-        "plans": 11,
-        "findings": 11
+        "plans": 5,
+        "findings": 5
       },
       "quad_ham_imbalance": {
         "plans": 1,
@@ -274,16 +286,16 @@
         "findings": 3
       },
       "frequency_below_2": {
-        "plans": 15,
-        "findings": 24
+        "plans": 10,
+        "findings": 11
       },
       "strength_frequency": {
         "plans": 0,
         "findings": 0
       },
       "strength_heavy_share": {
-        "plans": 33,
-        "findings": 33
+        "plans": 32,
+        "findings": 32
       },
       "lower_back_to_back": {
         "plans": 0,
@@ -314,8 +326,8 @@
         "findings": 20
       },
       "superset_far": {
-        "plans": 61,
-        "findings": 67
+        "plans": 32,
+        "findings": 36
       },
       "superset_grip": {
         "plans": 0,
@@ -337,33 +349,37 @@
         "plans": 0,
         "findings": 0
       },
+      "unregulated_load": {
+        "plans": 3,
+        "findings": 3
+      },
       "superset_uneven": {
         "plans": 19,
         "findings": 20
       },
       "session_underused": {
-        "plans": 22,
-        "findings": 44
+        "plans": 21,
+        "findings": 41
       },
       "too_many_exercises": {
         "plans": 2,
         "findings": 2
       },
       "too_few_exercises": {
-        "plans": 10,
-        "findings": 11
+        "plans": 13,
+        "findings": 14
       },
       "duplicate_in_week": {
-        "plans": 48,
-        "findings": 54
+        "plans": 41,
+        "findings": 47
       },
       "beginner_uncommon": {
-        "plans": 9,
-        "findings": 9
+        "plans": 8,
+        "findings": 8
       },
       "no_alternatives": {
-        "plans": 3,
-        "findings": 3
+        "plans": 5,
+        "findings": 5
       },
       "alternative_off_target": {
         "plans": 0,

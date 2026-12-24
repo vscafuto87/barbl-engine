@@ -2,6 +2,22 @@
 
 Versioni della knowledge base (`kb/VERSION`, semver). Ogni modifica che cambia un piano generato alza la versione. Il tag di rilascio ha la forma `vX.Y.Z` e coincide con `kb/VERSION`. Si crea con il workflow «Crea tag» (Actions, Run workflow), che controlla `kb/VERSION` e questa pagina; il workflow «Tag di rilascio» lo ricontrolla a tag creato.
 
+## 0.69.0 — 2026-12-24
+
+Quarto giro della revisione dei piani, letti uno a uno come farebbe un coach. Contratto invariato (3.11). Cambiano molti piani generati. Numeri sui 7680 piani della matrice, prima e dopo, con lo stesso giudice (tabella completa in `docs/giudice-dei-piani.md`).
+
+- Carico regolabile (`P-LOAD-REGULATED`): nordic curl, glute-ham raise, reverse nordic, sissy squat e piegamenti a presa stretta sono riserve (`loadFallback`): entrano solo se la palestra non offre un esercizio con il carico per lo stesso schema. La regola di riserva vale ora per schema, non per tutto lo slot. Restano tra le alternative di «Sostituisci».
+- Trazioni a corpo libero (`P-PULL-UP-CAPACITY`): `technicalDemand: high`, quindi chi comincia riceve prima lat machine, trazioni assistite o rematori.
+- Tirate verticali diverse solo per la presa (`P-VARIANT-FAMILY`): famiglia `vertical_pull`, mai due nella stessa seduta. Sedute con tre esercizi dello stesso schema 130 → 25 piani.
+- Taglio per la durata (`P-TIME-TRIM`, `P-FREQ-MIN-2`): l'unico esercizio che allena un muscolo grande in una seconda seduta esce dopo gli isolamenti dei muscoli piccoli, e petto e dorso restano in pari. Muscoli grandi una volta a settimana 277 → 194 piani.
+- Forza (`P-STRENGTH-TIME`): le sedute di sola tirata hanno un secondo rematore o una seconda trazione pesante; niente back-off in una seduta che ha ancora meno di quattro esercizi; anche gli avanzati usano il tempo libero con 4 serie sui complementari per le gambe. Spinta e tirata squilibrate 303 → 101 piani.
+- Superset (`P-SUPERSET-NEARBY`): il primo esercizio si sceglie guardando se il secondo può stare vicino. Superset tra posti lontani 764 → 503 piani.
+- Minimo di fondo (`P-VOL-FLOOR`): se non c'è altro modo, petto, dorso, quadricipiti o femorali possono restare sotto il loro opposto delle serie di un isolamento; il tempo che avanza torna ai muscoli sotto la fascia.
+- Enfasi (`P-EMPHASIS-TRADE`): se gli ultimi riempimenti portano un muscolo piccolo sopra uno grande che ha ceduto serie, l'enfasi si ricalcola sul piano completo.
+- Esclusioni: se tra i candidati resta solo una riserva, vale un esercizio con il carico dello stesso schema da tutta la KB.
+- Peggiorano: bicipiti e tricipiti con poche serie nelle sedute da 45 minuti (difetti `muscle_neglected` 2368 → 2557), sedute di forza con meno di quattro esercizi (160 → 215 piani) e i posti dell'enfasi nel piano a 6 giorni (231 → 208 su 576).
+- Giudice: criteri nuovi `unregulated_load` e `strength_muscle_low`, ognuno con la sua prova di mutazione. Fonti nuove: Soga 2021, Li 2025, Negrete 2013. Test nuovo `engine/test/flow/regulated_load_test.dart`.
+
 ## 0.68.0 — 2026-12-24
 
 Sul tempo che non basta: richiesta di Vincenzo, tre punti (il terzo è nell'app). Contratto invariato (3.11). Cambiano i piani in cui un muscolo restava sotto il minimo; la forza no. Il minimo della fascia non è stato abbassato. Numeri sui 7680 piani della matrice, prima e dopo, con lo stesso giudice (tabella completa in `docs/giudice-dei-piani.md`).

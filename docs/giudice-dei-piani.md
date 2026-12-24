@@ -56,6 +56,7 @@ Tutto in `engine/test/judge/`, tranne lo strumento. Non è codice del motore e n
 | `muscle_absent` | volume | `P-VOL-MIN-10` | un muscolo della fascia senza nessuna serie nella settimana |
 | `volume_over_cap` | volume | `P-VOL-BAND-CAP` | un muscolo sopra il tetto della fascia nella settimana più carica |
 | `session_volume_over` | volume | `P-VOL-SESSION-CAP` | più serie frazionarie di quante ne rendono in una sola seduta per lo stesso muscolo (non per la forza) |
+| `strength_muscle_low` | volume | `P-VOL-FLOOR` | con la forza, un grande gruppo muscolare sotto le 4 serie frazionarie a settimana |
 | `priority_inversion` | volume | `P-TIME-TRIM` | un muscolo grande è sotto il minimo di almeno 2 serie mentre il piano dà lavoro diretto a trapezi, avambracci o adduttori, o più di 2 serie sopra il minimo a braccia o polpacci |
 | `push_pull_imbalance` | equilibrio | `P-PATTERNS` | serie di spinta e di tirata della settimana oltre 1,6 a 1, con il muscolo dalla parte debole che ha anche meno volume |
 | `quad_ham_imbalance` | equilibrio | `P-PATTERNS` | femorali a meno di metà dei quadricipiti, o il contrario |
@@ -76,6 +77,7 @@ Tutto in `engine/test/judge/`, tranne lo strumento. Non è codice del motore e n
 | `superset_uneven` | struttura | `P-SUPERSET-FILL` | le serie dei due esercizi differiscono di 2 o più |
 | `superset_awkward` | struttura | `P-SUPERSET-PRACTICAL` | avambracci in superset, uno stacco in superset per chi comincia, o un multiarticolare a cavi, macchina o bilanciere con un isolamento dell'altra metà del corpo |
 | `near_duplicate_in_session` | struttura | `P-VARIANT-FAMILY` | due esercizi quasi uguali (stessa famiglia) nella stessa seduta |
+| `unregulated_load` | struttura | `P-LOAD-REGULATED` | un esercizio a corpo libero senza carico regolabile (nordic, sissy squat, piegamenti) quando la palestra ne offre uno con il carico per lo stesso schema e lo stesso muscolo |
 | `secondary_first` | struttura | `P-SCHEDULE-A-FIRST` | la settimana comincia dalla seduta B di una coppia A e B |
 | `session_underused` | tempo | `P-TIME-EXTEND` | meno di tre quarti del tempo scelto, con un muscolo sotto il minimo o con l'obiettivo forza |
 | `too_many_exercises` | tempo | `P-SESSION-MAX-EXERCISES` | più di 10 esercizi non facoltativi (9 per chi comincia) |
@@ -113,6 +115,43 @@ dart run tool/plan_judge.dart --update-baseline        # dopo una correzione, ne
 ```
 
 Dopo una modifica del motore o della KB si guardano, in ordine: gli errori (zero), i criteri che peggiorano, i peggiori 20, e una ventina di piani diversi con `--show`. I numeri non vedono tutto.
+
+## Stato (KB 0.69.0)
+
+Lettura di 44 piani come un coach, poi correzioni a motore e KB. Piani / difetti con lo stesso giudice (quello della 0.69.0) sui 7680 piani della matrice, della 0.68.0 e della 0.69.0. I criteri che mancano non cambiano; gli errori sono a zero.
+
+| Criterio | Prima | Dopo |
+| --- | --- | --- |
+| `volume_below_band` | 2551 / 14145 | 2569 / 13870 |
+| `muscle_neglected` | 1148 / 2368 | 1144 / 2557 |
+| `strength_muscle_low` | 173 / 205 | 123 / 143 |
+| `muscle_absent` | 84 / 84 | 30 / 30 |
+| `priority_inversion` | 0 / 0 | 2 / 4 |
+| `push_pull_imbalance` | 303 / 303 | 101 / 101 |
+| `quad_ham_imbalance` | 132 / 132 | 69 / 69 |
+| `frequency_below_2` | 277 / 383 | 194 / 244 |
+| `strength_heavy_share` | 194 / 194 | 186 / 186 |
+| `axial_back_to_back` | 79 / 79 | 82 / 82 |
+| `pattern_overload` | 130 / 130 | 25 / 25 |
+| `superset_far` | 764 / 859 | 503 / 563 |
+| `superset_uneven` | 129 / 140 | 113 / 122 |
+| `session_underused` | 406 / 833 | 360 / 717 |
+| `too_few_exercises` | 160 / 163 | 215 / 227 |
+| `duplicate_in_week` | 207 / 207 | 200 / 200 |
+| voto medio | 95,3 | 95,8 |
+| quinto percentile | 78,0 | 79,0 |
+| minimo | 50,0 | 62,0 |
+
+`unregulated_load` legge `loadFallback` della KB, che la 0.68.0 non aveva sui cinque esercizi nuovi: per questo prima vale zero. Contati a mano, quei cinque comparivano in 3976 piani su 7680; ora in 1930, solo `reverse_nordic` e `sissy_squat` dove manca la leg extension.
+
+Peggiorano, e perché:
+
+- `muscle_neglected`: qualche serie in meno a bicipiti e tricipiti nelle sedute da 45 minuti, che servono a tenere petto, dorso e gambe in due sedute.
+- `too_few_exercises`: forza a 45 minuti o con i soli manubri, dove le serie pesanti occupano il tempo e la quota pesante non lascia aggiungere altro.
+- `axial_back_to_back` e `priority_inversion`: pochi piani, i secondi due a 6 giorni da 45 minuti in casa, dove trapezi e avambracci stanno nelle sedute di tirata e i femorali in quelle per le gambe: il tempo non si può spostare.
+- Enfasi: con due distretti trova posto un po' meno spesso a 6 giorni, quasi sempre perché il piano senza enfasi dà già più serie a quel distretto.
+
+Restano: spinta e tirata nella forza a 2 e 3 giorni (`push_pull_imbalance`), dove panca e distensione verticale pesanti vengono prima delle tirate, e il volume sotto la fascia delle sedute corte.
 
 ## Stato (KB 0.68.0)
 
