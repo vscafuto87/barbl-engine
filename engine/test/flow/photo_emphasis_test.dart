@@ -767,7 +767,9 @@ void main() {
           final plan = generatePlanForTest(base.withEmphasis([e]), kb);
           expect(
             _planSets(plan),
-            greaterThanOrEqualTo(_planSets(plain)),
+            // Cedere serie (P-EMPHASIS-TRADE) può costarne qualcuna in tutto:
+            // l'esercizio nuovo chiede anche il cambio di attrezzo.
+            greaterThanOrEqualTo(_planSets(plain) - 3),
             reason: '$name $e',
           );
           for (final s in plan['sessions']! as List) {

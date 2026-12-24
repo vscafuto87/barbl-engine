@@ -135,13 +135,13 @@ const Map<String, Criterion> criteria = {
   'axial_session': Criterion(
     Area.recovery,
     30,
-    'P-HINGE-FLOOR: più di 9 serie che caricano la zona lombare nella stessa '
+    'P-AXIAL-SESSION-CAP: più di 9 serie che caricano la zona lombare nella stessa '
     'seduta',
   ),
   'axial_back_to_back': Criterion(
     Area.recovery,
     25,
-    'P-RECOVERY-48H: zona lombare caricata in due giorni di fila, almeno 3 '
+    'P-AXIAL-DAY-BEFORE: zona lombare caricata in due giorni di fila, almeno 3 '
     'serie ciascuno e 9 in tutto (calendario predefinito)',
   ),
   // Struttura.
@@ -154,7 +154,7 @@ const Map<String, Criterion> criteria = {
   'same_muscle_adjacent': Criterion(
     Area.structure,
     10,
-    'P-WEEK-VARIATION: due isolamenti per lo stesso muscolo uno dopo l\'altro '
+    'P-ISOLATION-SPREAD: due isolamenti per lo stesso muscolo uno dopo l\'altro '
     'quando un altro esercizio della seduta li poteva separare',
   ),
   'pattern_overload': Criterion(
@@ -170,7 +170,7 @@ const Map<String, Criterion> criteria = {
   'superset_grip': Criterion(
     Area.structure,
     10,
-    'P-SUPERSET-ANTAGONIST: superset tra due esercizi limitati dalla presa',
+    'P-SUPERSET-TRIM: superset tra due esercizi limitati dalla presa',
   ),
   'superset_shared_muscle': Criterion(
     Area.structure,
@@ -193,7 +193,7 @@ const Map<String, Criterion> criteria = {
   'too_many_exercises': Criterion(
     Area.time,
     15,
-    'P-TIME-EXTEND: più di 10 esercizi non facoltativi (9 per chi comincia)',
+    'P-SESSION-MAX-EXERCISES: più di 10 esercizi non facoltativi (9 per chi comincia)',
   ),
   'too_few_exercises': Criterion(
     Area.time,
