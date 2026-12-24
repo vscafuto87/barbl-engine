@@ -40,11 +40,12 @@ expect:
       biceps: 10
       triceps: 10
       shoulders: 6
-      side_delts: 9
+      side_delts: 8
       hamstrings: 10
       glutes: 10
   validAgainst: contract/plan.schema.json
 origin:
   it: 'Piano a 6 giorni del livello avanzato con soli manubri e panca (KB 0.33.0): ogni slot ha un
     candidato con manubri; il volume resta nella fascia. Dalla KB 0.64.0 più serie
-    ci sono già dalla settimana 1 (P-VOL-RAISE) e la rampa ne aggiunge un po'' meno.'
+    ci sono già dalla settimana 1 (P-VOL-RAISE) e la rampa ne aggiunge un po'' meno. Dalla KB 0.65.0 una seduta non ha due alzate laterali
+    (P-VARIANT-FAMILY): il deltoide laterale resta sopra il suo minimo di 8.'

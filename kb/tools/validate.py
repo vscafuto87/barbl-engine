@@ -474,7 +474,7 @@ def main() -> int:
             if straight(doc):
                 r.error(rel(path), "apostrofo dritto in un testo: usa ’")
 
-    # Famiglie e varianti poco comuni (P-VARIANT-FAMILY, P-BEGINNER-FAMILIAR): isolamenti della KB con lo
+    # Famiglie e varianti poco comuni (P-VARIANT-FAMILY, P-BEGINNER-FAMILIAR): esercizi della KB con lo
     # stesso muscolo, ognuno in una sola famiglia.
     choice = parameters.get("exerciseChoice", {}).get("values", {})
     family_of = {}
@@ -667,6 +667,13 @@ def for_experience(items: list[dict], experience: str) -> list[dict]:
 
 def check_golden(r, principles, exercises, templates, prescriptions, parameters, muscles, set_weights, gym_types, patterns, emphases):
     golden_validator = load_schema("golden")
+    families = parameters.get("exerciseChoice", {}).get("values", {}).get("families", {})
+    family_of = {ex_id: fam for fam, ids in families.items() for ex_id in ids}
+
+    def alike(ex_id, others) -> bool:
+        # P-VARIANT-FAMILY, come il motore: due esercizi quasi uguali non stanno nella stessa seduta.
+        return ex_id in family_of and any(family_of.get(o) == family_of[ex_id] for o in others)
+
     for gp in sorted((ROOT / "golden").glob("*.yaml")):
         g = load_yaml(gp)
         where = rel(gp)
@@ -1048,7 +1055,7 @@ def check_golden(r, principles, exercises, templates, prescriptions, parameters,
                 continue
             equipped = [exercises[c] for c in slot["candidates"] if c in exercises and available(exercises[c], gym)]
             equipped = [x for x in equipped if not x.get("loadFallback")] or equipped
-            pool = [x for x in equipped if x["id"] not in ids]
+            pool = [x for x in equipped if x["id"] not in ids and not alike(x["id"], ids)]
             if not pool:
                 continue
             used = {it["pick"]["id"] for s2 in sessions_state for it in all_items(s2)}
@@ -1101,7 +1108,7 @@ def check_golden(r, principles, exercises, templates, prescriptions, parameters,
                 continue
             equipped = [exercises[c] for c in slot["candidates"] if c in exercises and available(exercises[c], gym)]
             equipped = [x for x in equipped if not x.get("loadFallback")] or equipped
-            pool = [x for x in equipped if x["id"] not in ids]
+            pool = [x for x in equipped if x["id"] not in ids and not alike(x["id"], ids)]
             if not pool:
                 continue
             pick = next((x for x in pool if x["id"] not in used_week), pool[0])
@@ -1123,10 +1130,33 @@ def check_golden(r, principles, exercises, templates, prescriptions, parameters,
             sessions_state[sid] = arranged
             used_week.add(pick["id"])
 
+        # Serie in più ai muscoli ancora sotto il minimo (P-VOL-RAISE), come il motore ma senza superset:
+        # serve quando un'estensione non entra perché la seduta ha già un esercizio quasi uguale.
+        raise_max = parameters.get("sessionFill", {}).get("values", {}).get("raiseMaxSets", 0)
+        grown = True
+        while grown:
+            grown = False
+            vol = week_volume()
+            for sid in sessions_state:
+                for it in all_items(sid):
+                    prim = it["pick"]["muscles"]["primary"]
+                    if pr["roles"][it["slot"]["role"]].get("optional") or prim in excluded_muscles:
+                        continue
+                    if vol[prim] + 1e-9 >= min_by_muscle.get(prim, band_min) or it["sets"] >= raise_max:
+                        continue
+                    it["sets"] += 1
+                    after = week_volume()
+                    moved = [prim, *it["pick"]["muscles"]["secondary"]]
+                    if minutes_of(focus_of[sid], sessions_state[sid]) > max_minutes or any(after[m] > cap for m in moved):
+                        it["sets"] -= 1
+                        continue
+                    vol, grown = after, True
+
         # Enfasi, come il motore: dopo le estensioni, in ordine di profilo e di posto. Uno slot entra se la
         # seduta resta nel tempo; altrimenti senza il finisher facoltativo; altrimenti togliendo serie a
         # chi resta nella fascia (P-EMPHASIS-TRADE); altrimenti con il minimo di serie; altrimenti si salta.
         applied: dict[str, list[str]] = {}  # seduta -> esercizi aggiunti per enfasi, in ordine
+        allowed: dict[str, list[list[str]]] = {}  # seduta -> candidati di ogni posto riempito
         emphasised = {m for em_id in profile.get("emphasis", []) if em_id in emphases for m in emphases[em_id]["muscles"]}
         base_volume = week_volume()
 
@@ -1198,7 +1228,7 @@ def check_golden(r, principles, exercises, templates, prescriptions, parameters,
                 ids = {it["pick"]["id"] for it in all_items(sid)}
                 equipped = [exercises[c] for c in pl["slot"]["candidates"] if c in exercises and available(exercises[c], gym)]
                 equipped = [x for x in equipped if not x.get("loadFallback")] or equipped
-                pick = next((x for x in equipped if x["id"] not in ids), None)
+                pick = next((x for x in equipped if x["id"] not in ids and not alike(x["id"], ids)), None)
                 if not pick:
                     continue
                 new = item(pl["slot"], pick, emphasis=True)
@@ -1226,6 +1256,7 @@ def check_golden(r, principles, exercises, templates, prescriptions, parameters,
                 sessions_state[sid] = placed
                 chosen.setdefault(pick["id"], {"role": pl["slot"]["role"], "reps": pr["roles"][pl["slot"]["role"]]["reps"]})
                 applied.setdefault(sid, []).append(pick["id"])
+                allowed.setdefault(sid, []).append([x["id"] for x in equipped])
 
         for sid, blocks in sessions_state.items():
             for it in [x for b in blocks for x in b["items"]]:
@@ -1245,7 +1276,10 @@ def check_golden(r, principles, exercises, templates, prescriptions, parameters,
         want_applied = exp.get("emphasisExercises")
         if want_applied is not None:
             want = {k: list(v) for k, v in want_applied.items()}
-            if applied != want:
+            # Quale dei candidati entra dipende dagli esercizi già scelti dal motore (P-VARIANT-FAMILY): qui
+            # si controllano le sedute e che l'esercizio sia tra i candidati; l'esatto lo dà l'eval.
+            same = {k: len(v) for k, v in applied.items()} == {k: len(v) for k, v in want.items()}
+            if not same or any(ex not in ids for k, v in want.items() for ex, ids in zip(v, allowed[k])):
                 r.error(where, f"esercizi aggiunti per enfasi {applied} invece di {want}")
         elif applied:
             r.error(where, f"esercizi aggiunti per enfasi {applied} senza emphasisExercises in expect")

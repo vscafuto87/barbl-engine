@@ -59,4 +59,5 @@ origin:
     sedute entro i 60 minuti anche nella settimana 4 e nessun muscolo portato oltre il tetto. I minimi
     di weeklySetsAtLeast valgono per la settimana 1 e devono reggere sia il motore sia la simulazione
     statica del validatore (primi candidati): il motore dà al petto 10 serie, la simulazione 8 (con il
-    superset taglia la croce e tiene la trazione dall''alto), quindi il minimo resta 8.'
+    superset taglia la croce e tiene la trazione dall''alto), quindi il minimo resta 8. Dalla KB 0.65.0 i minuti
+    vanno prima ai muscoli sotto il minimo: resta almeno 1 esercizio con la rampa e i femorali ne hanno 10.'
