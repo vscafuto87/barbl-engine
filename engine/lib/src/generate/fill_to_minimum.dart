@@ -81,7 +81,7 @@ List<ChosenSession> fillToMinimum(
     // (`previousCycle.avoid`).
     final pool = withoutAvoided([
       for (final c in availableCandidates(extension.slot, profile, kb))
-        if (!inSession.contains(c.id)) c,
+        if (!inSession.any((id) => kb.sameFamily(id, c.id))) c,
     ], profile);
     if (pool.isEmpty) continue;
     final fresh = [

@@ -1,0 +1,165 @@
+group: exerciseChoice
+target: engine
+# Come il motore sceglie tra esercizi equivalenti: non è un gruppo del contratto del piano.
+values:
+  # Isolamenti che allenano lo stesso muscolo quasi nello stesso modo (P-VARIANT-FAMILY): due della stessa
+  # famiglia non stanno nella stessa seduta; se serve più lavoro si aggiungono serie. Un esercizio fuori
+  # da ogni famiglia non somiglia a nessun altro.
+  families:
+    calf_straight_knee:
+    - dumbbell_calf_raise
+    - single_leg_dumbbell_calf_raise
+    - smith_machine_calf_raise
+    - standing_calf_raise
+    - donkey_calf_raise
+    - leg_press_calf_raise
+    calf_bent_knee:
+    - seated_calf_raise
+    - seated_dumbbell_calf_raise
+    chest_fly:
+    - cable_fly
+    - dumbbell_fly
+    - high_to_low_cable_fly
+    - incline_dumbbell_fly
+    - low_to_high_cable_fly
+    - pec_deck_fly
+    lateral_raise:
+    - cable_lateral_raise
+    - cable_y_raise
+    - dumbbell_lateral_raise
+    - egyptian_lateral_raise
+    - lean_in_lateral_raise
+    - lying_incline_lateral_raise
+    - machine_lateral_raise
+    rear_delt_fly:
+    - cable_rear_delt_fly
+    - dumbbell_rear_delt_fly
+    - incline_bench_rear_delt_fly
+    - reverse_pec_deck
+    triceps_overhead:
+    - barbell_overhead_triceps_extension
+    - dumbbell_overhead_triceps_extension
+    - overhead_cable_triceps_extension
+    triceps_lying:
+    - barbell_skull_crusher
+    - lying_dumbbell_triceps_extension
+    triceps_pressdown:
+    - cable_triceps_kickback
+    - cable_triceps_pushdown
+    - cross_body_cable_triceps_extension
+    - dumbbell_triceps_kickback
+    - machine_triceps_extension
+    curl_standing:
+    - barbell_curl
+    - cable_curl
+    - dumbbell_curl
+    - ez_bar_curl
+    - zottman_curl
+    curl_arm_behind:
+    - behind_the_body_cable_curl
+    - incline_dumbbell_curl
+    curl_arm_in_front:
+    - concentration_curl
+    - dumbbell_preacher_curl
+    - ez_bar_preacher_curl
+    - machine_preacher_curl
+    - spider_curl
+    curl_neutral_grip:
+    - cable_rope_hammer_curl
+    - hammer_curl
+    shrug:
+    - barbell_shrug
+    - cable_shrug_in
+    - dumbbell_shrug
+    - machine_shrug
+    leg_extension:
+    - leg_extension
+    - single_leg_leg_extension
+    bodyweight_knee_extension:
+    - reverse_nordic
+    - sissy_squat
+    leg_curl:
+    - dumbbell_leg_curl
+    - leg_curl
+    - seated_leg_curl
+    - single_leg_curl
+    - sliding_leg_curl
+    - standing_leg_curl
+    nordic:
+    - glute_ham_raise
+    - nordic_curl
+    hip_thrust:
+    - barbell_glute_bridge
+    - barbell_hip_thrust
+    - dumbbell_hip_thrust
+    - frog_pump
+    - machine_hip_thrust
+    - single_leg_hip_thrust
+    - smith_machine_hip_thrust
+    back_extension:
+    - back_extension_45
+    - reverse_hyper
+    glute_kickback:
+    - cable_glute_kickback
+    - machine_glute_kickback
+    hip_abduction:
+    - cable_hip_abduction
+    - machine_hip_abduction
+    - side_lying_hip_abduction
+    hip_adduction:
+    - cable_hip_adduction
+    - copenhagen_adduction
+    - machine_hip_adduction
+    pullover:
+    - dumbbell_pullover
+    - machine_pullover
+    - straight_arm_lat_pulldown
+  # Varianti poco comuni (P-BEGINNER-FAMILIAR): chi comincia le riceve solo se lo slot non offre altro.
+  # Restano tra le alternative di «Sostituisci».
+  uncommon:
+  - behind_the_body_cable_curl
+  - belt_squat
+  - cable_pull_through
+  - cable_shrug_in
+  - cable_upright_row
+  - cable_woodchop
+  - cable_y_raise
+  - cross_body_cable_triceps_extension
+  - decline_bench_press
+  - deficit_push_up
+  - donkey_calf_raise
+  - dumbbell_arnold_press
+  - dumbbell_lateral_lunge
+  - dumbbell_sumo_romanian_deadlift
+  - dumbbell_wrist_curl
+  - dumbbell_wrist_extension
+  - egyptian_lateral_raise
+  - elbows_out_cable_row
+  - elbows_out_dumbbell_row
+  - ez_bar_reverse_curl
+  - frog_pump
+  - high_to_low_cable_fly
+  - landmine_press
+  - larsen_press
+  - lean_in_lateral_raise
+  - low_to_high_cable_fly
+  - lying_incline_lateral_raise
+  - machine_high_row
+  - pause_squat
+  - pendulum_squat
+  - rack_pull
+  - reverse_hyper
+  - single_arm_cable_row
+  - single_arm_lat_pulldown
+  - single_leg_curl
+  - single_leg_leg_extension
+  - single_leg_press
+  - sliding_leg_curl
+  - smith_machine_bulgarian_split_squat
+  - spider_curl
+  - stiff_leg_deadlift
+  - zottman_curl
+provisional: true
+principles:
+- P-VARIANT-FAMILY
+- P-BEGINNER-FAMILIAR

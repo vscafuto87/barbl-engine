@@ -458,6 +458,27 @@ def main() -> int:
             if ex_id not in exercises:
                 r.error("limitations", f"reservesByPattern.{pat}: esercizio sconosciuto '{ex_id}'")
 
+    # Famiglie e varianti poco comuni (P-VARIANT-FAMILY, P-BEGINNER-FAMILIAR): isolamenti della KB con lo
+    # stesso muscolo, ognuno in una sola famiglia.
+    choice = parameters.get("exerciseChoice", {}).get("values", {})
+    family_of = {}
+    for fam, ids in choice.get("families", {}).items():
+        muscles_of = set()
+        for ex_id in ids:
+            ex = exercises.get(ex_id)
+            if ex is None:
+                r.error("exerciseChoice", f"families.{fam}: esercizio sconosciuto '{ex_id}'")
+                continue
+            if ex_id in family_of:
+                r.error("exerciseChoice", f"families.{fam}: '{ex_id}' sta già in '{family_of[ex_id]}'")
+            family_of[ex_id] = fam
+            muscles_of.add(ex["muscles"]["primary"])
+        if len(muscles_of) > 1:
+            r.error("exerciseChoice", f"families.{fam}: muscoli primari diversi {sorted(muscles_of)}")
+    for ex_id in choice.get("uncommon", []):
+        if ex_id not in exercises:
+            r.error("exerciseChoice", f"uncommon: esercizio sconosciuto '{ex_id}'")
+
     # Parametri e contratto
     for group, spec in contract_groups.items():
         if group not in parameters:

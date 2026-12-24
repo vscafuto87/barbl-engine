@@ -184,7 +184,9 @@ List<ChosenSession> extendToDuration(
     // (`previousCycle.avoid`).
     var pool = withoutAvoided([
       for (final c in availableCandidates(extension.slot, profile, kb))
-        if (!inSession[i]!.contains(c.id) &&
+        // Un esercizio quasi uguale a uno della seduta non entra: crescono
+        // le serie di quello che c'è (`P-VARIANT-FAMILY`).
+        if (!inSession[i]!.any((id) => kb.sameFamily(id, c.id)) &&
             // Per chi comincia un esercizio impegnativo non vale il tempo che
             // resta (`P-BEGINNER-SIMPLER`).
             !(profile.experience == experienceBeginner &&

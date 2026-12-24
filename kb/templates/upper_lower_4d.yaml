@@ -8,10 +8,10 @@ goals:
 - strength
 - general_fitness
 defaultSchedule:
-  mon: upper_b
-  wed: lower_b
-  thu: upper_a
-  sat: lower_a
+  mon: upper_a
+  wed: lower_a
+  thu: upper_b
+  sat: lower_b
 sessions:
 - id: upper_a
   name:
@@ -501,6 +501,7 @@ shortSupersets:
   - session: upper_b
     patterns: [horizontal_push, horizontal_pull]
 principles:
+- P-SCHEDULE-A-FIRST
 - P-WEEK-VARIATION
 - P-EXTEND-REPEAT-PATTERN
 - P-SUPERSET-SHORT

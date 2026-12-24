@@ -225,7 +225,7 @@ List<ChosenSession> applyEmphasis(
           profile,
           kb,
         ))
-          if (!used.contains(candidate.id)) candidate,
+          if (!used.any((id) => kb.sameFamily(id, candidate.id))) candidate,
       ], profile);
       final exercise = fresh.isEmpty ? null : fresh.first;
       if (exercise == null) continue;
