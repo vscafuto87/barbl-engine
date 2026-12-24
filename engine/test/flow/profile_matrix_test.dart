@@ -751,6 +751,7 @@ int _expectedMinutes(Map<String, Object?> session, KbPrescription p) {
               model.executionSeconds(
                 (reps['min']! as num).toInt(),
                 (reps['max']! as num).toInt(),
+                perSide: _kb.exercises[ex['exerciseId']]?.perSide ?? false,
               ) +
           model.changeoverSeconds;
       if (ex['warmup'] == true) seconds += model.warmupSeconds;
@@ -1138,27 +1139,30 @@ const Map<String, (int, int)> _expectedEmphasis = {
   // Dalla KB 0.65.0 un posto con solo esercizi quasi uguali a quelli della seduta
   // diventa serie in più (P-VARIANT-FAMILY): contano meno posti da 75 minuti, ma
   // le serie in più del distretto restano quelle di prima.
+  // Dalla KB 0.66.0 gli esercizi a un lato alla volta contano il tempo dei due
+  // lati (P-TIME-ESTIMATE): a 2 giorni e 75 minuti il tempo che sembrava libero
+  // non c'era e l'enfasi dà serie agli esercizi che ci sono.
   'advanced_ppl_6d 45': (50, 144),
-  'advanced_ppl_6d 60': (58, 144),
-  'advanced_ppl_6d 75': (64, 144),
-  'advanced_ppl_6d 90': (73, 144),
+  'advanced_ppl_6d 60': (52, 144),
+  'advanced_ppl_6d 75': (62, 144),
+  'advanced_ppl_6d 90': (71, 144),
   // Dalla KB 0.58.0 il piano a 2 giorni (full_body_2d): due full body con
   // le estensioni dei muscoli sotto la fascia prima dell'enfasi
   // (C-TWO-DAYS-VOLUME), quindi l'enfasi entra di rado a ogni durata.
   'full_body_2d 45': (0, 144),
-  'full_body_2d 60': (7, 144),
-  'full_body_2d 75': (23, 144),
-  'full_body_2d 90': (24, 144),
+  'full_body_2d 60': (13, 144),
+  'full_body_2d 75': (4, 144),
+  'full_body_2d 90': (19, 144),
   'full_body_3d 45': (0, 144),
-  'full_body_3d 60': (13, 144),
-  'full_body_3d 75': (40, 144),
-  'full_body_3d 90': (114, 144),
+  'full_body_3d 60': (11, 144),
+  'full_body_3d 75': (54, 144),
+  'full_body_3d 90': (109, 144),
   'upper_lower_4d 45': (5, 126),
-  'upper_lower_4d 60': (28, 126),
-  'upper_lower_4d 75': (91, 126),
-  'upper_lower_4d 90': (91, 126),
-  'ppl_ul_5d 45': (30, 126),
-  'ppl_ul_5d 60': (90, 126),
+  'upper_lower_4d 60': (33, 126),
+  'upper_lower_4d 75': (80, 126),
+  'upper_lower_4d 90': (93, 126),
+  'ppl_ul_5d 45': (33, 126),
+  'ppl_ul_5d 60': (86, 126),
   'ppl_ul_5d 75': (88, 126),
   'ppl_ul_5d 90': (93, 126),
 };
@@ -1381,7 +1385,8 @@ void main() {
       stats.all + stats.some + stats.none,
       _emphasisCombos.where((c) => _outcomes[c.key] is Generated).length,
     );
-    expect((stats.all, stats.some, stats.none), (308, 295, 657));
+    // Dalla KB 0.66.0 13 enfasi doppie entrano a metà: il tempo dei due lati.
+    expect((stats.all, stats.some, stats.none), (295, 308, 657));
   });
 
   test('nessuno slot main dei template ha una tecnica dell\'ultima serie', () {

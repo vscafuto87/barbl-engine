@@ -8,6 +8,7 @@ requires:
 - bench
 pattern: lateral_raise
 mechanics: isolation
+perSide: true
 muscles:
   primary: side_delts
   secondary: []

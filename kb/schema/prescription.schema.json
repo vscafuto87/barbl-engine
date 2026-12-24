@@ -407,6 +407,8 @@
       "required": ["maxSets", "roles"],
       "properties": {
         "maxSets": {"type": "integer", "minimum": 1},
+        "secondaryMaxSets": {"type": "integer", "minimum": 1, "description": "Serie a cui arrivano gli altri multiarticolari pesanti quando, dopo estensioni ed enfasi, la seduta ha ancora tempo; poi i complementari tornano alle serie del ruolo finché la quota pesante regge (P-STRENGTH-TIME). Assente = mai."},
+        "secondaryPatterns": {"type": "array", "items": {"type": "string"}, "description": "Pattern degli altri multiarticolari pesanti che crescono fino a secondaryMaxSets."},
         "roles": {"type": "array", "items": {"enum": ["main", "secondary", "accessory", "core"]}},
         "patterns": {"type": "array", "items": {"type": "string"}},
         "extraPatterns": {"type": "array", "items": {"type": "string"}, "description": "Pattern che ricevono le serie in più ma che il taglio per la durata può togliere, dopo gli altri."}

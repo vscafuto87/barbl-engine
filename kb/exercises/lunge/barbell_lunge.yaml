@@ -8,6 +8,7 @@ requires:
 - rack
 pattern: lunge
 mechanics: compound
+perSide: true
 technicalDemand: high
 muscles:
   primary: quadriceps

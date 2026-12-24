@@ -7,6 +7,7 @@ requires:
 - cables
 pattern: elbow_extension
 mechanics: isolation
+perSide: true
 muscles:
   primary: triceps
   secondary: []

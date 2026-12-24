@@ -254,7 +254,11 @@ List<ChosenSession> extendToDuration(
         )) {
       continue;
     }
-    final unused = fresh.isNotEmpty ? fresh : pool;
+    final unused = preferBothSides(
+      fresh.isNotEmpty ? fresh : pool,
+      profile,
+      kb,
+    );
     final width = equivalentWidth(extension.slot, profile, unused.length);
     final exercise = pickFromPool(
       unused,
@@ -479,7 +483,11 @@ int _neediest(
     final seconds = model == null
         ? role.sets
         : role.sets *
-                  (model.executionSeconds(role.repsMin, role.repsMax) +
+                  (model.executionSeconds(
+                        role.repsMin,
+                        role.repsMax,
+                        perSide: x.perSide,
+                      ) +
                       role.restUpper) +
               model.changeoverSeconds +
               (x.isCompound ? model.warmupSeconds : 0);

@@ -88,7 +88,11 @@ List<ChosenSession> fillToMinimum(
       for (final c in pool)
         if (!usedInWeek.contains(c.id)) c,
     ];
-    final unused = fresh.isNotEmpty ? fresh : pool;
+    final unused = preferBothSides(
+      fresh.isNotEmpty ? fresh : pool,
+      profile,
+      kb,
+    );
     final exercise = pickFromPool(
       unused,
       equivalentWidth(extension.slot, profile, unused.length),

@@ -1,0 +1,21 @@
+id: P-TIME-BOTH-SIDES
+topic: structure
+statement:
+  it: 'Un esercizio a un lato alla volta (alzate al cavo con un braccio, curl di concentrazione, leg curl a
+    una gamba) chiede il doppio delle ripetizioni per lo stesso numero di serie. Con una seduta fino a 60
+    minuti, tra isolamenti equivalenti che la settimana non usa ancora il motore preferisce quello che
+    allena i due lati insieme, così nello stesso tempo entrano più serie. Con più tempo valgono tutti. La
+    soglia è una scelta di design di Barbl, da rivedere con un coach.'
+  en: 'An exercise done one side at a time (single-arm cable raises, concentration curls, single-leg curls)
+    asks for twice the reps for the same number of sets. With a session of up to 60 minutes, among equivalent
+    isolation exercises the week does not use yet, the engine prefers the one that trains both sides
+    together, so more sets fit in the same time. With more time all of them are fine. The threshold is a
+    Barbl design choice, to be reviewed with a coach.'
+evidence: design
+status: provisional
+reviewedBy: null
+feeds:
+- parameters/exerciseChoice
+sources:
+- id: barbl-design
+  access: full_text

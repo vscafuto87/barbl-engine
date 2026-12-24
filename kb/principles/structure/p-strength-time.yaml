@@ -1,0 +1,24 @@
+id: P-STRENGTH-TIME
+topic: structure
+statement:
+  it: 'Con l’obiettivo forza, quando le alzate principali hanno già le loro serie di back-off e la seduta ha
+    ancora tempo, crescono anche gli altri multiarticolari pesanti della parte bassa (stacco rumeno, hip
+    thrust), una serie alla volta fino a 4; una seconda distensione no, per non sbilanciare spinte e tirate. Il lavoro pesante in più fa posto a qualche complementare e
+    alle terze serie degli isolamenti senza scendere sotto la quota pesante (P-STRENGTH-REP-ZONE). I recuperi non
+    si allungano: oltre 3-4 minuti le fonti non danno un vantaggio chiaro (P-REST-NEUTRAL). Una seduta di forza
+    che finisce prima del tempo scelto resta accettabile. È una scelta di design di Barbl, da rivedere con un
+    coach.'
+  en: 'With the strength goal, once the main lifts have their back-off sets and the session still has time,
+    the other heavy lower-body lifts (Romanian deadlift, hip thrust) grow too, one set at a time up to 4; a
+    second press does not, so pushing and pulling stay balanced. The extra heavy work makes room for a few accessories and for the third sets of isolation work
+    without going below the heavy share (P-STRENGTH-REP-ZONE). Rest periods do not get longer: beyond 3-4
+    minutes the sources show no clear advantage (P-REST-NEUTRAL). A strength session that ends before the
+    chosen time is still acceptable. This is a Barbl design choice, to be reviewed with a coach.'
+evidence: design
+status: provisional
+reviewedBy: null
+feeds:
+- prescriptions
+sources:
+- id: barbl-design
+  access: full_text

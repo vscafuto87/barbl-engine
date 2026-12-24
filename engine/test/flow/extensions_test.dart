@@ -78,6 +78,7 @@ int _expectedMinutes(Map<String, Object?> session, KbPrescription p) {
               model.executionSeconds(
                 (reps['min']! as num).toInt(),
                 (reps['max']! as num).toInt(),
+                perSide: kb.exercises[ex['exerciseId']]?.perSide ?? false,
               ) +
           model.changeoverSeconds;
       if (ex['warmup'] == true) seconds += model.warmupSeconds;

@@ -365,8 +365,9 @@ void main() {
             // EMPHASIS, EMPHASIS-AT-CAP, VOL-RAMP (entra solo se un esercizio ha rampSets) e
             // LINEAR-LOAD (solo nei piani di chi ha meno di sei mesi) e
             // GENERAL-FITNESS e FAT-LOSS (solo con l'obiettivo «Forma
-            // generale» o «Definizione»).
-            6,
+            // generale» o «Definizione») e SUPERSET-FILL (dalla KB 0.66.0 qui
+            // nessun superset aggiunto per il tempo).
+            7,
       ),
     );
   });

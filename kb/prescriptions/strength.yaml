@@ -71,6 +71,14 @@ backOffSets:
   # alzate principali: il taglio per la durata li toglie solo se non resta altro.
   extraPatterns:
   - horizontal_pull
+  # Se dopo tutto il resto c'è ancora tempo, anche gli altri multiarticolari pesanti arrivano a 4 serie e
+  # gli isolamenti tornano a 3 finché la quota pesante regge (P-STRENGTH-TIME).
+  secondaryMaxSets: 4
+  # Solo la parte bassa: una distensione in più sbilancerebbe spinte e tirate.
+  secondaryPatterns:
+  - hinge
+  - hip_extension
+  - squat
 supersetRestSeconds: 120
 timeBudget:
   # Stima per esercizio (P-TIME-ESTIMATE): esecuzione di una serie 15 s più 3 s per
@@ -88,6 +96,7 @@ timeBudget:
 provisional: true
 principles:
 - P-STRENGTH-BACKOFF
+- P-STRENGTH-TIME
 - P-CORE-FINISHER
 - P-STRENGTH-PRESCRIPTION
 - P-STRENGTH-REP-ZONE

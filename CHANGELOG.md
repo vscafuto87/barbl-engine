@@ -2,6 +2,18 @@
 
 Versioni della knowledge base (`kb/VERSION`, semver). Ogni modifica che cambia un piano generato alza la versione. Il tag di rilascio ha la forma `vX.Y.Z` e coincide con `kb/VERSION`. Si crea con il workflow «Crea tag» (Actions, Run workflow), che controlla `kb/VERSION` e questa pagina; il workflow «Tag di rilascio» lo ricontrolla a tag creato.
 
+## 0.66.0 — 2026-12-24
+
+Terzo giro della revisione dei piani chiesta da Vincenzo. Contratto invariato (3.10). Cambiano molti piani generati. I numeri sono difetti sui 7680 piani della matrice, prima e dopo, con lo stesso giudice (tabella completa in `docs/giudice-dei-piani.md`).
+
+- Durata (`P-TIME-ESTIMATE`): gli esercizi a un lato alla volta (campo nuovo `perSide` su 42 esercizi: affondi, rematori con manubrio, alzate a un braccio) contano le ripetizioni due volte, circa mezzo minuto in più a serie. Prima la stima contava un lato solo e 16077 sedute su 6811 piani risultavano più corte del vero. Ora 0.
+- Sedute fino a 60 minuti (`P-TIME-BOTH-SIDES`, scelta di design): tra isolamenti equivalenti passa davanti quello che allena i due lati insieme, così nello stesso tempo entrano più serie.
+- Distensioni con lo stesso angolo (`P-VARIANT-FAMILY`, scelta di design): due panche piane o due inclinate, per esempio panca con manubri e floor press, non stanno più nella stessa seduta. 748 → 0. Se lo slot non offre altro si salta e il tempo va alle altre serie. Il Push B a 6 giorni e gli slot di forza hanno un candidato in più.
+- Motivazioni: un esercizio non dice più insieme che la seduta ha ancora tempo e che non c'è posto per l'enfasi (335 → 0 nei profili larghi). Testo di `TIME-EXTEND` riscritto; `ADV-SUPERSET` non si aggiunge a `SUPERSET-FILL`.
+- Forza (`P-STRENGTH-TIME`, scelta di design): con tempo libero stacco rumeno e hip thrust arrivano a 4 serie e i complementari tornano a 3 finché la quota pesante regge. Sedute con tempo che avanza 984 → 833, piani sotto la quota pesante 227 → 194. I recuperi non si allungano: oltre 3-4 minuti le fonti non danno un vantaggio chiaro.
+- Peggiorano, quasi solo perché il tempo ora è quello vero: muscoli sotto la fascia 15157 → 16237, a meno di metà del minimo 2480 → 2792, spinta e tirata 194 → 290, muscoli grandi una volta a settimana 373 → 415, sedute con meno di 4 esercizi 76 → 163 (forza a 45 minuti).
+- Casi d'oro 02, 05, 09 e 20 aggiornati, con il motivo in ogni file. Nel giudice il criterio nuovo `rationale_conflict` e la durata con i due lati; test nuovo `engine/test/flow/session_time_use_test.dart`.
+
 ## 0.65.0 — 2026-12-24
 
 Secondo giro della revisione dei piani chiesta da Vincenzo: i piani stampati e letti come un coach. Per ogni difetto prima il criterio nel giudice, poi la correzione. Contratto invariato (3.10). Cambiano quasi tutti i piani generati. I numeri sono difetti sui 7680 piani della matrice, prima e dopo, con lo stesso giudice (tabella completa in `docs/giudice-dei-piani.md`).

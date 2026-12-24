@@ -8,6 +8,7 @@ requires:
 - bench
 pattern: elbow_extension
 mechanics: isolation
+perSide: true
 muscles:
   primary: triceps
   secondary: []

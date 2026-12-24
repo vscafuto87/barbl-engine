@@ -110,7 +110,19 @@ values:
     - cable_hip_adduction
     - copenhagen_adduction
     - machine_hip_adduction
-    # Multiarticolari: vale per estensioni e riempimenti, non per gli slot della struttura.
+    # Multiarticolari: in uno slot della struttura cedono il posto a uno diverso; se lo slot non ne ha, si salta.
+    flat_press:
+    - barbell_bench_press
+    - dumbbell_bench_press
+    - dumbbell_floor_press
+    - larsen_press
+    - neutral_grip_dumbbell_press
+    - smith_machine_bench_press
+    incline_press:
+    - incline_barbell_bench_press
+    - incline_dumbbell_press
+    - incline_machine_press
+    - smith_machine_incline_press
     romanian_deadlift:
     - dumbbell_romanian_deadlift
     - dumbbell_sumo_romanian_deadlift
@@ -125,6 +137,9 @@ values:
   # Con meno serie di queste l'isolamento che la seduta ha già cresce, e un secondo per lo stesso movimento
   # non entra (P-VARIANT-FAMILY).
   secondExerciseFromSets: 3
+  # Fino a questa durata, tra isolamenti equivalenti e nuovi per la settimana passa davanti quello che
+  # allena i due lati insieme: a un lato alla volta la serie dura il doppio (P-TIME-BOTH-SIDES).
+  bothSidesUpToMin: 60
   # Varianti poco comuni (P-BEGINNER-FAMILIAR): chi comincia le riceve solo se lo slot non offre altro.
   # Restano tra le alternative di «Sostituisci».
   uncommon:
@@ -176,3 +191,4 @@ provisional: true
 principles:
 - P-VARIANT-FAMILY
 - P-BEGINNER-FAMILIAR
+- P-TIME-BOTH-SIDES

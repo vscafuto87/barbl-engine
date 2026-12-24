@@ -7,6 +7,7 @@ requires:
 - cables
 pattern: hip_abduction
 mechanics: isolation
+perSide: true
 muscles:
   primary: glutes
   secondary: []

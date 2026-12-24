@@ -212,10 +212,11 @@ void main() {
       () {
         final plan = plan09();
         final prescription = advancedMuscleGain();
+        final kb = KnowledgeBase.fromJson(buildBundle(Directory('../kb')).json);
         for (final s in plan['sessions'] as List) {
           final session = s as Map;
           expect(
-            planSessionMinutes(plan, session, prescription),
+            planSessionMinutes(plan, session, prescription, kb),
             session['estimatedDurationMin'],
             reason: '${session['id']}',
           );

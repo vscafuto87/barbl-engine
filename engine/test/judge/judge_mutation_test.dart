@@ -230,6 +230,10 @@ void main() {
         }
       },
     ),
+    'rationale_conflict': (
+      profile(),
+      (p) => first(p)['rules'] = ['TIME-EXTEND', 'EMPHASIS-NO-ROOM'],
+    ),
     'no_alternatives': (profile(), (p) => first(p)['alternatives'] = <Json>[]),
     'axial_session': (
       profile(goal: 'strength'),
@@ -255,6 +259,30 @@ void main() {
       }
     });
   }
+
+  test('una serie a un lato alla volta dura il doppio delle ripetizioni', () {
+    final p = profile();
+    final plan = planOf(p);
+    for (final e in exercises(sessions(plan).first)) {
+      if (e['optional'] != true) become(e, 'cable_lateral_raise');
+    }
+    expect(
+      run.judge(plan, p).map((f) => f.criterion),
+      contains('duration_mismatch'),
+    );
+  });
+
+  test('due distensioni con lo stesso angolo sono quasi uguali', () {
+    final p = profile();
+    final plan = planOf(p);
+    final all = exercises(sessions(plan).first);
+    become(all[0], 'barbell_bench_press');
+    become(all[1], 'dumbbell_floor_press');
+    expect(
+      run.judge(plan, p).map((f) => f.criterion),
+      contains('near_duplicate_in_session'),
+    );
+  });
 
   test('lo schema del contratto rifiuta un campo sbagliato', () {
     final plan = planOf(profile());

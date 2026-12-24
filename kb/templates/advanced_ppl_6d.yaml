@@ -125,6 +125,7 @@ sessions:
           - close_grip_bench_press
           - decline_bench_press
           - dumbbell_floor_press
+          - incline_dumbbell_press
           equivalent: 1
           lastSet: null
           reason:
@@ -350,6 +351,8 @@ sessions:
       candidates:
       - incline_dumbbell_press
       - smith_machine_incline_press
+      - incline_barbell_bench_press
+      - neutral_grip_dumbbell_press
       byGoal:
         strength:
           role: main

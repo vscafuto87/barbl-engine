@@ -13,9 +13,6 @@ expect:
     swap:
       upper_a:
       - underhand_lat_pulldown
-      - hammer_curl
-      lower_a:
-      - reverse_nordic
   sessionExercises:
     upper_a:
     - barbell_bench_press
@@ -23,7 +20,7 @@ expect:
     - military_press
     - underhand_lat_pulldown
     - overhead_cable_triceps_extension
-    - hammer_curl
+    - cable_curl
     - cable_y_raise
   noRampSets: true
   validAgainst: contract/plan.schema.json
@@ -34,4 +31,7 @@ origin:
     posto della distensione inclinata di Upper B, dove è una riserva. Lat machine a un braccio, curl
     Zottman e leg extension erano fermi e passano a un equivalente (P-NEXT-CYCLE-STALE); in Upper B la
     lat machine a un braccio cede il posto a una trazione diversa da quella di Upper A già con la regola
-    della settimana (P-WEEK-VARIATION), quindi senza la motivazione dello scambio.
+    della settimana (P-WEEK-VARIATION), quindi senza la motivazione dello scambio. Dalla KB 0.66.0,
+    con una seduta da 60 minuti, le scelte solite preferiscono gli isolamenti a due lati insieme
+    (P-TIME-BOTH-SIDES) e non cadono più su curl Zottman e leg extension, quindi solo la lat machine di
+    Upper A cita lo scambio; gli esercizi fermi restano fuori dal piano.

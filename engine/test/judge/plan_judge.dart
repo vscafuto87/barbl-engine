@@ -193,7 +193,7 @@ const Map<String, Criterion> criteria = {
   'near_duplicate_in_session': Criterion(
     Area.structure,
     15,
-    'P-VARIANT-FAMILY: due isolamenti quasi uguali nella stessa seduta',
+    'P-VARIANT-FAMILY: due esercizi quasi uguali nella stessa seduta',
   ),
   'secondary_first': Criterion(
     Area.structure,
@@ -297,6 +297,10 @@ const Map<String, Criterion> criteria = {
   'rationale_invalid': Criterion.error(
     'una regola senza motivazione, un testo vuoto in una lingua o un '
     'segnaposto senza valore',
+  ),
+  'rationale_conflict': Criterion.error(
+    'lo stesso esercizio dice che la seduta ha ancora tempo e che non c\'è '
+    'posto per l\'enfasi',
   ),
   'superset_same_primary': Criterion.error(
     'P-SUPERSET-ANTAGONIST: superset tra due esercizi per lo stesso muscolo',
