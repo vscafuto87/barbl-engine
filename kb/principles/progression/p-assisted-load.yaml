@@ -1,0 +1,19 @@
+id: P-ASSISTED-LOAD
+topic: progression
+statement:
+  it: 'Nelle trazioni e nei dip assistiti il peso scelto alla macchina è un contrappeso: aiuta. Più chili
+    rendono l’esercizio più facile, quindi si progredisce togliendone un passo alla volta, fino al solo
+    peso del corpo, e un contrappeso più alto non è un record. È una scelta di design di Barbl, che segue
+    da come funziona la macchina.'
+  en: 'On assisted pull-ups and dips the weight picked on the machine is a counterweight: it helps. More
+    kilos make the exercise easier, so progress means taking one step off at a time, down to body weight
+    alone, and a heavier counterweight is not a record. This is a Barbl design choice that follows from
+    how the machine works.'
+evidence: design
+status: provisional
+reviewedBy: null
+feeds:
+- exercises
+sources:
+- id: barbl-design
+  access: full_text

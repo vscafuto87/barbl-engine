@@ -395,7 +395,7 @@ List<String> _planViolations(
     out.add('schema: $e');
   }
   // Contratto 3.10 in ogni piano.
-  const version = '3.10';
+  const version = '3.11';
   if (plan['schemaVersion'] != version) {
     out.add('schemaVersion ${plan['schemaVersion']} invece di $version');
   }

@@ -2,6 +2,10 @@
 
 Versioni della knowledge base (`kb/VERSION`, semver). Ogni modifica che cambia un piano generato alza la versione. Il tag di rilascio ha la forma `vX.Y.Z` e coincide con `kb/VERSION`. Si crea con il workflow «Crea tag» (Actions, Run workflow), che controlla `kb/VERSION` e questa pagina; il workflow «Tag di rilascio» lo ricontrolla a tag creato.
 
+## 0.67.0 — 2026-12-24
+
+Trazioni e dip assistiti: il carico è un contrappeso (`P-ASSISTED-LOAD`, scelta di design). Campo nuovo `loading.assisted` nella KB e `assisted` su esercizio e alternative nel piano (contratto 3.11), scritto solo se vero: l'app scrive «assistenza» invece di «+20 kg», progredisce togliendo contrappeso e non conta come record un contrappeso più alto. Ogni piano ha `schemaVersion` `3.11`; esercizi, serie e carichi invariati.
+
 ## 0.66.1 — 2026-12-24
 
 Testi inglesi delle motivazioni: «workout» al posto di «session», come nel glossario dell'app. Piani invariati, salvo il testo.

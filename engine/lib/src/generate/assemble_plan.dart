@@ -14,8 +14,9 @@ import 'result.dart';
 
 // Costanti di formato del contratto del piano.
 /// Ogni piano ha i gruppi `loadGuard` e `layoff` e le `spareSets` delle sedute
-/// (contratto 3.10, che contiene tutte le versioni precedenti).
-const String _planSchemaVersion = '3.10';
+/// (contratto 3.10); `assisted` è del contratto 3.11, che contiene tutte le
+/// versioni precedenti.
+const String _planSchemaVersion = '3.11';
 
 /// Motivazione del mesociclo per obiettivo (`P-GENERAL-FITNESS`, `P-FAT-LOSS`):
 /// i valori di `goal` del contratto 3.7 e la motivazione che ciascuno cita.
@@ -152,6 +153,7 @@ List<Map<String, Object?>> _alternatives(
         'muscles': [alt.primaryMuscle, ...alt.secondaryMuscles],
         if (alt.stepKg != null) 'stepKg': alt.stepKg,
         if (alt.barKg != null) 'barKg': alt.barKg,
+        if (alt.assisted) 'assisted': true,
         'initialLoad': {'kg': null, 'source': LoadSource.manual.json},
       },
   ];
@@ -268,6 +270,7 @@ Map<String, Object?> _exercise(
     'initialLoad': {'kg': load.kg, 'source': load.source.json},
     if (ex.stepKg != null) 'stepKg': ex.stepKg,
     if (ex.barKg != null) 'barKg': ex.barKg,
+    if (ex.assisted) 'assisted': true,
     'rules': rules,
     if (pe.askLoad) 'askLoad': true,
     if (pe.optional) 'optional': true,

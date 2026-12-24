@@ -76,7 +76,7 @@ void main() {
       for (final goal in _goals) {
         for (final x in ['6_months_2_years', 'over_2_years']) {
           final plan = _plan(_profile(goal: goal, experience: x));
-          expect(plan['schemaVersion'], '3.10', reason: '$goal $x');
+          expect(plan['schemaVersion'], '3.11', reason: '$goal $x');
           expect(planSchemaErrors(plan, _planSchema), isEmpty);
           final params = plan['parameters']! as Map<String, Object?>;
           expect(params['volumeAdapt'], {

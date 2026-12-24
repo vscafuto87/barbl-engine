@@ -1,0 +1,10 @@
+ruleId: ASSISTED-LOAD
+key: exercise.assisted
+level: set
+text:
+  it: 'Qui i chili sono un aiuto: più ne metti, più l’esercizio è facile. Quando completi tutte le ripetizioni
+    ne togli un passo alla volta, fino al solo peso del corpo.'
+  en: 'Here the kilos help you: the more you set, the easier the exercise. When you complete all the reps
+    you take one step off at a time, down to body weight alone.'
+principles:
+- P-ASSISTED-LOAD

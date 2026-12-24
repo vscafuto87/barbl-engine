@@ -165,8 +165,48 @@ void main() {
       profile(daysPerWeek: 3, sessionDurationMin: 45),
       profile(sessionDurationMin: 45),
     ]) {
-      expect(plan(p)['schemaVersion'], '3.10');
+      expect(plan(p)['schemaVersion'], '3.11');
     }
+  });
+
+  test('trazioni e dip assistiti dicono che il carico è un contrappeso', () {
+    // Sono riserve: entrano quando chi si allena esclude gli esercizi che
+    // vengono prima.
+    final json = profile(daysPerWeek: 3)
+      ..['schemaVersion'] = '1.8'
+      ..['excludedExercises'] = [
+        'lat_pulldown',
+        'neutral_grip_pulldown',
+        'single_arm_lat_pulldown',
+        'underhand_lat_pulldown',
+        'machine_pulldown',
+        'pull_up',
+        'chin_up',
+        'neutral_grip_pull_up',
+      ];
+    var planned = 0;
+    var offered = 0;
+    for (final s in plan(json)['sessions']! as List) {
+      for (final b in (s as Map)['blocks'] as List) {
+        for (final e in (b as Map)['exercises'] as List) {
+          final alternatives =
+              ((e as Map)['alternatives'] as List?) ?? const [];
+          for (final m in [e, ...alternatives.cast<Map>()]) {
+            final assisted = (m['exerciseId'] as String).startsWith(
+              'assisted_',
+            );
+            expect(
+              m['assisted'],
+              assisted ? isTrue : isNull,
+              reason: m['exerciseId'] as String,
+            );
+            if (!assisted) continue;
+            identical(m, e) ? planned++ : offered++;
+          }
+        }
+      }
+    }
+    expect(planned, greaterThan(0), reason: 'offerti: $offered');
   });
 
   test('una palestra senza attrezzi adatti resta non coperta', () {
@@ -389,7 +429,7 @@ void main() {
     'piano 3.0: i quattro esercizi chiave hanno askLoad e nome {it, en}',
     () {
       final p = plan(profile());
-      expect(p['schemaVersion'], '3.10');
+      expect(p['schemaVersion'], '3.11');
       expect(askLoadExercises(p), {
         'barbell_bench_press',
         'dumbbell_row',

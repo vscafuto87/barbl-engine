@@ -105,6 +105,7 @@ class KbExercise {
     required this.secondaryMuscles,
     required this.stepKg,
     this.barKg,
+    this.assisted = false,
     required this.whenLoadUnknown,
     this.substitutes = const [],
     this.technique,
@@ -134,6 +135,7 @@ class KbExercise {
       secondaryMuscles: stringsOrEmpty(muscles, 'secondary', '$path.muscles'),
       stepKg: doubleOrNull(loading, 'stepKg', '$path.loading'),
       barKg: doubleOrNull(loading, 'barKg', '$path.loading'),
+      assisted: boolOr(loading, 'assisted', '$path.loading', false),
       whenLoadUnknown: stringAt(loading, 'whenLoadUnknown', '$path.loading'),
       substitutes: stringsOrEmpty(json, 'substitutes', path),
       mechanics: stringOrNull(json, 'mechanics', path),
@@ -254,6 +256,10 @@ class KbExercise {
   /// Peso della sua barra quando non è quella della palestra
   /// (`P-EXERCISE-BAR`).
   final double? barKg;
+
+  /// Il carico è un contrappeso che aiuta: più chili, più facile
+  /// (`P-ASSISTED-LOAD`).
+  final bool assisted;
   final String whenLoadUnknown;
 }
 

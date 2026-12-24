@@ -82,6 +82,10 @@
       ],
       "additionalProperties": false,
       "properties": {
+        "assisted": {
+          "description": "Il carico è un contrappeso che aiuta: più chili, esercizio più facile (P-ASSISTED-LOAD).",
+          "type": "boolean"
+        },
         "barKg": {
           "description": "Peso della barra di questo esercizio quando non è quella della palestra (P-EXERCISE-BAR); 0 se si contano solo i dischi.",
           "type": "number",
