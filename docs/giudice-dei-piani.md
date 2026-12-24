@@ -126,7 +126,7 @@ Il giudice della 0.66.0 sui piani della 0.65.0 e della 0.66.0: piani / difetti. 
 | `muscle_neglected` | 1406 / 2480 | 1550 / 2792 | 463 / 775 | 498 / 880 |
 | `volume_over_cap` | 0 / 0 | 0 / 0 | 45 / 46 | 36 / 37 |
 | `muscle_absent` | 542 / 542 | 534 / 534 | 164 / 172 | 161 / 168 |
-| `priority_inversion` | 54 / 54 | 12 / 12 | 18 / 22 | 8 / 10 |
+| `priority_inversion` | … / 7 | 12 / 12 | … / 10 | 8 / 10 |
 | `push_pull_imbalance` | 194 / 194 | 290 / 290 | 28 / 28 | 26 / 26 |
 | `quad_ham_imbalance` | 114 / 114 | 129 / 129 | 11 / 11 | 13 / 13 |
 | `pattern_missing` | 0 / 0 | 0 / 0 | 22 / 22 | 22 / 22 |
