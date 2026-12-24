@@ -5,7 +5,7 @@ text:
   it: 'Sono passati {days} giorni senza allenarti: oggi riparti da {kg} kg invece di {fromKg} kg. Risalirai
     in poche sedute.'
   en: 'You have been away from training for {days} days: today you start from {kg} kg instead of {fromKg}
-    kg. You will be back up in a few sessions.'
+    kg. You will be back up in a few workouts.'
 exampleValues:
   days: 24
   fromKg: 100

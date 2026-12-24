@@ -2,6 +2,10 @@
 
 Versioni della knowledge base (`kb/VERSION`, semver). Ogni modifica che cambia un piano generato alza la versione. Il tag di rilascio ha la forma `vX.Y.Z` e coincide con `kb/VERSION`. Si crea con il workflow «Crea tag» (Actions, Run workflow), che controlla `kb/VERSION` e questa pagina; il workflow «Tag di rilascio» lo ricontrolla a tag creato.
 
+## 0.66.1 — 2026-12-24
+
+Testi inglesi delle motivazioni: «workout» al posto di «session», come nel glossario dell'app. Piani invariati, salvo il testo.
+
 ## 0.66.0 — 2026-12-24
 
 Terzo giro della revisione dei piani chiesta da Vincenzo. Contratto invariato (3.10). Cambiano molti piani generati. I numeri sono difetti sui 7680 piani della matrice, prima e dopo, con lo stesso giudice (tabella completa in `docs/giudice-dei-piani.md`).
