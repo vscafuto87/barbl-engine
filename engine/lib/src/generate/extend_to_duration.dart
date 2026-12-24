@@ -192,6 +192,11 @@ List<ChosenSession> extendToDuration(
             // resta (`P-BEGINNER-SIMPLER`).
             !(profile.experience == experienceBeginner &&
                 c.technicalDemandHigh) &&
+            // Né una variante poco comune per un muscolo fuori dalla fascia,
+            // come il curl dei polsi (`P-BEGINNER-FAMILIAR`).
+            !(profile.experience == experienceBeginner &&
+                kb.uncommonExercises.contains(c.id) &&
+                kb.cedeFirstMuscles.contains(c.primaryMuscle)) &&
             capSets(c) != null)
           c,
     ], profile);

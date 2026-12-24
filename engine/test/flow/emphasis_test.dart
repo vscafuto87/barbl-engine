@@ -356,7 +356,9 @@ void main() {
           );
         }
         expect(
-          added.isNotEmpty || rules.contains(emphasisSetsRuleId),
+          added.isNotEmpty ||
+              rules.contains(emphasisSetsRuleId) ||
+              rules.contains(emphasisAtCapRuleId),
           isTrue,
           reason: '$days $emphasis',
         );

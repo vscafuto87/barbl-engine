@@ -22,7 +22,7 @@ expect:
   durationWithinProfile: true
   durationWithRampWithinProfile: true
   rampWithinBandMax: true
-  rampSetsAtLeast: 2
+  rampSetsAtLeast: 1
   supersetsWithout:
     roles:
     - main

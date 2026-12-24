@@ -182,6 +182,54 @@ void main() {
         }
       },
     ),
+    'superset_awkward': (
+      profile(experience: 'under_6_months', duration: 45),
+      (p) {
+        for (final s in sessions(p)) {
+          for (final b in s['blocks']! as List) {
+            if ((b as Map)['type'] != 'superset') continue;
+            become((b['exercises'] as List).last as Map, 'dumbbell_wrist_curl');
+          }
+        }
+      },
+    ),
+    'near_duplicate_in_session': (
+      profile(),
+      (p) {
+        final all = exercises(sessions(p).first);
+        become(all[1], 'cable_lateral_raise');
+        become(all[2], 'dumbbell_lateral_raise');
+      },
+    ),
+    'secondary_first': (
+      profile(),
+      (p) {
+        final days = p['schedule']! as List;
+        final ids = [for (final d in days) (d as Map)['sessionId']];
+        for (var i = 0; i < days.length; i++) {
+          (days[i] as Map)['sessionId'] = ids[(i + 2) % ids.length];
+        }
+      },
+    ),
+    'beginner_uncommon': (
+      profile(experience: 'under_6_months'),
+      (p) => become(
+        find(p, (e) => (e['muscles']! as List).first == 'biceps'),
+        'zottman_curl',
+      ),
+    ),
+    'muscle_absent': (
+      profile(),
+      (p) {
+        for (final s in sessions(p)) {
+          for (final e in exercises(s)) {
+            if ((e['muscles']! as List).first == 'calves') {
+              become(e, 'cable_curl');
+            }
+          }
+        }
+      },
+    ),
     'no_alternatives': (profile(), (p) => first(p)['alternatives'] = <Json>[]),
     'axial_session': (
       profile(goal: 'strength'),
