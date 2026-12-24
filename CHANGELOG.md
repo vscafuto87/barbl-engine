@@ -15,7 +15,7 @@ Quarto giro della revisione dei piani, letti uno a uno come farebbe un coach. Co
 - Minimo di fondo (`P-VOL-FLOOR`): se non c'è altro modo, petto, dorso, quadricipiti o femorali possono restare sotto il loro opposto delle serie di un isolamento; il tempo che avanza torna ai muscoli sotto la fascia.
 - Enfasi (`P-EMPHASIS-TRADE`): se gli ultimi riempimenti portano un muscolo piccolo sopra uno grande che ha ceduto serie, l'enfasi si ricalcola sul piano completo.
 - Esclusioni: se tra i candidati resta solo una riserva, vale un esercizio con il carico dello stesso schema da tutta la KB.
-- Peggiorano: bicipiti e tricipiti con poche serie nelle sedute da 45 minuti (difetti `muscle_neglected` 2368 → 2557), sedute di forza con meno di quattro esercizi (160 → 215 piani) e i posti dell'enfasi nel piano a 6 giorni (231 → 208 su 576).
+- Peggiorano: bicipiti e tricipiti con poche serie nelle sedute da 45 minuti (difetti `muscle_neglected` 2368 → 2557), sedute di forza con meno di quattro esercizi (160 → 215 piani) e i posti dell'enfasi (da 996 a 960 nella matrice dell'enfasi, soprattutto a 6 giorni).
 - Giudice: criteri nuovi `unregulated_load` e `strength_muscle_low`, ognuno con la sua prova di mutazione. Fonti nuove: Soga 2021, Li 2025, Negrete 2013. Test nuovo `engine/test/flow/regulated_load_test.dart`.
 
 ## 0.68.0 — 2026-12-24

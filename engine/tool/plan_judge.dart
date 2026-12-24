@@ -153,7 +153,9 @@ void main(List<String> args) {
 }
 
 bool _selected(String key, String? where, String? show) =>
-    (show == null || show.split(',').any((s) => s == key || key.startsWith('$s '))) && (where == null || key.contains(where));
+    (show == null ||
+        show.split(',').any((s) => s == key || key.startsWith('$s '))) &&
+    (where == null || key.contains(where));
 
 void _show(
   JudgeRun run,

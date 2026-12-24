@@ -149,7 +149,8 @@ Peggiorano, e perché:
 - `muscle_neglected`: qualche serie in meno a bicipiti e tricipiti nelle sedute da 45 minuti, che servono a tenere petto, dorso e gambe in due sedute.
 - `too_few_exercises`: forza a 45 minuti o con i soli manubri, dove le serie pesanti occupano il tempo e la quota pesante non lascia aggiungere altro.
 - `axial_back_to_back` e `priority_inversion`: pochi piani, i secondi due a 6 giorni da 45 minuti in casa, dove trapezi e avambracci stanno nelle sedute di tirata e i femorali in quelle per le gambe: il tempo non si può spostare.
-- Enfasi: con due distretti trova posto un po' meno spesso a 6 giorni, quasi sempre perché il piano senza enfasi dà già più serie a quel distretto.
+- Enfasi: trova posto meno spesso, perché il piano ha meno serie da cedere. Su 2520 profili (ogni enfasi da sola e in coppia, massa e forza, tre palestre) i distretti che guadagnano serie passano da 3120 a 3051; il calo più grande è a 2 giorni con due distretti (254 → 218). Le serie totali dei distretti scelti restano quasi pari: da +0,7% a 6 giorni a -2,3% a 2 giorni.
+- Nel campione della baseline larga (525 profili) media e minimo salgono (95,2 → 95,6 e 56,8 → 64,8) ma il quinto percentile scende da 75,5 a 73,9; sul fuzz di 3000 profili (seme 9104) sale da 77,8 a 78,7.
 
 Restano: spinta e tirata nella forza a 2 e 3 giorni (`push_pull_imbalance`), dove panca e distensione verticale pesanti vengono prima delle tirate, e il volume sotto la fascia delle sedute corte.
 
