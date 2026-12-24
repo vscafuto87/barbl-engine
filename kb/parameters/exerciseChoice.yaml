@@ -129,7 +129,9 @@ values:
   - deficit_push_up
   - donkey_calf_raise
   - dumbbell_arnold_press
+  - dumbbell_floor_press
   - dumbbell_lateral_lunge
+  - dumbbell_leg_curl
   - dumbbell_sumo_romanian_deadlift
   - dumbbell_wrist_curl
   - dumbbell_wrist_extension
@@ -140,6 +142,7 @@ values:
   - frog_pump
   - high_to_low_cable_fly
   - landmine_press
+  - incline_bench_barbell_row
   - larsen_press
   - lean_in_lateral_raise
   - low_to_high_cable_fly
