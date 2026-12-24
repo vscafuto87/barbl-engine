@@ -119,6 +119,9 @@ KbExercise? firstAvailable(KbSlot slot, Profile profile, KnowledgeBase kb) {
 /// seduta) si tolgono finché resta qualcosa: un doppione vale solo se non c'è
 /// alternativa, e per chi comincia un esercizio semplice ripetuto vale più di
 /// uno impegnativo nuovo.
+// Ruolo del finisher facoltativo (formato del template).
+const String _roleCore = 'core';
+
 List<KbExercise> availableCandidates(
   KbSlot slot,
   Profile profile,
@@ -154,12 +157,24 @@ List<KbExercise> availableCandidates(
     return out.isNotEmpty ? out : pool;
   }
 
-  if (profile.experience != experienceBeginner) return fresh(all);
+  // Una riserva con un altro schema (uno stacco in uno slot per la flessione del
+  // ginocchio) entra solo se non resta nessun esercizio dello schema dello
+  // slot (`P-PATTERNS`). Il finisher mescola gli schemi di proposito.
+  List<KbExercise> ownPattern(List<KbExercise> pool) {
+    if (slot.role == _roleCore) return pool;
+    final own = [
+      for (final e in pool)
+        if (e.pattern == slot.pattern) e,
+    ];
+    return own.isNotEmpty ? own : pool;
+  }
+
+  if (profile.experience != experienceBeginner) return fresh(ownPattern(all));
   final simple = [
     for (final e in all)
       if (!e.technicalDemandHigh) e,
   ];
-  final pool = simple.isNotEmpty ? simple : all;
+  final pool = ownPattern(simple.isNotEmpty ? simple : all);
   // E le varianti poco comuni quando c'è quella comune con lo stesso schema
   // (`P-BEGINNER-FAMILIAR`).
   return fresh([

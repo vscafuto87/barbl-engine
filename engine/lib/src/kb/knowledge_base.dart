@@ -566,6 +566,13 @@ class KnowledgeBase {
   bool sameFamily(String a, String b) =>
       a == b || (_familyOf[a] != null && _familyOf[a] == _familyOf[b]);
 
+  /// Serie che un isolamento deve avere prima che la seduta ne riceva un altro
+  /// per lo stesso movimento (`secondExerciseFromSets`); nullo senza il valore.
+  int? get secondExerciseFromSets => switch (_choice('secondExerciseFromSets')) {
+    final num n => n.toInt(),
+    _ => null,
+  };
+
   /// Varianti che chi comincia riceve solo se non c'è altro (`uncommon`,
   /// `P-BEGINNER-FAMILIAR`).
   late final Set<String> uncommonExercises = {

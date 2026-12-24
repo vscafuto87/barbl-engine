@@ -114,6 +114,9 @@ values:
     - dumbbell_pullover
     - machine_pullover
     - straight_arm_lat_pulldown
+  # Con meno serie di queste l'isolamento che la seduta ha già cresce, e un secondo per lo stesso movimento
+  # non entra (P-VARIANT-FAMILY).
+  secondExerciseFromSets: 3
   # Varianti poco comuni (P-BEGINNER-FAMILIAR): chi comincia le riceve solo se lo slot non offre altro.
   # Restano tra le alternative di «Sostituisci».
   uncommon:

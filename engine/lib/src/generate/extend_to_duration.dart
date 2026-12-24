@@ -219,6 +219,22 @@ List<ChosenSession> extendToDuration(
       for (final c in pool)
         if (!usedInWeek.contains(c.id)) c,
     ];
+    // Prima crescono le serie dell'isolamento che la seduta ha già per lo
+    // stesso movimento, poi ne entra un altro (`P-VARIANT-FAMILY`).
+    final enough = kb.secondExerciseFromSets;
+    if (enough != null &&
+        arranged(i).any(
+          (b) => b.slots.any(
+            (s) =>
+                s.exercise.isIsolation &&
+                s.exercise.pattern == pool.first.pattern &&
+                s.exercise.primaryMuscle == pool.first.primaryMuscle &&
+                (s.sets ?? prescription.roles[s.slot.role]?.sets ?? enough) <
+                    enough,
+          ),
+        )) {
+      continue;
+    }
     // Un secondo isolamento per lo stesso muscolo nella seduta entra solo se è
     // nuovo per la settimana: altrimenti crescono le serie di quelli che ci
     // sono (`P-VARIANT-FAMILY`).
