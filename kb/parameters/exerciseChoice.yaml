@@ -2,7 +2,7 @@ group: exerciseChoice
 target: engine
 # Come il motore sceglie tra esercizi equivalenti: non è un gruppo del contratto del piano.
 values:
-  # Isolamenti che allenano lo stesso muscolo quasi nello stesso modo (P-VARIANT-FAMILY): due della stessa
+  # Esercizi che allenano lo stesso muscolo quasi nello stesso modo (P-VARIANT-FAMILY): due della stessa
   # famiglia non stanno nella stessa seduta; se serve più lavoro si aggiungono serie. Un esercizio fuori
   # da ogni famiglia non somiglia a nessun altro.
   families:
@@ -110,6 +110,14 @@ values:
     - cable_hip_adduction
     - copenhagen_adduction
     - machine_hip_adduction
+    # Multiarticolari: vale per estensioni e riempimenti, non per gli slot della struttura.
+    romanian_deadlift:
+    - dumbbell_romanian_deadlift
+    - dumbbell_sumo_romanian_deadlift
+    - romanian_deadlift
+    - single_leg_dumbbell_romanian_deadlift
+    - smith_machine_romanian_deadlift
+    - stiff_leg_deadlift
     pullover:
     - dumbbell_pullover
     - machine_pullover
