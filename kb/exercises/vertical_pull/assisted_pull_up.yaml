@@ -12,6 +12,7 @@ muscles:
   secondary:
   - biceps
 loading:
+  assisted: true
   whenLoadUnknown: manual
 substitutes:
 - pull_up

@@ -39,3 +39,5 @@ Dalla KB 0.61.0 la copia del piano è quella del commit `94188d2` dell'app (ramo
 Dalla KB 0.63.0 la copia del profilo ammette `weekdays` con 2 giorni (`minItems` 2, prima 3): con `daysPerWeek` `2` i giorni scelti sono due, e app e motore li leggevano già. La stessa modifica entra nell'app con la pull request che aggiorna il pacchetto alla 0.63.0. `schemaVersion` e il piano sono invariati.
 
 Dalla KB 0.64.0 la copia del piano è quella del commit `167c0154` dell'app (ramo `claude/serie-corrente-ui-minimal-0cl7xm`, 23 dicembre 2026): contratto 3.10, con `schemaVersion` fino a `3.10`, i gruppi facoltativi `parameters.loadGuard` e `parameters.layoff`, `barKg` facoltativo sull'esercizio e sulle alternative e `spareSets` facoltativo sulla seduta. Il motore scrive `3.10` in ogni piano. Il profilo è invariato.
+
+Dalla KB 0.67.0 la copia del piano è quella del ramo `claude/serie-corrente-ui-minimal-0cl7xm` dell'app (24 dicembre 2026): contratto 3.11, con `schemaVersion` fino a `3.11` e `assisted` facoltativo sull'esercizio e sulle alternative (il carico è un contrappeso). Il motore scrive `3.11` in ogni piano. Il profilo è invariato.

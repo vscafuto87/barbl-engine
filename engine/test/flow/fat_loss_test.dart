@@ -87,7 +87,7 @@ void main() {
             final plan = _plan(
               _profile(days: d, duration: dur, gym: gym, experience: x),
             );
-            expect(plan['schemaVersion'], '3.10');
+            expect(plan['schemaVersion'], '3.11');
             expect(plan['goal'], 'fat_loss');
             expect(planSchemaErrors(plan, _planSchema), isEmpty);
           }
@@ -135,7 +135,7 @@ void main() {
 
   test('la massa non cita FAT-LOSS', () {
     final plan = _plan(_profile(goal: 'muscle_gain', schemaVersion: '1.0'));
-    expect(plan['schemaVersion'], '3.10');
+    expect(plan['schemaVersion'], '3.11');
     expect(_ruleIds(plan), isNot(contains('FAT-LOSS')));
   });
 }

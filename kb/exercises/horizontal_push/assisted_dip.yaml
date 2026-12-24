@@ -13,6 +13,7 @@ muscles:
   - triceps
   - shoulders
 loading:
+  assisted: true
   whenLoadUnknown: manual
 substitutes:
 - dip
