@@ -23,6 +23,7 @@ export 'src/generate/result.dart'
 
 export 'src/generate/generate_plan.dart'
     show generatePlan, generatePlanForProfile;
+export 'src/generate/plan_shortfalls.dart' show MuscleShortfall, planShortfalls;
 export 'src/suggest/photo_emphasis_rules.dart'
     show PhotoEmphasisRules, photoEmphasisGroup;
 export 'src/suggest/photo_types.dart';

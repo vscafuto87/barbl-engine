@@ -58,6 +58,13 @@ engineConstraints:
   # portano un muscolo della fascia oltre questo valore; l'enfasi, scelta della persona, ne
   # è esclusa, e con l'obiettivo forza non vale.
   sessionMaxPerMuscle: 11
+  # Quando il tempo non basta per portare tutti al minimo, nessun muscolo della fascia resta sotto
+  # queste serie frazionarie a settimana, se c'è un modo (P-VOL-FLOOR).
+  weeklyFloor: 4
+  # Muscoli opposti: chi cede serie a un altro muscolo non scende sotto il suo opposto (P-VOL-FLOOR).
+  balancedMuscles:
+  - [chest, back]
+  - [quadriceps, hamstrings]
   emphasisTrade:
     donorFloorShare: 0
   # Muscoli grandi che il taglio per la durata protegge (P-TIME-TRIM): una loro serie
@@ -76,6 +83,7 @@ engineConstraints:
   - glutes
 provisional: true
 principles:
+- P-VOL-FLOOR
 - P-SPARE-SETS
 - P-VOL-MIN-10
 - P-VOL-DIMINISHING

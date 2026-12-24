@@ -8,6 +8,7 @@ import 'assemble_plan.dart';
 import 'assign_loads.dart';
 import 'balance_heavy_share.dart';
 import 'choose_exercises.dart';
+import 'cover_floor.dart';
 import 'extend_to_duration.dart';
 import 'fill_to_minimum.dart';
 import 'fit_to_duration.dart';
@@ -42,35 +43,119 @@ GenerationResult generatePlanForProfile(Profile profile, KnowledgeBase kb) {
   final prescription = selectPrescription(profile, kb);
   if (prescription is Rejected<KbPrescription>) return prescription.reason;
   final chosenPrescription = (prescription as Ok<KbPrescription>).value;
-  final fitted = fitToDuration(chosenSessions, profile, chosenPrescription, kb);
-  // Prima le estensioni sul piano di base, poi l'enfasi: le estensioni sono
-  // le stesse con e senza enfasi, e l'enfasi fa spazio solo togliendo serie a
-  // chi ha margine (`P-EMPHASIS-TRADE`).
-  // Per la forza, la quota di serie pesanti (P-STRENGTH-REP-ZONE).
-  List<ChosenSession> balance(List<ChosenSession> sessions) =>
-      balanceHeavyShare(sessions, chosenPrescription, kb, profile.goal);
-  // Le serie di back-off delle alzate principali (P-STRENGTH-BACKOFF), prima
-  // degli accessori: due giri, perché le serie pesanti fanno crescere anche i
-  // muscoli piccoli e un isolamento può diventare di troppo.
-  List<ChosenSession> backOff(List<ChosenSession> sessions) =>
-      addBackOffSets(sessions, profile, chosenPrescription, kb);
-  final backedOff = backOff(balance(backOff(balance(fitted))));
-  // Le estensioni garantite (le alzate laterali, P-SIDE-DELTS-FLOOR), poi
-  // le altre.
-  final filled = fillToMinimum(
-    backedOff,
-    selected,
+  // Prima con i recuperi di sempre; se un muscolo resta sotto il minimo della
+  // fascia, con quelli corti, che valgono solo se così ne manca meno
+  // (P-REST-SHORT). La scelta è sul piano senza enfasi: è la stessa con e senza.
+  final usual = _Builder(
     profile,
+    selected,
     chosenPrescription,
+    chosenSessions,
     kb,
   );
-  final extended = extendToDuration(
-    filled,
-    selected,
+  var builder = usual;
+  final short = chosenPrescription.withShortRest();
+  if (short != null) {
+    final missing = bandShortfall(usual.base, profile, chosenPrescription, kb);
+    if (missing > 0) {
+      final quick = _Builder(profile, selected, short, chosenSessions, kb);
+      if (bandShortfall(quick.base, profile, short, kb) + 1e-9 < missing) {
+        builder = quick;
+      }
+    }
+  }
+  final capped = builder.withEmphasis();
+
+  final prescribed = prescribe(
+    // Due isolamenti per lo stesso muscolo non stanno vicini
+    // (P-ISOLATION-SPREAD).
+    spreadIsolations(capped, profile, builder.chosenPrescription, kb),
     profile,
-    chosenPrescription,
     kb,
+    short: identical(builder, usual) ? null : short,
   );
+  if (prescribed is Rejected<List<PrescribedSession>>) return prescribed.reason;
+  final sessions = (prescribed as Ok<List<PrescribedSession>>).value;
+
+  final loads = assignLoads(sessions, profile, kb);
+  return Generated(
+    assemblePlan(
+      template: selected,
+      profile: profile,
+      sessions: sessions,
+      loads: loads,
+      kb: kb,
+    ),
+  );
+}
+
+/// I passi dopo la scelta degli esercizi, con una prescrizione: [base] è il
+/// piano senza enfasi, [withEmphasis] quello del profilo.
+class _Builder {
+  _Builder(
+    this.profile,
+    this.selected,
+    this.chosenPrescription,
+    this.chosenSessions,
+    this.kb,
+  );
+
+  final Profile profile;
+  final KbTemplate selected;
+  final KbPrescription chosenPrescription;
+  final List<ChosenSession> chosenSessions;
+  final KnowledgeBase kb;
+
+  late final List<ChosenSession> extended = _extended();
+  late final List<ChosenSession> base = complete(
+    extended,
+    profile.withEmphasis(const []),
+  );
+
+  List<ChosenSession> withEmphasis() => profile.emphasis.isEmpty
+      ? base
+      : emphasiseWithoutLoss(
+          extended: extended,
+          base: base,
+          complete: (s) => complete(s, profile),
+          template: selected,
+          profile: profile,
+          prescription: chosenPrescription,
+          kb: kb,
+        );
+
+  List<ChosenSession> _extended() {
+    // Prima il tetto di serie che caricano la schiena (P-AXIAL-SESSION-CAP).
+    final fitted = fitToDuration(
+      trimAxial(chosenSessions, chosenPrescription, kb),
+      profile,
+      chosenPrescription,
+      kb,
+    );
+    // Prima le estensioni sul piano di base, poi l'enfasi: le estensioni sono
+    // le stesse con e senza enfasi, e l'enfasi fa spazio solo togliendo serie a
+    // chi ha margine (`P-EMPHASIS-TRADE`).
+    // Per la forza, la quota di serie pesanti (P-STRENGTH-REP-ZONE).
+    List<ChosenSession> balance(List<ChosenSession> sessions) =>
+        balanceHeavyShare(sessions, chosenPrescription, kb, profile.goal);
+    // Le serie di back-off delle alzate principali (P-STRENGTH-BACKOFF), prima
+    // degli accessori: due giri, perché le serie pesanti fanno crescere anche i
+    // muscoli piccoli e un isolamento può diventare di troppo.
+    List<ChosenSession> backOff(List<ChosenSession> sessions) =>
+        addBackOffSets(sessions, profile, chosenPrescription, kb);
+    final backedOff = backOff(balance(backOff(balance(fitted))));
+    // Le estensioni garantite (le alzate laterali, P-SIDE-DELTS-FLOOR), poi
+    // le altre.
+    final filled = fillToMinimum(
+      backedOff,
+      selected,
+      profile,
+      chosenPrescription,
+      kb,
+    );
+    return extendToDuration(filled, selected, profile, chosenPrescription, kb);
+  }
+
   // La rampa del volume usa il tempo che resta dopo estensioni ed enfasi
   // (P-VOL-RAMP): una serie in più dalla settimana `fromWeek`. Poi le
   // estensioni che non ci stavano da sole entrano in superset
@@ -118,45 +203,23 @@ GenerationResult generatePlanForProfile(Profile profile, KnowledgeBase kb) {
       kb,
       pairToFit: true,
     );
-    final capped = trimToCap(full, p, chosenPrescription, kb);
+    // Con poco tempo nessun muscolo resta trascurato (P-VOL-FLOOR).
+    final covered = coverFloor(full, selected, p, chosenPrescription, kb);
+    // I muscoli fuori dalla fascia che aspettavano i muscoli grandi.
+    final rest = extendToDuration(
+      covered,
+      selected,
+      p,
+      chosenPrescription,
+      kb,
+      minorOnly: true,
+      leftover: true,
+    );
+    final capped = trimToCap(rest, p, chosenPrescription, kb);
     // Senza tempo per la rampa, la rampa viene dalle serie che ci sono.
     final deferred = deferToRamp(capped, p, chosenPrescription, kb);
     return chosenPrescription.backOffSets?.secondaryMaxSets == null
         ? deferred
         : restoreAccessorySets(deferred, p, chosenPrescription, kb);
   }
-
-  final base = complete(extended, profile.withEmphasis(const []));
-  final capped = profile.emphasis.isEmpty
-      ? base
-      : emphasiseWithoutLoss(
-          extended: extended,
-          base: base,
-          complete: (s) => complete(s, profile),
-          template: selected,
-          profile: profile,
-          prescription: chosenPrescription,
-          kb: kb,
-        );
-
-  final prescribed = prescribe(
-    // Due isolamenti per lo stesso muscolo non stanno vicini
-    // (P-ISOLATION-SPREAD).
-    spreadIsolations(capped, profile, chosenPrescription, kb),
-    profile,
-    kb,
-  );
-  if (prescribed is Rejected<List<PrescribedSession>>) return prescribed.reason;
-  final sessions = (prescribed as Ok<List<PrescribedSession>>).value;
-
-  final loads = assignLoads(sessions, profile, kb);
-  return Generated(
-    assemblePlan(
-      template: selected,
-      profile: profile,
-      sessions: sessions,
-      loads: loads,
-      kb: kb,
-    ),
-  );
 }

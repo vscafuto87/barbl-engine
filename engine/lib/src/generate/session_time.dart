@@ -25,8 +25,13 @@ int restFor(String focus, KbRole role, KbExercise exercise, KnowledgeBase kb) {
 /// Recupero tra i giri di un superset: `compoundSupersetRestSeconds` se ogni
 /// slot del blocco è `secondary` (una coppia di multiarticolari,
 /// `P-SUPERSET-COMPOUND`) e la prescrizione lo dà, altrimenti
-/// `supersetRestSeconds` (anche per un secondary con un isolamento).
+/// `supersetRestSeconds` (anche per un secondary con un isolamento). Con i
+/// recuperi corti (`P-REST-SHORT`) un superset con un isolamento ha il suo.
 int supersetRestFor(ChosenBlock block, KbPrescription prescription) {
+  final short = prescription.supersetRestShort;
+  if (short != null && block.slots.any((s) => s.slot.role == _roleAccessory)) {
+    return short;
+  }
   final compound = prescription.compoundSupersetRestSeconds;
   if (compound != null &&
       block.slots.isNotEmpty &&
@@ -38,6 +43,8 @@ int supersetRestFor(ChosenBlock block, KbPrescription prescription) {
 
 // Nome del ruolo dei complementari nelle prescrizioni (formato della KB).
 const String _roleSecondary = 'secondary';
+// Nome del ruolo degli isolamenti.
+const String _roleAccessory = 'accessory';
 
 /// Serie di [slot] con la prescrizione data: quelle dello slot se le ha
 /// cambiate l'enfasi (`ChosenSlot.sets`), altrimenti quelle del ruolo; null se

@@ -1,0 +1,11 @@
+ruleId: REST-SHORT
+key: rest.short
+level: session
+text:
+  it: Qui il recupero è un po’ più corto del solito. Così nel tempo che hai scelto entrano più serie e nessun
+    muscolo resta indietro. Negli esercizi pesanti il recupero resta lungo.
+  en: The rest here is a little shorter than usual. This way more sets fit in the time you chose and no muscle
+    is left behind. Heavy exercises keep their long rest.
+principles:
+- P-REST-SHORT
+- P-REST-NEUTRAL

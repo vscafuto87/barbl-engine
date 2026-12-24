@@ -43,6 +43,7 @@ List<ChosenSession> extendToDuration(
   KnowledgeBase kb, {
   bool supersetFill = false,
   bool minorOnly = false,
+  bool leftover = false,
 }) {
   final cap = kb.weeklyVolumeCapFor(profile.experience, profile.goal);
   if (template.extensions.isEmpty || cap == null) return sessions;
@@ -277,6 +278,17 @@ List<ChosenSession> extendToDuration(
     // Entrano nel passo a parte ([minorOnly]) o in superset.
     final minor = kb.cedeFirstMuscles.contains(own);
     if (!supersetFill && minor != minorOnly) continue;
+    // Con un muscolo grande sotto il minimo aspettano la fine ([leftover]).
+    if (minor &&
+        !leftover &&
+        prescription.heavySetShare == null &&
+        protectedMuscles.any(
+          (m) =>
+              (volume[m] ?? 0) + 1e-9 <
+              (kb.weeklyVolumeMinFor(m, profile.goal) ?? 0),
+        )) {
+      continue;
+    }
     final ownFloor = kb.weeklyVolumeMinFor(own, profile.goal);
     if (!protectedMuscles.contains(own) &&
         !excluded.contains(own) &&

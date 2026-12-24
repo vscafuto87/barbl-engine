@@ -453,6 +453,29 @@ class KnowledgeBase {
     return v is List ? {for (final m in v) '$m'} : const {};
   }
 
+  /// Serie frazionarie a settimana sotto le quali un muscolo della fascia è
+  /// trascurato (`parameters/belowBand`, `engineConstraints.weeklyFloor`,
+  /// `P-VOL-FLOOR`); nullo = il passo non c'è.
+  double? get weeklyVolumeFloor {
+    final v = parameterGroups[bandGroup]?.engineConstraints['weeklyFloor'];
+    return v is num ? v.toDouble() : null;
+  }
+
+  /// Muscoli opposti da tenere in equilibrio (`parameters/belowBand`,
+  /// `engineConstraints.balancedMuscles`, `P-VOL-FLOOR`): per ogni muscolo, il
+  /// suo opposto; vuoto se manca.
+  Map<String, String> get oppositeMuscles {
+    final v = parameterGroups[bandGroup]?.engineConstraints['balancedMuscles'];
+    return {
+      if (v is List)
+        for (final pair in v)
+          if (pair is List && pair.length == 2) ...{
+            '${pair.first}': '${pair.last}',
+            '${pair.last}': '${pair.first}',
+          },
+    };
+  }
+
   /// Serie frazionarie per muscolo in una seduta oltre le quali il motore non
   /// aggiunge lavoro a quel muscolo (`parameters/belowBand`,
   /// `engineConstraints.sessionMaxPerMuscle`, `P-VOL-SESSION-CAP`); nullo se

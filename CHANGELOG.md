@@ -2,6 +2,20 @@
 
 Versioni della knowledge base (`kb/VERSION`, semver). Ogni modifica che cambia un piano generato alza la versione. Il tag di rilascio ha la forma `vX.Y.Z` e coincide con `kb/VERSION`. Si crea con il workflow «Crea tag» (Actions, Run workflow), che controlla `kb/VERSION` e questa pagina; il workflow «Tag di rilascio» lo ricontrolla a tag creato.
 
+## 0.68.0 — 2026-12-24
+
+Sul tempo che non basta: richiesta di Vincenzo, tre punti (il terzo è nell'app). Contratto invariato (3.11). Cambiano i piani in cui un muscolo restava sotto il minimo; la forza no. Il minimo della fascia non è stato abbassato. Numeri sui 7680 piani della matrice, prima e dopo, con lo stesso giudice (tabella completa in `docs/giudice-dei-piani.md`).
+
+- Recuperi più corti solo quando serve (`P-REST-SHORT`, scelta di design su Singer 2024): se con i recuperi di sempre un muscolo resta sotto il minimo, isolamenti a 60 secondi (prima 90) e superset con un isolamento a 90 (prima 120), solo nelle sedute che altrimenti non starebbero nel tempo e solo se così manca meno lavoro. I multiarticolari tengono il loro recupero. Valori in `shortRest` delle prescrizioni; gli esercizi citano la motivazione nuova `REST-SHORT`.
+- Nessun muscolo trascurato (`P-VOL-FLOOR`; soglia da Iversen 2021, 4 serie a settimana per muscolo per chi ha poco tempo): prima di tutto ogni muscolo della fascia arriva a 4 serie, con due esercizi leggeri in superset o con le serie di chi ne ha di più. Chi cede resta sopra 4 e, tranne che per un muscolo senza nessuna serie, sopra il suo opposto; nessun multiarticolare esce. Muscoli senza nessuna serie 534 → 84 piani, solo due sedute da 45 minuti.
+- Serie a chi ne ha bisogno (`P-VOL-RAISE`): cede chiunque sia sopra il suo minimo, anche un muscolo grande, e riceve chiunque sia sotto. Un superset resta entro una serie di differenza (sbilanciati 256 → 129).
+- Trapezi, avambracci e adduttori aspettano la fine se un muscolo grande è sotto il minimo (12 → 0).
+- Zona lombare (`P-AXIAL-SESSION-CAP`): il tetto di 9 serie per seduta vale da subito anche per massa, definizione e forma generale (114 → 0).
+- Piani con almeno un muscolo sotto la fascia 3047 → 2551; muscoli a meno di metà del minimo 2792 → 2368; voto medio 94,5 → 95,5. Restano sotto le due sedute a settimana, le tre fino a 60 minuti e quasi tutte le sedute da 45 minuti. Peggiorano di poco spinta e tirata (290 → 303), quadricipiti e femorali (129 → 132) e zona lombare due giorni di fila (75 → 79).
+- Enfasi: trova posto in più profili (Upper/Lower da 60 minuti 33 → 53 su 126), qualcuno in meno nel full body a 3 giorni da 60 (11 → 3 su 144), dove quasi nessun muscolo ha serie da cedere.
+- Nuova funzione `planShortfalls(plan, kb)`: i muscoli a cui in un piano manca almeno una serie per arrivare al minimo. La usa l'app per dirlo a chi sceglie sedute corte o pochi giorni.
+- Test nuovo `engine/test/flow/short_time_test.dart`; baseline del giudice aggiornata.
+
 ## 0.67.0 — 2026-12-24
 
 Trazioni e dip assistiti: il carico è un contrappeso (`P-ASSISTED-LOAD`, scelta di design). Campo nuovo `loading.assisted` nella KB e `assisted` su esercizio e alternative nel piano (contratto 3.11), scritto solo se vero: l'app scrive «assistenza» invece di «+20 kg», progredisce togliendo contrappeso e non conta come record un contrappeso più alto. Ogni piano ha `schemaVersion` `3.11`; esercizi, serie e carichi invariati.

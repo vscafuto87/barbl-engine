@@ -2,18 +2,18 @@
   "matrix": {
     "plans": 7680,
     "score": {
-      "mean": 94.5,
-      "p5": 74.7,
-      "min": 60.8
+      "mean": 95.5,
+      "p5": 78.2,
+      "min": 50.0
     },
     "criteria": {
       "volume_below_band": {
-        "plans": 3047,
-        "findings": 16237
+        "plans": 2551,
+        "findings": 14145
       },
       "muscle_neglected": {
-        "plans": 1550,
-        "findings": 2792
+        "plans": 1148,
+        "findings": 2368
       },
       "volume_over_cap": {
         "plans": 0,
@@ -24,28 +24,28 @@
         "findings": 0
       },
       "muscle_absent": {
-        "plans": 534,
-        "findings": 534
+        "plans": 84,
+        "findings": 84
       },
       "priority_inversion": {
-        "plans": 12,
-        "findings": 12
+        "plans": 0,
+        "findings": 0
       },
       "push_pull_imbalance": {
-        "plans": 290,
-        "findings": 290
+        "plans": 303,
+        "findings": 303
       },
       "quad_ham_imbalance": {
-        "plans": 129,
-        "findings": 129
+        "plans": 132,
+        "findings": 132
       },
       "pattern_missing": {
         "plans": 0,
         "findings": 0
       },
       "frequency_below_2": {
-        "plans": 315,
-        "findings": 415
+        "plans": 277,
+        "findings": 383
       },
       "strength_frequency": {
         "plans": 0,
@@ -64,12 +64,12 @@
         "findings": 0
       },
       "axial_session": {
-        "plans": 114,
-        "findings": 114
+        "plans": 0,
+        "findings": 0
       },
       "axial_back_to_back": {
-        "plans": 75,
-        "findings": 75
+        "plans": 79,
+        "findings": 79
       },
       "isolation_before_compound": {
         "plans": 0,
@@ -108,8 +108,8 @@
         "findings": 0
       },
       "superset_uneven": {
-        "plans": 256,
-        "findings": 267
+        "plans": 129,
+        "findings": 140
       },
       "session_underused": {
         "plans": 406,
@@ -232,50 +232,50 @@
   "wide": {
     "plans": 525,
     "score": {
-      "mean": 94.3,
-      "p5": 70.2,
-      "min": 60.8
+      "mean": 95.3,
+      "p5": 75.5,
+      "min": 56.8
     },
     "criteria": {
       "volume_below_band": {
-        "plans": 206,
-        "findings": 1054
+        "plans": 172,
+        "findings": 899
       },
       "muscle_neglected": {
-        "plans": 107,
-        "findings": 211
+        "plans": 77,
+        "findings": 194
       },
       "volume_over_cap": {
-        "plans": 3,
-        "findings": 3
+        "plans": 4,
+        "findings": 4
       },
       "session_volume_over": {
         "plans": 0,
         "findings": 0
       },
       "muscle_absent": {
-        "plans": 47,
-        "findings": 48
+        "plans": 3,
+        "findings": 3
       },
       "priority_inversion": {
-        "plans": 2,
-        "findings": 2
+        "plans": 0,
+        "findings": 0
       },
       "push_pull_imbalance": {
-        "plans": 8,
-        "findings": 8
+        "plans": 11,
+        "findings": 11
       },
       "quad_ham_imbalance": {
         "plans": 1,
         "findings": 1
       },
       "pattern_missing": {
-        "plans": 2,
-        "findings": 2
+        "plans": 3,
+        "findings": 3
       },
       "frequency_below_2": {
-        "plans": 19,
-        "findings": 25
+        "plans": 15,
+        "findings": 24
       },
       "strength_frequency": {
         "plans": 0,
@@ -294,12 +294,12 @@
         "findings": 0
       },
       "axial_session": {
-        "plans": 8,
-        "findings": 8
+        "plans": 1,
+        "findings": 1
       },
       "axial_back_to_back": {
-        "plans": 2,
-        "findings": 2
+        "plans": 3,
+        "findings": 3
       },
       "isolation_before_compound": {
         "plans": 0,
@@ -338,12 +338,12 @@
         "findings": 0
       },
       "superset_uneven": {
-        "plans": 33,
-        "findings": 35
+        "plans": 19,
+        "findings": 20
       },
       "session_underused": {
-        "plans": 20,
-        "findings": 36
+        "plans": 22,
+        "findings": 44
       },
       "too_many_exercises": {
         "plans": 2,

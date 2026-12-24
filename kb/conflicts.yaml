@@ -123,7 +123,7 @@ conflicts:
       può lasciare un muscolo grande (di solito femorali o quadricipiti) in una sola seduta (P-FREQ-MIN-2)
       e, a 45 minuti per gli avanzati, senza la distensione sopra la testa (P-PATTERNS).
   resolution:
-    it: 'Scelta di Vincenzo del 17 dicembre 2026 (piano a 2 giorni per tutti i livelli, fase 1 della roadmap dei programmi per livello): meglio un piano che si riesce a seguire che nessun piano. Anche poche serie a settimana fanno crescere (relazione dose-risposta, ACSM 2026), e il motore usa il tempo che resta con le estensioni. Stessa logica di C-TIME-VOLUME; l''app lo dice nel riepilogo dell''onboarding.'
+    it: 'Scelta di Vincenzo del 17 dicembre 2026 (piano a 2 giorni per tutti i livelli, fase 1 della roadmap dei programmi per livello): meglio un piano che si riesce a seguire che nessun piano. Anche poche serie a settimana fanno crescere (relazione dose-risposta, ACSM 2026), e il motore usa il tempo che resta con le estensioni. Stessa logica di C-TIME-VOLUME; l''app lo dice nel riepilogo dell''onboarding. Dalla KB 0.68.0 da 60 minuti in su quasi ogni muscolo riceve almeno 4 serie (P-VOL-FLOOR); a 45 minuti due sedute non bastano per tutti.'
 - id: C-TIME-VOLUME
   status: resolved
   date: '2026-11-05'
@@ -137,7 +137,7 @@ conflicts:
       sotto le 10 serie frazionarie settimanali di P-VOL-MIN-10. La stima del tempo (P-TIME-ESTIMATE, dalla KB
       0.40.0 per esercizio, con recuperi, riscaldamenti e cambi) è provvisoria.
   resolution:
-    it: 'Chiuso da Vincenzo il 5 novembre 2026: con sedute corte si toglie prima l''isolamento poi i complementari (P-TIME-TRIM), meglio di rifiutare il profilo. L''app segnala il volume sotto fascia e suggerisce di allungare la durata. Il tempo per serie resta provvisorio. Aggiornato il 17 dicembre 2026 (KB 0.55.0): nel tempo che resta dopo enfasi e rampa gli isolamenti che non stanno da soli entrano in superset (P-SUPERSET-FILL), nessuna seduta supera più 11 serie per muscolo (P-VOL-SESSION-CAP) e il taglio tiene l''ultimo multiarticolare di ogni pattern (P-PATTERNS); il compromesso resta per le sedute più corte, dove a volte glutei o femorali restano in una sola seduta.'
+    it: 'Chiuso da Vincenzo il 5 novembre 2026: con sedute corte si toglie prima l''isolamento poi i complementari (P-TIME-TRIM), meglio di rifiutare il profilo. L''app segnala il volume sotto fascia e suggerisce di allungare la durata. Il tempo per serie resta provvisorio. Aggiornato il 17 dicembre 2026 (KB 0.55.0): nel tempo che resta dopo enfasi e rampa gli isolamenti che non stanno da soli entrano in superset (P-SUPERSET-FILL), nessuna seduta supera più 11 serie per muscolo (P-VOL-SESSION-CAP) e il taglio tiene l''ultimo multiarticolare di ogni pattern (P-PATTERNS); il compromesso resta per le sedute più corte, dove a volte glutei o femorali restano in una sola seduta. Aggiornato il 24 dicembre 2026 (KB 0.68.0, richiesta di Vincenzo): se un muscolo resta sotto il minimo isolamenti e superset recuperano meno (P-REST-SHORT), chi ha serie in più le cede (P-VOL-RAISE) e nessun muscolo resta sotto 4 serie se c''è un modo (P-VOL-FLOOR). Restano sotto le 10 serie quasi tutti i piani da 45 minuti e il full body a 3 giorni fino a 75.'
 - id: C-SEX-FATIGUE
   status: open
   date: '2026-11-05'

@@ -72,6 +72,16 @@
           "items": {"type": "string"},
           "uniqueItems": true
         },
+        "weeklyFloor": {
+          "description": "Solo per belowBand: serie frazionarie a settimana sotto le quali il motore non lascia un muscolo della fascia, se trova un modo nel tempo scelto (P-VOL-FLOOR); vale per ogni obiettivo tranne la forza.",
+          "type": "number",
+          "minimum": 0
+        },
+        "balancedMuscles": {
+          "description": "Solo per belowBand: coppie di muscoli opposti; chi cede serie a un altro muscolo non scende sotto il suo opposto (P-VOL-FLOOR).",
+          "type": "array",
+          "items": {"type": "array", "items": {"type": "string"}, "minItems": 2, "maxItems": 2}
+        },
         "sessionMaxPerMuscle": {
           "description": "Solo per belowBand: serie frazionarie per muscolo in una seduta oltre le quali il motore non aggiunge lavoro (P-VOL-SESSION-CAP); vale per l'ipertrofia, non per la forza.",
           "type": "number",

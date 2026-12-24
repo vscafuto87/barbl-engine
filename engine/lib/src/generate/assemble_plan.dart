@@ -46,6 +46,7 @@ final Set<String> _onlyWhenCited = {
   emphasisAtCapRuleId,
   extensionRuleId,
   supersetFillRuleId,
+  restShortRuleId,
   _supersetRuleId,
   _advancedMesocycleRuleId,
   ..._goalRuleIds.values,

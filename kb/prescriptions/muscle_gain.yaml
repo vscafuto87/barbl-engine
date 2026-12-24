@@ -67,6 +67,12 @@ roles:
     rules:
     - CORE-FINISHER
 supersetRestSeconds: 120
+# Recuperi più corti per isolamenti e superset con un isolamento, solo nelle sedute in cui servono
+# perché un muscolo non resti sotto il minimo della fascia (P-REST-SHORT). I multiarticolari
+# tengono il loro recupero.
+shortRest:
+  accessorySeconds: 60
+  supersetSeconds: 90
 timeBudget:
   # Stima per esercizio (P-TIME-ESTIMATE): esecuzione di una serie 15 s più 3 s per
   # ripetizione (media dell'intervallo: 6-8 circa 36 s, 8-12 circa 45 s), serie di
@@ -84,6 +90,7 @@ timeBudget:
     changeoverSeconds: 30
 provisional: true
 principles:
+- P-REST-SHORT
 - P-CORE-FINISHER
 - P-VOL-MIN-10
 - P-SETS-MIN-2
