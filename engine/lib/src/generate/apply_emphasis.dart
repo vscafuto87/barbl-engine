@@ -79,6 +79,9 @@ List<ChosenSession> applyEmphasis(
   final applied = <String>{}; // enfasi con almeno un posto applicato
   final atCap = <String>{}; // enfasi con almeno un posto fermo al tetto
   final tried = <String>{}; // enfasi con almeno un posto provato
+  // Posti saltati perché la seduta ha già un esercizio quasi uguale
+  // (`P-VARIANT-FAMILY`): il lavoro diventa serie in più.
+  final alike = <String, int>{};
 
   bool fits(int i, List<ChosenBlock> blocks) =>
       sessionMinutes(
@@ -228,7 +231,12 @@ List<ChosenSession> applyEmphasis(
           if (!used.any((id) => kb.sameFamily(id, candidate.id))) candidate,
       ], profile);
       final exercise = fresh.isEmpty ? null : fresh.first;
-      if (exercise == null) continue;
+      if (exercise == null) {
+        if (place && used.isNotEmpty) {
+          alike.update(id, (n) => n + 1, ifAbsent: () => 1);
+        }
+        continue;
+      }
       final fullSets = prescription.roles[placement.slot.role]!.sets;
       var roleSets = fullSets;
       if (placement.onlyBelowCap && cap != null) {
@@ -339,16 +347,20 @@ List<ChosenSession> applyEmphasis(
 
   // Un'enfasi senza posto per un esercizio in più dà serie agli esercizi che il
   // piano ha già per quel distretto, una alla volta, da quello che ne ha meno e
-  // al più quante ne avrebbe l'esercizio nuovo (`P-EMPHASIS-SETS`).
+  // al più quante ne avrebbe l'esercizio nuovo (`P-EMPHASIS-SETS`). Lo stesso
+  // per i posti con solo esercizi quasi uguali a quelli della seduta.
   final raised = <String>{}; // «seduta|esercizio» con serie dell'enfasi
   final maxSets = kb.raiseMaxSets;
   if (place && maxSets != null && cap != null) {
     for (final id in profile.emphasis) {
-      if (applied.contains(id) || !tried.contains(id)) continue;
+      final noRoomYet = tried.contains(id) && !applied.contains(id);
+      final skipped = alike[id] ?? 0;
+      if (!noRoomYet && skipped == 0) continue;
       final emphasis = kb.emphases[id]!;
-      final extra = prescription
+      final perPlace = prescription
           .roles[emphasis.placements[template.id]!.first.slot.role]!
           .sets;
+      final extra = perPlace * (skipped + (noRoomYet ? 1 : 0));
       bool raiseOne() {
         final volume = weeklyVolume(work, prescription, kb, includeRamp: true);
         final options =

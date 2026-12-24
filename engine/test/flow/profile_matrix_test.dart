@@ -960,7 +960,7 @@ List<String> _emphasisViolations(
     if (got > want) out.add('seduta $id: $got esercizi di enfasi, posti $want');
     final minutes = m['estimatedDurationMin']! as num;
     // Un posto i cui candidati disponibili sono già tutti nella seduta non si
-    // applica: l'enfasi non ripete un esercizio.
+    // applica: l'enfasi non ripete un esercizio, né uno quasi uguale.
     final inSession = {
       for (final b in m['blocks']! as List<Object?>)
         for (final e in (b! as Map)['exercises']! as List<Object?>)
@@ -985,7 +985,11 @@ List<String> _emphasisViolations(
           for (final x in pl.slot.candidates)
             if (_kb.exercises[x]!.requires.every(equipment.contains)) x,
         ];
-        if (available.every(inSession.contains)) blocked++;
+        if (available.every(
+          (x) => inSession.any((o) => _kb.sameFamily(x, o)),
+        )) {
+          blocked++;
+        }
       }
     }
     // Un distretto che ha ricevuto serie al posto di un esercizio

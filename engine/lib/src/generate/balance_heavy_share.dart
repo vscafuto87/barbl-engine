@@ -171,7 +171,10 @@ List<ChosenSession> balanceHeavyShare(
   for (var i = 0; i < work.length; i++) {
     final blocks = work[i].blocks;
     if (blocks.expand((b) => b.slots).where(counts).length <= keep) continue;
+    final supersets = blocks.where((b) => b.type == 'superset').length;
     for (var b = 0; b < blocks.length; b++) {
+      // L'ultimo superset della seduta resta, come nel taglio per la durata.
+      if (blocks[b].type == 'superset' && supersets == 1) continue;
       for (var j = 0; j < blocks[b].slots.length; j++) {
         final slot = blocks[b].slots[j];
         final ex = slot.exercise;

@@ -568,10 +568,11 @@ class KnowledgeBase {
 
   /// Serie che un isolamento deve avere prima che la seduta ne riceva un altro
   /// per lo stesso movimento (`secondExerciseFromSets`); nullo senza il valore.
-  int? get secondExerciseFromSets => switch (_choice('secondExerciseFromSets')) {
-    final num n => n.toInt(),
-    _ => null,
-  };
+  int? get secondExerciseFromSets =>
+      switch (_choice('secondExerciseFromSets')) {
+        final num n => n.toInt(),
+        _ => null,
+      };
 
   /// Varianti che chi comincia riceve solo se non c'è altro (`uncommon`,
   /// `P-BEGINNER-FAMILIAR`).
