@@ -8,12 +8,12 @@
     },
     "criteria": {
       "volume_below_band": {
-        "plans": 2927,
-        "findings": 14368
+        "plans": 2928,
+        "findings": 14370
       },
       "muscle_neglected": {
-        "plans": 1738,
-        "findings": 2665
+        "plans": 1756,
+        "findings": 2683
       },
       "volume_over_cap": {
         "plans": 39,
@@ -92,8 +92,8 @@
         "findings": 0
       },
       "superset_uneven": {
-        "plans": 446,
-        "findings": 455
+        "plans": 444,
+        "findings": 453
       },
       "session_underused": {
         "plans": 428,
@@ -112,8 +112,8 @@
         "findings": 179
       },
       "no_alternatives": {
-        "plans": 216,
-        "findings": 216
+        "plans": 54,
+        "findings": 54
       },
       "alternative_off_target": {
         "plans": 941,
@@ -218,8 +218,8 @@
         "findings": 958
       },
       "muscle_neglected": {
-        "plans": 108,
-        "findings": 192
+        "plans": 110,
+        "findings": 194
       },
       "volume_over_cap": {
         "plans": 8,
@@ -318,8 +318,8 @@
         "findings": 78
       },
       "no_alternatives": {
-        "plans": 15,
-        "findings": 15
+        "plans": 5,
+        "findings": 5
       },
       "alternative_off_target": {
         "plans": 53,
