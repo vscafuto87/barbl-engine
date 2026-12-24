@@ -471,6 +471,24 @@ extensions:
     - dumbbell_sumo_romanian_deadlift
 - session: full_c
   slot:
+    pattern: knee_flexion
+    role: accessory
+    equivalent: 5
+    candidates:
+    - seated_leg_curl
+    - standing_leg_curl
+    - dumbbell_leg_curl
+    - glute_ham_raise
+    - single_leg_curl
+    - single_leg_dumbbell_romanian_deadlift
+    - leg_curl
+    - dumbbell_romanian_deadlift
+    - smith_machine_romanian_deadlift
+    - nordic_curl
+    - sliding_leg_curl
+    - dumbbell_sumo_romanian_deadlift
+- session: full_c
+  slot:
     pattern: hip_extension
     role: accessory
     equivalent: 6
