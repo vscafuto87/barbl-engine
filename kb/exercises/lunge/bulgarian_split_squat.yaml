@@ -47,16 +47,16 @@ technique:
       at: whole
   mistakes:
   - what:
-      it: Il ginocchio davanti cade verso l'interno.
+      it: Il ginocchio davanti cade verso l’interno.
       en: Your front knee caves inward.
     fix:
       it: Spingi il ginocchio verso le punte dei piedi.
       en: Push your knee out toward your toes.
   - what:
-      it: Perdi l'equilibrio e barcolli.
+      it: Perdi l’equilibrio e barcolli.
       en: You lose balance and wobble.
     fix:
-      it: Allarga un po' i piedi e fissa un punto davanti a te.
+      it: Allarga un po’ i piedi e fissa un punto davanti a te.
       en: Widen your feet a little and fix your eyes on a spot ahead.
   - what:
       it: Il piede davanti è troppo vicino e il tallone si stacca da terra.
@@ -68,7 +68,7 @@ technique:
       it: Ti spingi con la gamba dietro.
       en: You push with the back leg.
     fix:
-      it: Appoggia il piede dietro solo per l'equilibrio.
+      it: Appoggia il piede dietro solo per l’equilibrio.
       en: Use the back foot only for balance.
   sources:
   - id: nippard-muscle-ladder

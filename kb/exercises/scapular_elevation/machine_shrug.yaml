@@ -19,14 +19,14 @@ substitutes:
 - cable_shrug_in
 technique:
   setup:
-  - it: Regola le maniglie o i cuscinetti all'altezza giusta per partire a braccia tese.
+  - it: Regola le maniglie o i cuscinetti all’altezza giusta per partire a braccia tese.
     en: Set the handles or pads so you start with straight arms.
   - it: In piedi dritto, petto alto.
     en: Stand tall, chest up.
   - it: Usa le cinghie se la presa cede prima dei trapezi.
     en: Use straps if your grip gives out before your traps.
   cues:
-  - it: Porta le spalle su verso le orecchie, un po' all'interno.
+  - it: Porta le spalle su verso le orecchie, un po’ all’interno.
     en: Shrug your shoulders up toward your ears, slightly inward.
     focus:
       part: shoulder
@@ -36,7 +36,7 @@ technique:
     focus:
       part: shoulder
       at: contracted
-  - it: Scendi fino a sentire l'allungamento.
+  - it: Scendi fino a sentire l’allungamento.
     en: Lower until you feel a stretch.
     focus:
       part: shoulder

@@ -126,18 +126,17 @@ List<Map<String, Object?>> _alternatives(
       if (kb.exercises[id] case final alt?)
         if (canReplace(alt)) alt,
   ];
-  // Un sostituto che allena un altro muscolo con un altro schema resta solo se
-  // non ce n'è uno più vicino.
   final close = [
     for (final alt in listed)
       if (alt.primaryMuscle == ex.primaryMuscle || alt.pattern == ex.pattern)
         alt,
   ];
-  final usable = close.isNotEmpty
+  // Prima di un sostituto per un altro muscolo, un esercizio qualsiasi della KB
+  // per lo stesso (`P-SWAP-FALLBACK`).
+  final same = close.isNotEmpty
       ? close
-      : listed.isNotEmpty
-      ? listed
       : _fallbackAlternatives(ex, profile, kb, canReplace);
+  final usable = same.isNotEmpty ? same : listed;
   // Con zone protette, le alternative che le caricano restano solo se non ce
   // n'è un'altra (`P-PROTECT-AREA`).
   final gentle = [

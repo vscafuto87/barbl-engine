@@ -7,7 +7,7 @@ statement:
     ginocchio molto flesso sotto carico, stacchi con il bilanciere) e suggeriscono di cambiare esercizio
     invece di smettere di allenare il distretto. Il motore toglie dal gruppo di candidati gli esercizi che
     caricano una zona protetta (jointStress) finché ne resta uno; se non resta altro la scelta non cambia.
-    L''elenco delle zone di ogni esercizio è una scelta di design da rivedere con il coach. Non è un
+    L’elenco delle zone di ogni esercizio è una scelta di design da rivedere con il coach. Non è un
     consiglio medico.'
   en: 'When a body area is sensitive (shoulder, elbow, wrist, lower back, hip, knee), among exercises
     that are equivalent for the same muscle it is better to pick those that load it less: the cited

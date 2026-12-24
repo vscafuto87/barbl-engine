@@ -20,7 +20,7 @@ substitutes:
 - dumbbell_rear_delt_fly
 technique:
   setup:
-  - it: Metti la carrucola all'altezza della fronte e aggancia la corda.
+  - it: Metti la carrucola all’altezza della fronte e aggancia la corda.
     en: Set the pulley at forehead height and attach a rope.
   - it: Prendi la corda con i pollici verso di te e fai un passo indietro.
     en: Grab the rope thumbs toward you and step back.
@@ -32,7 +32,7 @@ technique:
     focus:
       part: hand
       at: contracted
-  - it: Gomiti alti, all'altezza delle spalle.
+  - it: Gomiti alti, all’altezza delle spalle.
     en: Elbows high, level with your shoulders.
     focus:
       part: elbow
@@ -54,7 +54,7 @@ technique:
       it: I gomiti scendono e diventa un rematore.
       en: Your elbows drop and it becomes a row.
     fix:
-      it: Tieni i gomiti all'altezza delle spalle.
+      it: Tieni i gomiti all’altezza delle spalle.
       en: Keep your elbows at shoulder height.
   - what:
       it: Le spalle salgono verso le orecchie.

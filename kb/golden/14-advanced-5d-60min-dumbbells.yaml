@@ -47,11 +47,12 @@ expect:
       biceps: 10
       triceps: 10
       shoulders: 6
-      side_delts: 9
+      side_delts: 8
       hamstrings: 10
       glutes: 10
   validAgainst: contract/plan.schema.json
 origin:
   it: 'Livello avanzato (KB 0.31.0, P-ADV-STRUCTURE). Mesociclo RIR 2, 1, 1, 1 e scarico; tecniche
     dell''ultima serie dalla settimana 3, mai su un multiarticolare pesante; la durata resta un
-    vincolo.'
+    vincolo. Dalla KB 0.65.0 una seduta non ha due alzate laterali
+    (P-VARIANT-FAMILY): il deltoide laterale resta sopra il suo minimo di 8.'

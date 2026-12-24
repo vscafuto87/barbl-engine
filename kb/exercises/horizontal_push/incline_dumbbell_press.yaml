@@ -27,7 +27,7 @@ technique:
   setup:
   - it: Regola la panca con uno schienale poco inclinato.
     en: Set the bench to a low incline.
-  - it: Siediti con i manubri sulle cosce e lasciati andare all'indietro.
+  - it: Siediti con i manubri sulle cosce e lasciati andare all’indietro.
     en: Sit with the dumbbells on your thighs and lean back.
   - it: Spingi i manubri in alto con le gambe, sopra le spalle.
     en: Kick the dumbbells up with your knees, above your shoulders.
@@ -37,7 +37,7 @@ technique:
   - it: Stringi le scapole e portale verso il basso, petto in fuori.
     en: Pull your shoulder blades together and down, chest up.
   cues:
-  - it: Spingi i manubri in alto e un po' verso il viso.
+  - it: Spingi i manubri in alto e un po’ verso il viso.
     en: Press the dumbbells up and slightly toward your face.
     focus:
       part: hand
@@ -57,7 +57,7 @@ technique:
       it: 'Panca troppo inclinata: lavorano soprattutto le spalle.'
       en: The bench is too steep and your shoulders do most of the work.
     fix:
-      it: Abbassa lo schienale a un'inclinazione leggera.
+      it: Abbassa lo schienale a un’inclinazione leggera.
       en: Lower the backrest to a slight incline.
   - what:
       it: Le spalle si alzano verso le orecchie.

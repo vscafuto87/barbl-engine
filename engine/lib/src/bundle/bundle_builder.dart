@@ -330,6 +330,24 @@ BundleResult buildBundle(Directory kbDir, {String? kbCommit}) {
       }
     }
   }
+  // Famiglie e varianti poco comuni sono esercizi della KB.
+  final choice = _asMapOrNull(
+    _asMapOrNull(parameters['exerciseChoice'])?['values'],
+  );
+  final families =
+      _asMapOrNull(choice?['families']) ?? const <String, Object?>{};
+  for (final (key, ids) in [
+    for (final e in families.entries) ('families.${e.key}', e.value),
+    ('uncommon', choice?['uncommon']),
+  ]) {
+    for (final id in _asListOrEmpty(ids)) {
+      if (!exercises.containsKey(id)) {
+        errors.add(
+          'parameters/exerciseChoice.yaml: $key: esercizio $id non esiste',
+        );
+      }
+    }
+  }
   for (final d in emphasisDocs) {
     final eid = d.data['id'];
     final ectx = '${d.path}: enfasi $eid';

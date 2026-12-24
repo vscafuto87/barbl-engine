@@ -23,12 +23,12 @@ technique:
   setup:
   - it: Appoggiati di fianco a una panca inclinata, a un rack o a un muro.
     en: Lean sideways against an incline bench, a rack or a wall.
-  - it: Tieni il manubrio con il braccio lontano dall'appoggio.
+  - it: Tieni il manubrio con il braccio lontano dall’appoggio.
     en: Hold the dumbbell in the arm away from the support.
   - it: Busto inclinato, braccio libero davanti alla coscia.
     en: Torso tilted, free arm hanging in front of your thigh.
   cues:
-  - it: Alza il braccio di lato, un po' davanti al busto, fino all'altezza della spalla.
+  - it: Alza il braccio di lato, un po’ davanti al busto, fino all’altezza della spalla.
     en: Raise your arm out to the side, slightly in front of your torso, up to shoulder height.
     focus:
       part: elbow
@@ -49,7 +49,7 @@ technique:
       it: Sollevi con uno slancio del busto.
       en: You swing your torso to lift.
     fix:
-      it: Busto fermo sull'appoggio.
+      it: Busto fermo sull’appoggio.
       en: Keep your torso still against the support.
   - what:
       it: Il polso sale sopra il gomito.

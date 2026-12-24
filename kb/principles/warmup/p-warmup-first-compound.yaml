@@ -2,7 +2,7 @@ id: P-WARMUP-FIRST-COMPOUND
 topic: warmup
 statement:
   it: 'Il primo multiarticolare di ogni seduta ha sempre le sue serie di riscaldamento, qualunque ruolo
-    abbia. Di solito è l''esercizio principale, che le ha già; quando le limitazioni del profilo lo tolgono,
+    abbia. Di solito è l’esercizio principale, che le ha già; quando le limitazioni del profilo lo tolgono,
     il riscaldamento passa al multiarticolare che viene per primo, e il suo tempo conta nella durata. Che
     il riscaldamento utile sia quello con lo stesso esercizio a carichi crescenti viene da
     P-WARMUP-SPECIFIC; garantirne uno per seduta è una scelta di design di Barbl.'

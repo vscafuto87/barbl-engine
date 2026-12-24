@@ -616,7 +616,7 @@ principles:
 structureSources:
 - id: nippard-bodybuilding-transformation
   note: 'pp. 9-10 e 19: serie iniziali vicine al cedimento, ultima serie a cedimento e tecniche solo dopo
-    l''ultima serie'
+    l’ultima serie'
 - id: nippard-pure-bodybuilding-2
   note: 'solo struttura: più esercizi con meno serie, tecniche sugli isolamenti'
 - id: helms-pyramid-training-v2
@@ -629,7 +629,7 @@ notes:
     muscoli non collegati, P-SUPERSET-ANTAGONIST) e al più due drop set o myo-reps. Nessuna tecnica sui
     principali né sui multiarticolari pesanti. Dalla KB 0.52.0 in Upper rematore e distensione sopra la
     testa sono in superset (P-SUPERSET-COMPOUND), a ogni durata, e la coppia delle sedute corte (panca e
-    rematore, P-SUPERSET-SHORT) non c'è più.
+    rematore, P-SUPERSET-SHORT) non c’è più.
 extensions:
 - session: legs
   slot:

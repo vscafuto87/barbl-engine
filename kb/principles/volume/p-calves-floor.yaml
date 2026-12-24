@@ -1,0 +1,23 @@
+id: P-CALVES-FLOOR
+topic: volume
+statement:
+  it: 'Nei full body da 60 minuti in su almeno una seduta della settimana ha un esercizio per i polpacci da 3
+    serie. I polpacci non ricevono lavoro dai multiarticolari, quindi senza un esercizio loro restano a zero:
+    tre serie stanno sotto la fascia (P-VOL-MIN-10), ma passare da zero a poche serie vale più di qualche
+    serie in più a un muscolo già allenato. Entra dopo le alzate laterali e prende tempo ai muscoli che hanno
+    più serie. A 45 minuti il tempo va ai muscoli grandi (C-TIME-VOLUME) e i polpacci possono mancare. È una
+    scelta di design di Barbl, da rivedere con un coach.'
+  en: 'In full body plans of 60 minutes or more, at least one session of the week has a 3-set calf exercise.
+    Compound lifts give the calves no work, so without an exercise of their own they stay at zero: three sets
+    are below the band (P-VOL-MIN-10), but going from zero to a few sets is worth more than a few extra sets
+    for a muscle already trained. It comes in after the lateral raises and takes time from the muscles with
+    the most sets. At 45 minutes the time goes to the large muscles (C-TIME-VOLUME) and calves may be missing.
+    This is a Barbl design choice, to be reviewed with a coach.'
+evidence: design
+status: provisional
+reviewedBy: null
+feeds:
+- templates
+sources:
+- id: barbl-design
+  access: full_text

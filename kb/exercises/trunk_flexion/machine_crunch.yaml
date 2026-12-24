@@ -21,7 +21,7 @@ substitutes:
 - reverse_crunch
 technique:
   setup:
-  - it: 'Regola il sedile: i cuscinetti stanno all''altezza del petto.'
+  - it: 'Regola il sedile: i cuscinetti stanno all’altezza del petto.'
     en: Set the seat so the pads sit at chest height.
   - it: Piedi sotto i rulli, schiena contro lo schienale.
     en: Feet under the rollers, back against the backrest.
@@ -43,7 +43,7 @@ technique:
       it: Spingi con le braccia.
       en: You push with your arms.
     fix:
-      it: Lascia lavorare l'addome, le mani accompagnano.
+      it: Lascia lavorare l’addome, le mani accompagnano.
       en: Let your abs work; your hands only guide.
   - what:
       it: Movimento a strappi.

@@ -25,7 +25,7 @@ technique:
   setup:
   - it: Sdraiati sulla panca con un manubrio per mano sopra il petto.
     en: Lie on the bench with a dumbbell in each hand above your chest.
-  - it: Palmi rivolti uno verso l'altro, manubri paralleli.
+  - it: Palmi rivolti uno verso l’altro, manubri paralleli.
     en: Palms facing each other, dumbbells parallel.
   - it: Piedi a terra e scapole strette sotto di te.
     en: Feet on the floor and shoulder blades pulled together under you.
@@ -45,7 +45,7 @@ technique:
       it: I gomiti si aprono e i palmi girano verso i piedi.
       en: Your elbows flare and your palms turn toward your feet.
     fix:
-      it: Tieni i palmi uno di fronte all'altro e i gomiti vicini.
+      it: Tieni i palmi uno di fronte all’altro e i gomiti vicini.
       en: Keep your palms facing each other and your elbows close.
   - what:
       it: Scendi poco e i manubri restano alti sopra il petto.

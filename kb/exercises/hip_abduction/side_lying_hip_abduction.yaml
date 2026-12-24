@@ -16,11 +16,11 @@ substitutes:
 - machine_hip_abduction
 technique:
   setup:
-  - it: Sdraiati su un fianco, gambe tese e una sopra l'altra.
+  - it: Sdraiati su un fianco, gambe tese e una sopra l’altra.
     en: Lie on your side, legs straight and stacked.
   - it: Appoggia la testa sul braccio di sotto.
     en: Rest your head on your bottom arm.
-  - it: Porta la gamba di sopra un po' indietro, in linea con il busto.
+  - it: Porta la gamba di sopra un po’ indietro, in linea con il busto.
     en: Bring your top leg slightly back, in line with your torso.
   cues:
   - it: Sali con il tallone, punta del piede verso il basso.
@@ -35,7 +35,7 @@ technique:
       at: stretched
   mistakes:
   - what:
-      it: Il busto ruota all'indietro mentre sali.
+      it: Il busto ruota all’indietro mentre sali.
       en: Your torso rolls back as you lift.
     fix:
       it: Tieni il bacino fermo, quasi in avanti.

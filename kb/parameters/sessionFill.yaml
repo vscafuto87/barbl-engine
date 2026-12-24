@@ -15,6 +15,20 @@ values:
   - hinge
   - scapular_elevation
   - forearm_isolation
+  # Con la forza, se a 2 serie per isolamento le serie pesanti sono ancora meno della quota
+  # (heavySetShare), esce un isolamento del muscolo che nella settimana ne ha un altro e resta sopra il
+  # minimo della fascia; mai sotto questo numero di esercizi nella seduta. Il tempo va alle serie di
+  # back-off (P-STRENGTH-HEAVY-FIRST).
+  heavyShareMinExercises: 4
+  # Superset scomodi (P-SUPERSET-PRACTICAL): pattern che il motore non mette mai in superset, e quelli che
+  # non mette in superset per chi si allena da meno di sei mesi.
+  soloPatterns:
+  - forearm_isolation
+  beginnerSoloPatterns:
+  - hinge
+  # Un multiarticolare legato a una stazione (cavi, macchina, bilanciere) non va in superset con un
+  # isolamento dell'altra metà del corpo; con manubri o a corpo libero sì.
+  stationCompoundSameRegion: true
   # Esercizi oltre i quali la seduta non ne riceve altri (P-SESSION-MAX-EXERCISES): il tempo che resta va
   # in serie agli esercizi che ha già.
   maxExercises:
@@ -31,6 +45,8 @@ provisional: true
 principles:
 - P-VOL-RAISE
 - P-SUPERSET-TRIM
+- P-SUPERSET-PRACTICAL
+- P-STRENGTH-HEAVY-FIRST
 - P-SESSION-MAX-EXERCISES
 - P-AXIAL-SESSION-CAP
 - P-SWAP-FALLBACK

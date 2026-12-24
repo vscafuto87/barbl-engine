@@ -48,10 +48,10 @@ technique:
       it: Riduci la profondità a un punto senza fastidio.
       en: Reduce the depth to a pain-free range.
   - what:
-      it: Lasci la presa e perdi l'equilibrio.
+      it: Lasci la presa e perdi l’equilibrio.
       en: You let go and lose your balance.
     fix:
-      it: Tieni sempre una mano sull'appoggio.
+      it: Tieni sempre una mano sull’appoggio.
       en: Always keep one hand on the support.
   sources:
   - id: nippard-muscle-ladder

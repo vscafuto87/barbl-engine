@@ -25,7 +25,7 @@ technique:
   setup:
   - it: Appoggia schiena e spalle ai cuscini della macchina.
     en: Rest your back and shoulders on the machine pads.
-  - it: Metti i piedi sulla pedana larghi come le spalle, punte un po' in fuori.
+  - it: Metti i piedi sulla pedana larghi come le spalle, punte un po’ in fuori.
     en: Place your feet shoulder-width on the platform, toes slightly out.
   - it: Afferra le maniglie e sgancia le sicure.
     en: Grab the handles and release the safety catches.
@@ -47,10 +47,10 @@ technique:
       it: I talloni si sollevano dalla pedana.
       en: Your heels lift off the platform.
     fix:
-      it: Sposta i piedi un po' più in alto e spingi i talloni.
+      it: Sposta i piedi un po’ più in alto e spingi i talloni.
       en: Move your feet a bit higher and push through your heels.
   - what:
-      it: Le ginocchia cadono verso l'interno.
+      it: Le ginocchia cadono verso l’interno.
       en: Your knees cave inward.
     fix:
       it: Spingi le ginocchia verso le punte dei piedi.

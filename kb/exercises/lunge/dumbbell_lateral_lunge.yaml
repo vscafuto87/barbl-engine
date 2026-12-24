@@ -29,12 +29,12 @@ technique:
   - it: Guarda avanti e tieni il petto alto.
     en: Look ahead and keep your chest up.
   cues:
-  - it: Fai un passo largo di lato e siediti sull'anca di quella gamba.
+  - it: Fai un passo largo di lato e siediti sull’anca di quella gamba.
     en: Take a wide step to the side and sit back onto that hip.
     focus:
       part: hip
       at: stretched
-  - it: L'altra gamba resta tesa, con il piede tutto a terra.
+  - it: L’altra gamba resta tesa, con il piede tutto a terra.
     en: Keep the other leg straight, its foot flat on the floor.
     focus:
       part: knee
@@ -46,7 +46,7 @@ technique:
       at: contracted
   mistakes:
   - what:
-      it: Il ginocchio della gamba piegata cade verso l'interno.
+      it: Il ginocchio della gamba piegata cade verso l’interno.
       en: The knee of the bent leg caves inward.
     fix:
       it: Tieni il ginocchio in linea con la punta del piede.

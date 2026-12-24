@@ -125,7 +125,7 @@ void main() {
     // Dalla KB 0.42.0 l'estensione del gomito in Upper torna a entrare: il
     // deltoide laterale ha le sue alzate garantite (P-SIDE-DELTS-FLOOR).
     expect(emphasisExercises(p), {
-      'pull': ['dumbbell_curl'],
+      'pull': ['hammer_curl'],
       'legs': ['barbell_hip_thrust'],
       'upper': ['overhead_cable_triceps_extension'],
     });
@@ -331,15 +331,37 @@ void main() {
               '5 back': {'pull'},
             }['$days $emphasis'] ??
             const <String>{};
-        expect(
-          added.values.expand((e) => e),
-          hasLength(placements.length - skipped.length),
-          reason: '$days $emphasis',
-        );
-        expect(added.keys.toSet(), {
+        // Un posto con solo esercizi quasi uguali a quelli della seduta diventa
+        // serie in più (P-VARIANT-FAMILY, P-EMPHASIS-SETS).
+        final rules = [
+          for (final s in p['sessions']! as List)
+            for (final b in (s as Map)['blocks'] as List)
+              for (final e in (b as Map)['exercises'] as List)
+                ...(e as Map)['rules'] as List,
+        ];
+        final free = {
           for (final pl in placements)
             if (!skipped.contains(pl.session)) pl.session,
-        });
+        };
+        expect(free.containsAll(added.keys), isTrue, reason: '$added');
+        if (added.keys.toSet().length < free.length) {
+          expect(
+            rules,
+            anyOf(
+              contains(emphasisSetsRuleId),
+              contains(emphasisAtCapRuleId),
+              contains(emphasisRuleId),
+            ),
+            reason: '$days $emphasis',
+          );
+        }
+        expect(
+          added.isNotEmpty ||
+              rules.contains(emphasisSetsRuleId) ||
+              rules.contains(emphasisAtCapRuleId),
+          isTrue,
+          reason: '$days $emphasis',
+        );
         for (final id in added.values.expand((e) => e)) {
           expect(
             kb.exercises[id]!.requires.every(_dumbbells.contains),
@@ -356,7 +378,7 @@ void main() {
       profile(days: 4, minutes: 90, goal: 'strength', emphasis: ['arms']),
     );
     expect(emphasisExercises(p), {
-      'upper_a': ['barbell_curl'],
+      'upper_a': ['hammer_curl'],
       'upper_b': ['overhead_cable_triceps_extension'],
     });
     final accessory = kb.prescriptions

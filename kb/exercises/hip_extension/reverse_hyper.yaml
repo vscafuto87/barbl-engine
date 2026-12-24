@@ -28,7 +28,7 @@ technique:
   - it: Tieni forte le maniglie, gambe a penzoloni.
     en: Grip the handles tight, legs hanging down.
   cues:
-  - it: Solleva le gambe con i glutei fino all'anca distesa.
+  - it: Solleva le gambe con i glutei fino all’anca distesa.
     en: Lift your legs with your glutes until your hips are straight.
     focus:
       part: hip

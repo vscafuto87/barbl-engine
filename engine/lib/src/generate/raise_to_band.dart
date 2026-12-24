@@ -17,7 +17,8 @@ const String _goalStrength = 'strength';
 /// supera il tetto della settimana (rampa compresa) o della seduta.
 /// Con [pairToFit] (l'ultimo passo) la serie che da sola non ci sta entra se
 /// due esercizi singoli della seduta si possono mettere in superset, con le
-/// regole e il numero massimo di `P-SUPERSET-TRIM`. Alla fine il tempo che
+/// regole e il numero massimo di `P-SUPERSET-TRIM`, o se un isolamento di un
+/// muscolo piccolo sopra il minimo le cede una serie. Alla fine il tempo che
 /// resta dà serie ai muscoli grandi (`trimProtectedMuscles`), dal più lontano dal
 /// tetto, senza altri superset. Con l'obiettivo forza, che non ha una fascia da
 /// riempire, o senza il valore nella KB restituisce [sessions].
@@ -140,11 +141,23 @@ List<ChosenSession> raiseToBand(
         final paired = pairToFit && !spare
             ? pairedToFit(work[at.s], profile, prescription, kb)
             : null;
-        if (paired == null) {
+        final fitted =
+            paired ??
+            (pairToFit && !spare && large.contains(muscle)
+                ? _withDonatedSets(
+                    work[at.s],
+                    muscle,
+                    volume,
+                    profile,
+                    prescription,
+                    kb,
+                  )
+                : null);
+        if (fitted == null) {
           slots[at.j] = slot;
           continue;
         }
-        work[at.s] = paired;
+        work[at.s] = fitted;
       }
       touched.add(at.s);
       raised = true;
@@ -156,6 +169,76 @@ List<ChosenSession> raiseToBand(
     for (var i = 0; i < work.length; i++)
       touched.contains(i) ? work[i] : sessions[i],
   ];
+}
+
+/// [session] con meno serie agli isolamenti dei muscoli piccoli,
+/// quante ne servono per stare nel tempo (`P-VOL-RAISE`): chi cede resta sopra
+/// il suo minimo e sopra [muscle], che riceve la serie; altrimenti null.
+/// [volume] è quello della settimana prima della serie nuova.
+ChosenSession? _withDonatedSets(
+  ChosenSession session,
+  String muscle,
+  Map<String, double> volume,
+  Profile profile,
+  KbPrescription prescription,
+  KnowledgeBase kb,
+) {
+  final minSets = prescription.minSetsPerExercise;
+  if (minSets == null) return null;
+  final spared = {
+    ...kb.trimProtectedMuscles,
+    for (final id in profile.emphasis) ...?kb.emphases[id]?.muscles,
+  };
+  final excluded = kb.volumeExcludedMuscles;
+  final vol = Map<String, double>.of(volume);
+  final blocks = [
+    for (final b in session.blocks) ChosenBlock(b.type, b.label, [...b.slots]),
+  ];
+  final next = ChosenSession(session.session, blocks);
+  int setsOf(ChosenSlot s) => s.sets ?? prescription.roles[s.slot.role]!.sets;
+  while (true) {
+    ({List<ChosenSlot> slots, int j})? best;
+    var most = double.negativeInfinity;
+    for (final b in blocks) {
+      for (var j = 0; j < b.slots.length; j++) {
+        final slot = b.slots[j];
+        final role = prescription.roles[slot.slot.role];
+        final m = slot.exercise.primaryMuscle;
+        if (role == null ||
+            role.optional ||
+            !role.countsTowardDuration ||
+            !slot.exercise.isIsolation ||
+            slot.fromEmphasis ||
+            slot.guaranteed ||
+            spared.contains(m) ||
+            setsOf(slot) <= minSets ||
+            // Un superset resta equilibrato.
+            b.slots.any((o) => setsOf(o) > setsOf(slot))) {
+          continue;
+        }
+        final after = (vol[m] ?? 0) - kb.primaryWeight;
+        final floor = excluded.contains(m)
+            ? 0
+            : (kb.weeklyVolumeMinFor(m, profile.goal) ?? 0);
+        if (after < floor || after < (volume[muscle] ?? 0) + kb.primaryWeight) {
+          continue;
+        }
+        if (after >= most) {
+          most = after;
+          best = (slots: b.slots, j: j);
+        }
+      }
+    }
+    final at = best;
+    if (at == null) return null;
+    final slot = at.slots[at.j];
+    at.slots[at.j] = slot.withSets(setsOf(slot) - 1);
+    addSets(vol, slot.exercise, -1, kb);
+    if (chosenSessionMinutes(next, profile, prescription, kb) <=
+        profile.sessionDurationMin) {
+      return next;
+    }
+  }
 }
 
 /// [session] con due singoli in superset, se così sta nel tempo; altrimenti

@@ -2,7 +2,7 @@ id: P-RIR-ACCURACY
 topic: intensity
 statement:
   it: 'Le persone sottostimano di circa una ripetizione quante ne restano prima del cedimento. La stima è migliore
-    vicino al cedimento, con carichi alti e con 12 ripetizioni o meno, e cambia con l''esercizio: è più precisa
+    vicino al cedimento, con carichi alti e con 12 ripetizioni o meno, e cambia con l’esercizio: è più precisa
     nella panca che nello squat e negli esercizi per la parte alta. Non dipende dagli anni di allenamento,
     ma migliora con la pratica della stima. Negli anziani il RIR dichiarato è poco preciso per scegliere il
     carico.'
@@ -29,4 +29,4 @@ sources:
   note: stima più precisa nella panca che nello squat, migliorata nelle 8 settimane
 - id: gomez-redondo-2025-rir-older-adults
   access: abstract_only
-  note: limite per gli anziani (25 persone, 68 anni in media); il profilo non ha l'età
+  note: limite per gli anziani (25 persone, 68 anni in media); il profilo non ha l’età

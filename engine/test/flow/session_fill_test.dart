@@ -118,27 +118,35 @@ void main() {
 
   test('P-EMPHASIS-SETS: senza posto per un esercizio il distretto riceve '
       'serie, e solo i suoi esercizi citano la regola', () {
-    const c = Combo(3, 60, 'muscle_gain', 'full', 'under_6_months', null);
-    const id = 'glutes_hamstrings';
-    final muscles = kb.emphases[id]!.muscles;
-    final base = weekSets(plan(c, kb), kb);
-    final p = plan(c, kb, emphasis: id);
-    final now = weekSets(p, kb);
-    final cited = [
-      for (final s in sessions(p))
-        for (final e in exercises(s))
-          if ((e['rules']! as List).contains('EMPHASIS-SETS')) e,
-    ];
-    expect(cited, isNotEmpty);
-    for (final e in cited) {
-      expect(muscles, contains((e['muscles']! as List).first));
+    var cited = 0;
+    for (final c in cases) {
+      if (c.experience != '6_months_2_years' || c.goal != 'muscle_gain') {
+        continue;
+      }
+      for (final id in ['chest', 'quadriceps', 'arms']) {
+        final muscles = kb.emphases[id]!.muscles;
+        final p = plan(c, kb, emphasis: id);
+        final raised = [
+          for (final s in sessions(p))
+            for (final e in exercises(s))
+              if ((e['rules']! as List).contains('EMPHASIS-SETS')) e,
+        ];
+        if (raised.isEmpty) continue;
+        cited++;
+        for (final e in raised) {
+          expect(muscles, contains((e['muscles']! as List).first));
+        }
+        final base = weekSets(plan(c, kb), kb);
+        final now = weekSets(p, kb);
+        double total(Map<String, double> v) =>
+            muscles.fold(0, (sum, m) => sum + (v[m] ?? 0));
+        expect(total(now), greaterThan(total(base)), reason: '${c.key} $id');
+        expect([
+          for (final r in p['rationales']! as List) (r as Map)['ruleId'],
+        ], contains('EMPHASIS-SETS'));
+      }
     }
-    for (final m in muscles) {
-      expect(now[m], greaterThanOrEqualTo(base[m]!));
-    }
-    expect([
-      for (final r in p['rationales']! as List) (r as Map)['ruleId'],
-    ], contains('EMPHASIS-SETS'));
+    expect(cited, greaterThan(5));
   });
 
   group('P-ISOLATION-SPREAD', () {

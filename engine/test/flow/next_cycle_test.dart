@@ -57,8 +57,13 @@ void main() {
       _profile(previousCycle: {'keep': <String>[], 'avoid': avoid}),
     );
     for (final rule in [extensionRuleId, emphasisRuleId]) {
-      final old = _citing(before, rule);
-      final now = _citing(after, rule);
+      // L'enfasi può diventare serie in più (P-EMPHASIS-SETS).
+      List<String> cites(Map<String, Object?> plan) => [
+        ..._citing(plan, rule),
+        if (rule == emphasisRuleId) ..._citing(plan, emphasisSetsRuleId),
+      ];
+      final old = cites(before);
+      final now = cites(after);
       expect(old, isNotEmpty, reason: rule);
       expect(now, isNotEmpty, reason: rule);
       final stillAvoided = [

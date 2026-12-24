@@ -137,14 +137,14 @@ void main() {
 
     test('troppi esercizi con rampSets attesi fa fallire', () {
       final c = run09(
-        (t) => replaceOnce(t, 'rampSetsAtLeast: 2', 'rampSetsAtLeast: 99'),
+        (t) => replaceOnce(t, 'rampSetsAtLeast: 1', 'rampSetsAtLeast: 99'),
       );
       expect(mentions(c, 'rampSetsAtLeast: attesi almeno 99'), isTrue);
     });
 
     test('rampSetsAtLeast non positivo è malformato', () {
       final c = run09(
-        (t) => replaceOnce(t, 'rampSetsAtLeast: 2', 'rampSetsAtLeast: 0'),
+        (t) => replaceOnce(t, 'rampSetsAtLeast: 1', 'rampSetsAtLeast: 0'),
       );
       expect(mentions(c, 'expect.rampSetsAtLeast'), isTrue);
     });
@@ -418,7 +418,7 @@ void main() {
     }
 
     final wrong = run05(
-      (t) => replaceOnce(t, '- dumbbell_curl', '- barbell_curl'),
+      (t) => replaceOnce(t, '- hammer_curl', '- barbell_curl'),
     );
     expect(wrong.passed, isFalse);
     expect(mentions(wrong, 'emphasisExercises.pull'), isTrue);

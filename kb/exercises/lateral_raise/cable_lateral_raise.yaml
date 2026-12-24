@@ -33,12 +33,12 @@ technique:
   - it: Stringi i glutei e tieni il petto alto.
     en: Squeeze your glutes and keep your chest up.
   cues:
-  - it: Tira il gomito verso l'esterno, non la mano.
+  - it: Tira il gomito verso l’esterno, non la mano.
     en: Lead with your elbow, not your hand.
     focus:
       part: elbow
       at: whole
-  - it: Sali un po' davanti al busto, fino all'altezza della spalla.
+  - it: Sali un po’ davanti al busto, fino all’altezza della spalla.
     en: Lift slightly in front of your torso, up to shoulder height.
     focus:
       part: elbow
@@ -53,7 +53,7 @@ technique:
       it: Riduci il carico e tieni il busto fermo.
       en: Lower the load and keep your torso still.
   - what:
-      it: Sollevi la spalla verso l'orecchio.
+      it: Sollevi la spalla verso l’orecchio.
       en: You shrug your shoulder toward your ear.
     fix:
       it: Tieni la spalla bassa e alza il gomito.

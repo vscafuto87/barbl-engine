@@ -79,6 +79,13 @@ List<ChosenSession> applyEmphasis(
   final applied = <String>{}; // enfasi con almeno un posto applicato
   final atCap = <String>{}; // enfasi con almeno un posto fermo al tetto
   final tried = <String>{}; // enfasi con almeno un posto provato
+  // Posti saltati perché la seduta ha già un esercizio quasi uguale
+  // (`P-VARIANT-FAMILY`): il lavoro diventa serie in più.
+  final alike = <String, int>{};
+  // Di questi, quelli che entrano comunque con il minimo di serie anche se il
+  // muscolo è al tetto (non `onlyBelowCap`): lo stesso numero di serie vale per
+  // le serie in più.
+  final beyondCap = <String, int>{};
 
   bool fits(int i, List<ChosenBlock> blocks) =>
       sessionMinutes(
@@ -225,10 +232,22 @@ List<ChosenSession> applyEmphasis(
           profile,
           kb,
         ))
-          if (!used.contains(candidate.id)) candidate,
+          if (!used.any((id) => kb.sameFamily(id, candidate.id))) candidate,
       ], profile);
       final exercise = fresh.isEmpty ? null : fresh.first;
-      if (exercise == null) continue;
+      if (exercise == null) {
+        if (place && used.isNotEmpty) {
+          alike.update(id, (n) => n + 1, ifAbsent: () => 1);
+          if (!placement.onlyBelowCap) {
+            beyondCap.update(
+              id,
+              (n) => n + (minSets ?? 0),
+              ifAbsent: () => minSets ?? 0,
+            );
+          }
+        }
+        continue;
+      }
       final fullSets = prescription.roles[placement.slot.role]!.sets;
       var roleSets = fullSets;
       if (placement.onlyBelowCap && cap != null) {
@@ -339,16 +358,22 @@ List<ChosenSession> applyEmphasis(
 
   // Un'enfasi senza posto per un esercizio in più dà serie agli esercizi che il
   // piano ha già per quel distretto, una alla volta, da quello che ne ha meno e
-  // al più quante ne avrebbe l'esercizio nuovo (`P-EMPHASIS-SETS`).
+  // al più quante ne avrebbe l'esercizio nuovo (`P-EMPHASIS-SETS`). Lo stesso
+  // per i posti con solo esercizi quasi uguali a quelli della seduta.
   final raised = <String>{}; // «seduta|esercizio» con serie dell'enfasi
   final maxSets = kb.raiseMaxSets;
   if (place && maxSets != null && cap != null) {
     for (final id in profile.emphasis) {
-      if (applied.contains(id) || !tried.contains(id)) continue;
+      final noRoomYet = tried.contains(id) && !applied.contains(id);
+      final skipped = alike[id] ?? 0;
+      if (!noRoomYet && skipped == 0) continue;
       final emphasis = kb.emphases[id]!;
-      final extra = prescription
+      final perPlace = prescription
           .roles[emphasis.placements[template.id]!.first.slot.role]!
           .sets;
+      final extra = perPlace * (skipped + (noRoomYet ? 1 : 0));
+      var beyond = beyondCap[id] ?? 0;
+      var onlyCap = true;
       bool raiseOne() {
         final volume = weeklyVolume(work, prescription, kb, includeRamp: true);
         final options =
@@ -381,7 +406,8 @@ List<ChosenSession> applyEmphasis(
             });
         for (final (sets, i, b, j) in options) {
           final slot = work[i].blocks[b].slots[j];
-          if (_overCap(volume, slot.exercise, 1, cap, kb) ||
+          final over = _overCap(volume, slot.exercise, 1, cap, kb);
+          if ((over && beyond <= 0) ||
               overSessionCap(
                 sessionVolume(
                   work[i].blocks,
@@ -423,8 +449,10 @@ List<ChosenSession> applyEmphasis(
             work[i] = next;
             touched.add(i);
             raised.add(key);
+            if (over) beyond--;
             return true;
           }
+          onlyCap = false;
           work[i] = before;
           traded
             ..clear()
@@ -437,7 +465,11 @@ List<ChosenSession> applyEmphasis(
       while (given < extra && raiseOne()) {
         given++;
       }
-      if (given > 0) applied.add(id);
+      if (given > 0) {
+        applied.add(id);
+      } else if (onlyCap && !noRoomYet) {
+        atCap.add(id);
+      }
     }
   }
 

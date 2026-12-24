@@ -42,6 +42,7 @@ List<ChosenSession> extendToDuration(
   KbPrescription prescription,
   KnowledgeBase kb, {
   bool supersetFill = false,
+  bool minorOnly = false,
 }) {
   final cap = kb.weeklyVolumeCapFor(profile.experience, profile.goal);
   if (template.extensions.isEmpty || cap == null) return sessions;
@@ -184,11 +185,18 @@ List<ChosenSession> extendToDuration(
     // (`previousCycle.avoid`).
     var pool = withoutAvoided([
       for (final c in availableCandidates(extension.slot, profile, kb))
-        if (!inSession[i]!.contains(c.id) &&
+        // Un esercizio quasi uguale a uno della seduta non entra: crescono
+        // le serie di quello che c'è (`P-VARIANT-FAMILY`).
+        if (!inSession[i]!.any((id) => kb.sameFamily(id, c.id)) &&
             // Per chi comincia un esercizio impegnativo non vale il tempo che
             // resta (`P-BEGINNER-SIMPLER`).
             !(profile.experience == experienceBeginner &&
                 c.technicalDemandHigh) &&
+            // Né una variante poco comune per un muscolo fuori dalla fascia,
+            // come il curl dei polsi (`P-BEGINNER-FAMILIAR`).
+            !(profile.experience == experienceBeginner &&
+                kb.uncommonExercises.contains(c.id) &&
+                kb.cedeFirstMuscles.contains(c.primaryMuscle)) &&
             capSets(c) != null)
           c,
     ], profile);
@@ -217,6 +225,35 @@ List<ChosenSession> extendToDuration(
       for (final c in pool)
         if (!usedInWeek.contains(c.id)) c,
     ];
+    // Prima crescono le serie dell'isolamento che la seduta ha già per lo
+    // stesso movimento, poi ne entra un altro (`P-VARIANT-FAMILY`).
+    final enough = kb.secondExerciseFromSets;
+    if (enough != null &&
+        arranged(i).any(
+          (b) => b.slots.any(
+            (s) =>
+                s.exercise.isIsolation &&
+                s.exercise.pattern == pool.first.pattern &&
+                s.exercise.primaryMuscle == pool.first.primaryMuscle &&
+                (s.sets ?? prescription.roles[s.slot.role]?.sets ?? enough) <
+                    enough,
+          ),
+        )) {
+      continue;
+    }
+    // Un secondo isolamento per lo stesso muscolo nella seduta entra solo se è
+    // nuovo per la settimana: altrimenti crescono le serie di quelli che ci
+    // sono (`P-VARIANT-FAMILY`).
+    if (fresh.isEmpty &&
+        arranged(i).any(
+          (b) => b.slots.any(
+            (s) =>
+                s.exercise.isIsolation &&
+                s.exercise.primaryMuscle == pool.first.primaryMuscle,
+          ),
+        )) {
+      continue;
+    }
     final unused = fresh.isNotEmpty ? fresh : pool;
     final width = equivalentWidth(extension.slot, profile, unused.length);
     final exercise = pickFromPool(
@@ -231,6 +268,11 @@ List<ChosenSession> extendToDuration(
     // Un muscolo piccolo già nella fascia non supera i muscoli grandi solo
     // perché c'è tempo (`P-TIME-TRIM`).
     final own = exercise.primaryMuscle;
+    // I muscoli fuori dalla fascia aspettano: prima il tempo va alle serie dei
+    // muscoli della fascia ancora sotto il minimo (`P-VOL-RAISE`).
+    // Entrano nel passo a parte ([minorOnly]) o in superset.
+    final minor = kb.cedeFirstMuscles.contains(own);
+    if (!supersetFill && minor != minorOnly) continue;
     final ownFloor = kb.weeklyVolumeMinFor(own, profile.goal);
     if (!protectedMuscles.contains(own) &&
         !excluded.contains(own) &&

@@ -1,17 +1,17 @@
 id: P-EMPHASIS-TRADE
 topic: volume
 statement:
-  it: 'Se la seduta non ha tempo per l''esercizio del distretto scelto dalla persona, l''esercizio prende
+  it: 'Se la seduta non ha tempo per l’esercizio del distretto scelto dalla persona, l’esercizio prende
     serie da altri esercizi della stessa seduta, una alla volta, invece di rinunciare: mai da un esercizio
-    principale, dall''enfasi stessa, da un''estensione garantita (P-SIDE-DELTS-FLOOR) o da un esercizio
+    principale, dall’enfasi stessa, da un’estensione garantita (P-SIDE-DELTS-FLOOR) o da un esercizio
     che allena un distretto scelto. Cede il muscolo con più margine, e solo se resta almeno alla soglia
     della fascia di volume del suo livello (il minimo del muscolo più una quota fino al tetto, oggi 0) e
-    nessun muscolo dell''esercizio scende sotto il suo minimo. Dalla KB 0.42.0 (decisione di Vincenzo del
+    nessun muscolo dell’esercizio scende sotto il suo minimo. Dalla KB 0.42.0 (decisione di Vincenzo del
     29 novembre 2026) un muscolo grande, protetto dal taglio per la durata, non cede se scenderebbe sotto
     il muscolo piccolo che ne ha di più nel piano senza enfasi, con la stessa regola del taglio
     (P-TIME-TRIM). Un esercizio scende fino a 2 serie (P-SETS-MIN-2), poi esce dalla seduta. Le estensioni
-    del template si decidono prima, sul piano senza enfasi, quindi l''enfasi non toglie lavoro a un muscolo
-    che ne ha poco. Se nemmeno così c''è posto in nessuna seduta, il piano lo dice. Le soglie sono una
+    del template si decidono prima, sul piano senza enfasi, quindi l’enfasi non toglie lavoro a un muscolo
+    che ne ha poco. Se nemmeno così c’è posto in nessuna seduta, il piano lo dice. Le soglie sono una
     scelta di design di Barbl: spostare serie da un muscolo con margine a uno scelto segue P-VOL-DOSE-HYP
     (più serie, più crescita per quel muscolo) e P-VOL-DIMINISHING (le serie oltre il centro della fascia
     rendono meno).'
@@ -20,7 +20,7 @@ statement:
     from the emphasis itself, from a guaranteed extension (P-SIDE-DELTS-FLOOR) or from an exercise that
     trains a picked area. The muscle with the most margin gives first, and only if it stays at least at
     the threshold of the volume band of its level (the minimum of the muscle plus a share up to the cap,
-    0 today) and no muscle of the exercise drops below its minimum. From KB 0.42.0 (Vincenzo''s decision
+    0 today) and no muscle of the exercise drops below its minimum. From KB 0.42.0 (Vincenzo’s decision
     of 29 November 2026) a large muscle, protected by the duration trim, does not give sets if it would
     drop below the small muscle that has the most in the plan without emphasis, with the same rule as
     the trim (P-TIME-TRIM). An exercise goes down to 2 sets (P-SETS-MIN-2), then leaves the session. The

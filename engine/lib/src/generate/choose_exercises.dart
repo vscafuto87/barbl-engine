@@ -119,6 +119,9 @@ KbExercise? firstAvailable(KbSlot slot, Profile profile, KnowledgeBase kb) {
 /// seduta) si tolgono finché resta qualcosa: un doppione vale solo se non c'è
 /// alternativa, e per chi comincia un esercizio semplice ripetuto vale più di
 /// uno impegnativo nuovo.
+// Ruolo del finisher facoltativo (formato del template).
+const String _roleCore = 'core';
+
 List<KbExercise> availableCandidates(
   KbSlot slot,
   Profile profile,
@@ -154,13 +157,49 @@ List<KbExercise> availableCandidates(
     return out.isNotEmpty ? out : pool;
   }
 
-  if (profile.experience != experienceBeginner) return fresh(all);
+  // Una riserva con un altro schema (uno stacco in uno slot per la flessione del
+  // ginocchio) entra solo se non resta nessun esercizio dello schema dello
+  // slot (`P-PATTERNS`). Il finisher mescola gli schemi di proposito.
+  List<KbExercise> ownPattern(List<KbExercise> pool) {
+    if (slot.role == _roleCore) return pool;
+    final own = [
+      for (final e in pool)
+        if (e.pattern == slot.pattern) e,
+    ];
+    return own.isNotEmpty ? own : pool;
+  }
+
+  if (profile.experience != experienceBeginner) return fresh(ownPattern(all));
   final simple = [
     for (final e in all)
       if (!e.technicalDemandHigh) e,
   ];
-  return fresh(simple.isNotEmpty ? simple : all);
+  final pool = ownPattern(simple.isNotEmpty ? simple : all);
+  // E le varianti poco comuni quando c'è quella comune con lo stesso schema
+  // (`P-BEGINNER-FAMILIAR`).
+  return fresh([
+    for (final e in pool)
+      if (!kb.uncommonExercises.contains(e.id) ||
+          !pool.any(
+            (o) =>
+                o.pattern == e.pattern &&
+                o.primaryMuscle == e.primaryMuscle &&
+                !kb.uncommonExercises.contains(o.id),
+          ))
+        e,
+  ]);
 }
+
+/// [pool] senza gli isolamenti della stessa famiglia di un esercizio di
+/// [inSession] (`P-VARIANT-FAMILY`).
+List<KbExercise> withoutFamily(
+  List<KbExercise> pool,
+  Iterable<String> inSession,
+  KnowledgeBase kb,
+) => [
+  for (final e in pool)
+    if (!inSession.any((id) => kb.sameFamily(id, e.id))) e,
+];
 
 /// Candidati di [slot] eseguibili con l'attrezzatura del profilo, nell'ordine
 /// del template, senza altri filtri.
@@ -442,6 +481,30 @@ Result<List<ChosenSession>> chooseExercises(
           if (wider.isNotEmpty) {
             pool = wider;
             usedReserve = true;
+          }
+        }
+        // Un secondo isolamento quasi uguale nella seduta non entra: prima gli
+        // equivalenti di un'altra famiglia, poi le riserve con lo stesso
+        // schema; se la settimana li ha già tutti lo slot si salta e il volume
+        // si recupera con le serie (`P-VARIANT-FAMILY`).
+        if (!compoundRoles.contains(slot.role) && pool.isNotEmpty) {
+          final window = pool
+              .take(equivalentWidth(slot, profile, pool.length))
+              .toList();
+          if (withoutFamily(window, chosenInSession, kb).length <
+              window.length) {
+            var other = withoutFamily(window, chosenInSession, kb);
+            if (other.isEmpty) {
+              other = [
+                for (final e in withoutFamily(pool, chosenInSession, kb))
+                  if (e.pattern == slot.pattern) e,
+              ];
+            }
+            if (other.every((e) => chosenInWeek.contains(e.id))) {
+              skipped = true;
+              continue;
+            }
+            pool = other;
           }
         }
         // Per la forza la specificità vince: gli esercizi principali e

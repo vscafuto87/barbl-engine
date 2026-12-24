@@ -2,6 +2,25 @@
 
 Versioni della knowledge base (`kb/VERSION`, semver). Ogni modifica che cambia un piano generato alza la versione. Il tag di rilascio ha la forma `vX.Y.Z` e coincide con `kb/VERSION`. Si crea con il workflow «Crea tag» (Actions, Run workflow), che controlla `kb/VERSION` e questa pagina; il workflow «Tag di rilascio» lo ricontrolla a tag creato.
 
+## 0.65.0 — 2026-12-24
+
+Secondo giro della revisione dei piani chiesta da Vincenzo: i piani stampati e letti come un coach. Per ogni difetto prima il criterio nel giudice, poi la correzione. Contratto invariato (3.10). Cambiano quasi tutti i piani generati. I numeri sono difetti sui 7680 piani della matrice, prima e dopo, con lo stesso giudice (tabella completa in `docs/giudice-dei-piani.md`).
+
+- Esercizi quasi uguali (`P-VARIANT-FAMILY`, scelta di design; `parameters/exerciseChoice`): due calf a ginocchio teso, due croci o due alzate laterali non stanno più nella stessa seduta. Prima crescono le serie dell'esercizio che c'è, poi entra uno davvero diverso (calf da seduto accanto a quello in piedi). Vale anche per le varianti dello stacco rumeno nelle estensioni. 2141 → 0.
+- Principianti (`P-BEGINNER-FAMILIAR`, scelta di design): chi si allena da meno di sei mesi riceve la versione comune di un esercizio; le varianti (alzata egiziana, curl Zottman, landmine press…) restano in Sostituisci. 10579 → 0.
+- Superset praticabili (`P-SUPERSET-PRACTICAL`, scelta di design): avambracci mai in superset, stacchi mai in superset per chi comincia, un multiarticolare a cavi, macchina o bilanciere mai con un isolamento dell'altra metà del corpo. 1186 → 0.
+- Polpacci (`P-CALVES-FLOOR`, scelta di design): nei full body a 2 e 3 giorni da 60 minuti entra sempre un calf da 3 serie. Piani con un muscolo senza nessuna serie 1049 → 542, solo a 45 minuti (`C-TIME-VOLUME`).
+- Seduta A per prima (`P-SCHEDULE-A-FIRST`, scelta di design): nell'upper/lower a 4 giorni lunedì Upper A, mercoledì Lower A, giovedì Upper B, sabato Lower B, con le stesse ore di riposo di prima tra sedute per gli stessi muscoli. Con i giorni scelti dalla persona l'ordine resta A e poi B. Settimane aperte da una seduta B 3600 → 0.
+- Forza (`P-STRENGTH-HEAVY-FIRST`, scelta di design): se le serie pesanti sono sotto la quota esce un isolamento che nella settimana ha un doppione e il tempo va alle serie di back-off. Piani sotto la quota 280 → 227.
+- Volume: un muscolo grande sotto il minimo prende una serie da un muscolo piccolo che ne ha in più nella stessa seduta (`P-VOL-RAISE`); trapezi, avambracci e adduttori entrano dopo le serie degli altri. Muscoli a meno di metà del minimo 2683 → 2480. Qualche muscolo in più resta poco sotto la fascia (14370 → 15157).
+- Tetto (`P-VOL-BAND-CAP`): un muscolo che lavora di riflesso può cedere mezza serie se è l'unico modo di rientrare. Oltre il tetto 39 → 0.
+- Enfasi (`P-EMPHASIS-SETS`): se il posto del distretto ha solo esercizi quasi uguali a quelli della seduta, diventa serie in più. I distretti che cedono serie restano quelli decisi il 29 novembre.
+- Slot: una riserva di un altro schema entra solo se non resta altro dello schema dello slot. Full body a 3 giorni: flessione del ginocchio anche nella terza seduta.
+- Sostituisci: le alternative allenano sempre lo stesso muscolo (941 → 0) e nessun esercizio resta senza (54 → 0); i piegamenti stretti non propongono più i piegamenti normali.
+- Testi: in inglese «target RIR 2» al posto di «target 2 RIR»; apostrofi tipografici in ogni nome e testo per l'utente. Il validatore rifiuta quelli dritti.
+- Validatore: controlla famiglie e varianti; la simulazione statica dei casi d'oro conosce le famiglie e le serie in più. Casi d'oro 05, 09, 11, 12, 14 e 18 aggiornati, con il motivo in ogni file.
+- Peggiorano di poco: doppioni nella settimana 143 → 216 (chi comincia ripete l'esercizio comune), spinta e tirata 160 → 194, zona lombare due giorni di fila 58 → 81, sedute con tempo che avanza 871 → 984 (quasi tutte con la forza a 75 e 90 minuti).
+
 ## 0.64.0 — 2026-12-23
 
 Revisione completa del motore e del giudice dei piani, chiesta da Vincenzo. Il giudice è stato riscritto e ha trovato i difetti; le correzioni sono nel motore e nella KB. Il piano passa al contratto 3.10. Cambiano quasi tutti i piani generati. I numeri sono dello stesso giudice sui 7680 piani della matrice, prima e dopo (tabella completa in `docs/giudice-dei-piani.md`).

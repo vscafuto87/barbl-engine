@@ -1,6 +1,6 @@
 id: cable_hip_abduction
 name:
-  it: Abduzione dell'anca ai cavi
+  it: Abduzione dell’anca ai cavi
   en: Cable hip abduction
 equipment: cable
 requires:
@@ -22,7 +22,7 @@ technique:
     en: Low cable, ankle strap on the leg farther from the pulley.
   - it: Mettiti di fianco al cavo e tieniti a un appoggio.
     en: Stand side-on to the cable and hold a support.
-  - it: Gamba che lavora davanti all'altra all'inizio.
+  - it: Gamba che lavora davanti all’altra all’inizio.
     en: Working leg crossed in front of the other at the start.
   cues:
   - it: Porta la gamba in fuori di lato, busto dritto.

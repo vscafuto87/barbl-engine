@@ -495,10 +495,10 @@ structureSources:
   note: 'versione 5x, pp. 20-24: ordine delle sedute nella settimana (upper, lower, riposo, spinta, trazione,
     gambe, riposo)'
 notes:
-  it: 'Struttura scelta da Barbl (principio di design P-SPLIT-PPL-UL-5D); l''ordine delle sedute nella
+  it: 'Struttura scelta da Barbl (principio di design P-SPLIT-PPL-UL-5D); l’ordine delle sedute nella
     settimana segue la versione a 5 giorni della fonte di struttura. Al massimo 15 serie per seduta (Push,
     Pull e Gambe 13, Upper e Lower 15): con la stima per esercizio (P-TIME-ESTIMATE) a 45 minuti le
-    sedute si accorciano un po'' (P-TIME-TRIM), da 60 minuti in su stanno intere. Calendario lunedì, martedì, giovedì, venerdì, sabato: tra Lower (martedì)
+    sedute si accorciano un po’ (P-TIME-TRIM), da 60 minuti in su stanno intere. Calendario lunedì, martedì, giovedì, venerdì, sabato: tra Lower (martedì)
     e Gambe (sabato) passano 96 ore e tra Gambe e il Lower successivo 72, sopra le 48-72 ore di P-RECOVERY-48H
     per gli arti inferiori; le sedute della parte alta sono separate da almeno 24 ore. Nella settimana
     petto, dorso, quadricipiti, bicipiti, tricipiti, spalle, femorali e glutei raggiungono le 10 serie

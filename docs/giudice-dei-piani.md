@@ -52,6 +52,7 @@ Tutto in `engine/test/judge/`, tranne lo strumento. Non è codice del motore e n
 | --- | --- | --- | --- |
 | `volume_below_band` | volume | `P-VOL-MIN-10` | un muscolo della fascia sotto il minimo nella settimana 1 (tutti gli obiettivi tranne la forza) |
 | `muscle_neglected` | volume | `P-VOL-MIN-10` | un muscolo della fascia a meno di metà del minimo |
+| `muscle_absent` | volume | `P-VOL-MIN-10` | un muscolo della fascia senza nessuna serie nella settimana |
 | `volume_over_cap` | volume | `P-VOL-BAND-CAP` | un muscolo sopra il tetto della fascia nella settimana più carica |
 | `session_volume_over` | volume | `P-VOL-SESSION-CAP` | più serie frazionarie di quante ne rendono in una sola seduta per lo stesso muscolo (non per la forza) |
 | `priority_inversion` | volume | `P-TIME-TRIM` | un muscolo grande è sotto il minimo di almeno 2 serie mentre il piano dà lavoro diretto a trapezi, avambracci o adduttori, o più di 2 serie sopra il minimo a braccia o polpacci |
@@ -72,10 +73,14 @@ Tutto in `engine/test/judge/`, tranne lo strumento. Non è codice del motore e n
 | `superset_grip` | struttura | `P-SUPERSET-TRIM` | superset tra due esercizi limitati dalla presa |
 | `superset_shared_muscle` | struttura | `P-SUPERSET-ANTAGONIST` | il muscolo primario di un esercizio del superset lavora anche nell'altro |
 | `superset_uneven` | struttura | `P-SUPERSET-FILL` | le serie dei due esercizi differiscono di 2 o più |
+| `superset_awkward` | struttura | `P-SUPERSET-PRACTICAL` | avambracci in superset, uno stacco in superset per chi comincia, o un multiarticolare a cavi, macchina o bilanciere con un isolamento dell'altra metà del corpo |
+| `near_duplicate_in_session` | struttura | `P-VARIANT-FAMILY` | due esercizi quasi uguali (stessa famiglia) nella stessa seduta |
+| `secondary_first` | struttura | `P-SCHEDULE-A-FIRST` | la settimana comincia dalla seduta B di una coppia A e B |
 | `session_underused` | tempo | `P-TIME-EXTEND` | meno di tre quarti del tempo scelto, con un muscolo sotto il minimo o con l'obiettivo forza |
 | `too_many_exercises` | tempo | `P-SESSION-MAX-EXERCISES` | più di 10 esercizi non facoltativi (9 per chi comincia) |
 | `too_few_exercises` | tempo | `P-TIME-TRIM` | meno di 4 esercizi non facoltativi |
 | `duplicate_in_week` | varietà | `P-WEEK-VARIATION` | lo stesso esercizio in due sedute della settimana (fuori dagli slot di forza) con un equivalente libero |
+| `beginner_uncommon` | varietà | `P-BEGINNER-FAMILIAR` | variante poco comune per chi comincia quando la palestra offre quella comune |
 | `no_alternatives` | varietà | scelta di valutazione | «Sostituisci» senza alternative per un esercizio non facoltativo |
 | `alternative_off_target` | varietà | scelta di valutazione | un'alternativa allena un altro muscolo primario |
 
@@ -108,49 +113,54 @@ dart run tool/plan_judge.dart --update-baseline        # dopo una correzione, ne
 
 Dopo una modifica del motore o della KB si guardano, in ordine: gli errori (zero), i criteri che peggiorano, i peggiori 20, e una ventina di piani diversi con `--show`. I numeri non vedono tutto.
 
-## Stato (KB 0.64.0)
+## Stato (KB 0.65.0)
 
-Lo stesso giudice sul motore 0.63.0 e sul motore 0.64.0: piani / difetti. I larghi sono 2531 (terne più 1500 di fuzz, seme 5).
+Il giudice con i cinque criteri nuovi, sul motore 0.64.0 e sul motore 0.65.0: piani / difetti. I larghi sono 2531 (terne più 1500 di fuzz, seme 5). Gli errori sono a zero, anche su 7031 profili larghi con un altro seme.
 
 | Criterio | Matrice, prima | Matrice, dopo | Larghi, prima | Larghi, dopo |
 | --- | --- | --- | --- | --- |
-| `reps_unsuitable` | 0 / 0 | 0 / 0 | 29 / 44 | 0 / 0 |
-| `beginner_too_technical` | 0 / 0 | 0 / 0 | 47 / 75 | 0 / 0 |
-| `volume_below_band` | 3745 / 16302 | 2928 / 14370 | 1347 / 5312 | 965 / 4413 |
-| `muscle_neglected` | 2221 / 4211 | 1756 / 2683 | 727 / 1313 | 560 / 830 |
-| `volume_over_cap` | 122 / 208 | 39 / 39 | 144 / 190 | 67 / 67 |
-| `session_volume_over` | 0 / 0 | 0 / 0 | 13 / 13 | 2 / 2 |
-| `priority_inversion` | 145 / 152 | 12 / 12 | 21 / 31 | 4 / 7 |
-| `push_pull_imbalance` | 945 / 945 | 160 / 160 | 91 / 91 | 23 / 23 |
-| `quad_ham_imbalance` | 271 / 271 | 114 / 114 | 28 / 28 | 11 / 11 |
-| `pattern_missing` | 0 / 0 | 0 / 0 | 163 / 163 | 25 / 25 |
-| `frequency_below_2` | 457 / 603 | 223 / 291 | 141 / 179 | 75 / 101 |
-| `strength_heavy_share` | 250 / 250 | 280 / 280 | 154 / 154 | 168 / 168 |
-| `axial_session` | 451 / 451 | 117 / 117 | 106 / 108 | 30 / 30 |
-| `axial_back_to_back` | 1030 / 1030 | 58 / 58 | 121 / 121 | 8 / 8 |
-| `isolation_before_compound` | 0 / 0 | 0 / 0 | 74 / 76 | 0 / 0 |
-| `same_muscle_adjacent` | 707 / 825 | 16 / 16 | 381 / 444 | 1 / 1 |
-| `pattern_overload` | 430 / 430 | 210 / 210 | 278 / 360 | 186 / 228 |
-| `superset_far` | 726 / 782 | 723 / 779 | 257 / 270 | 316 / 330 |
-| `superset_grip` | 679 / 855 | 0 / 0 | 221 / 253 | 0 / 0 |
-| `superset_shared_muscle` | 108 / 108 | 0 / 0 | 46 / 46 | 0 / 0 |
-| `superset_uneven` | 695 / 695 | 444 / 453 | 191 / 191 | 149 / 154 |
-| `session_underused` | 675 / 1569 | 428 / 871 | 322 / 892 | 160 / 369 |
-| `too_many_exercises` | 1260 / 1997 | 0 / 0 | 274 / 423 | 17 / 23 |
-| `too_few_exercises` | 368 / 450 | 86 / 86 | 112 / 135 | 35 / 36 |
-| `duplicate_in_week` | 212 / 214 | 179 / 179 | 378 / 457 | 358 / 440 |
-| `no_alternatives` | 2712 / 4443 | 54 / 54 | 1119 / 2652 | 18 / 18 |
-| `alternative_off_target` | 3266 / 4746 | 941 / 941 | 1125 / 1647 | 291 / 332 |
+| `volume_below_band` | 2928 / 14370 | 3011 / 15157 | 965 / 4413 | 988 / 4648 |
+| `muscle_neglected` | 1756 / 2683 | 1406 / 2480 | 560 / 830 | 463 / 775 |
+| `volume_over_cap` | 39 / 39 | 0 / 0 | 67 / 67 | 45 / 46 |
+| `session_volume_over` | 0 / 0 | 0 / 0 | 2 / 2 | 0 / 0 |
+| `muscle_absent` | 1049 / 1049 | 542 / 542 | 328 / 336 | 164 / 172 |
+| `priority_inversion` | 12 / 12 | 7 / 7 | 4 / 7 | 8 / 10 |
+| `push_pull_imbalance` | 160 / 160 | 194 / 194 | 23 / 23 | 28 / 28 |
+| `quad_ham_imbalance` | 114 / 114 | 114 / 114 | 11 / 11 | 11 / 11 |
+| `pattern_missing` | 0 / 0 | 0 / 0 | 25 / 25 | 22 / 22 |
+| `frequency_below_2` | 223 / 291 | 275 / 373 | 75 / 101 | 82 / 117 |
+| `strength_heavy_share` | 280 / 280 | 227 / 227 | 168 / 168 | 163 / 163 |
+| `axial_session` | 117 / 117 | 123 / 123 | 30 / 30 | 33 / 33 |
+| `axial_back_to_back` | 58 / 58 | 81 / 81 | 8 / 8 | 5 / 5 |
+| `same_muscle_adjacent` | 16 / 16 | 0 / 0 | 1 / 1 | 0 / 0 |
+| `pattern_overload` | 210 / 210 | 213 / 233 | 186 / 228 | 140 / 172 |
+| `superset_far` | 723 / 779 | 731 / 787 | 316 / 330 | 332 / 350 |
+| `superset_awkward` | 1103 / 1186 | 0 / 0 | 412 / 459 | 0 / 0 |
+| `near_duplicate_in_session` | 1246 / 2141 | 0 / 0 | 641 / 1241 | 0 / 0 |
+| `secondary_first` | 1800 / 3600 | 0 / 0 | 532 / 1064 | 0 / 0 |
+| `superset_uneven` | 444 / 453 | 353 / 361 | 149 / 154 | 179 / 202 |
+| `session_underused` | 428 / 871 | 461 / 984 | 160 / 369 | 191 / 451 |
+| `too_many_exercises` | 0 / 0 | 0 / 0 | 17 / 23 | 9 / 10 |
+| `too_few_exercises` | 86 / 86 | 76 / 76 | 35 / 36 | 32 / 33 |
+| `duplicate_in_week` | 143 / 143 | 216 / 216 | 340 / 414 | 286 / 331 |
+| `beginner_uncommon` | 2292 / 10579 | 0 / 0 | 740 / 3153 | 34 / 34 |
+| `no_alternatives` | 54 / 54 | 0 / 0 | 18 / 18 | 5 / 5 |
+| `alternative_off_target` | 941 / 941 | 0 / 0 | 291 / 332 | 1 / 1 |
 
 | Voto | Matrice, prima | Matrice, dopo | Larghi, prima | Larghi, dopo |
 | --- | --- | --- | --- | --- |
-| media | 90,7 | 95,0 | 89,1 | 94,7 |
-| quinto percentile | 70,1 | 78,8 | 62,8 | 79,2 |
-| minimo | 47,7 | 60,8 | 48,0 | 60,8 |
+| media | 91,5 | 94,9 | 91,0 | 94,6 |
+| quinto percentile | 70,8 | 77,7 | 73,2 | 78,1 |
+| minimo | 60,8 | 60,8 | 60,2 | 60,8 |
+
+Con i criteri della 0.64.0 la media «prima» era 95,0: i cinque criteri nuovi l'hanno abbassata a 91,5.
 
 ### Cosa resta e perché
 
-- **Muscoli sotto la fascia**: quasi tutti con 2 giorni (a ogni durata) e con 3 giorni da 45 e 60 minuti. È un limite di tempo (`C-TIME-VOLUME`, `C-TWO-DAYS-VOLUME`): da 4 giorni e 60 minuti in su non succede quasi più. I peggiori sono i piani da 2 giorni e 45 minuti (60,8).
-- **Quota di serie pesanti** (`strength_heavy_share`): 30 piani in più di prima, con una quota tra il 52 e il 66% contro due terzi (la più bassa a 6 giorni da 45 minuti). I rematori in più e gli isolamenti che riempiono sedute prima quasi vuote abbassano la quota di pochi punti.
+- **Muscoli sotto la fascia**: quasi tutti con 2 giorni (a ogni durata) e con 3 giorni da 45 e 60 minuti. È un limite di tempo (`C-TIME-VOLUME`, `C-TWO-DAYS-VOLUME`). Rispetto alla 0.64.0 qualche muscolo in più resta poco sotto il minimo (15157 contro 14370), perché i polpacci entrano nei full body e un secondo isolamento quasi uguale non riempie più la seduta; quelli a meno di metà del minimo sono di meno.
+- **Muscoli senza serie** (`muscle_absent`): solo i polpacci nei full body da 45 minuti, a 2 e 3 giorni.
+- **Quota di serie pesanti** (`strength_heavy_share`): il resto dei casi sta tra il 60 e il 66% contro due terzi, dove l'ultimo superset o un esercizio che non regge poche ripetizioni non lasciano altro da togliere.
+- **Sedute con tempo che avanza** (`session_underused`): quasi tutte con la forza a 75 e 90 minuti, che non si riempiono con isolamenti in più.
+- **Doppioni nella settimana**: chi comincia ripete l'esercizio comune invece di ricevere una variante rara; il resto sono limiti del catalogo con i soli manubri.
+- **Zona lombare due giorni di fila** (`axial_back_to_back`): casi sparsi a 4, 5 e 6 giorni, con pesi liberi in due sedute vicine.
 - **Superset lontani**: quasi tutti nelle sedute da 45 minuti con panca e trazione al cavo: senza il superset uno dei due uscirebbe.
-- **Doppioni**: limiti del catalogo con i soli manubri, le zone protette o molti esclusi.

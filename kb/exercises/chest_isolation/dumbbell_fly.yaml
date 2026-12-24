@@ -21,7 +21,7 @@ technique:
   setup:
   - it: Sdraiati sulla panca con i manubri sopra le spalle.
     en: Lie back on the bench and hold the dumbbells above your shoulders.
-  - it: Palmi uno verso l'altro, gomiti leggermente piegati.
+  - it: Palmi uno verso l’altro, gomiti leggermente piegati.
     en: Palms facing each other, elbows slightly bent.
   - it: Piedi a terra, larghi come le spalle.
     en: Feet flat, shoulder-width apart.
@@ -35,7 +35,7 @@ technique:
     focus:
       part: hand
       at: stretched
-  - it: Gomiti sempre un po' piegati.
+  - it: Gomiti sempre un po’ piegati.
     en: Keep your elbows slightly bent.
     focus:
       part: elbow
@@ -50,7 +50,7 @@ technique:
       it: I gomiti si piegano e diventa una spinta.
       en: Your elbows bend more and it turns into a press.
     fix:
-      it: Mantieni la stessa piega dei gomiti dall'inizio alla fine.
+      it: Mantieni la stessa piega dei gomiti dall’inizio alla fine.
       en: Hold the same elbow bend from start to finish.
   - what:
       it: Scendi troppo e senti la spalla tirare.
@@ -60,7 +60,7 @@ technique:
       en: Stop as soon as you feel a good chest stretch.
   - what:
       it: I manubri sono troppo pesanti e non controlli la discesa.
-      en: The dumbbells are too heavy and you can't control the descent.
+      en: The dumbbells are too heavy and you can’t control the descent.
     fix:
       it: Scegli un peso con cui scendi piano e in controllo.
       en: Pick a weight you can lower slowly and under control.

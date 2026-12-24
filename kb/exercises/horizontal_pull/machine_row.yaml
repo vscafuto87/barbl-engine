@@ -24,7 +24,7 @@ substitutes:
 - machine_high_row
 technique:
   setup:
-  - it: Regola il sedile in modo che il petto tocchi l'imbottitura.
+  - it: Regola il sedile in modo che il petto tocchi l’imbottitura.
     en: Adjust the seat so your chest rests on the pad.
   - it: Appoggia i piedi saldi sulla pedana.
     en: Plant your feet firmly on the footplate.
@@ -40,7 +40,7 @@ technique:
     focus:
       part: elbow
       at: contracted
-  - it: Petto contro l'imbottitura per tutta la serie.
+  - it: Petto contro l’imbottitura per tutta la serie.
     en: Chest against the pad for the whole set.
     focus:
       part: chest
@@ -52,7 +52,7 @@ technique:
       at: stretched
   mistakes:
   - what:
-      it: Il petto si stacca dall'imbottitura e ti butti all'indietro.
+      it: Il petto si stacca dall’imbottitura e ti butti all’indietro.
       en: Your chest leaves the pad and you lean back.
     fix:
       it: Abbassa il peso e resta appoggiato al cuscino.
@@ -75,7 +75,7 @@ technique:
       it: Il sedile è troppo alto o basso e le maniglie sono scomode.
       en: The seat is too high or low and the handles feel awkward.
     fix:
-      it: Regola il sedile finché le maniglie sono all'altezza del petto.
+      it: Regola il sedile finché le maniglie sono all’altezza del petto.
       en: Adjust the seat until the handles sit at chest height.
   sources:
   - id: nippard-muscle-ladder

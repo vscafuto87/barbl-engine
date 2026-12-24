@@ -2,7 +2,7 @@ id: P-VOL-FRACTIONAL
 topic: volume
 statement:
   it: Contare le serie indirette come mezza serie prevede i risultati meglio che contarle intere o ignorarle;
-    il valore 0,5 è un'assunzione.
+    il valore 0,5 è un’assunzione.
   en: Counting indirect sets as half a set predicts outcomes better than counting them fully or ignoring
     them; the 0.5 value is an assumption.
 evidence: medium

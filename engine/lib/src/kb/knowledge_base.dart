@@ -512,6 +512,75 @@ class KnowledgeBase {
     _ => const {},
   };
 
+  /// Esercizi sotto i quali una seduta non perde un isolamento per la quota di
+  /// serie pesanti (`heavyShareMinExercises`, `P-STRENGTH-REP-ZONE`); nullo se
+  /// il pacchetto non lo ha: gli esercizi non escono.
+  int? get heavyShareMinExercises => switch (_fill('heavyShareMinExercises')) {
+    final num n => n.toInt(),
+    _ => null,
+  };
+
+  Set<String> _fillPatterns(String key) => switch (_fill(key)) {
+    final List<Object?> v => {for (final p in v) '$p'},
+    _ => const {},
+  };
+
+  /// Vero se [host] ed [extension], un isolamento, si possono alternare
+  /// davvero in palestra (`P-SUPERSET-TRIM`, `P-SUPERSET-PRACTICAL`): mai due
+  /// esercizi limitati dalla presa, mai un pattern di `soloPatterns` (per
+  /// [beginner] anche di `beginnerSoloPatterns`), mai un multiarticolare
+  /// legato a una stazione con un isolamento dell'altra metà del corpo.
+  bool practicalPair(
+    KbExercise host,
+    KbExercise extension, {
+    required bool beginner,
+  }) {
+    final patterns = {host.pattern, extension.pattern};
+    if (gripPatterns.contains(host.pattern) &&
+        gripPatterns.contains(extension.pattern)) {
+      return false;
+    }
+    final solo = {
+      ..._fillPatterns('soloPatterns'),
+      if (beginner) ..._fillPatterns('beginnerSoloPatterns'),
+    };
+    if (patterns.any(solo.contains)) return false;
+    return !(_fill('stationCompoundSameRegion') == true &&
+        host.isCompound &&
+        !portable(host) &&
+        patternRegions[host.pattern] != patternRegions[extension.pattern]);
+  }
+
+  Object? _choice(String key) => parameterGroups['exerciseChoice']?.values[key];
+
+  /// Famiglia di ogni isolamento (`parameters/exerciseChoice`, `families`,
+  /// `P-VARIANT-FAMILY`): due della stessa famiglia sono quasi lo stesso
+  /// esercizio.
+  late final Map<String, String> _familyOf = {
+    if (_choice('families') case final Map<Object?, Object?> families)
+      for (final f in families.entries)
+        for (final id in f.value! as List<Object?>) '$id': '${f.key}',
+  };
+
+  /// Vero se [a] e [b] sono lo stesso esercizio o della stessa famiglia.
+  bool sameFamily(String a, String b) =>
+      a == b || (_familyOf[a] != null && _familyOf[a] == _familyOf[b]);
+
+  /// Serie che un isolamento deve avere prima che la seduta ne riceva un altro
+  /// per lo stesso movimento (`secondExerciseFromSets`); nullo senza il valore.
+  int? get secondExerciseFromSets =>
+      switch (_choice('secondExerciseFromSets')) {
+        final num n => n.toInt(),
+        _ => null,
+      };
+
+  /// Varianti che chi comincia riceve solo se non c'è altro (`uncommon`,
+  /// `P-BEGINNER-FAMILIAR`).
+  late final Set<String> uncommonExercises = {
+    if (_choice('uncommon') case final List<Object?> ids)
+      for (final id in ids) '$id',
+  };
+
   /// Zona (`jointStress`) di [axialMaxSets].
   String? get axialArea => _fill('axialArea') as String?;
 
@@ -591,7 +660,7 @@ class KnowledgeBase {
   /// richiede solo queste cose, o niente, sta vicino a tutti.
   final Set<String> supersetPortableRequires;
 
-  bool _portable(KbExercise e) =>
+  bool portable(KbExercise e) =>
       e.requires.every(supersetPortableRequires.contains);
 
   /// Valori di `equipment` con cui due esercizi si fanno nella stessa
@@ -605,8 +674,8 @@ class KnowledgeBase {
   /// cambia.
   bool nearby(KbExercise a, KbExercise b) =>
       (supersetPortableRequires.isEmpty && supersetSharedStation.isEmpty) ||
-      _portable(a) ||
-      _portable(b) ||
+      portable(a) ||
+      portable(b) ||
       (a.equipment == b.equipment &&
           supersetSharedStation.contains(a.equipment));
 }

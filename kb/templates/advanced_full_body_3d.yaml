@@ -529,7 +529,7 @@ principles:
 structureSources:
 - id: nippard-bodybuilding-transformation
   note: 'pp. 9-10 e 19: serie iniziali vicine al cedimento, ultima serie a cedimento e tecniche solo dopo
-    l''ultima serie'
+    l’ultima serie'
 - id: nippard-pure-bodybuilding-2
   note: 'solo struttura: più esercizi con meno serie, tecniche sugli isolamenti'
 - id: helms-pyramid-training-v2
@@ -540,8 +540,8 @@ notes:
     e al più due drop set o myo-reps su isolamenti in blocchi singoli. Full B ha lo stacco come principale.
     I polpacci entrano in Full C come isolamento con myo-reps. Le estensioni in coda (deltoidi posteriori,
     abduttori, stacco rumeno con manubri, affondo) usano i 90 minuti per spalle, femorali e glutei (C-ADVANCED-VOLUME).
-    Dalla KB 0.52.0 in Full B trazione dall'alto e distensione sopra la testa sono in superset dopo la
-    spinta orizzontale (P-SUPERSET-COMPOUND), che con l'obiettivo forza diventa una seconda panca principale.
+    Dalla KB 0.52.0 in Full B trazione dall’alto e distensione sopra la testa sono in superset dopo la
+    spinta orizzontale (P-SUPERSET-COMPOUND), che con l’obiettivo forza diventa una seconda panca principale.
 extensions:
 - session: full_b
   slot:

@@ -35,6 +35,8 @@ const double usedTimeShare = 0.75;
 const int lowRepsMax = 6;
 
 /// Pattern limitati dalla presa.
+const String _forearm = 'forearm_isolation';
+const String _hinge = 'hinge';
 const Set<String> gripPatterns = {
   'horizontal_pull',
   'vertical_pull',
@@ -234,7 +236,9 @@ List<Finding> judgeDetails(
         }
         previous = superset || optional ? null : x;
       }
-      if (superset) _checkSuperset(members, sid, kb, strength, add);
+      if (superset) {
+        _checkSuperset(members, sid, kb, strength, add, beginner: beginner);
+      }
     }
     // Vicini inevitabili: ogni altro isolamento singolo è dello stesso muscolo.
     out.removeWhere(
@@ -392,8 +396,9 @@ void _checkSuperset(
   String sid,
   KnowledgeBase kb,
   bool strength,
-  void Function(String, String) add,
-) {
+  void Function(String, String) add, {
+  required bool beginner,
+}) {
   for (var i = 0; i < members.length; i++) {
     for (var j = i + 1; j < members.length; j++) {
       final (a, ea) = members[i];
@@ -409,6 +414,16 @@ void _checkSuperset(
       if (gripPatterns.contains(a.pattern) &&
           gripPatterns.contains(b.pattern)) {
         add('superset_grip', where);
+      }
+      final region = kb.patternRegions;
+      bool fixedCompound(KbExercise x) => x.isCompound && !kb.portable(x);
+      if (a.pattern == _forearm ||
+          b.pattern == _forearm ||
+          (beginner && (a.pattern == _hinge || b.pattern == _hinge)) ||
+          ((fixedCompound(a) || fixedCompound(b)) &&
+              !(a.isCompound && b.isCompound) &&
+              region[a.pattern] != region[b.pattern])) {
+        add('superset_awkward', where);
       }
       if (((ea['sets'] as int) - (eb['sets'] as int)).abs() >= 2) {
         add('superset_uneven', '$where ${ea['sets']} e ${eb['sets']}');

@@ -21,8 +21,8 @@ technique:
   setup:
   - it: Regola il rullo appena sopra il tallone.
     en: Set the roller just above your heel.
-  - it: Allinea il ginocchio all'asse della macchina.
-    en: Line your knee up with the machine's pivot.
+  - it: Allinea il ginocchio all’asse della macchina.
+    en: Line your knee up with the machine’s pivot.
   - it: Appoggia le mani e tieni il busto fermo.
     en: Hold the handles and keep your torso still.
   cues:
@@ -38,7 +38,7 @@ technique:
       at: stretched
   mistakes:
   - what:
-      it: Spingi l'anca in avanti per aiutarti.
+      it: Spingi l’anca in avanti per aiutarti.
       en: You push your hip forward to help.
     fix:
       it: Bacino contro il cuscino per tutta la serie.

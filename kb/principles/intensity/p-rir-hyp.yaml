@@ -1,7 +1,7 @@
 id: P-RIR-HYP
 topic: intensity
 statement:
-  it: 'L''ipertrofia cresce chiudendo le serie più vicino al cedimento; l''effetto è minore con carichi pesanti.
+  it: 'L’ipertrofia cresce chiudendo le serie più vicino al cedimento; l’effetto è minore con carichi pesanti.
     Negli studi il RIR è stimato. Lo conferma la perdita di velocità: chiudere la serie più tardi dà più crescita
     (Jukic 2023).'
   en: 'Hypertrophy grows as sets end closer to failure; the effect is smaller with heavy loads. RIR was estimated
@@ -14,7 +14,7 @@ feeds:
 sources:
 - id: robinson-2024-proximity-failure
   access: full_text_preprint
-  note: l'abstract della versione pubblicata conferma la relazione con l'ipertrofia ma non parla dell'effetto
+  note: l’abstract della versione pubblicata conferma la relazione con l’ipertrofia ma non parla dell’effetto
     minore con carichi pesanti, che viene dal preprint
 - id: jukic-2023-velocity-loss
   access: abstract_only

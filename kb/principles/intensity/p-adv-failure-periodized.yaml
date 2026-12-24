@@ -2,10 +2,10 @@ id: P-ADV-FAILURE-PERIODIZED
 topic: intensity
 statement:
   it: 'Nel mesociclo avanzato il cedimento arriva per gradi: le prime settimane si resta a 1-2 ripetizioni
-    dal cedimento, poi l''ultima serie degli isolamenti va a cedimento. Il RIR target della settimana non
+    dal cedimento, poi l’ultima serie degli isolamenti va a cedimento. Il RIR target della settimana non
     scende sotto 1, perché vale per tutte le serie, anche degli esercizi rischiosi vicino al cedimento
-    (noFailure) e dei multiarticolari: il cedimento resta solo sull''ultima serie, con le tecniche lastSet.
-    Sequenza scelta da Barbl: RIR 2, 1, 1, 1 e scarico a 4; tecniche dell''ultima serie dalla settimana 3,
+    (noFailure) e dei multiarticolari: il cedimento resta solo sull’ultima serie, con le tecniche lastSet.
+    Sequenza scelta da Barbl: RIR 2, 1, 1, 1 e scarico a 4; tecniche dell’ultima serie dalla settimana 3,
     mai nello scarico; i multiarticolari pesanti non scendono sotto RIR 1.'
   en: 'In the advanced mesocycle, failure comes in steps: in the first weeks you stay 1-2 reps from failure,
     then the last set of isolation exercises goes to failure. The weekly target RIR does not go below 1,
@@ -26,5 +26,5 @@ sources:
   pages:
   - 140
   access: full_text
-  note: periodizzazione del cedimento, dalla fase senza cedimento all'ultima serie a cedimento; la maggior
+  note: periodizzazione del cedimento, dalla fase senza cedimento all’ultima serie a cedimento; la maggior
     parte delle serie a RIR 1-2; meno cedimento sui multiarticolari

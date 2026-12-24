@@ -19,7 +19,7 @@ substitutes:
 - chin_up
 technique:
   setup:
-  - it: Prendi le maniglie parallele con i palmi uno verso l'altro.
+  - it: Prendi le maniglie parallele con i palmi uno verso l’altro.
     en: Grab the parallel handles, palms facing each other.
   - it: Appenditi a braccia tese e lascia allungare la schiena.
     en: Hang with straight arms and let your back stretch.
@@ -47,7 +47,7 @@ technique:
       it: Ti fermi a metà e non torni a braccia tese.
       en: You stop halfway and never return to straight arms.
     fix:
-      it: 'Scendi fino in fondo: l''allungamento conta.'
+      it: 'Scendi fino in fondo: l’allungamento conta.'
       en: 'Go all the way down: the stretch matters.'
     figure: half_range
   - what:

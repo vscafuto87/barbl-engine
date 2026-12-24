@@ -77,6 +77,11 @@ const Map<String, Criterion> criteria = {
     'P-VOL-SESSION-CAP: più serie frazionarie di quante ne rendono in una '
     'sola seduta per lo stesso muscolo (non per la forza)',
   ),
+  'muscle_absent': Criterion(
+    Area.volume,
+    20,
+    'P-VOL-MIN-10: un muscolo della fascia senza nessuna serie nella settimana',
+  ),
   'priority_inversion': Criterion(
     Area.volume,
     20,
@@ -178,6 +183,24 @@ const Map<String, Criterion> criteria = {
     'P-SUPERSET-ANTAGONIST: il muscolo primario di un esercizio del superset '
     'lavora anche nell\'altro',
   ),
+  'superset_awkward': Criterion(
+    Area.structure,
+    10,
+    'P-SUPERSET-PRACTICAL: avambracci in superset, uno stacco in superset per '
+    'chi comincia, o un multiarticolare a cavi, macchina o bilanciere con un '
+    'isolamento dell\'altra metà del corpo',
+  ),
+  'near_duplicate_in_session': Criterion(
+    Area.structure,
+    15,
+    'P-VARIANT-FAMILY: due isolamenti quasi uguali nella stessa seduta',
+  ),
+  'secondary_first': Criterion(
+    Area.structure,
+    20,
+    'P-SCHEDULE-A-FIRST: la settimana comincia dalla seduta B di una coppia '
+    'A e B',
+  ),
   'superset_uneven': Criterion(
     Area.structure,
     5,
@@ -206,6 +229,12 @@ const Map<String, Criterion> criteria = {
     15,
     'P-WEEK-VARIATION: lo stesso esercizio in due sedute della settimana '
     '(fuori dagli slot di forza) con un equivalente libero',
+  ),
+  'beginner_uncommon': Criterion(
+    Area.variety,
+    10,
+    'P-BEGINNER-FAMILIAR: variante poco comune per chi comincia quando la '
+    'palestra offre quella comune',
   ),
   'no_alternatives': Criterion(
     Area.variety,
@@ -349,6 +378,9 @@ List<Finding> judgePlan(
   // Un esercizio che la persona ha escluso, o che carica una zona da
   // proteggere, non è un'alternativa libera.
   final banned = {...(profile?['excludedExercises'] as List?) ?? const []};
+  final avoidedLastCycle = {
+    ...?((profile?['previousCycle'] as Map?)?['avoid'] as List?),
+  };
   final areas = {...(profile?['protectedAreas'] as List?) ?? const []};
   bool feasible(KbExercise x) =>
       !banned.contains(x.id) &&
@@ -420,6 +452,47 @@ List<Finding> judgePlan(
       }
     }
 
+    // Doppioni quasi uguali nella seduta, e varianti rare per chi comincia.
+    final here = [
+      for (final e in ordered)
+        if (e['optional'] != true) e['exerciseId'] as String,
+    ];
+    for (var i = 0; i < here.length; i++) {
+      for (var j = i + 1; j < here.length; j++) {
+        if (here[i] != here[j] && kb.sameFamily(here[i], here[j])) {
+          findings.add(
+            Finding(
+              'near_duplicate_in_session',
+              '$sid: ${here[i]} e ${here[j]}',
+            ),
+          );
+        }
+      }
+      final x = kb.exercises[here[i]];
+      if (experience == 'under_6_months' &&
+          x != null &&
+          kb.uncommonExercises.contains(x.id)) {
+        final common = kb.exercises.values
+            .where(
+              (c) =>
+                  c.pattern == x.pattern &&
+                  c.primaryMuscle == x.primaryMuscle &&
+                  !kb.uncommonExercises.contains(c.id) &&
+                  !c.loadFallback &&
+                  !here.contains(c.id) &&
+                  !avoidedLastCycle.contains(c.id) &&
+                  _proposed(kb).contains(c.id) &&
+                  feasible(c),
+            )
+            .firstOrNull;
+        if (common != null) {
+          findings.add(
+            Finding('beginner_uncommon', '$sid: ${x.id} (c\'è ${common.id})'),
+          );
+        }
+      }
+    }
+
     // Ordine: un isolamento prima di un multiarticolare con lo stesso primario.
     for (var i = 0; i < ordered.length; i++) {
       final a = kb.exercises[ordered[i]['exerciseId']];
@@ -472,6 +545,7 @@ List<Finding> judgePlan(
             100 * share / bandCount,
           ),
         );
+        if (v <= 0) findings.add(Finding('muscle_absent', m));
         if (v < min / 2) {
           findings.add(
             Finding('muscle_neglected', '$m ${_fmt(v)} su ${_fmt(min)}'),
@@ -520,6 +594,8 @@ List<Finding> judgePlan(
               !avoided.contains(s) &&
               suitable(x) &&
               feasible(x) &&
+              !(experience == 'under_6_months' &&
+                  kb.uncommonExercises.contains(s)) &&
               x.pattern == ex!.pattern &&
               x.primaryMuscle == ex.primaryMuscle)
             s,
@@ -545,6 +621,15 @@ List<Finding> judgePlan(
   for (final d in plan['schedule']! as List) {
     final m = d as Map;
     byDay[_week.indexOf(m['day'] as String)] = m['sessionId'] as String;
+  }
+  // La seduta A viene prima della B.
+  final dayOf = {for (final e in byDay.entries) e.value: e.key};
+  for (final e in dayOf.entries) {
+    if (!e.key.endsWith('_a')) continue;
+    final b = '${e.key.substring(0, e.key.length - 1)}b';
+    if ((dayOf[b] ?? 7) < e.value) {
+      findings.add(Finding('secondary_first', '$b prima di ${e.key}'));
+    }
   }
   // Con i giorni scelti dalla persona il recupero è suo: lo avvisa l'app.
   if (chosenDays) return findings;

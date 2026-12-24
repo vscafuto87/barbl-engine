@@ -44,7 +44,7 @@ technique:
     focus:
       part: knee
       at: stretched
-  - it: Se vuoi più allungamento, porta il busto un po' in avanti sopra il cuscino delle cosce.
+  - it: Se vuoi più allungamento, porta il busto un po’ in avanti sopra il cuscino delle cosce.
     en: For a deeper stretch, lean your torso slightly forward over the thigh pad.
     focus:
       part: hip
@@ -63,8 +63,8 @@ technique:
       it: Scendi e sali in modo fluido, controllando il ritorno.
       en: Curl smoothly and control the return.
   - what:
-      it: Non risali del tutto e perdi l'allungamento.
-      en: You don't come back fully and lose the stretch.
+      it: Non risali del tutto e perdi l’allungamento.
+      en: You don’t come back fully and lose the stretch.
     fix:
       it: Torna fino in alto a gambe quasi tese a ogni ripetizione.
       en: Return to nearly straight legs every rep.

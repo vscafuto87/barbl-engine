@@ -1,0 +1,19 @@
+id: P-SCHEDULE-A-FIRST
+topic: structure
+statement:
+  it: 'Quando un piano ha due versioni della stessa seduta, la settimana comincia con la A: ha le alzate più
+    importanti e i carichi di riferimento, e la persona la fa da riposata e per prima nel ciclo. L’ordine
+    vale solo se rispetta le ore di recupero tra sedute per gli stessi muscoli (P-RECOVERY-48H); nel piano a
+    quattro giorni i due ordini danno le stesse ore. È una scelta di design di Barbl.'
+  en: 'When a plan has two versions of the same session, the week starts with A: it has the most important
+    lifts and the reference loads, and the person does it rested and first in the cycle. The order holds only
+    if it respects the recovery hours between sessions for the same muscles (P-RECOVERY-48H); in the four-day
+    plan both orders give the same hours. This is a Barbl design choice.'
+evidence: design
+status: provisional
+reviewedBy: null
+feeds:
+- templates
+sources:
+- id: barbl-design
+  access: full_text

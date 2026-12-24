@@ -30,7 +30,7 @@ expect:
     legs:
     - barbell_hip_thrust
     pull:
-    - dumbbell_curl
+    - hammer_curl
     upper:
     - overhead_cable_triceps_extension
   weeklySetsAtLeast:
@@ -58,4 +58,5 @@ origin:
     posto, perché a cedere le serie era l'alzata laterale e il deltoide laterale, ora contato a parte (side_delts,
     P-VOL-DELT-HEADS), è sotto la fascia e non cede; i tricipiti restano come senza enfasi. Dalla KB
     0.42.0 l'estensione del gomito torna a entrare, perché l'alzata laterale della Push è garantita
-    (P-SIDE-DELTS-FLOOR) e il taglio fa posto prendendo serie altrove.
+    (P-SIDE-DELTS-FLOOR) e il taglio fa posto prendendo serie altrove. Dalla KB 0.65.0 il curl della Pull è
+    quello a martello, perché la seduta ne ha già uno in piedi (P-VARIANT-FAMILY).

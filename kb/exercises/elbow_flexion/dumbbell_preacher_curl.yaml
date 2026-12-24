@@ -23,16 +23,16 @@ substitutes:
 - ez_bar_preacher_curl
 technique:
   setup:
-  - it: Regola la panca Scott in modo che l'ascella tocchi il bordo.
+  - it: Regola la panca Scott in modo che l’ascella tocchi il bordo.
     en: Adjust the preacher bench so your armpit meets the top.
-  - it: Appoggia il braccio sull'imbottitura, gomito ben a contatto.
+  - it: Appoggia il braccio sull’imbottitura, gomito ben a contatto.
     en: Rest your arm on the pad, elbow pressed against it.
   - it: Prendi il manubrio con presa supina.
     en: Hold the dumbbell with an underhand grip.
   - it: Allunga il braccio fino in fondo e senti lo stiramento.
     en: Extend your arm fully and feel the stretch.
   cues:
-  - it: Gomito incollato all'imbottitura.
+  - it: Gomito incollato all’imbottitura.
     en: Keep your elbow glued to the pad.
     focus:
       part: elbow
@@ -44,7 +44,7 @@ technique:
       at: stretched
   mistakes:
   - what:
-      it: Il gomito si stacca dall'imbottitura quando sali.
+      it: Il gomito si stacca dall’imbottitura quando sali.
       en: Your elbow lifts off the pad as you curl.
     fix:
       it: Riduci il peso e tieni il gomito appoggiato.

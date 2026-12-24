@@ -3,7 +3,7 @@ key: generalFitness.mesocycle
 level: mesocycle
 text:
   it: 'Settimana {week} di {totalWeeks}: RIR target {rir}. Obiettivo forma generale: ogni muscolo lavora due volte a settimana con uno sforzo moderato, sempre con qualche ripetizione di margine e recuperi brevi. Poi lo scarico.'
-  en: 'Week {week} of {totalWeeks}: target {rir} RIR. General fitness goal: every muscle works twice a week with moderate effort, always with a few reps in reserve and short rests. Then the deload.'
+  en: 'Week {week} of {totalWeeks}: target RIR {rir}. General fitness goal: every muscle works twice a week with moderate effort, always with a few reps in reserve and short rests. Then the deload.'
 exampleValues:
   week: 1
   totalWeeks: 5

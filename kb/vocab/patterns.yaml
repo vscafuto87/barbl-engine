@@ -9,7 +9,7 @@ patterns:
   - { id: vertical_pull,   region: upper, mechanics: compound,  name: { it: Trazione verticale, en: Vertical pull } }
   - { id: squat,           region: lower, mechanics: compound,  name: { it: Accosciata,         en: Squat } }
   - { id: lunge,           region: lower, mechanics: compound,  name: { it: Affondo,            en: Lunge } }
-  - { id: hinge,           region: lower, mechanics: compound,  name: { it: Piegamento d'anca,  en: Hip hinge } }
+  - { id: hinge,           region: lower, mechanics: compound,  name: { it: Piegamento d’anca,  en: Hip hinge } }
   - { id: chest_isolation, region: upper, mechanics: isolation, name: { it: Isolamento petto,   en: Chest isolation } }
   - { id: elbow_extension, region: upper, mechanics: isolation, name: { it: Estensione del gomito, en: Elbow extension } }
   - { id: elbow_flexion,   region: upper, mechanics: isolation, name: { it: Flessione del gomito,  en: Elbow flexion } }
@@ -20,14 +20,14 @@ patterns:
   # d'anca è un isolamento: si muove solo l'anca, il ginocchio resta fermo.
   - { id: lateral_raise,   region: upper, mechanics: isolation, name: { it: Alzate laterali,    en: Lateral raise } }
   - { id: rear_delt_fly,   region: upper, mechanics: isolation, name: { it: Deltoide posteriore, en: Rear delt fly } }
-  - { id: hip_extension,   region: lower, mechanics: isolation, name: { it: Estensione d'anca,  en: Hip extension } }
+  - { id: hip_extension,   region: lower, mechanics: isolation, name: { it: Estensione d’anca,  en: Hip extension } }
   # Dalla KB 0.26.0. L'estensione della spalla a braccia tese (pullover) isola i dorsali; gli
   # altri sono i pattern dei distretti piccoli (addome, trapezi, abduttori, adduttori, avambracci).
   - { id: shoulder_extension, region: upper, mechanics: isolation, name: { it: Estensione della spalla, en: Shoulder extension } }
   - { id: trunk_flexion,      region: upper, mechanics: isolation, name: { it: Flessione del busto,     en: Trunk flexion } }
   - { id: scapular_elevation, region: upper, mechanics: isolation, name: { it: Elevazione delle scapole, en: Shrug } }
-  - { id: hip_abduction,      region: lower, mechanics: isolation, name: { it: Abduzione dell'anca,     en: Hip abduction } }
-  - { id: hip_adduction,      region: lower, mechanics: isolation, name: { it: Adduzione dell'anca,     en: Hip adduction } }
+  - { id: hip_abduction,      region: lower, mechanics: isolation, name: { it: Abduzione dell’anca,     en: Hip abduction } }
+  - { id: hip_adduction,      region: lower, mechanics: isolation, name: { it: Adduzione dell’anca,     en: Hip adduction } }
   - { id: forearm_isolation,  region: upper, mechanics: isolation, name: { it: Avambracci,              en: Forearms } }
   # Dalla KB 0.27.0, per il finisher dell'addome: tenere il busto fermo contro una forza che lo
   # estende (rollout) o che lo ruota (Pallof press).

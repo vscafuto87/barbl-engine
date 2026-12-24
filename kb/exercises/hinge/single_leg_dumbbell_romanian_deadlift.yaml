@@ -21,7 +21,7 @@ substitutes:
 - dumbbell_sumo_romanian_deadlift
 technique:
   setup:
-  - it: Tieni un manubrio nella mano opposta alla gamba d'appoggio.
+  - it: Tieni un manubrio nella mano opposta alla gamba d’appoggio.
     en: Hold a dumbbell in the hand opposite your standing leg.
   - it: Stai su una gamba con il ginocchio appena piegato.
     en: Stand on one leg with a slight knee bend.
@@ -48,7 +48,7 @@ technique:
       it: Tieni le punte dei piedi rivolte verso il pavimento.
       en: Keep your toes pointing down at the floor.
   - what:
-      it: Perdi l'equilibrio e barcolli.
+      it: Perdi l’equilibrio e barcolli.
       en: You lose balance and wobble.
     fix:
       it: Riduci il peso e fissa un punto davanti a te.
@@ -58,12 +58,12 @@ technique:
       en: Your back rounds as you lower.
     fix:
       it: Scendi meno e tieni il petto alto e la schiena dritta.
-      en: Don't go as low and keep your chest up and back flat.
+      en: Don’t go as low and keep your chest up and back flat.
   - what:
       it: Il manubrio si allontana dalla gamba.
       en: The dumbbell drifts away from your leg.
     fix:
-      it: Fallo scorrere vicino alla gamba d'appoggio.
+      it: Fallo scorrere vicino alla gamba d’appoggio.
       en: Slide it close to your standing leg.
   sources:
   - id: nippard-muscle-ladder

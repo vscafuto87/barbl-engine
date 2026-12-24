@@ -974,11 +974,25 @@ void _checkSupersetsWithout(
       );
       continue;
     }
+    // Nell'ordine della struttura, ma uno può mancare: con la forza un
+    // isolamento doppio esce e l'altro resta da solo (P-STRENGTH-HEAVY-FIRST).
+    var next = 0;
     for (var i = 0; i < planSupersets.length; i++) {
-      final candidates = {
-        for (final s in layout[i].slots)
-          ...s.$1.forGoal(profile.goal).candidates,
-      };
+      final ids = [
+        for (final e in planSupersets[i]['exercises'] as List)
+          (e as Map)['exerciseId'] as String,
+      ];
+      var candidates = <String>{};
+      for (var k = next; k < layout.length; k++) {
+        candidates = {
+          for (final s in layout[k].slots)
+            ...s.$1.forGoal(profile.goal).candidates,
+        };
+        if (ids.every(candidates.contains)) {
+          next = k + 1;
+          break;
+        }
+      }
       for (final e in planSupersets[i]['exercises'] as List) {
         final id = (e as Map)['exerciseId'] as String;
         if (!candidates.contains(id)) {

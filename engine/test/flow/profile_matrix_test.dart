@@ -960,7 +960,7 @@ List<String> _emphasisViolations(
     if (got > want) out.add('seduta $id: $got esercizi di enfasi, posti $want');
     final minutes = m['estimatedDurationMin']! as num;
     // Un posto i cui candidati disponibili sono già tutti nella seduta non si
-    // applica: l'enfasi non ripete un esercizio.
+    // applica: l'enfasi non ripete un esercizio, né uno quasi uguale.
     final inSession = {
       for (final b in m['blocks']! as List<Object?>)
         for (final e in (b! as Map)['exercises']! as List<Object?>)
@@ -983,9 +983,16 @@ List<String> _emphasisViolations(
         }
         final available = [
           for (final x in pl.slot.candidates)
-            if (_kb.exercises[x]!.requires.every(equipment.contains)) x,
+            // Una riserva con un altro schema entra solo se non c'è altro.
+            if (_kb.exercises[x]!.pattern == pl.slot.pattern &&
+                _kb.exercises[x]!.requires.every(equipment.contains))
+              x,
         ];
-        if (available.every(inSession.contains)) blocked++;
+        if (available.every(
+          (x) => inSession.any((o) => _kb.sameFamily(x, o)),
+        )) {
+          blocked++;
+        }
       }
     }
     // Un distretto che ha ricevuto serie al posto di un esercizio
@@ -1128,29 +1135,32 @@ const Map<String, (int, int)> _expectedEmphasis = {
   // Dalla KB 0.64.0 un distretto senza posto per un esercizio riceve serie agli
   // esercizi che ha (P-EMPHASIS-SETS): contano meno posti a 45 e 60 minuti, ma
   // le enfasi con almeno una serie in più passano dal 53% al 70% dei piani.
-  'advanced_ppl_6d 45': (54, 144),
-  'advanced_ppl_6d 60': (74, 144),
-  'advanced_ppl_6d 75': (106, 144),
-  'advanced_ppl_6d 90': (129, 144),
+  // Dalla KB 0.65.0 un posto con solo esercizi quasi uguali a quelli della seduta
+  // diventa serie in più (P-VARIANT-FAMILY): contano meno posti da 75 minuti, ma
+  // le serie in più del distretto restano quelle di prima.
+  'advanced_ppl_6d 45': (50, 144),
+  'advanced_ppl_6d 60': (58, 144),
+  'advanced_ppl_6d 75': (64, 144),
+  'advanced_ppl_6d 90': (73, 144),
   // Dalla KB 0.58.0 il piano a 2 giorni (full_body_2d): due full body con
   // le estensioni dei muscoli sotto la fascia prima dell'enfasi
   // (C-TWO-DAYS-VOLUME), quindi l'enfasi entra di rado a ogni durata.
   'full_body_2d 45': (0, 144),
   'full_body_2d 60': (7, 144),
-  'full_body_2d 75': (25, 144),
-  'full_body_2d 90': (23, 144),
+  'full_body_2d 75': (23, 144),
+  'full_body_2d 90': (24, 144),
   'full_body_3d 45': (0, 144),
-  'full_body_3d 60': (9, 144),
-  'full_body_3d 75': (54, 144),
-  'full_body_3d 90': (130, 144),
+  'full_body_3d 60': (13, 144),
+  'full_body_3d 75': (40, 144),
+  'full_body_3d 90': (114, 144),
   'upper_lower_4d 45': (5, 126),
-  'upper_lower_4d 60': (34, 126),
-  'upper_lower_4d 75': (118, 126),
-  'upper_lower_4d 90': (122, 126),
-  'ppl_ul_5d 45': (28, 126),
-  'ppl_ul_5d 60': (104, 126),
-  'ppl_ul_5d 75': (118, 126),
-  'ppl_ul_5d 90': (121, 126),
+  'upper_lower_4d 60': (28, 126),
+  'upper_lower_4d 75': (91, 126),
+  'upper_lower_4d 90': (91, 126),
+  'ppl_ul_5d 45': (30, 126),
+  'ppl_ul_5d 60': (90, 126),
+  'ppl_ul_5d 75': (88, 126),
+  'ppl_ul_5d 90': (93, 126),
 };
 
 /// Conteggi dell'enfasi: posti applicati e totali per «template durata», e
@@ -1371,7 +1381,7 @@ void main() {
       stats.all + stats.some + stats.none,
       _emphasisCombos.where((c) => _outcomes[c.key] is Generated).length,
     );
-    expect((stats.all, stats.some, stats.none), (482, 219, 559));
+    expect((stats.all, stats.some, stats.none), (308, 295, 657));
   });
 
   test('nessuno slot main dei template ha una tecnica dell\'ultima serie', () {

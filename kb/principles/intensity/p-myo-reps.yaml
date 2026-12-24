@@ -1,7 +1,7 @@
 id: P-MYO-REPS
 topic: intensity
 statement:
-  it: 'Nei myo-reps l''ultima serie va a cedimento (serie di attivazione) e poi seguono mini-serie di poche
+  it: 'Nei myo-reps l’ultima serie va a cedimento (serie di attivazione) e poi seguono mini-serie di poche
     ripetizioni con lo stesso carico e pochi secondi di pausa, finché non si riescono più a fare. In un RCT
     su uomini allenati (Bradshaw 2026) i myo-reps hanno dato crescita e forza simili alle serie classiche,
     con sedute più corte e meno volume-carico; il rest-pause, che gli somiglia, ha dato risultati simili alle
@@ -9,7 +9,7 @@ statement:
     Barbl: attivazione 10-12, mini-serie da 3-4 con 15 secondi di pausa, stop sotto le 3 ripetizioni, al massimo
     4 mini-serie (tetto scelto da Barbl per la durata). La pausa sta tra i 5 secondi di Nippard e i 20-30
     del rest-pause di Helms: corrisponde ai 3-5 respiri profondi della pratica dei coach e dà a chi usa
-    l''app il tempo di guardare il timer e registrare la mini-serie (scelta di design).'
+    l’app il tempo di guardare il timer e registrare la mini-serie (scelta di design).'
   en: 'In myo-reps the last set goes to failure (activation set), followed by mini-sets of a few reps with
     the same load and a few seconds of rest, until you can no longer complete them. In an RCT on trained men
     (Bradshaw 2026) myo-reps gave muscle and strength gains similar to straight sets, with shorter sessions
@@ -23,7 +23,7 @@ howTo:
   it:
   - 'Serie di attivazione: {myoActivationRepsMin}-{myoActivationRepsMax} ripetizioni fino al cedimento.'
   - 'Riposa {myoRestSeconds} secondi, il tempo di qualche respiro profondo, e fai una mini-serie da {myoMiniSetRepsMin}-{myoMiniSetRepsMax} ripetizioni con lo stesso carico.'
-  - 'Ripeti finché le ripetizioni non scendono sotto {myoStopWhenRepsBelow}, al massimo {myoMaxMiniSets} mini-serie: l''app ti dice quando fermarti.'
+  - 'Ripeti finché le ripetizioni non scendono sotto {myoStopWhenRepsBelow}, al massimo {myoMaxMiniSets} mini-serie: l’app ti dice quando fermarti.'
   en:
   - 'Activation set: {myoActivationRepsMin}-{myoActivationRepsMax} reps to failure.'
   - 'Rest {myoRestSeconds} seconds, a few deep breaths, then do a mini-set of {myoMiniSetRepsMin}-{myoMiniSetRepsMax} reps with the same load.'
@@ -41,13 +41,13 @@ sources:
   - 19
   access: full_text
   note: attivazione 10-12 a cedimento, pause di circa 5 secondi, mini-serie da 3-4, fine quando non si arriva
-    a 3; tecniche solo dopo l'ultima serie
+    a 3; tecniche solo dopo l’ultima serie
 - id: nippard-muscle-ladder
   pages:
   - 443
   - 444
   access: full_text
-  note: pausa di pochi secondi e mini-serie da 4; il libro non citava ricerche dirette sui myo-reps (oggi c'è
+  note: pausa di pochi secondi e mini-serie da 4; il libro non citava ricerche dirette sui myo-reps (oggi c’è
     Bradshaw 2026)
 - id: nippard-min-max
   pages:
@@ -63,7 +63,7 @@ sources:
   note: rest-pause, pause di 20-30 secondi; da riservare agli accessori
 - id: fonseca-2023-advanced-paradigms
   access: abstract_only
-  note: rest-pause senza vantaggio sull'ipertrofia rispetto alle serie tradizionali
+  note: rest-pause senza vantaggio sull’ipertrofia rispetto alle serie tradizionali
 - id: barbl-design
   access: full_text
   note: tetto di 4 mini-serie; pausa di 15 secondi (3-5 respiri profondi)

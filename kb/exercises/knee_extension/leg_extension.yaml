@@ -23,8 +23,8 @@ technique:
   setup:
   - it: Siediti e appoggia la schiena allo schienale.
     en: Sit and rest your back against the pad.
-  - it: 'Regola il sedile: le ginocchia sono in linea con l''asse della macchina.'
-    en: Adjust the seat so your knees line up with the machine's pivot.
+  - it: 'Regola il sedile: le ginocchia sono in linea con l’asse della macchina.'
+    en: Adjust the seat so your knees line up with the machine’s pivot.
   - it: Regola il cuscino sulle caviglie, appena sopra i piedi.
     en: Set the ankle pad just above your feet.
   - it: Punte nella direzione più comoda, di solito dritte o appena in fuori.

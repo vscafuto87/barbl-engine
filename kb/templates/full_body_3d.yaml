@@ -402,6 +402,7 @@ shortSupersets:
   - session: full_c
     patterns: [horizontal_pull, horizontal_push]
 principles:
+- P-CALVES-FLOOR
 - P-WEEK-VARIATION
 - P-EXTEND-REPEAT-PATTERN
 - P-SUPERSET-SHORT
@@ -425,20 +426,6 @@ notes:
     uno slot (vedi C-CALVES-BAND). Con la palestra a soli manubri alcuni slot ripetono lo stesso esercizio
     in sedute diverse, perché il catalogo ne ha pochi per pattern.'
 extensions:
-- session: full_c
-  slot:
-    pattern: calf_raise
-    role: accessory
-    equivalent: 6
-    candidates:
-    - standing_calf_raise
-    - dumbbell_calf_raise
-    - leg_press_calf_raise
-    - smith_machine_calf_raise
-    - single_leg_dumbbell_calf_raise
-    - donkey_calf_raise
-    - seated_calf_raise
-    - seated_dumbbell_calf_raise
 - session: full_b
   slot:
     pattern: calf_raise
@@ -465,6 +452,24 @@ extensions:
     - reverse_pec_deck
     equivalent: 3
 - session: full_a
+  slot:
+    pattern: knee_flexion
+    role: accessory
+    equivalent: 5
+    candidates:
+    - seated_leg_curl
+    - standing_leg_curl
+    - dumbbell_leg_curl
+    - glute_ham_raise
+    - single_leg_curl
+    - single_leg_dumbbell_romanian_deadlift
+    - leg_curl
+    - dumbbell_romanian_deadlift
+    - smith_machine_romanian_deadlift
+    - nordic_curl
+    - sliding_leg_curl
+    - dumbbell_sumo_romanian_deadlift
+- session: full_c
   slot:
     pattern: knee_flexion
     role: accessory
@@ -685,3 +690,21 @@ extensions:
     - straight_arm_lat_pulldown
     - machine_pullover
     - dumbbell_pullover
+- session: full_c
+  fillToMinimum:
+    fromDurationMin: 60
+    sets: 3
+    minSessions: 1
+  slot:
+    pattern: calf_raise
+    role: accessory
+    equivalent: 6
+    candidates:
+    - standing_calf_raise
+    - dumbbell_calf_raise
+    - leg_press_calf_raise
+    - smith_machine_calf_raise
+    - single_leg_dumbbell_calf_raise
+    - donkey_calf_raise
+    - seated_calf_raise
+    - seated_dumbbell_calf_raise

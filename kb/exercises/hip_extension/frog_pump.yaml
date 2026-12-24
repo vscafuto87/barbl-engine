@@ -48,13 +48,13 @@ technique:
       it: Le ginocchia si chiudono mentre sali.
       en: Your knees close as you rise.
     fix:
-      it: Spingile fuori, contro l'aria.
+      it: Spingile fuori, contro l’aria.
       en: Push them out as you rise.
   - what:
       it: Ti fermi a metà salita.
       en: You stop halfway up.
     fix:
-      it: Sali fino all'anca distesa e tieni un istante.
+      it: Sali fino all’anca distesa e tieni un istante.
       en: Rise to full hip extension and hold for a moment.
     figure: half_range
   sources:

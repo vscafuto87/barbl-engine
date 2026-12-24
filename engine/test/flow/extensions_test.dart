@@ -169,9 +169,13 @@ void main() {
                 expect(v, lessThanOrEqualTo(cap), reason: '$where, $muscle');
               });
               if (previous != null) {
+                // Con la forza una serie in meno può valere una serie pesante in
+                // più (P-STRENGTH-HEAVY-FIRST).
                 expect(
                   _sets(plan),
-                  greaterThanOrEqualTo(_sets(previous)),
+                  greaterThanOrEqualTo(
+                    _sets(previous) - (goal == 'strength' ? 1 : 0),
+                  ),
                   reason: 'serie a $where',
                 );
                 // Con la forza le estensioni moderate dipendono dalla quota di

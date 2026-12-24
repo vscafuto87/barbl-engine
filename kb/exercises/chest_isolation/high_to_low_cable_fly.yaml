@@ -1,6 +1,6 @@
 id: high_to_low_cable_fly
 name:
-  it: Croci al cavo dall'alto in basso
+  it: Croci al cavo dall’alto in basso
   en: High-to-low cable fly
 equipment: cable
 requires:
@@ -22,9 +22,9 @@ technique:
   setup:
   - it: Metti le carrucole in alto, sopra la testa.
     en: Set the pulleys high, above your head.
-  - it: Prendi una maniglia per mano e fai un passo avanti, un piede davanti all'altro.
+  - it: Prendi una maniglia per mano e fai un passo avanti, un piede davanti all’altro.
     en: Take one handle in each hand and step forward, one foot ahead of the other.
-  - it: Busto un po' in avanti, gomiti appena piegati.
+  - it: Busto un po’ in avanti, gomiti appena piegati.
     en: Lean your torso slightly forward, elbows slightly bent.
   cues:
   - it: Porta le mani in basso, davanti ai fianchi.

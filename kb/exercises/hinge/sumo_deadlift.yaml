@@ -43,10 +43,10 @@ technique:
       at: whole
   mistakes:
   - what:
-      it: Le ginocchia cadono verso l'interno.
+      it: Le ginocchia cadono verso l’interno.
       en: Your knees cave inward.
     fix:
-      it: Riduci l'apertura dei piedi o il carico.
+      it: Riduci l’apertura dei piedi o il carico.
       en: Narrow your stance a little or use less weight.
   - what:
       it: I fianchi partono troppo alti e diventa uno stacco a gambe tese.

@@ -23,7 +23,7 @@ technique:
   setup:
   - it: Sdraiati sulla panca con i piedi a terra.
     en: Lie on the bench with your feet on the floor.
-  - it: Tieni i manubri sopra le spalle, palmi uno verso l'altro.
+  - it: Tieni i manubri sopra le spalle, palmi uno verso l’altro.
     en: Hold the dumbbells over your shoulders, palms facing.
   - it: Inclina appena le braccia verso la testa.
     en: Tilt your upper arms slightly toward your head.
@@ -40,7 +40,7 @@ technique:
       at: whole
   mistakes:
   - what:
-      it: I gomiti si aprono verso l'esterno.
+      it: I gomiti si aprono verso l’esterno.
       en: Your elbows flare out.
     fix:
       it: Tienili puntati in alto e vicini.

@@ -47,10 +47,14 @@ GenerationResult generatePlanForProfile(Profile profile, KnowledgeBase kb) {
   // le stesse con e senza enfasi, e l'enfasi fa spazio solo togliendo serie a
   // chi ha margine (`P-EMPHASIS-TRADE`).
   // Per la forza, la quota di serie pesanti (P-STRENGTH-REP-ZONE).
-  final balanced = balanceHeavyShare(fitted, chosenPrescription, kb);
-  // Per la forza, le serie di back-off delle alzate principali
-  // (P-STRENGTH-BACKOFF), prima degli accessori.
-  final backedOff = addBackOffSets(balanced, profile, chosenPrescription, kb);
+  List<ChosenSession> balance(List<ChosenSession> sessions) =>
+      balanceHeavyShare(sessions, chosenPrescription, kb, profile.goal);
+  // Le serie di back-off delle alzate principali (P-STRENGTH-BACKOFF), prima
+  // degli accessori: due giri, perché le serie pesanti fanno crescere anche i
+  // muscoli piccoli e un isolamento può diventare di troppo.
+  List<ChosenSession> backOff(List<ChosenSession> sessions) =>
+      addBackOffSets(sessions, profile, chosenPrescription, kb);
+  final backedOff = backOff(balance(backOff(balance(fitted))));
   // Le estensioni garantite (le alzate laterali, P-SIDE-DELTS-FLOOR), poi
   // le altre.
   final filled = fillToMinimum(
@@ -76,7 +80,17 @@ GenerationResult generatePlanForProfile(Profile profile, KnowledgeBase kb) {
   // sotto le serie di alcuni template.
   List<ChosenSession> complete(List<ChosenSession> start, Profile p) {
     final raised = raiseToBand(start, p, chosenPrescription, kb);
-    final ramped = addVolumeRamp(raised, p, chosenPrescription, kb);
+    // I muscoli fuori dalla fascia (trapezi, avambracci, adduttori) entrano solo
+    // adesso, nel tempo che gli altri non hanno usato.
+    final minor = extendToDuration(
+      raised,
+      selected,
+      p,
+      chosenPrescription,
+      kb,
+      minorOnly: true,
+    );
+    final ramped = addVolumeRamp(minor, p, chosenPrescription, kb);
     final paired = extendToDuration(
       ramped,
       selected,

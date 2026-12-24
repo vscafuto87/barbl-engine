@@ -96,9 +96,12 @@ List<ChosenBlock>? _pairWith(
       continue;
     }
     if (!kb.nearby(h, ext)) continue;
-    // Mai due esercizi limitati dalla presa (`P-SUPERSET-TRIM`).
-    if (kb.gripPatterns.contains(h.pattern) &&
-        kb.gripPatterns.contains(ext.pattern)) {
+    // Solo coppie comode da fare in palestra (`P-SUPERSET-PRACTICAL`).
+    if (!kb.practicalPair(
+      h,
+      ext,
+      beginner: profile.experience == experienceBeginner,
+    )) {
       continue;
     }
     // L'isolamento non va prima di un multiarticolare della seduta per lo

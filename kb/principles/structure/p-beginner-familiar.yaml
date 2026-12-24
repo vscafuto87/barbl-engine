@@ -1,0 +1,25 @@
+id: P-BEGINNER-FAMILIAR
+topic: structure
+statement:
+  it: 'Chi si allena da meno di sei mesi riceve la versione più comune di un esercizio: l’alzata laterale in
+    piedi e non quella sdraiata su un fianco, il curl con manubri e non lo Zottman. Le versioni comuni si
+    trovano in ogni palestra, chiunque le sa spiegare e ripeterle fa imparare prima il gesto. Una variante
+    poco comune entra solo se lo slot non offre altro; ripetere l’esercizio comune in due sedute vale più di
+    una variante. Per avambracci, trapezi e adduttori, che non hanno un minimo, una variante poco comune non
+    entra proprio. Le varianti restano tra le alternative di «Sostituisci». Quali sono poco comuni è una
+    scelta di design di Barbl, da rivedere con un coach.'
+  en: 'People training for less than six months get the most common version of an exercise: the standing
+    lateral raise and not the one lying on your side, the dumbbell curl and not the Zottman. Common versions
+    are found in every gym, anyone can explain them, and repeating them teaches the movement sooner. An
+    uncommon variation comes in only if the slot offers nothing else; repeating the common exercise in two
+    sessions is worth more than a variation. For forearms, traps and adductors, which have no minimum, an
+    uncommon variation does not come in at all. Variations stay among the swap alternatives. Which ones are
+    uncommon is a Barbl design choice, to be reviewed with a coach.'
+evidence: design
+status: provisional
+reviewedBy: null
+feeds:
+- parameters/exerciseChoice
+sources:
+- id: barbl-design
+  access: full_text

@@ -1,10 +1,10 @@
 id: P-LENGTHENED-PARTIALS
 topic: intensity
 statement:
-  it: 'Per gli avanzati, sull''ultima serie di alcuni isolamenti, dopo il cedimento con l''escursione completa
+  it: 'Per gli avanzati, sull’ultima serie di alcuni isolamenti, dopo il cedimento con l’escursione completa
     si continuano poche ripetizioni parziali nella metà in cui il muscolo è allungato, finché non si riesce
     più a muovere il carico. Le prove dirette sono poche e piccole e riguardano tutte il polpaccio: in 23 uomini
-    non allenati i parziali dopo il cedimento hanno dato un po'' più di crescita del gastrocnemio rispetto al
+    non allenati i parziali dopo il cedimento hanno dato un po’ più di crescita del gastrocnemio rispetto al
     solo cedimento, ma con più lavoro in allungamento e più volume (Larsen 2025, Front Psychol); in 23 persone
     allenate le due strade hanno funzionato entrambe, senza una differenza chiara (Larsen 2025, Eur J Sport
     Sci). Nippard usa i parziali in allungamento dopo il cedimento come tecnica degli ultimi programmi e
@@ -22,7 +22,7 @@ statement:
     guide, no extra set to log (design choices).'
 howTo:
   it:
-  - 'Porta l''ultima serie al cedimento con l''escursione completa.'
+  - 'Porta l’ultima serie al cedimento con l’escursione completa.'
   - 'Senza fermarti, continua con {partialRepsMin}-{partialRepsMax} ripetizioni parziali nella metà dove il muscolo è allungato.'
   - 'Smetti quando non riesci più a muovere il carico in quel tratto. I parziali non si registrano: segna solo la serie.'
   en:
@@ -38,7 +38,7 @@ feeds:
 sources:
 - id: larsen-2025-past-failure-partials
   access: full_text
-  note: '23 uomini non allenati, 10 settimane, calf al multipower una gamba contro l''altra: gastrocnemio
+  note: '23 uomini non allenati, 10 settimane, calf al multipower una gamba contro l’altra: gastrocnemio
     mediale +9,6% contro +6,7%, ma con più lavoro in allungamento e più volume'
 - id: larsen-2025-past-failure-partials-trained
   access: full_text
@@ -48,12 +48,12 @@ sources:
   pages:
   - 18
   access: full_text
-  note: versione Phase 2, parziali in allungamento dopo il cedimento con l'escursione completa
+  note: versione Phase 2, parziali in allungamento dopo il cedimento con l’escursione completa
 - id: nippard-pure-bodybuilding-2
   pages:
   - 11
   access: full_text
-  note: parziali in allungamento dopo l'ultima serie su alcuni esercizi
+  note: parziali in allungamento dopo l’ultima serie su alcuni esercizi
 - id: nippard-muscle-ladder
   pages:
   - 104

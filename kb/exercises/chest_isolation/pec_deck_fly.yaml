@@ -31,17 +31,17 @@ technique:
   - it: Stringi le scapole indietro e in basso, petto in fuori.
     en: Pull your shoulder blades back and down, chest up.
   cues:
-  - it: Porta le maniglie una verso l'altra.
+  - it: Porta le maniglie una verso l’altra.
     en: Bring the handles toward each other.
     focus:
       part: hand
       at: contracted
-  - it: Gomiti sempre un po' piegati.
+  - it: Gomiti sempre un po’ piegati.
     en: Keep a slight bend in your elbows.
     focus:
       part: elbow
       at: whole
-  - it: Torna indietro piano fino all'allungamento.
+  - it: Torna indietro piano fino all’allungamento.
     en: Return slowly until you feel the stretch.
     focus:
       part: chest

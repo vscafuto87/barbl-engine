@@ -2,8 +2,8 @@ ruleId: ADV-MESOCYCLE
 key: advanced.mesocycle
 level: mesocycle
 text:
-  it: 'Settimana {week} di {totalWeeks}: RIR target {rir}. Mesociclo avanzato: si parte con un piccolo margine e poi si resta a una ripetizione dal cedimento; nelle ultime settimane l''ultima serie degli isolamenti va a cedimento. Le altre serie tengono sempre un margine. Poi lo scarico.'
-  en: 'Week {week} of {totalWeeks}: target {rir} RIR. Advanced mesocycle: you start with a small margin and then stay one rep from failure; in the last weeks the last set of isolation exercises goes to failure. The other sets always keep a margin. Then the deload.'
+  it: 'Settimana {week} di {totalWeeks}: RIR target {rir}. Mesociclo avanzato: si parte con un piccolo margine e poi si resta a una ripetizione dal cedimento; nelle ultime settimane l’ultima serie degli isolamenti va a cedimento. Le altre serie tengono sempre un margine. Poi lo scarico.'
+  en: 'Week {week} of {totalWeeks}: target RIR {rir}. Advanced mesocycle: you start with a small margin and then stay one rep from failure; in the last weeks the last set of isolation exercises goes to failure. The other sets always keep a margin. Then the deload.'
 exampleValues:
   week: 4
   totalWeeks: 5

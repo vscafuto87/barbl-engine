@@ -22,13 +22,13 @@ substitutes:
 - hack_squat
 technique:
   setup:
-  - it: Metti il bilanciere nel rack all'altezza delle ascelle.
+  - it: Metti il bilanciere nel rack all’altezza delle ascelle.
     en: Set the bar in the rack at about armpit height.
   - it: Appoggialo sulla parte alta del petto, gomiti alti e avanti.
     en: Rest it on your upper chest with your elbows high and forward.
   - it: Esci dal rack, piedi alla larghezza delle spalle.
     en: Step out with your feet shoulder-width apart.
-  - it: Prendi aria e contrai l'addome prima di scendere.
+  - it: Prendi aria e contrai l’addome prima di scendere.
     en: Take a breath and brace your abs before you go down.
   cues:
   - it: Busto alto, scendi tra le ginocchia.
@@ -52,7 +52,7 @@ technique:
       it: Il busto si piega in avanti in buca.
       en: Your torso tips forward in the hole.
     fix:
-      it: Scendi meno o rialza un po' i talloni.
+      it: Scendi meno o rialza un po’ i talloni.
       en: Go less deep or raise your heels slightly.
     figure: torso_forward
   - what:

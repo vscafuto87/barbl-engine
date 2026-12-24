@@ -26,7 +26,7 @@ technique:
   - it: Prendi la maniglia con la mano lontana, braccio davanti al corpo.
     en: Take the handle with your far hand, arm across your body.
   cues:
-  - it: Alza il braccio di lato, un po' davanti al busto, fino all'altezza della spalla.
+  - it: Alza il braccio di lato, un po’ davanti al busto, fino all’altezza della spalla.
     en: Raise your arm out to the side, slightly in front of your torso, up to shoulder height.
     focus:
       part: elbow
@@ -46,7 +46,7 @@ technique:
       it: Resti dritto invece di inclinarti.
       en: You stay upright instead of leaning.
     fix:
-      it: Inclinati con il braccio d'appoggio teso.
+      it: Inclinati con il braccio d’appoggio teso.
       en: Lean with your support arm straight.
   - what:
       it: Tiri con il trapezio e alzi la spalla.
@@ -58,7 +58,7 @@ technique:
       it: Il busto si muove a ogni ripetizione.
       en: Your torso moves every rep.
     fix:
-      it: Tieni fissa l'inclinazione.
+      it: Tieni fissa l’inclinazione.
       en: Hold the lean steady.
   sources:
   - id: nippard-muscle-ladder

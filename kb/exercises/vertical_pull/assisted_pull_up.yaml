@@ -42,7 +42,7 @@ technique:
       it: Ti fai spingere su dalla pedana senza tirare.
       en: You let the pad push you up without pulling.
     fix:
-      it: 'Togli un po'' di contrappeso: devi faticare nelle ultime ripetizioni.'
+      it: 'Togli un po’ di contrappeso: devi faticare nelle ultime ripetizioni.'
       en: 'Take off some counterweight: the last reps should be hard.'
   - what:
       it: Ti fermi a metà salita.

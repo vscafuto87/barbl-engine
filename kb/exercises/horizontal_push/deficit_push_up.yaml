@@ -31,7 +31,7 @@ technique:
     focus:
       part: chest
       at: stretched
-  - it: Spingi via il pavimento tenendo l'addome contratto.
+  - it: Spingi via il pavimento tenendo l’addome contratto.
     en: Push the floor away with your abs braced.
     focus:
       part: core
@@ -46,7 +46,7 @@ technique:
     figure: hips_sag
   - what:
       it: Non sfrutti il deficit e scendi poco.
-      en: You don't use the deficit and stay high.
+      en: You don’t use the deficit and stay high.
     fix:
       it: Scendi finché senti allungare il petto.
       en: Go down until your chest stretches.
@@ -56,7 +56,7 @@ technique:
       en: Unstable raises.
     fix:
       it: Usa appoggi che non si muovono.
-      en: Use supports that don't move.
+      en: Use supports that don’t move.
   sources:
   - id: nippard-muscle-ladder
     pages:

@@ -41,7 +41,7 @@ technique:
       at: whole
   mistakes:
   - what:
-      it: Perdi l'equilibrio di lato.
+      it: Perdi l’equilibrio di lato.
       en: You wobble sideways.
     fix:
       it: Tieni i piedi su due binari, non sulla stessa linea.
@@ -50,11 +50,11 @@ technique:
       it: Il busto crolla in avanti.
       en: Your torso falls forward.
     fix:
-      it: Petto alto e passo un po' più lungo.
+      it: Petto alto e passo un po’ più lungo.
       en: Chest up and a slightly longer step.
     figure: torso_forward
   - what:
-      it: Il ginocchio davanti cade verso l'interno.
+      it: Il ginocchio davanti cade verso l’interno.
       en: Your front knee caves in.
     fix:
       it: Tienilo in linea con le dita del piede.

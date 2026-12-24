@@ -25,13 +25,13 @@ substitutes:
 - elbows_out_dumbbell_row
 technique:
   setup:
-  - it: Regola la panca a un'inclinazione moderata e prendi due manubri.
+  - it: Regola la panca a un’inclinazione moderata e prendi due manubri.
     en: Set the bench to a moderate incline and grab two dumbbells.
-  - it: Sdraiati a pancia in giù con il petto sull'imbottitura.
+  - it: Sdraiati a pancia in giù con il petto sull’imbottitura.
     en: Lie face down with your chest on the pad.
   - it: Appoggia i piedi a terra, ben saldi.
     en: Plant your feet firmly on the floor.
-  - it: Lascia i manubri appesi con le braccia tese, palmi rivolti l'uno verso l'altro.
+  - it: Lascia i manubri appesi con le braccia tese, palmi rivolti l’uno verso l’altro.
     en: Let the dumbbells hang with straight arms, palms facing each other.
   - it: Respira e senti le scapole aprirsi in basso.
     en: Breathe in and feel your shoulder blades spread apart at the bottom.
@@ -56,7 +56,7 @@ technique:
       it: Il petto si stacca dalla panca a ogni ripetizione.
       en: Your chest lifts off the bench each rep.
     fix:
-      it: Abbassa il peso e tieni il petto sull'imbottitura.
+      it: Abbassa il peso e tieni il petto sull’imbottitura.
       en: Lower the weight and keep your chest on the pad.
   - what:
       it: Tiri con le braccia e le spalle salgono verso le orecchie.
@@ -74,7 +74,7 @@ technique:
       it: La panca troppo ripida ti fa sollevare i manubri verso le spalle.
       en: A bench that is too steep makes you lift toward your shoulders.
     fix:
-      it: Abbassa l'inclinazione e porta i manubri verso i fianchi.
+      it: Abbassa l’inclinazione e porta i manubri verso i fianchi.
       en: Lower the incline and pull the dumbbells toward your hips.
   sources:
   - id: nippard-muscle-ladder

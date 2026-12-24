@@ -4,21 +4,21 @@ statement:
   it: 'Quando la settimana ha più sedute con lo stesso tipo di slot (per esempio due sedute per le gambe o
     tre full body), tra gli esercizi equivalenti di uno slot si preferisce quello che la settimana non usa
     ancora. Così lo stesso muscolo è allenato con angoli e attrezzi diversi nei giorni diversi, sempre con gli
-    stessi esercizi da una settimana all''altra, e la progressione su ciascuno resta possibile. Variare gli
+    stessi esercizi da una settimana all’altra, e la progressione su ciascuno resta possibile. Variare gli
     esercizi in modo pianificato ha dato una crescita più uniforme delle diverse regioni del muscolo rispetto
     a un solo esercizio, mentre la variazione casuale non aiuta. Se gli equivalenti sono già tutti usati, o se
     lo slot ne ammette uno solo (forza), la scelta resta quella del seme. Nei piani avanzati
     (uniqueCompoundsInWeek della prescrizione) un multiarticolare non torna in due slot multiarticolari della
-    settimana finché c''è un equivalente: lo slot con più equivalenti lascia l''esercizio a quello che ne ha
+    settimana finché c’è un equivalente: lo slot con più equivalenti lascia l’esercizio a quello che ne ha
     uno solo. Se gli esercizi esclusi lasciano a uno slot solo candidati che la settimana usa già, la ricerca
     si allarga agli altri esercizi dello stesso pattern.'
   en: 'When the week has several sessions with the same kind of slot (two leg sessions, three full body
-    sessions), among a slot''s equivalent exercises the one the week does not use yet is preferred. The same
+    sessions), among a slot’s equivalent exercises the one the week does not use yet is preferred. The same
     muscle is then trained with different angles and equipment on different days, with the same exercises from
     week to week, so progression on each one remains possible. Planned exercise variation gave more even
-    growth across a muscle''s regions than a single exercise, while random variation does not help. When every
-    equivalent is already used, or the slot allows a single one (strength), the choice stays the seed''s. In
-    advanced plans (the prescription''s uniqueCompoundsInWeek) a compound does not come back in two compound
+    growth across a muscle’s regions than a single exercise, while random variation does not help. When every
+    equivalent is already used, or the slot allows a single one (strength), the choice stays the seed’s. In
+    advanced plans (the prescription’s uniqueCompoundsInWeek) a compound does not come back in two compound
     slots of the week while an equivalent is left: the slot with several equivalents leaves the exercise to
     the one with a single one. If excluded exercises leave a slot only candidates the week already uses, the
     search widens to the other exercises of the same pattern.'

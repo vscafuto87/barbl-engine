@@ -21,7 +21,7 @@ technique:
   setup:
   - it: Mano e ginocchio dello stesso lato sulla panca, busto parallelo al pavimento.
     en: Hand and knee of one side on the bench, torso parallel to the floor.
-  - it: Manubrio nell'altra mano, braccio lungo il fianco.
+  - it: Manubrio nell’altra mano, braccio lungo il fianco.
     en: Dumbbell in the other hand, upper arm along your side.
   - it: Gomito piegato a 90 gradi.
     en: Elbow bent to 90 degrees.
@@ -31,7 +31,7 @@ technique:
     focus:
       part: elbow
       at: whole
-  - it: Il braccio resta fermo, si muove solo l'avambraccio.
+  - it: Il braccio resta fermo, si muove solo l’avambraccio.
     en: Your upper arm stays still; only the forearm moves.
     focus:
       part: elbow
@@ -41,7 +41,7 @@ technique:
       it: Il gomito scende mentre spingi.
       en: Your elbow drops as you extend.
     fix:
-      it: Tienilo all'altezza del busto o appena sopra.
+      it: Tienilo all’altezza del busto o appena sopra.
       en: Keep it level with your torso or slightly higher.
   - what:
       it: Lanci il manubrio.

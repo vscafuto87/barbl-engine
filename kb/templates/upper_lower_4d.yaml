@@ -8,10 +8,10 @@ goals:
 - strength
 - general_fitness
 defaultSchedule:
-  mon: upper_b
-  wed: lower_b
-  thu: upper_a
-  sat: lower_a
+  mon: upper_a
+  wed: lower_a
+  thu: upper_b
+  sat: lower_b
 sessions:
 - id: upper_a
   name:
@@ -75,8 +75,8 @@ sessions:
         min: 6
         max: 8
       overrideReason:
-        it: 'Come nel piano fisso dell''app: il carico noto del profilo d''esempio (47,5 kg × 7) sta in
-          6-8, non nell''intervallo del ruolo secondario.'
+        it: 'Come nel piano fisso dell’app: il carico noto del profilo d’esempio (47,5 kg × 7) sta in
+          6-8, non nell’intervallo del ruolo secondario.'
       byGoal:
         strength:
           repsOverride: null
@@ -501,6 +501,7 @@ shortSupersets:
   - session: upper_b
     patterns: [horizontal_push, horizontal_pull]
 principles:
+- P-SCHEDULE-A-FIRST
 - P-WEEK-VARIATION
 - P-EXTEND-REPEAT-PATTERN
 - P-SUPERSET-SHORT
@@ -518,7 +519,7 @@ structureSources:
   note: 'struttura della seduta Upper della versione 4x: spinta orizzontale pesante, trazioni, spinta
     verticale, superset di braccia'
 notes:
-  it: Upper A e Lower A partono dal piano fisso dell'app (panca, superset rematore e military, squat,
+  it: Upper A e Lower A partono dal piano fisso dell’app (panca, superset rematore e military, squat,
     leg curl); il resto completa gli slot che nel piano fisso erano da definire. Per ogni slot il motore
     sceglie il primo candidato disponibile nella palestra del profilo.
 extensions:

@@ -23,7 +23,7 @@ technique:
   setup:
   - it: Regola la panca Scott in modo che le ascelle tocchino il bordo.
     en: Set the preacher bench so your armpits meet the top.
-  - it: Braccia appoggiate sull'imbottitura, tricipiti ben a contatto.
+  - it: Braccia appoggiate sull’imbottitura, tricipiti ben a contatto.
     en: Arms on the pad, triceps pressed against it.
   - it: Prendi la barra EZ sulle impugnature inclinate.
     en: Hold the EZ bar on the angled grips.
@@ -40,7 +40,7 @@ technique:
       at: stretched
   mistakes:
   - what:
-      it: Le braccia si staccano dall'imbottitura.
+      it: Le braccia si staccano dall’imbottitura.
       en: Your arms lift off the pad.
     fix:
       it: Tricipiti incollati al cuscinetto.

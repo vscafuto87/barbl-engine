@@ -42,14 +42,16 @@ const String _roleMain = 'main';
 /// pesante sopra `timeBudget.minSetsPerExercise`: quello del muscolo primario
 /// che nella settimana ha più serie (a parità, l'ultimo).
 ///
-/// Gli esercizi non escono: se a 2 serie la quota non c'è ancora, si ferma
-/// (la quota la alzano i multiarticolari pesanti dei template per la forza,
+/// Se a 2 serie la quota non c'è ancora, esce un isolamento doppio
+/// (`P-STRENGTH-HEAVY-FIRST`, [_redundantIsolation]); poi si ferma (la quota
+/// la alzano i multiarticolari pesanti dei template per la forza,
 /// `byGoal`, `P-STRENGTH-STRUCTURE`). Le sedute non toccate restano le
 /// stesse.
 List<ChosenSession> balanceHeavyShare(
   List<ChosenSession> sessions,
   KbPrescription prescription,
   KnowledgeBase kb,
+  String goal,
 ) {
   final share = prescription.heavySetShare;
   if (share == null) return sessions;
@@ -101,10 +103,30 @@ List<ChosenSession> balanceHeavyShare(
         }
       }
     }
-    final at = best;
+    var at = best;
+    final drop = at == null;
+    if (drop) {
+      at = _redundantIsolation(
+        work,
+        prescription,
+        kb,
+        goal,
+        volume,
+        isModerate,
+      );
+    }
     if (at == null) break;
     touched.add(at.s);
     final blocks = work[at.s].blocks;
+    if (drop) {
+      final slots = blocks[at.b].slots..removeAt(at.j);
+      if (slots.isEmpty) {
+        blocks.removeAt(at.b);
+      } else if (slots.length == 1) {
+        blocks[at.b] = ChosenBlock('single', null, slots);
+      }
+      continue;
+    }
     final slot = blocks[at.b].slots[at.j];
     final sets = slot.sets ?? prescription.roles[slot.slot.role]!.sets;
     blocks[at.b].slots[at.j] = slot.withSets(sets - 1);
@@ -113,4 +135,64 @@ List<ChosenSession> balanceHeavyShare(
     for (var i = 0; i < work.length; i++)
       touched.contains(i) ? work[i] : sessions[i],
   ];
+}
+
+/// L'isolamento moderato da togliere: il suo muscolo ne ha un altro nella
+/// settimana e resta sopra il minimo della fascia, e la seduta tiene almeno
+/// `heavyShareMinExercises` esercizi. Quello del muscolo con più serie (a
+/// parità, l'ultimo); nullo se non c'è.
+({int s, int b, int j})? _redundantIsolation(
+  List<ChosenSession> work,
+  KbPrescription prescription,
+  KnowledgeBase kb,
+  String goal,
+  Map<String, double> volume,
+  bool Function(ChosenSlot, KbRole) isModerate,
+) {
+  final keep = kb.heavyShareMinExercises;
+  if (keep == null) return null;
+  bool counts(ChosenSlot slot) {
+    final role = prescription.roles[slot.slot.role];
+    return role != null && !role.optional && role.countsTowardDuration;
+  }
+
+  final direct = <String, int>{};
+  for (final s in work) {
+    for (final slot in s.blocks.expand((b) => b.slots).where(counts)) {
+      direct.update(
+        slot.exercise.primaryMuscle,
+        (n) => n + 1,
+        ifAbsent: () => 1,
+      );
+    }
+  }
+  ({int s, int b, int j})? best;
+  var bestVolume = double.negativeInfinity;
+  for (var i = 0; i < work.length; i++) {
+    final blocks = work[i].blocks;
+    if (blocks.expand((b) => b.slots).where(counts).length <= keep) continue;
+    final supersets = blocks.where((b) => b.type == 'superset').length;
+    for (var b = 0; b < blocks.length; b++) {
+      // L'ultimo superset della seduta resta, come nel taglio per la durata.
+      if (blocks[b].type == 'superset' && supersets == 1) continue;
+      for (var j = 0; j < blocks[b].slots.length; j++) {
+        final slot = blocks[b].slots[j];
+        final ex = slot.exercise;
+        if (!counts(slot) || !ex.isIsolation) continue;
+        final role = prescription.roles[slot.slot.role]!;
+        if (!isModerate(slot, role)) continue;
+        final v = volume[ex.primaryMuscle] ?? 0;
+        final floor = kb.weeklyVolumeMinFor(ex.primaryMuscle, goal);
+        final left = v - (slot.sets ?? role.sets) * kb.primaryWeight;
+        if (direct[ex.primaryMuscle]! < 2 || floor == null || left < floor) {
+          continue;
+        }
+        if (v >= bestVolume) {
+          bestVolume = v;
+          best = (s: i, b: b, j: j);
+        }
+      }
+    }
+  }
+  return best;
 }

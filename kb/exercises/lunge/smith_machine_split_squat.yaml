@@ -24,9 +24,9 @@ technique:
   setup:
   - it: Metti il bilanciere del multipower sulla parte alta della schiena.
     en: Rest the Smith bar on your upper back.
-  - it: 'Fai un passo lungo: un piede avanti, l''altro dietro sulla punta.'
+  - it: 'Fai un passo lungo: un piede avanti, l’altro dietro sulla punta.'
     en: 'Take a long stance: one foot forward, the other back on its toes.'
-  - it: Sblocca la barra e trova l'equilibrio.
+  - it: Sblocca la barra e trova l’equilibrio.
     en: Unlock the bar and find your balance.
   cues:
   - it: Scendi in verticale finché il ginocchio dietro sfiora terra.
