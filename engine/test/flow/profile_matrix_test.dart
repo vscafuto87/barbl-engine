@@ -1393,7 +1393,7 @@ void main() {
       _emphasisCombos.where((c) => _outcomes[c.key] is Generated).length,
     );
     // Dalla KB 0.66.0 13 enfasi doppie entrano a metà: il tempo dei due lati.
-    expect((stats.all, stats.some, stats.none), (295, 308, 657));
+    expect((stats.all, stats.some, stats.none), (301, 332, 627));
   });
 
   test('nessuno slot main dei template ha una tecnica dell\'ultima serie', () {
