@@ -219,6 +219,19 @@ List<ChosenSession> extendToDuration(
       for (final c in pool)
         if (!usedInWeek.contains(c.id)) c,
     ];
+    // Un secondo isolamento per lo stesso muscolo nella seduta entra solo se è
+    // nuovo per la settimana: altrimenti crescono le serie di quelli che ci
+    // sono (`P-VARIANT-FAMILY`).
+    if (fresh.isEmpty &&
+        arranged(i).any(
+          (b) => b.slots.any(
+            (s) =>
+                s.exercise.isIsolation &&
+                s.exercise.primaryMuscle == pool.first.primaryMuscle,
+          ),
+        )) {
+      continue;
+    }
     final unused = fresh.isNotEmpty ? fresh : pool;
     final width = equivalentWidth(extension.slot, profile, unused.length);
     final exercise = pickFromPool(

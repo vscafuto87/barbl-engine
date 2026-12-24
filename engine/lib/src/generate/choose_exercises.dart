@@ -470,8 +470,8 @@ Result<List<ChosenSession>> chooseExercises(
         }
         // Un secondo isolamento quasi uguale nella seduta non entra: prima gli
         // equivalenti di un'altra famiglia, poi le riserve con lo stesso
-        // schema, altrimenti lo slot si salta e il volume si recupera con le
-        // serie (`P-VARIANT-FAMILY`).
+        // schema; se la settimana li ha già tutti lo slot si salta e il volume
+        // si recupera con le serie (`P-VARIANT-FAMILY`).
         if (!compoundRoles.contains(slot.role) && pool.isNotEmpty) {
           final window = pool
               .take(equivalentWidth(slot, profile, pool.length))
@@ -485,7 +485,7 @@ Result<List<ChosenSession>> chooseExercises(
                   if (e.pattern == slot.pattern) e,
               ];
             }
-            if (other.isEmpty) {
+            if (other.every((e) => chosenInWeek.contains(e.id))) {
               skipped = true;
               continue;
             }

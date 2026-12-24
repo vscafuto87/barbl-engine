@@ -22,6 +22,7 @@ shortSupersets:
     - horizontal_push
     - vertical_pull
 principles:
+- P-CALVES-FLOOR
 - P-WEEK-VARIATION
 - P-EXTEND-REPEAT-PATTERN
 - P-SUPERSET-SHORT
@@ -445,20 +446,6 @@ extensions:
     - seated_machine_dip
 - session: full_b
   slot:
-    pattern: calf_raise
-    role: accessory
-    equivalent: 6
-    candidates:
-    - standing_calf_raise
-    - dumbbell_calf_raise
-    - leg_press_calf_raise
-    - smith_machine_calf_raise
-    - single_leg_dumbbell_calf_raise
-    - donkey_calf_raise
-    - seated_calf_raise
-    - seated_dumbbell_calf_raise
-- session: full_b
-  slot:
     pattern: rear_delt_fly
     role: accessory
     candidates:
@@ -626,3 +613,21 @@ extensions:
     - single_leg_curl
     - dumbbell_leg_curl
     - sliding_leg_curl
+- session: full_b
+  fillToMinimum:
+    fromDurationMin: 60
+    sets: 3
+    minSessions: 1
+  slot:
+    pattern: calf_raise
+    role: accessory
+    equivalent: 6
+    candidates:
+    - standing_calf_raise
+    - dumbbell_calf_raise
+    - leg_press_calf_raise
+    - smith_machine_calf_raise
+    - single_leg_dumbbell_calf_raise
+    - donkey_calf_raise
+    - seated_calf_raise
+    - seated_dumbbell_calf_raise
