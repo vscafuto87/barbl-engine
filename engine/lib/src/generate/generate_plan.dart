@@ -204,7 +204,12 @@ class _Builder {
       pairToFit: true,
     );
     // Con poco tempo nessun muscolo resta trascurato (P-VOL-FLOOR).
-    final covered = coverFloor(full, selected, p, chosenPrescription, kb);
+    final floored = coverFloor(full, selected, p, chosenPrescription, kb);
+    // Il tempo che avanza dopo il minimo di fondo torna ai muscoli sotto la
+    // fascia, prima dei muscoli piccoli che non ne hanno una (P-TIME-TRIM).
+    final covered = identical(floored, full)
+        ? full
+        : raiseToBand(floored, p, chosenPrescription, kb);
     // I muscoli fuori dalla fascia che aspettavano i muscoli grandi.
     final rest = extendToDuration(
       covered,

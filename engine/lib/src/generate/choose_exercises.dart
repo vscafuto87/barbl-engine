@@ -484,6 +484,18 @@ Result<List<ChosenSession>> chooseExercises(
           }
           usedReserve = true;
         } else if (profile.hasLimitations &&
+            pool.every((e) => e.loadFallback)) {
+          // Le esclusioni lasciano solo i piegamenti: vale un esercizio con il
+          // carico dello stesso schema da tutta la KB (`P-LOAD-REGULATED`).
+          final loaded = [
+            for (final e in _samePatternInKb(slot, pool, profile, kb))
+              if (!chosenInSession.contains(e.id)) e,
+          ];
+          if (loaded.isNotEmpty) {
+            pool = loaded;
+            usedReserve = true;
+          }
+        } else if (profile.hasLimitations &&
             profile.experience == experienceBeginner &&
             pool.every((e) => e.technicalDemandHigh)) {
           // Per chi comincia una riserva semplice vale più dell'unico

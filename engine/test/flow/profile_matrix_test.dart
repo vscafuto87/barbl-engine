@@ -526,10 +526,17 @@ List<String> _planViolations(
     if (ceiling != null && repsMax > ceiling.max) {
       out.add('$id: $repsMax ripetizioni oltre il tetto ${ceiling.max}');
     }
-    // I piegamenti solo se la palestra non offre la panca o i manubri
-    // (loadFallback, P-PUSH-UP-LOW-LOAD).
+    // Piegamenti, nordic e simili solo se la palestra non offre un esercizio
+    // dello stesso schema con il carico regolabile (loadFallback,
+    // P-PUSH-UP-LOW-LOAD, P-LOAD-REGULATED).
     if (kbExercise.loadFallback &&
-        (equipment.contains('dumbbells') || equipment.contains('barbell'))) {
+        _kb.exercises.values.any(
+          (o) =>
+              !o.loadFallback &&
+              o.pattern == kbExercise.pattern &&
+              o.primaryMuscle == kbExercise.primaryMuscle &&
+              o.requires.every(equipment.contains),
+        )) {
       out.add('$id: esercizio di riserva con attrezzi a disposizione');
     }
   }

@@ -51,6 +51,7 @@ List<ChosenSession> applyEmphasis(
   KbPrescription prescription,
   KnowledgeBase kb, {
   bool place = true,
+  List<ChosenSession>? finished,
 }) {
   if (profile.emphasis.isEmpty) return sessions;
   // I blocchi non si cambiano mai sul posto: chi cambia un blocco lo
@@ -75,6 +76,11 @@ List<ChosenSession> applyEmphasis(
   // Volume del piano senza enfasi: un muscolo di un distretto scelto non
   // scende mai sotto questo valore.
   final base = weeklyVolume(work, prescription, kb);
+  // I muscoli piccoli si misurano sul piano senza enfasi completo ([finished]),
+  // se c'è: gli ultimi riempimenti li fanno crescere ancora.
+  final small = finished == null
+      ? base
+      : weeklyVolume(finished, prescription, kb);
   final traded = <String>{}; // «seduta|esercizio» che hanno ceduto serie
   final applied = <String>{}; // enfasi con almeno un posto applicato
   final atCap = <String>{}; // enfasi con almeno un posto fermo al tetto
@@ -165,7 +171,7 @@ List<ChosenSession> applyEmphasis(
         final primary = exercise.primaryMuscle;
         if (ok && protectedMuscles.contains(primary)) {
           var largestSmall = 0.0;
-          for (final e in base.entries) {
+          for (final e in small.entries) {
             if (protectedMuscles.contains(e.key) ||
                 excluded.contains(e.key) ||
                 emphasised.contains(e.key)) {
@@ -613,9 +619,23 @@ List<ChosenSession> emphasiseWithoutLoss({
     }).length;
   }
 
-  final first = complete(
+  var first = complete(
     applyEmphasis(extended, template, profile, prescription, kb),
   );
+  // Se gli ultimi riempimenti portano un muscolo piccolo sopra uno grande che
+  // ha ceduto serie, si rifà misurando i piccoli sul piano completo.
+  if (_tradedBelowSmall(first, base, profile, prescription, kb)) {
+    first = complete(
+      applyEmphasis(
+        extended,
+        template,
+        profile,
+        prescription,
+        kb,
+        finished: base,
+      ),
+    );
+  }
   bool keeps(List<ChosenSession> plan, {required bool everyMuscleAtPeak}) =>
       _keepsAreas(
         plan,
@@ -729,6 +749,48 @@ bool _keepsAreas(
     }
   }
   return true;
+}
+
+/// Vero se in [plan] un muscolo grande che ha ceduto serie all'enfasi ne ha
+/// meno del muscolo piccolo, non scelto, che ne ha di più sia qui sia nel piano
+/// senza enfasi [base] (`P-EMPHASIS-TRADE`). Il lavoro indiretto di una serie
+/// non conta come differenza.
+bool _tradedBelowSmall(
+  List<ChosenSession> plan,
+  List<ChosenSession> base,
+  Profile profile,
+  KbPrescription prescription,
+  KnowledgeBase kb,
+) {
+  final now = weeklyVolume(plan, prescription, kb);
+  final before = weeklyVolume(base, prescription, kb);
+  final chosen = {
+    for (final id in profile.emphasis) ...?kb.emphases[id]?.muscles,
+  };
+  var largestSmall = 0.0;
+  for (final e in before.entries) {
+    if (kb.trimProtectedMuscles.contains(e.key) ||
+        kb.volumeExcludedMuscles.contains(e.key) ||
+        chosen.contains(e.key)) {
+      continue;
+    }
+    final v = now[e.key] ?? 0;
+    final least = v < e.value ? v : e.value;
+    if (least > largestSmall) largestSmall = least;
+  }
+  return plan.any(
+    (s) => s.blocks.any(
+      (b) => b.slots.any(
+        (slot) =>
+            slot.rules.contains(emphasisTradeRuleId) &&
+            kb.trimProtectedMuscles.contains(slot.exercise.primaryMuscle) &&
+            (now[slot.exercise.primaryMuscle] ?? 0) +
+                    kb.secondaryWeight +
+                    1e-9 <
+                largestSmall,
+      ),
+    ),
+  );
 }
 
 /// Vero se [plan] dice almeno [times] volte che un'enfasi non ha posto.

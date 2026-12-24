@@ -631,7 +631,7 @@ List<Finding> judgePlan(
               !(experience == 'under_6_months' &&
                   kb.uncommonExercises.contains(s)) &&
               x.pattern == ex!.pattern &&
-              x.primaryMuscle == ex!.primaryMuscle)
+              x.primaryMuscle == ex.primaryMuscle)
             s,
     ];
     if (fresh.isNotEmpty) {

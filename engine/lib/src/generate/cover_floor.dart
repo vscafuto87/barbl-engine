@@ -42,8 +42,9 @@ double bandShortfall(
 ///
 /// Il tempo viene da due esercizi messi in superset (`P-SUPERSET-TRIM`) o dalle
 /// serie di chi ne ha di più: chi cede resta sopra `weeklyFloor` e almeno alla
-/// pari con chi riceve, chi resta sotto il suo opposto cede per ultimo, nessun multiarticolare esce e un esercizio principale
-/// non scende sotto `minSetsMain`. Se non c'è modo, il muscolo resta com'è.
+/// pari con chi riceve, chi resta sotto il suo opposto cede per ultimo, nessun
+/// multiarticolare esce e un esercizio principale non scende sotto
+/// `minSetsMain`. Se non c'è modo, il muscolo resta com'è.
 /// Con l'obiettivo forza, o senza il valore nella KB, restituisce [sessions].
 List<ChosenSession> coverFloor(
   List<ChosenSession> sessions,
@@ -74,9 +75,14 @@ List<ChosenSession> coverFloor(
       ..._oneMoreSet(work, muscle, prescription, kb),
       ..._newExercises(work, muscle, template, profile, prescription, kb),
     ];
-    // Prima ogni seduta in cui nessuno resta sotto il suo opposto, poi, per un
-    // muscolo senza nessuna serie, anche le altre.
-    for (final uneven in [false, if (of(muscle) == 0) true]) {
+    // Prima ogni seduta in cui nessuno resta sotto il suo opposto, poi quelle
+    // in cui ci resta al più delle serie di un isolamento e, per un muscolo senza nessuna serie,
+    // anche le altre.
+    for (final balance in [
+      _Balance.even,
+      _Balance.close,
+      if (of(muscle) == 0) _Balance.any,
+    ]) {
       for (final option in options) {
         final fitted = _madeToFit(
           option.session,
@@ -86,7 +92,7 @@ List<ChosenSession> coverFloor(
           profile,
           prescription,
           kb,
-          uneven: uneven,
+          balance: balance,
         );
         if (fitted == null) continue;
         next = _with(work, option.index, fitted);
@@ -109,6 +115,9 @@ List<ChosenSession> _with(
 ) => [
   for (var i = 0; i < sessions.length; i++) i == index ? session : sessions[i],
 ];
+
+/// Quanto chi cede può restare sotto il suo opposto.
+enum _Balance { even, close, any }
 
 typedef _Option = ({int index, ChosenSession session});
 
@@ -273,7 +282,7 @@ ChosenSession? _madeToFit(
   Profile profile,
   KbPrescription prescription,
   KnowledgeBase kb, {
-  required bool uneven,
+  required _Balance balance,
 }) {
   final volume = weeklyVolume(week, prescription, kb);
   final mains = prescription.minSetsMain;
@@ -337,14 +346,21 @@ ChosenSession? _madeToFit(
             kb.volumeExcludedMuscles.contains(m) ||
             (volume[m] ?? 0) - given * weight + 1e-9 >=
                 (m == e.primaryMuscle ? floor : enough);
-        // Chi resterebbe sotto il suo opposto (petto e dorso) cede per ultimo,
-        // e solo a un muscolo che non ha nessuna serie.
+        // Chi resterebbe sotto il suo opposto (petto e dorso) cede per ultimo:
+        // delle serie di un isolamento se non c'è altro modo, di più solo a un muscolo che non
+        // ha nessuna serie.
         final opposite = opposites[e.primaryMuscle];
         final below = opposite != null && own + 1e-9 < (volume[opposite] ?? 0);
-        if (below && !uneven) continue;
+        if (below &&
+            balance != _Balance.any &&
+            (balance == _Balance.even ||
+                own + minSets * kb.primaryWeight + 1e-9 <
+                    (volume[opposite] ?? 0))) {
+          continue;
+        }
         // Un muscolo grande resta allenato in ogni seduta che lo allena
         // (`P-FREQ-MIN-2`).
-        if (!uneven &&
+        if (balance != _Balance.any &&
             [e.primaryMuscle, ...e.secondaryMuscles].any((m) {
               if (!kb.trimProtectedMuscles.contains(m)) return false;
               final had = here[m] ?? 0;
