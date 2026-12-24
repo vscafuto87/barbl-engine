@@ -637,8 +637,9 @@ void _checkRationales(
       if (t.isEmpty) add('rationale_invalid', '$id senza testo $l');
       names[l] = {for (final m in _placeholder.allMatches(t)) m.group(1)!};
       for (final n in names[l]!) {
-        if (!values.contains(n))
+        if (!values.contains(n)) {
           add('rationale_invalid', '$id: {$n} senza valore');
+        }
       }
     }
     if (names['it']!.difference(names['en']!).isNotEmpty ||
