@@ -8,16 +8,16 @@
     },
     "criteria": {
       "volume_below_band": {
-        "plans": 2966,
-        "findings": 15112
+        "plans": 3011,
+        "findings": 15157
       },
       "muscle_neglected": {
         "plans": 1406,
         "findings": 2480
       },
       "volume_over_cap": {
-        "plans": 45,
-        "findings": 45
+        "plans": 0,
+        "findings": 0
       },
       "session_volume_over": {
         "plans": 0,
@@ -112,8 +112,8 @@
         "findings": 361
       },
       "session_underused": {
-        "plans": 458,
-        "findings": 981
+        "plans": 461,
+        "findings": 984
       },
       "too_many_exercises": {
         "plans": 0,
