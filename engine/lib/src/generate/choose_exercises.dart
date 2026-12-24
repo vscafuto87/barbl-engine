@@ -201,6 +201,23 @@ List<KbExercise> withoutFamily(
     if (!inSession.any((id) => kb.sameFamily(id, e.id))) e,
 ];
 
+/// [pool] senza gli isolamenti a un lato alla volta, se la seduta è breve e ne
+/// resta un altro (`P-TIME-BOTH-SIDES`): a un lato alla volta la serie dura il
+/// doppio.
+List<KbExercise> preferBothSides(
+  List<KbExercise> pool,
+  Profile profile,
+  KnowledgeBase kb,
+) {
+  final upTo = kb.bothSidesUpToMin;
+  if (upTo == null || profile.sessionDurationMin > upTo) return pool;
+  final both = [
+    for (final e in pool)
+      if (!e.perSide || !e.isIsolation) e,
+  ];
+  return both.isEmpty ? pool : both;
+}
+
 /// Candidati di [slot] eseguibili con l'attrezzatura del profilo, nell'ordine
 /// del template, senza altri filtri.
 List<KbExercise> equippedCandidates(
@@ -507,6 +524,31 @@ Result<List<ChosenSession>> chooseExercises(
             pool = other;
           }
         }
+        // Un secondo multiarticolare quasi uguale (due distensioni con lo stesso
+        // angolo) cede il posto a uno diverso dello stesso schema
+        // (`P-VARIANT-FAMILY`).
+        if (compoundRoles.contains(slot.role) && pool.isNotEmpty) {
+          final window = pool
+              .take(equivalentWidth(slot, profile, pool.length))
+              .toList();
+          var other = withoutFamily(window, chosenInSession, kb);
+          if (other.length < window.length) {
+            if (other.isEmpty) {
+              other = [
+                for (final e in withoutFamily(pool, chosenInSession, kb))
+                  if (e.pattern == window.first.pattern) e,
+              ];
+            }
+            if (other.isNotEmpty) {
+              pool = other;
+            } else if (slot.role != _roleMain) {
+              // Solo un doppione: lo slot si salta e il tempo va alle serie
+              // degli altri esercizi.
+              skipped = true;
+              continue;
+            }
+          }
+        }
         // Per la forza la specificità vince: gli esercizi principali e
         // secondari non si scambiano (P-STRENGTH-SPECIFICITY); l'isolamento sì.
         // Tra le riserve tutte valgono: si preferisce quella che la settimana
@@ -542,6 +584,19 @@ Result<List<ChosenSession>> chooseExercises(
           if (kept.isNotEmpty && kept.length < window.length) {
             pool = [...kept, ...pool.skip(width)];
             width = kept.length;
+          }
+        }
+        if (!compound && width > 1) {
+          // Con poco tempo, tra gli equivalenti nuovi per la settimana prima
+          // quelli che allenano i due lati insieme (`P-TIME-BOTH-SIDES`).
+          final fresh = [
+            for (final e in pool.take(width))
+              if (!chosenInWeek.contains(e.id)) e,
+          ];
+          final both = preferBothSides(fresh, profile, kb);
+          if (both.length < fresh.length) {
+            pool = [...both, ...pool.skip(width)];
+            width = both.length;
           }
         }
         // In un superset, tra i candidati equivalenti si preferiscono quelli

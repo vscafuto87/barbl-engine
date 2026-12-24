@@ -7,6 +7,7 @@ requires:
 - machines
 pattern: knee_flexion
 mechanics: isolation
+perSide: true
 muscles:
   primary: hamstrings
   secondary: []

@@ -7,6 +7,7 @@ requires:
 - cables
 pattern: hip_adduction
 mechanics: isolation
+perSide: true
 muscles:
   primary: adductors
   secondary: []

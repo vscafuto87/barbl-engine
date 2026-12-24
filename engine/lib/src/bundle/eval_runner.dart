@@ -705,12 +705,14 @@ int _longestWeekSets(Map<String, Object?> plan, Map exercise) {
 /// Minuti di una seduta del piano ricalcolati dal JSON con il modello del
 /// tempo della prescrizione, sulla settimana più lunga (vedi
 /// [_longestWeekSets]): un controllo indipendente da `sessionMinutes`, che
-/// lavora sugli slot. Gli esercizi facoltativi (il finisher) non contano.
+/// lavora sugli slot. [kb] dice quali esercizi si fanno a un lato alla volta.
+/// Gli esercizi facoltativi (il finisher) non contano.
 int planSessionMinutes(
   Map<String, Object?> plan,
   Map session,
-  KbPrescription prescription,
-) {
+  KbPrescription prescription, [
+  KnowledgeBase? kb,
+]) {
   final model = prescription.perExercise;
   var seconds = 0;
   var flatSets = 0;
@@ -734,7 +736,11 @@ int planSessionMinutes(
       final reps = ex['reps'] as Map;
       seconds +=
           sets *
-              model.executionSeconds(reps['min'] as int, reps['max'] as int) +
+              model.executionSeconds(
+                reps['min'] as int,
+                reps['max'] as int,
+                perSide: kb?.exercises[ex['exerciseId']]?.perSide ?? false,
+              ) +
           model.changeoverSeconds;
       if (ex['warmup'] == true) seconds += model.warmupSeconds;
       if (superset) {
@@ -827,7 +833,7 @@ void checkVolumeRamp(
     } else {
       for (final s in plan['sessions'] as List) {
         final session = s as Map;
-        final minutes = planSessionMinutes(plan, session, selected.value);
+        final minutes = planSessionMinutes(plan, session, selected.value, kb);
         final estimate = _num(session['estimatedDurationMin']);
         if (minutes > limit) {
           failures.add(

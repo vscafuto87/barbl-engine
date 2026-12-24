@@ -7,6 +7,7 @@ requires:
 - cables
 pattern: vertical_pull
 mechanics: compound
+perSide: true
 muscles:
   primary: back
   secondary:

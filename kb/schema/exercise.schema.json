@@ -363,6 +363,10 @@
       "type": "boolean",
       "description": "Esercizio rischioso vicino al cedimento (eccentrici a corpo libero, monopodalici in equilibrio, bilanciere sopra il viso, squat con il carico davanti): non riceve nessuna tecnica dell'ultima serie (lastSet), né come esercizio scelto né come alternativa di uno slot con una tecnica (P-ADV-FAILURE-LAST-SET). Predefinito false."
     },
+    "perSide": {
+      "type": "boolean",
+      "description": "Si lavora un lato alla volta (un braccio o una gamba) e le ripetizioni valgono per ogni lato: una serie dura il doppio delle ripetizioni nella stima della durata (P-TIME-ESTIMATE). Predefinito false."
+    },
     "lengthenedPartials": {
       "type": "boolean",
       "description": "Isolamento che porta il muscolo in allungamento sotto carico e regge i parziali in allungamento dopo il cedimento (lastSet lengthened_partials, P-LENGTHENED-PARTIALS). Senza, uno slot con lengthened_partials dà il cedimento. Predefinito false."

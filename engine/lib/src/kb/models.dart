@@ -113,6 +113,7 @@ class KbExercise {
     this.heavyCompound = false,
     this.noFailure = false,
     this.lengthenedPartials = false,
+    this.perSide = false,
     this.loadFallback = false,
     this.repsCeiling,
     this.repsFloor,
@@ -142,6 +143,7 @@ class KbExercise {
       heavyCompound: boolOr(json, 'heavyCompound', path, false),
       noFailure: boolOr(json, 'noFailure', path, false),
       lengthenedPartials: boolOr(json, 'lengthenedPartials', path, false),
+      perSide: boolOr(json, 'perSide', path, false),
       loadFallback: boolOr(json, 'loadFallback', path, false),
       jointStress: stringsOrEmpty(json, 'jointStress', path),
       repsCeiling: json['repsCeiling'] == null
@@ -207,6 +209,10 @@ class KbExercise {
   /// Isolamento che regge i parziali in allungamento dopo il cedimento
   /// (`P-LENGTHENED-PARTIALS`): senza, la tecnica diventa il cedimento.
   final bool lengthenedPartials;
+
+  /// Vero se si lavora un lato alla volta e le ripetizioni valgono per lato: una
+  /// serie dura il doppio delle ripetizioni (`P-TIME-ESTIMATE`).
+  final bool perSide;
 
   /// Esercizio senza carico esterno che si sceglie solo se lo slot non offre,
   /// con l'attrezzatura del profilo, un candidato che non lo è (i piegamenti
@@ -917,9 +923,12 @@ class KbTimeModel {
   /// [repSeconds] per la media delle ripetizioni prescritte (0 = non conta).
   final int repSeconds;
 
-  /// Esecuzione di una serie con le ripetizioni da [repsMin] a [repsMax].
-  int executionSeconds(int repsMin, int repsMax) =>
-      setSeconds + repSeconds * (repsMin + repsMax) ~/ 2;
+  /// Esecuzione di una serie con le ripetizioni da [repsMin] a [repsMax]; con
+  /// [perSide] le ripetizioni si fanno due volte, una per lato.
+  int executionSeconds(int repsMin, int repsMax, {bool perSide = false}) {
+    final reps = repSeconds * (repsMin + repsMax) ~/ 2;
+    return setSeconds + (perSide ? reps + reps : reps);
+  }
 
   /// Serie di riscaldamento di un esercizio che le fa.
   final int warmupSeconds;
@@ -965,6 +974,14 @@ class KbPrescription {
       backOffSets: backOff == null
           ? null
           : KbBackOffSets(
+              secondaryPatterns: stringsOrEmpty(
+                backOff,
+                'secondaryPatterns',
+                bpath,
+              ),
+              secondaryMaxSets: backOff['secondaryMaxSets'] == null
+                  ? null
+                  : intAt(backOff, 'secondaryMaxSets', bpath),
               maxSets: intAt(backOff, 'maxSets', bpath),
               roles: stringsAt(backOff, 'roles', bpath),
               patterns: stringsOrEmpty(backOff, 'patterns', bpath),
@@ -1096,6 +1113,8 @@ class KbBackOffSets {
     required this.roles,
     this.patterns = const [],
     this.extraPatterns = const [],
+    this.secondaryMaxSets,
+    this.secondaryPatterns = const [],
   });
 
   final int maxSets;
@@ -1105,6 +1124,15 @@ class KbBackOffSets {
   /// Pattern che ricevono le serie in più senza essere alzate principali (i
   /// rematori): il taglio per la durata li può togliere.
   final List<String> extraPatterns;
+
+  /// Serie a cui arrivano anche gli altri multiarticolari pesanti e, per i
+  /// complementari, il ritorno alle serie del ruolo, quando dopo tutto il resto
+  /// la seduta ha ancora tempo (`P-STRENGTH-TIME`); nulla = mai.
+  final int? secondaryMaxSets;
+
+  /// Pattern degli altri multiarticolari pesanti che crescono fino a
+  /// [secondaryMaxSets].
+  final List<String> secondaryPatterns;
 }
 
 /// Gruppo del blocco `parameters` del contratto (o il mesociclo).

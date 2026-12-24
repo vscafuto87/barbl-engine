@@ -2,12 +2,11 @@ ruleId: TIME-EXTEND
 key: time.extended
 level: session
 text:
-  it: Questa seduta ha ancora tempo, quindi aggiungo questo esercizio per un muscolo che nella
-    settimana avrebbe poche serie. Lo faccio solo se la seduta resta nel tempo che hai scelto e il muscolo
-    non supera il volume utile.
-  en: This session still has time, so I add this exercise for a muscle that would get few sets
-    in the week. I only do it when the session stays within the time you chose and the muscle does not go
-    over a useful volume.
+  it: Gli altri esercizi lasciano un po’ di tempo libero, quindi aggiungo questo per un muscolo che nella
+    settimana avrebbe poche serie. La seduta resta nel tempo che hai scelto e il muscolo non supera il
+    volume utile.
+  en: The other exercises leave some time free, so I add this one for a muscle that would get few sets in the
+    week. The session stays within the time you chose and the muscle does not go over a useful volume.
 principles:
 - P-TIME-EXTEND
 - P-VOL-MIN-10

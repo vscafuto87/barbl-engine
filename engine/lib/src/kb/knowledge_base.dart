@@ -574,6 +574,14 @@ class KnowledgeBase {
         _ => null,
       };
 
+  /// Durata della seduta, in minuti, fino a cui tra isolamenti equivalenti si
+  /// preferisce quello che allena i due lati insieme (`bothSidesUpToMin`,
+  /// `P-TIME-BOTH-SIDES`); nulla senza il valore.
+  int? get bothSidesUpToMin => switch (_choice('bothSidesUpToMin')) {
+    final num n => n.toInt(),
+    _ => null,
+  };
+
   /// Varianti che chi comincia riceve solo se non c'è altro (`uncommon`,
   /// `P-BEGINNER-FAMILIAR`).
   late final Set<String> uncommonExercises = {

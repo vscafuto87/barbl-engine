@@ -824,7 +824,9 @@ def check_golden(r, principles, exercises, templates, prescriptions, parameters,
                         flat += it["sets"]
                         continue
                     rp = reps_of(it)
-                    execution = model["setSeconds"] + model.get("repSeconds", 0) * (rp["min"] + rp["max"]) // 2
+                    rep_seconds = model.get("repSeconds", 0) * (rp["min"] + rp["max"]) // 2
+                    # Un lato alla volta: le ripetizioni si fanno due volte (perSide, P-TIME-ESTIMATE).
+                    execution = model["setSeconds"] + rep_seconds * (2 if pick.get("perSide") else 1)
                     seconds += it["sets"] * execution + model["changeoverSeconds"]
                     if warm:
                         seconds += model["warmupSeconds"]

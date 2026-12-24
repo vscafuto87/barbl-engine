@@ -96,7 +96,7 @@ List<Finding> judgeDetails(
     if (minutes > profile.sessionDurationMin) {
       add('duration_over', '$sid: $minutes > ${profile.sessionDurationMin}');
     }
-    final expected = _minutes(s, prescription);
+    final expected = _minutes(s, prescription, kb);
     if (expected != null && (expected - minutes).abs() > 1) {
       add('duration_mismatch', '$sid: scritti $minutes, contati $expected');
     }
@@ -536,7 +536,11 @@ void _checkExercise(
 
 /// Durata contata dal piano con il modello di `P-TIME-ESTIMATE`: un secondo
 /// conto, indipendente da `sessionMinutes` del motore.
-int? _minutes(Map<String, Object?> session, KbPrescription p) {
+int? _minutes(
+  Map<String, Object?> session,
+  KbPrescription p,
+  KnowledgeBase kb,
+) {
   final model = p.perExercise;
   if (model == null) return null;
   var seconds = 0;
@@ -551,7 +555,11 @@ int? _minutes(Map<String, Object?> session, KbPrescription p) {
       final reps = e['reps'] as Map;
       seconds +=
           sets *
-              model.executionSeconds(reps['min'] as int, reps['max'] as int) +
+              model.executionSeconds(
+                reps['min'] as int,
+                reps['max'] as int,
+                perSide: kb.exercises[e['exerciseId']]?.perSide ?? false,
+              ) +
           model.changeoverSeconds;
       if (e['warmup'] == true) seconds += model.warmupSeconds;
       if (e['lastSet'] != null) extra += p.techniqueMinutes[e['lastSet']] ?? 0;
@@ -665,7 +673,13 @@ void _checkRationales(
   for (final s in plan['sessions']! as List) {
     for (final b in (s as Map)['blocks'] as List) {
       for (final e in (b as Map)['exercises'] as List) {
-        for (final rule in (e as Map)['rules'] as List) {
+        final cited = (e as Map)['rules'] as List;
+        if (cited.contains('TIME-EXTEND') &&
+            (cited.contains('EMPHASIS-SETS') ||
+                cited.contains('EMPHASIS-NO-ROOM'))) {
+          add('rationale_conflict', '${e['exerciseId']}: $cited');
+        }
+        for (final rule in cited) {
           if (!known.contains(rule)) {
             add('rationale_invalid', '${e['exerciseId']} cita $rule');
           }

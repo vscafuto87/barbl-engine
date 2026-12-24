@@ -213,7 +213,12 @@ Map<String, Object?> _exercise(
   if (pe.fromEmphasis && !rules.contains(emphasisRuleId)) {
     rules.add(emphasisRuleId);
   }
-  if (pe.fromExtension && !rules.contains(extensionRuleId)) {
+  // «Aggiungo questo esercizio nel tempo che resta» non sta accanto a «non c'è
+  // posto per un esercizio in più»: vale la risposta alla scelta della persona.
+  final noRoom =
+      pe.ruleIds.contains(emphasisSetsRuleId) ||
+      pe.ruleIds.contains(emphasisNoRoomRuleId);
+  if (pe.fromExtension && !noRoom && !rules.contains(extensionRuleId)) {
     rules.add(extensionRuleId);
   }
   for (final rule in pe.ruleIds) {
@@ -226,7 +231,10 @@ Map<String, Object?> _exercise(
       !rules.contains(lastSetRule)) {
     rules.add(lastSetRule);
   }
+  // Il superset aggiunto per il tempo ha già la sua motivazione, che dice le
+  // stesse cose.
   if (advancedSuperset &&
+      !rules.contains(supersetFillRuleId) &&
       _hasRationale(kb, _supersetRuleId) &&
       !rules.contains(_supersetRuleId)) {
     rules.add(_supersetRuleId);
@@ -337,7 +345,11 @@ int? _spareSets(PrescribedSession s, Profile profile, KnowledgeBase kb) {
       sets += e.sets;
       seconds +=
           e.sets *
-          (model.executionSeconds(e.repsMin, e.repsMax) +
+          (model.executionSeconds(
+                e.repsMin,
+                e.repsMax,
+                perSide: e.exercise.perSide,
+              ) +
               (e.restSeconds ?? b.restSeconds ?? 0));
     }
   }

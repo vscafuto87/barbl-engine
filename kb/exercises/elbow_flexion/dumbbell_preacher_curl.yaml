@@ -8,6 +8,7 @@ requires:
 - bench
 pattern: elbow_flexion
 mechanics: isolation
+perSide: true
 muscles:
   primary: biceps
   secondary: []

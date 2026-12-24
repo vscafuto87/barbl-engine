@@ -7,6 +7,7 @@ requires:
 - dumbbells
 pattern: lunge
 mechanics: compound
+perSide: true
 muscles:
   primary: quadriceps
   secondary:

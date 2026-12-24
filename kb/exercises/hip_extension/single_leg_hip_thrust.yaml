@@ -7,6 +7,7 @@ requires:
 - bench
 pattern: hip_extension
 mechanics: isolation
+perSide: true
 muscles:
   primary: glutes
   secondary:

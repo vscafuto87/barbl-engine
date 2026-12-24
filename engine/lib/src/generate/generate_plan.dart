@@ -78,7 +78,19 @@ GenerationResult generatePlanForProfile(Profile profile, KnowledgeBase kb) {
   // esercizi dei muscoli ancora sotto il minimo (P-VOL-RAISE). Infine nessun
   // muscolo sopra il tetto del livello (P-VOL-BAND-CAP): conta dove il tetto è
   // sotto le serie di alcuni template.
-  List<ChosenSession> complete(List<ChosenSession> start, Profile p) {
+  List<ChosenSession> complete(List<ChosenSession> from, Profile p) {
+    var start = from;
+    if (chosenPrescription.backOffSets?.secondaryMaxSets != null) {
+      // Per la forza: gli altri multiarticolari pesanti crescono nel tempo
+      // che resta e fanno posto a qualche complementare (P-STRENGTH-TIME).
+      start = extendToDuration(
+        addBackOffSets(from, p, chosenPrescription, kb, secondary: true),
+        selected,
+        p,
+        chosenPrescription,
+        kb,
+      );
+    }
     final raised = raiseToBand(start, p, chosenPrescription, kb);
     // I muscoli fuori dalla fascia (trapezi, avambracci, adduttori) entrano solo
     // adesso, nel tempo che gli altri non hanno usato.
@@ -108,7 +120,10 @@ GenerationResult generatePlanForProfile(Profile profile, KnowledgeBase kb) {
     );
     final capped = trimToCap(full, p, chosenPrescription, kb);
     // Senza tempo per la rampa, la rampa viene dalle serie che ci sono.
-    return deferToRamp(capped, p, chosenPrescription, kb);
+    final deferred = deferToRamp(capped, p, chosenPrescription, kb);
+    return chosenPrescription.backOffSets?.secondaryMaxSets == null
+        ? deferred
+        : restoreAccessorySets(deferred, p, chosenPrescription, kb);
   }
 
   final base = complete(extended, profile.withEmphasis(const []));

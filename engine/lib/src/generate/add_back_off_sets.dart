@@ -1,6 +1,7 @@
 import '../contract/profile.dart';
 import '../kb/knowledge_base.dart';
 import '../kb/models.dart';
+import 'balance_heavy_share.dart';
 import 'choose_exercises.dart';
 import 'session_time.dart';
 import 'weekly_volume.dart';
@@ -28,15 +29,36 @@ bool isBackOffLift(ChosenSlot slot, KbPrescription prescription) {
 /// crescono insieme. Una serie entra solo se la seduta resta entro
 /// `sessionDurationMin` secondo [sessionMinutes] e nessun muscolo
 /// dell'esercizio supera il tetto del livello. Le sedute non toccate restano
-/// le stesse.
+/// le stesse. Con [secondary] crescono anche gli altri multiarticolari pesanti,
+/// fino a `backOffSets.secondaryMaxSets` (`P-STRENGTH-TIME`).
 List<ChosenSession> addBackOffSets(
   List<ChosenSession> sessions,
   Profile profile,
   KbPrescription prescription,
-  KnowledgeBase kb,
-) {
+  KnowledgeBase kb, {
+  bool secondary = false,
+}) {
   final backOff = prescription.backOffSets;
   if (backOff == null) return sessions;
+  final share = prescription.heavySetShare;
+  // Le serie a cui può arrivare [slot]; nullo se non cresce in questo passo.
+  int? limit(ChosenSlot slot) {
+    if (isBackOffLift(slot, prescription) ||
+        backOff.extraPatterns.contains(slot.slot.pattern)) {
+      return backOff.maxSets;
+    }
+    if (!secondary ||
+        share == null ||
+        !slot.exercise.isCompound ||
+        !backOff.secondaryPatterns.contains(slot.slot.pattern)) {
+      return null;
+    }
+    final role = prescription.roles[slot.slot.role]!;
+    return slotReps(slot, role).max <= share.repsMax
+        ? backOff.secondaryMaxSets
+        : null;
+  }
+
   final cap = kb.weeklyVolumeCapFor(profile.experience, profile.goal);
   final work = [
     for (final s in sessions)
@@ -64,13 +86,10 @@ List<ChosenSession> addBackOffSets(
       for (var b = 0; b < blocks.length; b++) {
         for (var j = 0; j < blocks[b].slots.length; j++) {
           final slot = blocks[b].slots[j];
-          if (!(isBackOffLift(slot, prescription) ||
-                  backOff.extraPatterns.contains(slot.slot.pattern)) ||
-              blocked.contains((i, b, j))) {
-            continue;
-          }
+          final most = limit(slot);
+          if (most == null || blocked.contains((i, b, j))) continue;
           final sets = slot.sets ?? prescription.roles[slot.slot.role]!.sets;
-          if (sets >= backOff.maxSets) continue;
+          if (sets >= most) continue;
           // In un superset i due esercizi crescono insieme.
           if (blocks[b].slots.any(
             (o) => (o.sets ?? prescription.roles[o.slot.role]!.sets) < sets,
@@ -125,4 +144,77 @@ List<ChosenSession> addBackOffSets(
     for (var i = 0; i < work.length; i++)
       touched.contains(i) ? work[i] : sessions[i],
   ];
+}
+
+/// Ultimo passo della forza (`P-STRENGTH-TIME`): nel tempo che resta gli
+/// esercizi scesi sotto le serie del loro ruolo le riprendono, una alla volta
+/// dal muscolo con meno serie, finché la seduta resta nella durata, i muscoli
+/// sotto i tetti e la quota pesante sopra il minimo.
+List<ChosenSession> restoreAccessorySets(
+  List<ChosenSession> sessions,
+  Profile profile,
+  KbPrescription prescription,
+  KnowledgeBase kb,
+) {
+  final share = prescription.heavySetShare;
+  final cap = kb.weeklyVolumeCapFor(profile.experience, profile.goal);
+  if (share == null || cap == null) return sessions;
+  final work = [
+    for (final s in sessions)
+      ChosenSession(s.session, [
+        for (final b in s.blocks) ChosenBlock(b.type, b.label, [...b.slots]),
+      ]),
+  ];
+  final blocked = <(int, int, int)>{};
+  var raised = false;
+  while (true) {
+    final volume = weeklyVolume(work, prescription, kb, includeRamp: true);
+    (int, int, int)? best;
+    var least = double.infinity;
+    for (var i = 0; i < work.length; i++) {
+      for (var b = 0; b < work[i].blocks.length; b++) {
+        final slots = work[i].blocks[b].slots;
+        for (var j = 0; j < slots.length; j++) {
+          final slot = slots[j];
+          final role = prescription.roles[slot.slot.role];
+          if (role == null ||
+              role.optional ||
+              !role.countsTowardDuration ||
+              blocked.contains((i, b, j)) ||
+              (slot.sets ?? role.sets) + (slot.rampSets ?? 0) >= role.sets) {
+            continue;
+          }
+          final v = volume[slot.exercise.primaryMuscle] ?? 0;
+          if (v < least) {
+            least = v;
+            best = (i, b, j);
+          }
+        }
+      }
+    }
+    final at = best;
+    if (at == null) break;
+    final (i, b, j) = at;
+    final slots = work[i].blocks[b].slots;
+    final slot = slots[j];
+    slots[j] = slot.withSets(
+      (slot.sets ?? prescription.roles[slot.slot.role]!.sets) + 1,
+    );
+    final next = Map<String, double>.of(volume);
+    addSets(next, slot.exercise, 1, kb);
+    final counts = heavySets(work, prescription, share.repsMax);
+    if (chosenSessionMinutes(work[i], profile, prescription, kb) >
+            profile.sessionDurationMin ||
+        counts.heavy < share.minShare * counts.total ||
+        [
+          slot.exercise.primaryMuscle,
+          ...slot.exercise.secondaryMuscles,
+        ].any((m) => (next[m] ?? 0) > cap)) {
+      slots[j] = slot;
+      blocked.add(at);
+      continue;
+    }
+    raised = true;
+  }
+  return raised ? work : sessions;
 }

@@ -210,7 +210,12 @@ int sessionMinutes(
       }
       final reps = slotReps(slot, role);
       seconds +=
-          sets * model.executionSeconds(reps.min, reps.max) +
+          sets *
+              model.executionSeconds(
+                reps.min,
+                reps.max,
+                perSide: slot.exercise.perSide,
+              ) +
           model.changeoverSeconds;
       if (warmup) seconds += model.warmupSeconds;
       if (superset) {

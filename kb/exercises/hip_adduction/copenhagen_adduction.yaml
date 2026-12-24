@@ -7,6 +7,7 @@ requires:
 - bench
 pattern: hip_adduction
 mechanics: isolation
+perSide: true
 technicalDemand: high
 muscles:
   primary: adductors
