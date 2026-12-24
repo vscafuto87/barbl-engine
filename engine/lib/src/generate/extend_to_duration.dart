@@ -262,6 +262,9 @@ List<ChosenSession> extendToDuration(
     // Un muscolo piccolo già nella fascia non supera i muscoli grandi solo
     // perché c'è tempo (`P-TIME-TRIM`).
     final own = exercise.primaryMuscle;
+    // I muscoli fuori dalla fascia aspettano: prima il tempo va alle serie dei
+    // muscoli della fascia ancora sotto il minimo (`P-VOL-RAISE`).
+    if (!supersetFill && kb.cedeFirstMuscles.contains(own)) continue;
     final ownFloor = kb.weeklyVolumeMinFor(own, profile.goal);
     if (!protectedMuscles.contains(own) &&
         !excluded.contains(own) &&
