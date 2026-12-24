@@ -182,6 +182,22 @@ List<Finding> judgeDetails(
             add('beginner_too_technical', '$where (c\'è ${simple.first.id})');
           }
         }
+        if (x.loadFallback && !optional) {
+          final loaded = kb.exercises.values.where(
+            (o) =>
+                !o.loadFallback &&
+                o.pattern == x.pattern &&
+                o.primaryMuscle == x.primaryMuscle &&
+                !allIds.contains(o.id) &&
+                !(beginner && o.technicalDemandHigh) &&
+                !profile.excludedExercises.contains(o.id) &&
+                !o.jointStress.any(profile.protectedAreas.contains) &&
+                o.requires.every(profile.equipment.contains),
+          );
+          if (loaded.isNotEmpty) {
+            add('unregulated_load', '$where (c\'è ${loaded.first.id})');
+          }
+        }
         if (!optional) {
           required++;
           inSession.update(x.pattern, (n) => n + 1, ifAbsent: () => 1);

@@ -888,7 +888,8 @@ void checkVolumeRamp(
 /// prende i suoi esercizi dai candidati del superset corrispondente (stesso
 /// posto tra i superset della seduta). I superset di riempimento
 /// (`SUPERSET-FILL`) restano fuori dal confronto, ma senza multiarticolari
-/// pesanti.
+/// pesanti. Restano fuori anche una tirata con una distensione sopra la testa
+/// (`P-PUSH-PULL`), se tutte e due vengono da slot di altri ruoli.
 void _checkSupersetsWithout(
   Map<String, Object?> plan,
   Map<String, Object?> expect,
@@ -969,9 +970,41 @@ void _checkSupersetsWithout(
         }
       }
     }
+    final free = {
+      for (final b in sessionLayout(template, session, profile))
+        for (final s in b.slots)
+          if (!roles.contains(s.$1.forGoal(profile.goal).role))
+            ...s.$1.forGoal(profile.goal).candidates,
+    };
+    final fromLayout = [
+      for (final b in layout)
+        {for (final s in b.slots) ...s.$1.forGoal(profile.goal).candidates},
+    ];
+    bool pullWithPress(Map b) {
+      final rule = kb.pushPull;
+      final ids = [
+        for (final e in b['exercises'] as List)
+          (e as Map)['exerciseId'] as String,
+      ];
+      if (rule == null ||
+          ids.length != 2 ||
+          !ids.every(free.contains) ||
+          fromLayout.any((c) => ids.every(c.contains))) {
+        return false;
+      }
+      final pair = [for (final id in ids) kb.exercises[id]!];
+      return pair.any((e) => rule.pull.contains(e.pattern)) &&
+          pair.any(
+            (e) =>
+                rule.push.contains(e.pattern) &&
+                e.primaryMuscle != rule.pushMuscle,
+          );
+    }
+
     final planSupersets = [
       for (final b in planSession['blocks'] as List)
-        if ((b as Map)['type'] == 'superset' && !fill(b)) b,
+        if ((b as Map)['type'] == 'superset' && !fill(b) && !pullWithPress(b))
+          b,
     ];
     if (planSupersets.length > layout.length) {
       failures.add(

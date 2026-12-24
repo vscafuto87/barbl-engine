@@ -461,6 +461,22 @@ class KnowledgeBase {
     return v is num ? v.toDouble() : null;
   }
 
+  /// Le tirate dietro alle spinte (`parameters/belowBand`,
+  /// `engineConstraints.pushPull`, `P-PUSH-PULL`); nullo se manca.
+  KbPushPull? get pushPull {
+    final v = parameterGroups[bandGroup]?.engineConstraints['pushPull'];
+    if (v is! Map) return null;
+    const path = 'parameters.belowBand.engineConstraints.pushPull';
+    final map = asMap(v, path);
+    return KbPushPull(
+      maxRatio: (map['maxRatio']! as num).toDouble(),
+      push: stringsAt(map, 'push', path).toSet(),
+      pull: stringsAt(map, 'pull', path).toSet(),
+      pushMuscle: stringAt(map, 'pushMuscle', path),
+      pullMuscle: stringAt(map, 'pullMuscle', path),
+    );
+  }
+
   /// Muscoli opposti da tenere in equilibrio (`parameters/belowBand`,
   /// `engineConstraints.balancedMuscles`, `P-VOL-FLOOR`): per ogni muscolo, il
   /// suo opposto; vuoto se manca.

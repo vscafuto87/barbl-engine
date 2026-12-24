@@ -148,6 +148,20 @@ sessions:
       - reverse_pec_deck
       - incline_bench_rear_delt_fly
       - face_pull
+      byGoal:
+        strength:
+          pattern: horizontal_pull
+          role: secondary
+          candidates:
+          - chest_supported_t_bar_row
+          - seated_cable_row
+          - chest_supported_dumbbell_row
+          - dumbbell_row
+          - machine_row
+          equivalent: 1
+          lastSet: null
+          reason:
+            it: Con la forza un secondo rematore pesante al posto di un isolamento, perché le tirate stiano dietro alle spinte (P-STRENGTH-STRUCTURE, P-PATTERNS).
   - type: single
     slots:
     - pattern: elbow_flexion
@@ -508,6 +522,17 @@ notes:
     rumeno con manubri nello slot dei femorali, perché il catalogo non ha una flessione del ginocchio
     senza macchine.'
 extensions:
+- session: pull
+  slot:
+    pattern: rear_delt_fly
+    role: accessory
+    equivalent: 5
+    candidates:
+    - cable_rear_delt_fly
+    - dumbbell_rear_delt_fly
+    - reverse_pec_deck
+    - incline_bench_rear_delt_fly
+    - face_pull
 - session: legs
   slot:
     pattern: knee_extension

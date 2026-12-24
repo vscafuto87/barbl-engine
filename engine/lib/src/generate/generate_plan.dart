@@ -7,6 +7,7 @@ import 'apply_emphasis.dart';
 import 'assemble_plan.dart';
 import 'assign_loads.dart';
 import 'balance_heavy_share.dart';
+import 'balance_pulls.dart';
 import 'choose_exercises.dart';
 import 'cover_floor.dart';
 import 'extend_to_duration.dart';
@@ -204,7 +205,10 @@ class _Builder {
       pairToFit: true,
     );
     // Con poco tempo nessun muscolo resta trascurato (P-VOL-FLOOR).
-    final covered = coverFloor(full, selected, p, chosenPrescription, kb);
+    final floored = coverFloor(full, selected, p, chosenPrescription, kb);
+    // Il tempo che avanza dopo il minimo di fondo torna ai muscoli sotto la
+    // fascia, prima dei muscoli piccoli che non ne hanno una (P-TIME-TRIM).
+    final covered = raiseToBand(floored, p, chosenPrescription, kb);
     // I muscoli fuori dalla fascia che aspettavano i muscoli grandi.
     final rest = extendToDuration(
       covered,
@@ -218,8 +222,10 @@ class _Builder {
     final capped = trimToCap(rest, p, chosenPrescription, kb);
     // Senza tempo per la rampa, la rampa viene dalle serie che ci sono.
     final deferred = deferToRamp(capped, p, chosenPrescription, kb);
+    // Le tirate stanno dietro alle spinte (P-PUSH-PULL).
+    final even = balancePulls(deferred, p, chosenPrescription, kb);
     return chosenPrescription.backOffSets?.secondaryMaxSets == null
-        ? deferred
-        : restoreAccessorySets(deferred, p, chosenPrescription, kb);
+        ? even
+        : restoreAccessorySets(even, p, chosenPrescription, kb);
   }
 }

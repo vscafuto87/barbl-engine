@@ -112,7 +112,8 @@ KbExercise? firstAvailable(KbSlot slot, Profile profile, KnowledgeBase kb) {
 }
 
 /// Candidati disponibili di [slot], nell'ordine del template. Un esercizio
-/// `loadFallback` resta solo se non c'è altro (`P-PUSH-UP-LOW-LOAD`). Per chi comincia
+/// `loadFallback` resta solo se non c'è altro dello stesso schema
+/// (`P-PUSH-UP-LOW-LOAD`, `P-LOAD-REGULATED`). Per chi comincia
 /// (`under_6_months`) gli esercizi tecnicamente impegnativi si escludono, a
 /// meno che l'attrezzatura non offra altro: allora restano tutti
 /// (`P-BEGINNER-SIMPLER`). Gli id in [exclude] (gli esercizi già scelti nella
@@ -135,13 +136,16 @@ List<KbExercise> availableCandidates(
       if (!profile.excludedExercises.contains(e.id)) e,
   ];
   // Gli esercizi di riserva senza carico esterno (`loadFallback`, i
-  // piegamenti) restano solo se lo slot non offre altro con l'attrezzatura
-  // del profilo (`P-PUSH-UP-LOW-LOAD`).
-  final loaded = [
+  // piegamenti, i nordic) restano solo se lo slot non offre altro dello stesso
+  // schema con l'attrezzatura del profilo (`P-PUSH-UP-LOW-LOAD`,
+  // `P-LOAD-REGULATED`): un affondo non prende il posto dell'unica estensione
+  // del ginocchio.
+  final unprotected = [
     for (final e in equipped)
-      if (!e.loadFallback) e,
+      if (!e.loadFallback ||
+          !equipped.any((o) => !o.loadFallback && o.pattern == e.pattern))
+        e,
   ];
-  final unprotected = loaded.isNotEmpty ? loaded : equipped;
   // Con zone protette nel profilo si tolgono gli esercizi che le caricano
   // (`jointStress`) finché ne resta uno (`P-PROTECT-AREA`).
   final gentle = [
@@ -439,7 +443,18 @@ Result<List<ChosenSession>> chooseExercises(
       final slots = <ChosenSlot>[];
       for (final (templateSlot, slotIndex) in block.slots) {
         // Lo slot dell'obiettivo del profilo (`byGoal`, P-STRENGTH-STRUCTURE).
-        final slot = templateSlot.forGoal(profile.goal);
+        // Se quello slot porterebbe solo un esercizio già nella seduta (il
+        // secondo rematore con i soli manubri), resta quello del template.
+        final goalSlot = templateSlot.forGoal(profile.goal);
+        final slot =
+            goalSlot.pattern != templateSlot.pattern &&
+                availableCandidates(
+                  goalSlot,
+                  profile,
+                  kb,
+                ).every((e) => chosenInSession.contains(e.id))
+            ? templateSlot
+            : goalSlot;
         // Un candidato già scelto nella seduta (di solito una riserva di un
         // altro pattern, come il goblet squat per la leg extension) si salta:
         // la stessa seduta non ripete un esercizio. Se non resta altro, vale
@@ -468,6 +483,18 @@ Result<List<ChosenSession>> chooseExercises(
             continue;
           }
           usedReserve = true;
+        } else if (profile.hasLimitations &&
+            pool.every((e) => e.loadFallback)) {
+          // Le esclusioni lasciano solo i piegamenti: vale un esercizio con il
+          // carico dello stesso schema da tutta la KB (`P-LOAD-REGULATED`).
+          final loaded = [
+            for (final e in _samePatternInKb(slot, pool, profile, kb))
+              if (!chosenInSession.contains(e.id)) e,
+          ];
+          if (loaded.isNotEmpty) {
+            pool = loaded;
+            usedReserve = true;
+          }
         } else if (profile.hasLimitations &&
             profile.experience == experienceBeginner &&
             pool.every((e) => e.technicalDemandHigh)) {
@@ -597,6 +624,29 @@ Result<List<ChosenSession>> chooseExercises(
           if (both.length < fresh.length) {
             pool = [...both, ...pool.skip(width)];
             width = both.length;
+          }
+        }
+        // Il primo esercizio di un superset lascia al compagno un attrezzo
+        // vicino, se può (P-SUPERSET-NEARBY): un rematore con i manubri accanto
+        // al lento avanti, non il cavo dall'altra parte della sala.
+        if (block.type == _supersetBlock &&
+            slots.isEmpty &&
+            width > 1 &&
+            block.slots.length > 1) {
+          final partner = block.slots[1].$1.forGoal(profile.goal);
+          final others = availableCandidates(partner, profile, kb);
+          final window = others
+              .take(equivalentWidth(partner, profile, others.length))
+              .toList();
+          final open = [
+            for (final e in pool.take(width))
+              if (!chosenInWeek.contains(e.id) &&
+                  window.any((o) => kb.nearby(e, o)))
+                e,
+          ];
+          if (open.isNotEmpty && open.length < width) {
+            pool = [...open, ...pool.skip(width)];
+            width = open.length;
           }
         }
         // In un superset, tra i candidati equivalenti si preferiscono quelli

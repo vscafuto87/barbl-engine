@@ -4,12 +4,14 @@ statement:
   it: 'Un superset fa risparmiare tempo solo se si passa subito da un esercizio all’altro. Per questo Barbl
     sceglie gli esercizi di un superset nello stesso posto della palestra: due esercizi al cavo, al bilanciere
     o al multipower, oppure un esercizio con i manubri o a corpo libero, che si fa accanto all’altro attrezzo. Se i
-    candidati equivalenti non offrono una coppia così, la scelta resta quella di sempre. Nessuno studio confronta
+    candidati equivalenti non offrono una coppia così, la scelta resta quella di sempre. Dalla KB 0.69.0 anche il primo esercizio della coppia si sceglie
+    pensando al secondo. Nessuno studio confronta
     attrezzi vicini e lontani: è una scelta di design che segue dal guadagno di tempo dei superset.'
   en: 'A superset only saves time if you move straight from one exercise to the next. For this reason Barbl
     picks the exercises of a superset in the same spot of the gym: two exercises on the cable, the barbell
     or the Smith machine, or one with dumbbells or bodyweight, which you can do next to the other station. When the equivalent
-    candidates offer no such pair, the usual choice stands. No study compares nearby and distant equipment:
+    candidates offer no such pair, the usual choice stands. From KB 0.69.0 the first exercise of the pair is
+    also picked with the second in mind. No study compares nearby and distant equipment:
     it is a design choice that follows from the time saved by supersets.'
 evidence: design
 status: provisional

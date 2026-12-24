@@ -58,6 +58,9 @@ const String emphasisTradeKey = 'emphasisTrade';
 /// comincia (formato del contratto del profilo).
 const String experienceBeginner = 'under_6_months';
 
+/// Livello di chi si allena da più di due anni (valore del profilo).
+const String experienceAdvanced = 'over_2_years';
+
 /// Tecniche dell'ultima serie (`lastSet` dello slot e del contratto 3.2).
 const String lastSetFailure = 'failure';
 const String lastSetDropSet = 'drop_set';
@@ -689,6 +692,24 @@ class KbShortSupersets {
 
   final int upToDurationMin;
   final List<({String session, List<String> patterns})> pairs;
+}
+
+/// Pattern di spinta e di tirata, il muscolo che dice chi è indietro e quante
+/// serie di spinta per ogni serie di tirata sono troppe (`P-PUSH-PULL`).
+class KbPushPull {
+  const KbPushPull({
+    required this.maxRatio,
+    required this.push,
+    required this.pull,
+    required this.pushMuscle,
+    required this.pullMuscle,
+  });
+
+  final double maxRatio;
+  final Set<String> push;
+  final Set<String> pull;
+  final String pushMuscle;
+  final String pullMuscle;
 }
 
 /// Posto di un'enfasi (o di un'estensione) in un template: la seduta e lo

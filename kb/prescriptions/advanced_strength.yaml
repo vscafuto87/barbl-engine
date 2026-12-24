@@ -69,6 +69,13 @@ backOffSets:
   # alzate principali: il taglio per la durata li toglie solo se non resta altro.
   extraPatterns:
   - horizontal_pull
+  # Come la prescrizione strength: nel tempo che resta anche gli altri multiarticolari pesanti della
+  # parte bassa arrivano a 4 serie e gli isolamenti riprendono le loro (P-STRENGTH-TIME).
+  secondaryMaxSets: 4
+  secondaryPatterns:
+  - hinge
+  - hip_extension
+  - squat
 supersetRestSeconds: 90
 # Superset di due complementari antagonisti (P-SUPERSET-COMPOUND): 120 s tra i giri.
 compoundSupersetRestSeconds: 120
@@ -101,6 +108,7 @@ timeBudget:
 provisional: true
 principles:
 - P-STRENGTH-BACKOFF
+- P-STRENGTH-TIME
 - P-ADV-STRUCTURE
 - P-ADV-FAILURE-LAST-SET
 - P-SUPERSET-ANTAGONIST

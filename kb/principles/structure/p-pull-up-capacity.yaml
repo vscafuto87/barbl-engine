@@ -1,0 +1,26 @@
+id: P-PULL-UP-CAPACITY
+topic: structure
+statement:
+  it: 'Chi comincia di solito non fa abbastanza trazioni per lavorarci a serie: 25 studenti universitari uomini
+    già attivi, scelti tra chi ne faceva almeno una, ne facevano in media 2,6, e con 8 settimane di sola
+    lat machine sono arrivati a circa 6. Per questo sotto i sei mesi
+    di esperienza le trazioni alla sbarra (a presa prona, supina e neutra) contano tra gli esercizi
+    impegnativi (P-BEGINNER-SIMPLER): il piano sceglie la lat machine, le trazioni assistite o, con la sola
+    sbarra, un rematore. Restano in «Sostituisci» per chi le sa fare.'
+  en: 'Beginners usually cannot do enough pull-ups to train them in sets: 25 active male college students,
+    chosen among those who could do at least one, averaged 2.6, and 8 weeks of lat pulldowns alone brought
+    them to about 6. So with less than six months of experience pull-ups
+    (overhand, underhand and neutral grip) count as demanding exercises (P-BEGINNER-SIMPLER): the plan picks
+    the lat pulldown, assisted pull-ups or, with only a bar, a row. They stay in the swap list for those who
+    can do them.'
+evidence: low
+status: provisional
+reviewedBy: null
+feeds:
+- templates
+sources:
+- id: li-2025-pulldown-pull-up
+  access: full_text
+- id: barbl-design
+  access: full_text
+  note: quali esercizi segnare come impegnativi

@@ -77,6 +77,19 @@
           "type": "number",
           "minimum": 0
         },
+        "pushPull": {
+          "description": "Solo per belowBand: finché le serie di spinta (pattern push) superano maxRatio volte quelle di tirata (pattern pull) e pullMuscle ha meno serie di pushMuscle, il motore dà serie alle tirate (P-PUSH-PULL).",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["maxRatio", "push", "pull", "pushMuscle", "pullMuscle"],
+          "properties": {
+            "maxRatio": {"type": "number", "minimum": 1},
+            "push": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+            "pull": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+            "pushMuscle": {"type": "string"},
+            "pullMuscle": {"type": "string"}
+          }
+        },
         "balancedMuscles": {
           "description": "Solo per belowBand: coppie di muscoli opposti; chi cede serie a un altro muscolo non scende sotto il suo opposto (P-VOL-FLOOR).",
           "type": "array",

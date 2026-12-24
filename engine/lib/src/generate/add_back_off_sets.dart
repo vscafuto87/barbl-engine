@@ -74,6 +74,20 @@ List<ChosenSession> addBackOffSets(
         i,
   };
   final axialMax = kb.axialMaxSets;
+  // Prima dell'ultimo giro una seduta con pochi esercizi aspetta: il tempo va a
+  // un complementare, non alla quarta serie di squat (`P-STRENGTH-TIME`).
+  final least = secondary ? null : kb.heavyShareMinExercises;
+  bool waits(ChosenSession s) {
+    if (least == null) return false;
+    final counted = [
+      for (final b in s.blocks)
+        for (final x in b.slots)
+          if (prescription.roles[x.slot.role] case final role?)
+            if (!role.optional && role.countsTowardDuration) x,
+    ];
+    return counted.length < least;
+  }
+
   final touched = <int>{};
   final blocked = <(int, int, int)>{};
   while (true) {
@@ -81,7 +95,7 @@ List<ChosenSession> addBackOffSets(
     (int, int, int)? best;
     var bestVolume = double.infinity;
     for (var i = 0; i < work.length; i++) {
-      if (skip.contains(i)) continue;
+      if (skip.contains(i) || waits(work[i])) continue;
       final blocks = work[i].blocks;
       for (var b = 0; b < blocks.length; b++) {
         for (var j = 0; j < blocks[b].slots.length; j++) {

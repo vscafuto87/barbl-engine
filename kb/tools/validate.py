@@ -750,11 +750,15 @@ def check_golden(r, principles, exercises, templates, prescriptions, parameters,
         def available(ex, gym_):
             return set(ex["requires"]) <= set(gym_)
 
+        def without_fallback(pool):
+            loaded = {x["pattern"] for x in pool if not x.get("loadFallback")}
+            return [x for x in pool if not x.get("loadFallback") or x["pattern"] not in loaded]
+
         def pick_for(slot):
-            # Come il motore: un esercizio loadFallback (piegamenti) solo se lo slot non offre altro.
+            # Come il motore: un esercizio loadFallback (piegamenti) solo se lo slot non offre altro
+            # dello stesso schema.
             pool = [exercises[c] for c in slot["candidates"] if c in exercises and set(exercises[c]["requires"]) <= set(gym)]
-            loaded = [x for x in pool if not x.get("loadFallback")]
-            pool = loaded or pool
+            pool = without_fallback(pool)
             return pool[0] if pool else None
 
         def add_volume(target, pick, sets):
@@ -1056,7 +1060,7 @@ def check_golden(r, principles, exercises, templates, prescriptions, parameters,
             if slot["pattern"] in patterns_in and not ext.get("allowRepeatPattern"):
                 continue
             equipped = [exercises[c] for c in slot["candidates"] if c in exercises and available(exercises[c], gym)]
-            equipped = [x for x in equipped if not x.get("loadFallback")] or equipped
+            equipped = without_fallback(equipped)
             pool = [x for x in equipped if x["id"] not in ids and not alike(x["id"], ids)]
             if not pool:
                 continue
@@ -1109,7 +1113,7 @@ def check_golden(r, principles, exercises, templates, prescriptions, parameters,
             if slot["pattern"] in patterns_in and not ext.get("allowRepeatPattern"):
                 continue
             equipped = [exercises[c] for c in slot["candidates"] if c in exercises and available(exercises[c], gym)]
-            equipped = [x for x in equipped if not x.get("loadFallback")] or equipped
+            equipped = without_fallback(equipped)
             pool = [x for x in equipped if x["id"] not in ids and not alike(x["id"], ids)]
             if not pool:
                 continue
@@ -1229,7 +1233,7 @@ def check_golden(r, principles, exercises, templates, prescriptions, parameters,
                     continue
                 ids = {it["pick"]["id"] for it in all_items(sid)}
                 equipped = [exercises[c] for c in pl["slot"]["candidates"] if c in exercises and available(exercises[c], gym)]
-                equipped = [x for x in equipped if not x.get("loadFallback")] or equipped
+                equipped = without_fallback(equipped)
                 pick = next((x for x in equipped if x["id"] not in ids and not alike(x["id"], ids)), None)
                 if not pick:
                     continue
