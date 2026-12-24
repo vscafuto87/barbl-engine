@@ -30,7 +30,7 @@ expect:
     legs:
     - barbell_hip_thrust
     pull:
-    - dumbbell_curl
+    - hammer_curl
     upper:
     - overhead_cable_triceps_extension
   weeklySetsAtLeast:

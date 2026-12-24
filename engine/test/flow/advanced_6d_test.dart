@@ -295,7 +295,10 @@ void main() {
       final added = [
         for (final s in _sessions(plan))
           for (final e in _exercisesOf(s))
-            if ((e['rules']! as List).contains(emphasisRuleId)) e,
+            if ((e['rules']! as List).any(
+              {emphasisRuleId, emphasisSetsRuleId}.contains,
+            ))
+              e,
       ];
       expect(added, isNotEmpty);
       final days = _dayOf(plan);

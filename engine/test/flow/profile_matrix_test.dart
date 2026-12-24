@@ -983,7 +983,10 @@ List<String> _emphasisViolations(
         }
         final available = [
           for (final x in pl.slot.candidates)
-            if (_kb.exercises[x]!.requires.every(equipment.contains)) x,
+            // Una riserva con un altro schema entra solo se non c'è altro.
+            if (_kb.exercises[x]!.pattern == pl.slot.pattern &&
+                _kb.exercises[x]!.requires.every(equipment.contains))
+              x,
         ];
         if (available.every(
           (x) => inSession.any((o) => _kb.sameFamily(x, o)),

@@ -187,12 +187,9 @@ void main() {
     });
 
     test('principiante: un doppione semplice prima di uno impegnativo', () {
-      // P-BEGINNER-SIMPLER vince: senza un'alternativa semplice resta il
-      // doppione (la KB deve offrire una riserva semplice).
-      expect(ids({'dumbbells'}, experience: 'under_6_months'), [
-        'goblet',
-        'goblet',
-      ]);
+      // Senza un'alternativa semplice lo slot si salta: il doppione nella
+      // seduta non serve, il volume si recupera con le serie.
+      expect(ids({'dumbbells'}, experience: 'under_6_months'), ['goblet']);
     });
 
     test('senza alternative resta il doppione (nessun rifiuto)', () {

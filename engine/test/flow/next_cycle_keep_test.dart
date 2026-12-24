@@ -55,7 +55,7 @@ void main() {
     final after = plan(c, {
       'schemaVersion': '1.7',
       'previousCycle': {
-        'keep': ['smith_machine_incline_press', 'dumbbell_floor_press'],
+        'keep': ['smith_machine_incline_press', 'close_grip_bench_press'],
         'avoid': <String>[],
       },
     });
@@ -64,7 +64,7 @@ void main() {
       all.where((id) => id == 'smith_machine_incline_press'),
       hasLength(1),
     );
-    expect(all.where((id) => id == 'dumbbell_floor_press'), hasLength(1));
+    expect(all.where((id) => id == 'close_grip_bench_press'), hasLength(1));
   });
 
   test('zone da proteggere: nessun esercizio due volte nella seduta', () {

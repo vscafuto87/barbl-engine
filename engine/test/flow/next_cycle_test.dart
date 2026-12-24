@@ -60,7 +60,14 @@ void main() {
       final old = _citing(before, rule);
       final now = _citing(after, rule);
       expect(old, isNotEmpty, reason: rule);
-      expect(now, isNotEmpty, reason: rule);
+      expect(
+        // L'enfasi può diventare serie in più (P-EMPHASIS-SETS).
+        rule == emphasisRuleId
+            ? [...now, ..._citing(after, emphasisSetsRuleId)]
+            : now,
+        isNotEmpty,
+        reason: rule,
+      );
       final stillAvoided = [
         for (final x in now)
           if (avoid.contains(x.split(':').last)) x,

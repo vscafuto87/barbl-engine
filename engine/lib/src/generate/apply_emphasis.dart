@@ -82,6 +82,10 @@ List<ChosenSession> applyEmphasis(
   // Posti saltati perché la seduta ha già un esercizio quasi uguale
   // (`P-VARIANT-FAMILY`): il lavoro diventa serie in più.
   final alike = <String, int>{};
+  // Di questi, quelli che entrano comunque con il minimo di serie anche se il
+  // muscolo è al tetto (non `onlyBelowCap`): lo stesso numero di serie vale per
+  // le serie in più.
+  final beyondCap = <String, int>{};
 
   bool fits(int i, List<ChosenBlock> blocks) =>
       sessionMinutes(
@@ -234,6 +238,13 @@ List<ChosenSession> applyEmphasis(
       if (exercise == null) {
         if (place && used.isNotEmpty) {
           alike.update(id, (n) => n + 1, ifAbsent: () => 1);
+          if (!placement.onlyBelowCap) {
+            beyondCap.update(
+              id,
+              (n) => n + (minSets ?? 0),
+              ifAbsent: () => minSets ?? 0,
+            );
+          }
         }
         continue;
       }
@@ -361,6 +372,8 @@ List<ChosenSession> applyEmphasis(
           .roles[emphasis.placements[template.id]!.first.slot.role]!
           .sets;
       final extra = perPlace * (skipped + (noRoomYet ? 1 : 0));
+      var beyond = beyondCap[id] ?? 0;
+      var onlyCap = true;
       bool raiseOne() {
         final volume = weeklyVolume(work, prescription, kb, includeRamp: true);
         final options =
@@ -393,7 +406,8 @@ List<ChosenSession> applyEmphasis(
             });
         for (final (sets, i, b, j) in options) {
           final slot = work[i].blocks[b].slots[j];
-          if (_overCap(volume, slot.exercise, 1, cap, kb) ||
+          final over = _overCap(volume, slot.exercise, 1, cap, kb);
+          if ((over && beyond <= 0) ||
               overSessionCap(
                 sessionVolume(
                   work[i].blocks,
@@ -435,8 +449,10 @@ List<ChosenSession> applyEmphasis(
             work[i] = next;
             touched.add(i);
             raised.add(key);
+            if (over) beyond--;
             return true;
           }
+          onlyCap = false;
           work[i] = before;
           traded
             ..clear()
@@ -449,7 +465,11 @@ List<ChosenSession> applyEmphasis(
       while (given < extra && raiseOne()) {
         given++;
       }
-      if (given > 0) applied.add(id);
+      if (given > 0) {
+        applied.add(id);
+      } else if (onlyCap && !noRoomYet) {
+        atCap.add(id);
+      }
     }
   }
 

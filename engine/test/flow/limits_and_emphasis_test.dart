@@ -269,14 +269,20 @@ void main() {
         emphasisNoRoomRuleId,
         emphasisAtCapRuleId,
       }.where(rules.contains).toList();
-      expect(cited, hasLength(1), reason: '$c');
-      seen.add(cited.single);
+      // Un posto può dare l'esercizio e un altro le serie (P-VARIANT-FAMILY).
+      expect(cited, isNotEmpty, reason: '$c');
+      expect(
+        cited.length == 1 || !cited.contains(emphasisNoRoomRuleId),
+        isTrue,
+        reason: '$c $cited',
+      );
+      seen.addAll(cited);
       expect([
         for (final r in plan['rationales']! as List) (r as Map)['ruleId'],
-      ], contains(cited.single));
+      ], containsAll(cited));
       expect(planSchemaErrors(plan, planSchema), isEmpty);
-      if (cited.single == emphasisRuleId ||
-          cited.single == emphasisSetsRuleId) {
+      if (cited.contains(emphasisRuleId) ||
+          cited.contains(emphasisSetsRuleId)) {
         expect(
           _volume(plan, ramp: true)['quadriceps'],
           lessThanOrEqualTo(kb.weeklyVolumeCapFor(c.experience, c.goal)!),

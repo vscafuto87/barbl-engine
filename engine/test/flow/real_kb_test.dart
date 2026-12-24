@@ -516,7 +516,7 @@ void main() {
       },
     );
 
-    test('P-MUSCLE-LENGTH: con ogni seme niente pushdown né calf seduto se ci sono alternative allungate', () {
+    test('P-MUSCLE-LENGTH: con ogni seme niente pushdown, e il calf seduto solo accanto a uno in piedi', () {
       for (var i = 0; i < 40; i++) {
         final p = plan(
           profile(goal: 'muscle_gain')
@@ -525,7 +525,19 @@ void main() {
         );
         final used = ids(p);
         expect(used, isNot(contains('cable_triceps_pushdown')));
-        expect(used, isNot(contains('seated_calf_raise')));
+        // Il calf a ginocchio piegato è un esercizio diverso, non un doppione
+        // (P-VARIANT-FAMILY): entra solo come secondo della seduta.
+        for (final s in p['sessions']! as List) {
+          final calves = [
+            for (final b in (s as Map)['blocks'] as List)
+              for (final e in (b as Map)['exercises'] as List)
+                if (((e as Map)['muscles'] as List).first == 'calves')
+                  e['exerciseId'] as String,
+          ];
+          if (calves.any((id) => id.startsWith('seated_'))) {
+            expect(calves, hasLength(2), reason: '$i $calves');
+          }
+        }
       }
     });
 
