@@ -214,10 +214,10 @@ sessions:
       - machine_pulldown
       - pull_up
       - chin_up
-      - chest_supported_dumbbell_row
-      - dumbbell_row
       - neutral_grip_pull_up
       - assisted_pull_up
+      - chest_supported_dumbbell_row
+      - dumbbell_row
       - elbows_out_dumbbell_row
   - type: single
     slots:
@@ -596,3 +596,33 @@ extensions:
     - machine_hip_adduction
     - cable_hip_adduction
     equivalent: 2
+- session: full_a
+  slot:
+    pattern: shoulder_extension
+    role: accessory
+    equivalent: 2
+    candidates:
+    - straight_arm_lat_pulldown
+    - machine_pullover
+    - dumbbell_pullover
+- session: full_b
+  slot:
+    pattern: shoulder_extension
+    role: accessory
+    equivalent: 2
+    candidates:
+    - straight_arm_lat_pulldown
+    - machine_pullover
+    - dumbbell_pullover
+- session: full_a
+  slot:
+    pattern: knee_flexion
+    role: accessory
+    equivalent: 3
+    candidates:
+    - seated_leg_curl
+    - leg_curl
+    - standing_leg_curl
+    - single_leg_curl
+    - dumbbell_leg_curl
+    - sliding_leg_curl

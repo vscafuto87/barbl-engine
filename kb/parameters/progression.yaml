@@ -5,7 +5,7 @@ values:
   stepKg: 2.5
   rirBelowThreshold: 1
   correctionSteps: 1
-  rirScaleTop: 3
+  rirScaleTop: 5
   historyDepth: 10
 provisional: true
 principles:

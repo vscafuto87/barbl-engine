@@ -2,17 +2,21 @@ id: P-EMPHASIS
 topic: volume
 statement:
   it: 'Per un distretto scelto dalla persona si aggiunge un esercizio complementare in coda ad al massimo
-    due sedute della settimana, con le serie del ruolo complementare, e solo se la seduta resta nella
-    durata indicata; se non c''è tempo, l''esercizio prende serie da muscoli con margine
-    (P-EMPHASIS-TRADE). Un posto può valere solo finché il muscolo resta entro il tetto della fascia
-    (P-VOL-BAND-CAP), e il distretto non ha mai meno serie che senza chiederlo (P-EMPHASIS-NO-LOSS). Quali sedute e quali esercizi è una scelta di design di Barbl; che più serie
-    settimanali diano più crescita a quel muscolo viene da P-VOL-DOSE-HYP.'
-  en: 'For a body area the person picks, one accessory exercise is appended to at most two sessions of
-    the week, with the sets of the accessory role, and only if the session stays within the chosen
-    duration; without time, the exercise takes sets from muscles with margin (P-EMPHASIS-TRADE).
-    A placement can hold only while the muscle stays within the cap of the band (P-VOL-BAND-CAP), and the
-    area never has fewer sets than without asking (P-EMPHASIS-NO-LOSS). Which sessions and which exercises is a Barbl design choice; that more weekly sets give
-    that muscle more growth comes from P-VOL-DOSE-HYP.'
+    due sedute della settimana, con le serie del ruolo complementare, e solo se la seduta resta nella durata
+    indicata; se non c''è tempo, l''esercizio prende serie da muscoli con margine (P-EMPHASIS-TRADE). Un posto
+    può valere solo finché il muscolo resta entro il tetto della fascia (P-VOL-BAND-CAP), e il distretto non
+    ha mai meno serie che senza chiederlo (P-EMPHASIS-NO-LOSS). Quali sedute e quali esercizi è una scelta di
+    design di Barbl; che più serie settimanali diano più crescita a quel muscolo viene da P-VOL-DOSE-HYP. Se
+    nessuna seduta ha posto per un esercizio in più, le serie vanno a quelli che ci sono (P-EMPHASIS-SETS); le
+    serie dell''enfasi scendono quando servirebbero a superare il tetto.'
+  en: 'For a body area the person picks, one accessory exercise is appended to at most two sessions of the
+    week, with the sets of the accessory role, and only if the session stays within the chosen duration;
+    without time, the exercise takes sets from muscles with margin (P-EMPHASIS-TRADE). A placement can hold
+    only while the muscle stays within the cap of the band (P-VOL-BAND-CAP), and the area never has fewer sets
+    than without asking (P-EMPHASIS-NO-LOSS). Which sessions and which exercises is a Barbl design choice;
+    that more weekly sets give that muscle more growth comes from P-VOL-DOSE-HYP. If no session has room for
+    one more exercise, the sets go to those already there (P-EMPHASIS-SETS); the emphasis sets go down when
+    they would take the muscle over the ceiling.'
 evidence: design
 status: provisional
 reviewedBy: null

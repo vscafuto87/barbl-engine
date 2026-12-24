@@ -87,3 +87,7 @@ technique:
   status: provisional
   reviewedBy: null
 jointStress: [wrist]
+# Senza un carico da aggiungere, poche ripetizioni sono lontane dal cedimento (P-REPS-FLOOR).
+repsFloor:
+  min: 8
+  max: 12

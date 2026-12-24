@@ -179,7 +179,9 @@ void main() {
                 if (goal != 'strength') {
                   expect(
                     _extensions(plan),
-                    greaterThanOrEqualTo(_extensions(previous)),
+                    // Una in meno se le serie in più vanno agli esercizi che
+                    // ci sono (P-VOL-RAISE).
+                    greaterThanOrEqualTo(_extensions(previous) - 1),
                     reason: 'estensioni a $where',
                   );
                 }
@@ -293,13 +295,14 @@ void main() {
       }
     });
 
-    test('con 45 minuti entra solo l\'alzata laterale garantita', () {
+    test('con 45 minuti l\'alzata laterale garantita entra', () {
       final plan = _plan(
         _profile(goal: 'muscle_gain', gym: 'full', days: 4, minutes: 45),
       );
       // P-SIDE-DELTS-FLOOR: a 45 minuti un'alzata laterale (fillToMinimum);
-      // le altre estensioni entrano solo in superset (P-SUPERSET-FILL).
-      expect(_extensions(withoutSupersetFill(plan)), 1);
+      // le altre estensioni entrano solo in superset (P-SUPERSET-FILL), e può
+      // starci anche lei (P-SUPERSET-TRIM).
+      expect(_extensions(plan), greaterThanOrEqualTo(1));
     });
   });
 

@@ -51,6 +51,7 @@ List<ChosenSession> addBackOffSets(
       ))
         i,
   };
+  final axialMax = kb.axialMaxSets;
   final touched = <int>{};
   final blocked = <(int, int, int)>{};
   while (true) {
@@ -63,12 +64,26 @@ List<ChosenSession> addBackOffSets(
       for (var b = 0; b < blocks.length; b++) {
         for (var j = 0; j < blocks[b].slots.length; j++) {
           final slot = blocks[b].slots[j];
-          if (!isBackOffLift(slot, prescription) ||
+          if (!(isBackOffLift(slot, prescription) ||
+                  backOff.extraPatterns.contains(slot.slot.pattern)) ||
               blocked.contains((i, b, j))) {
             continue;
           }
           final sets = slot.sets ?? prescription.roles[slot.slot.role]!.sets;
           if (sets >= backOff.maxSets) continue;
+          // In un superset i due esercizi crescono insieme.
+          if (blocks[b].slots.any(
+            (o) => (o.sets ?? prescription.roles[o.slot.role]!.sets) < sets,
+          )) {
+            continue;
+          }
+          // Troppo lavoro sulla zona lombare nella stessa seduta (squat e
+          // stacco insieme, `P-AXIAL-SESSION-CAP`).
+          if (axialMax != null &&
+              loadsAxially(slot.exercise, kb) &&
+              axialSets(blocks, prescription, kb) >= axialMax) {
+            continue;
+          }
           final v = volume[slot.exercise.primaryMuscle] ?? 0;
           if (v < bestVolume) {
             bestVolume = v;

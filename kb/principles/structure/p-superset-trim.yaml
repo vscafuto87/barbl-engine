@@ -1,0 +1,28 @@
+id: P-SUPERSET-TRIM
+topic: structure
+statement:
+  it: 'Quando una seduta non sta nel tempo scelto, prima di togliere serie il motore mette in superset due
+    esercizi leggeri per muscoli diversi, con attrezzi vicini, fino a due superset per seduta: si recupera
+    una volta per giro e il lavoro resta. Valgono le regole di P-SUPERSET-FILL: mai un esercizio
+    principale, un multiarticolare pesante o un esercizio con drop set o myo-reps. Nemmeno due
+    esercizi limitati dalla presa, come un rematore e le scrollate. Che i superset tra
+    muscoli diversi accorcino la seduta senza perdere volume viene da P-SUPERSET-ANTAGONIST; usarli prima
+    del taglio e quanti al massimo è una scelta di design di Barbl.'
+  en: 'When a session does not fit the chosen time, before taking sets away the engine pairs two light
+    exercises for different muscles, on nearby equipment, in a superset, up to two supersets per session:
+    you rest once per round and the work stays. The rules of P-SUPERSET-FILL apply: never a main lift, a
+    heavy compound lift or an exercise with drop sets or myo-reps. Nor
+    two exercises limited by grip, such as a row and shrugs. That supersets between different
+    muscles shorten the session without losing volume comes from P-SUPERSET-ANTAGONIST; using them before
+    trimming, and how many at most, is a Barbl design choice.'
+evidence: design
+status: provisional
+reviewedBy: null
+feeds:
+- parameters/sessionFill
+sources:
+- id: zhang-2025-supersets
+  access: abstract_only
+  note: I superset tra muscoli diversi accorciano la seduta senza perdere volume.
+- id: barbl-design
+  access: full_text

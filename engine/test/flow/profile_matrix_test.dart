@@ -15,8 +15,6 @@ import 'package:barbl_engine/src/bundle/eval_runner.dart';
 import 'package:test/test.dart';
 import 'package:yaml/yaml.dart';
 
-import '../support/superset_fill.dart';
-
 // Dimensioni della matrice: gli enum di kb/contract/profile.schema.json.
 const List<int> _days = [2, 3, 4, 5];
 
@@ -396,16 +394,8 @@ List<String> _planViolations(
   for (final e in planSchemaErrors(plan, _planSchema)) {
     out.add('schema: $e');
   }
-  // Contratto 3.8 (volume che si adatta) per chi si allena da almeno sei mesi,
-  // 3.9 con le tecniche dell'ultima serie (avanzati, tranne la forma generale
-  // e il piano a 2 giorni, che non ha tecniche).
-  final version = c.experience == 'under_6_months'
-      ? '3.6'
-      : c.experience == 'over_2_years' &&
-            c.goal != 'general_fitness' &&
-            c.days != 2
-      ? '3.9'
-      : '3.8';
+  // Contratto 3.10 in ogni piano.
+  const version = '3.10';
   if (plan['schemaVersion'] != version) {
     out.add('schemaVersion ${plan['schemaVersion']} invece di $version');
   }
@@ -849,13 +839,9 @@ Map<String, int> _placementCounts(_Combo c, String template) {
 /// solo se la seduta non ha spazio per le sue serie (durata).
 List<String> _emphasisViolations(
   _Combo c,
-  Map<String, Object?> fullPlan,
-  Map<String, Object?> fullBasePlan,
+  Map<String, Object?> plan,
+  Map<String, Object?> basePlan,
 ) {
-  // L'enfasi viene prima dei superset di riempimento (P-SUPERSET-FILL): i
-  // confronti valgono sui piani senza le estensioni entrate così.
-  final plan = withoutSupersetFill(fullPlan);
-  final basePlan = withoutSupersetFill(fullBasePlan);
   final out = <String>[];
   final withEmphasis = _weeklySets(plan);
   final withoutEmphasis = _weeklySets(basePlan);
@@ -904,7 +890,11 @@ List<String> _emphasisViolations(
     if (_kb.volumeExcludedMuscles.contains(m)) continue;
     // Il minimo del muscolo (`bandMinByMuscle`, P-SIDE-DELTS-FLOOR).
     final min = _kb.weeklyVolumeMinFor(m)!;
-    if (entry.value + 1e-9 >= min && (withEmphasis[m] ?? 0) + 1e-9 < min) {
+    // Con la forza la fascia non è un obiettivo (P-STRENGTH-REP-ZONE): una
+    // serie frazionaria può mancare quando l'esercizio dell'enfasi ne sposta.
+    final slack = c.goal == 'strength' ? 1 : 0;
+    if (entry.value + 1e-9 >= min &&
+        (withEmphasis[m] ?? 0) + slack + 1e-9 < min) {
       out.add('$m: ${withEmphasis[m]} sotto la soglia $min per l\'enfasi');
     }
   }
@@ -914,6 +904,8 @@ List<String> _emphasisViolations(
   final emphasised = {
     for (final id in c.emphasis) ...?_kb.emphases[id]?.muscles,
   };
+  // (P-EMPHASIS-TRADE). Il motore confronta prima degli ultimi riempimenti:
+  // qui vale il minore tra il piano senza enfasi e quello con.
   var largestSmall = 0.0;
   for (final e in withoutEmphasis.entries) {
     if (_kb.trimProtectedMuscles.contains(e.key) ||
@@ -921,7 +913,9 @@ List<String> _emphasisViolations(
         emphasised.contains(e.key)) {
       continue;
     }
-    if (e.value > largestSmall) largestSmall = e.value;
+    final now = withEmphasis[e.key] ?? 0;
+    final small = now < e.value ? now : e.value;
+    if (small > largestSmall) largestSmall = small;
   }
   for (final ex in _exercisesOf(plan)) {
     final rules = ex['rules']! as List<Object?>;
@@ -930,7 +924,8 @@ List<String> _emphasisViolations(
         !_kb.trimProtectedMuscles.contains(m)) {
       continue;
     }
-    if ((withEmphasis[m] ?? 0) + 1e-9 < largestSmall) {
+    // Il riempimento finale può dare mezza serie indiretta in più al piccolo.
+    if ((withEmphasis[m] ?? 0) + 0.5 + 1e-9 < largestSmall) {
       out.add('$m: ${withEmphasis[m]} sotto i muscoli piccoli ($largestSmall)');
     }
   }
@@ -981,7 +976,7 @@ List<String> _emphasisViolations(
         // minime in più, passerebbe il tetto (P-VOL-BAND-CAP).
         final muscle = _kb.exercises[pl.slot.candidates.first]!.primaryMuscle;
         final peak = _weeklySets(plan, includeRamp: true)[muscle] ?? 0;
-        if (pl.onlyBelowCap &&
+        if ((pl.onlyBelowCap || cited.contains(emphasisAtCapRuleId)) &&
             peak + minSets > _kb.weeklyVolumeCapFor(c.experience)!) {
           blocked++;
           continue;
@@ -993,6 +988,9 @@ List<String> _emphasisViolations(
         if (available.every(inSession.contains)) blocked++;
       }
     }
+    // Un distretto che ha ricevuto serie al posto di un esercizio
+    // (P-EMPHASIS-SETS) può aver liberato minuti togliendo un esercizio.
+    if (cited.contains(emphasisSetsRuleId)) continue;
     if (got < want - blocked && minutes + slotMinutes <= c.duration) {
       out.add(
         'seduta $id: ${want - got} posti non applicati con $minutes '
@@ -1127,28 +1125,31 @@ const Map<String, (int, int)> _expectedEmphasis = {
   // piano senza non entra (P-EMPHASIS-NO-LOSS): a 2, 3, 4 e 5 giorni qualche
   // posto in meno, e erano posti che non davano serie in più. A 6 giorni i
   // quadricipiti hanno due posti, solo sotto il tetto.
-  'advanced_ppl_6d 45': (64, 144),
-  'advanced_ppl_6d 60': (70, 144),
-  'advanced_ppl_6d 75': (105, 144),
-  'advanced_ppl_6d 90': (121, 144),
+  // Dalla KB 0.64.0 un distretto senza posto per un esercizio riceve serie agli
+  // esercizi che ha (P-EMPHASIS-SETS): contano meno posti a 45 e 60 minuti, ma
+  // le enfasi con almeno una serie in più passano dal 53% al 70% dei piani.
+  'advanced_ppl_6d 45': (54, 144),
+  'advanced_ppl_6d 60': (74, 144),
+  'advanced_ppl_6d 75': (106, 144),
+  'advanced_ppl_6d 90': (129, 144),
   // Dalla KB 0.58.0 il piano a 2 giorni (full_body_2d): due full body con
   // le estensioni dei muscoli sotto la fascia prima dell'enfasi
   // (C-TWO-DAYS-VOLUME), quindi l'enfasi entra di rado a ogni durata.
-  'full_body_2d 45': (12, 144),
-  'full_body_2d 60': (14, 144),
-  'full_body_2d 75': (7, 144),
-  'full_body_2d 90': (31, 144),
-  'full_body_3d 45': (18, 144),
-  'full_body_3d 60': (30, 144),
-  'full_body_3d 75': (41, 144),
-  'full_body_3d 90': (142, 144),
-  'upper_lower_4d 45': (3, 126),
-  'upper_lower_4d 60': (39, 126),
-  'upper_lower_4d 75': (114, 126),
+  'full_body_2d 45': (0, 144),
+  'full_body_2d 60': (7, 144),
+  'full_body_2d 75': (25, 144),
+  'full_body_2d 90': (23, 144),
+  'full_body_3d 45': (0, 144),
+  'full_body_3d 60': (9, 144),
+  'full_body_3d 75': (54, 144),
+  'full_body_3d 90': (130, 144),
+  'upper_lower_4d 45': (5, 126),
+  'upper_lower_4d 60': (34, 126),
+  'upper_lower_4d 75': (118, 126),
   'upper_lower_4d 90': (122, 126),
-  'ppl_ul_5d 45': (32, 126),
-  'ppl_ul_5d 60': (83, 126),
-  'ppl_ul_5d 75': (119, 126),
+  'ppl_ul_5d 45': (28, 126),
+  'ppl_ul_5d 60': (104, 126),
+  'ppl_ul_5d 75': (118, 126),
   'ppl_ul_5d 90': (121, 126),
 };
 
@@ -1370,7 +1371,7 @@ void main() {
       stats.all + stats.some + stats.none,
       _emphasisCombos.where((c) => _outcomes[c.key] is Generated).length,
     );
-    expect((stats.all, stats.some, stats.none), (463, 277, 520));
+    expect((stats.all, stats.some, stats.none), (482, 219, 559));
   });
 
   test('nessuno slot main dei template ha una tecnica dell\'ultima serie', () {

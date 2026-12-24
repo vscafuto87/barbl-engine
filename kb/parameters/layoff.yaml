@@ -1,0 +1,14 @@
+group: layoff
+target: parameters
+ruleId: LAYOFF
+values:
+  steps:
+  - fromDays: 21
+    dropPct: 5
+  - fromDays: 42
+    dropPct: 10
+  - fromDays: 84
+    dropPct: 15
+provisional: true
+principles:
+- P-LAYOFF

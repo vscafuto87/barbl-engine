@@ -1,0 +1,12 @@
+ruleId: EMPHASIS-SETS
+key: emphasis.sets
+level: session
+text:
+  it: Hai chiesto di dare più spazio a questo distretto. Nel tempo che hai scelto non c'è posto per un
+    esercizio in più, quindi questo esercizio, che il piano aveva già, fa qualche serie in più.
+  en: You asked to give this area more room. Within the time you chose there is no room for one more
+    exercise, so this exercise, which the plan already had, does a few more sets.
+principles:
+- P-EMPHASIS-SETS
+- P-EMPHASIS
+- P-VOL-DOSE-HYP

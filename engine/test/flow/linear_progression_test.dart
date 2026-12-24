@@ -55,7 +55,7 @@ void main() {
         };
       }
       final plan = _plan(profile);
-      expect(plan['schemaVersion'], '3.6');
+      expect(plan['schemaVersion'], '3.10');
       final params = plan['parameters']! as Map<String, Object?>;
       expect(params['linearProgression'], {
         'ruleId': 'LINEAR-LOAD',
@@ -84,7 +84,7 @@ void main() {
   ]) {
     test('$name: nessun esercizio lineare né motivazione', () {
       final plan = _plan(_golden(name));
-      expect(plan['schemaVersion'], name.contains('advanced') ? '3.9' : '3.8');
+      expect(plan['schemaVersion'], '3.10');
       expect(
         _exercises(plan).where((e) => e.containsKey('progression')),
         isEmpty,

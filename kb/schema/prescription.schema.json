@@ -408,7 +408,8 @@
       "properties": {
         "maxSets": {"type": "integer", "minimum": 1},
         "roles": {"type": "array", "items": {"enum": ["main", "secondary", "accessory", "core"]}},
-        "patterns": {"type": "array", "items": {"type": "string"}}
+        "patterns": {"type": "array", "items": {"type": "string"}},
+        "extraPatterns": {"type": "array", "items": {"type": "string"}, "description": "Pattern che ricevono le serie in più ma che il taglio per la durata può togliere, dopo gli altri."}
       }
     },
     "supersetRestSeconds": {
@@ -450,6 +451,11 @@
           "type": "integer",
           "minimum": 1,
           "description": "Serie minime di un esercizio quando la seduta si accorcia (fitToDuration toglie prima serie e poi esercizi, P-TIME-TRIM) o quando un esercizio cede serie all'enfasi (P-EMPHASIS-TRADE). Assente = gli esercizi non perdono serie, si tolgono interi."
+        },
+        "minSetsMain": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Serie fino a cui scende un esercizio principale quando l'alternativa è togliere dalla seduta un esercizio intero (P-TIME-TRIM). Assente = i principali restano interi."
         },
         "perExercise": {
           "type": "object",

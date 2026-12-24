@@ -226,12 +226,12 @@ int sessionMinutes(
   if (model == null) {
     return flatSets * prescription.minutesPerSet! + techniqueMinutes;
   }
-  return (seconds + _secondsPerMinute - 1) ~/ _secondsPerMinute +
+  return (seconds + secondsPerMinute - 1) ~/ secondsPerMinute +
       techniqueMinutes;
 }
 
 // Costante di formato: secondi in un minuto.
-const int _secondsPerMinute = 60;
+const int secondsPerMinute = 60;
 
 /// Come [sessionMinutes] per una seduta scelta.
 int chosenSessionMinutes(
@@ -246,3 +246,23 @@ int chosenSessionMinutes(
   prescription,
   kb,
 );
+
+/// Vero se [blocks] hanno già il numero massimo di esercizi per il livello del
+/// profilo (`parameters/sessionFill`, `P-SESSION-MAX-EXERCISES`); il finisher
+/// facoltativo non conta.
+bool sessionIsFull(
+  Iterable<ChosenBlock> blocks,
+  Profile profile,
+  KbPrescription prescription,
+  KnowledgeBase kb,
+) {
+  final most = kb.maxExercisesFor(profile.experience);
+  if (most == null) return false;
+  var n = 0;
+  for (final b in blocks) {
+    for (final s in b.slots) {
+      if (!(prescription.roles[s.slot.role]?.optional ?? false)) n++;
+    }
+  }
+  return n >= most;
+}

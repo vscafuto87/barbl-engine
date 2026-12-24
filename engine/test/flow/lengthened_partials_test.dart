@@ -71,7 +71,7 @@ void main() {
         for (final duration in [45, 60, 75, 90]) {
           final plan = _plan(_profile(days: days, duration: duration));
           final reason = '$days giorni $duration min';
-          expect(plan['schemaVersion'], '3.9', reason: reason);
+          expect(plan['schemaVersion'], '3.10', reason: reason);
           expect(planSchemaErrors(plan, _planSchema), isEmpty, reason: reason);
           final partials = _exercises(plan)
               .where((e) => e['lastSet'] == 'lengthened_partials')

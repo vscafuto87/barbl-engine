@@ -82,6 +82,11 @@
       ],
       "additionalProperties": false,
       "properties": {
+        "barKg": {
+          "description": "Peso della barra di questo esercizio quando non è quella della palestra (P-EXERCISE-BAR); 0 se si contano solo i dischi.",
+          "type": "number",
+          "minimum": 0
+        },
         "stepKg": {
           "type": "number",
           "exclusiveMinimum": 0

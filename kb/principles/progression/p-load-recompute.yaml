@@ -1,0 +1,26 @@
+id: P-LOAD-RECOMPUTE
+topic: progression
+statement:
+  it: 'Quando una serie finisce molto lontano dalle ripetizioni o dal RIR previsti il carico era sbagliato,
+    non solo impegnativo: invece di spostarlo di un passo per volta si ricalcola dalle ripetizioni fatte
+    e da quelle rimaste, entro un quarto del carico alla volta. L''ultima serie più corta delle altre invece
+    è normale: da sola non dice che il carico è troppo.'
+  en: 'When a set ends far from the planned reps or RIR the load was wrong, not just hard: instead of moving
+    it one step at a time it is recomputed from the reps done and the ones left, within a quarter of the
+    load at a time. A last set shorter than the others is normal: alone it does not mean the load is too
+    heavy.'
+evidence: low
+status: provisional
+reviewedBy: null
+feeds:
+- parameters/loadGuard
+sources:
+- id: helms-2018-rpe-vs-percentage
+  access: full_text
+  note: Il carico si regola di serie in serie in base allo sforzo percepito.
+- id: epley-1985
+  access: summary
+  note: Formula con cui si passa da ripetizioni e RIR al carico.
+- id: barbl-design
+  access: summary
+  note: Le soglie (2 ripetizioni, 3 RIR, 25%, metà delle serie) sono scelte di design, provate con il simulatore di stagioni.

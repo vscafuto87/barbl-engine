@@ -140,11 +140,12 @@ sessions:
     - pattern: horizontal_pull
       role: main
       askLoad: true
+      # Il giorno dopo c'è Gambe A, con squat e stacco (P-AXIAL-DAY-BEFORE).
       candidates:
-      - barbell_row
+      - incline_bench_barbell_row
       - chest_supported_dumbbell_row
       - seated_cable_row
-      - incline_bench_barbell_row
+      - barbell_row
       - single_arm_cable_row
       - inverted_row
       - chest_supported_t_bar_row
@@ -168,9 +169,9 @@ sessions:
       - pull_up
       - chin_up
       - neutral_grip_pull_up
+      - assisted_pull_up
       - dumbbell_row
       - chest_supported_dumbbell_row
-      - assisted_pull_up
       - elbows_out_dumbbell_row
   - type: superset
     label: A
@@ -468,8 +469,8 @@ sessions:
       - neutral_grip_pull_up
       - single_arm_lat_pulldown
       - underhand_lat_pulldown
-      - dumbbell_row
       - assisted_pull_up
+      - dumbbell_row
       - elbows_out_dumbbell_row
   - type: single
     slots:
@@ -650,6 +651,7 @@ sessions:
       - cable_woodchop
       - dead_bug
 principles:
+- P-AXIAL-DAY-BEFORE
 - P-WEEK-VARIATION
 - P-SIDE-DELTS-FLOOR
 - P-STRENGTH-STRUCTURE

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../contract/profile.dart';
 import '../kb/knowledge_base.dart';
 import '../kb/models.dart';
@@ -115,7 +117,10 @@ List<ChosenSession> extendToDuration(
 
   // Le estensioni non guardano l'enfasi del profilo: il piano di base è lo
   // stesso con e senza enfasi, e l'enfasi viene dopo (`applyEmphasis`).
-  for (var n = 0; n < template.extensions.length; n++) {
+  final left = [for (var n = 0; n < template.extensions.length; n++) n];
+  while (left.isNotEmpty) {
+    final n = _neediest(left, template, volume, profile, prescription, kb);
+    left.remove(n);
     final extension = template.extensions[n];
     // Le estensioni garantite per la durata del profilo le decide
     // `fillToMinimum`, prima di questo passo.
@@ -124,6 +129,9 @@ List<ChosenSession> extendToDuration(
     if (i == null || skip.contains(i)) continue;
     final role = prescription.roles[extension.slot.role];
     if (role == null) continue;
+    // Una seduta con già molti esercizi non ne riceve altri: il tempo che
+    // resta va in serie agli esercizi che ha (`P-SESSION-MAX-EXERCISES`).
+    if (sessionIsFull(arranged(i), profile, prescription, kb)) continue;
     // Il secondo passo non ripete un'estensione già entrata.
     if (supersetFill &&
         sessions[i].blocks.any(
@@ -154,7 +162,8 @@ List<ChosenSession> extendToDuration(
             c.primaryMuscle,
             ...c.secondaryMuscles,
           ].any((m) => (next[m] ?? 0) > cap) ||
-          overSessionCap(inThisSession, c, n, profile.goal, kb);
+          overSessionCap(inThisSession, c, n, profile.goal, kb) ||
+          overAxialCap(arranged(i), c, n, prescription, kb);
     }
 
     // Le serie con cui il candidato sta sotto i tetti: quelle del ruolo o,
@@ -173,16 +182,21 @@ List<ChosenSession> extendToDuration(
 
     // Gli esercizi fermi del ciclo scorso si evitano finché resta altro
     // (`previousCycle.avoid`).
-    final pool = withoutAvoided([
+    var pool = withoutAvoided([
       for (final c in availableCandidates(extension.slot, profile, kb))
-        if (!inSession[i]!.contains(c.id) && capSets(c) != null) c,
+        if (!inSession[i]!.contains(c.id) &&
+            // Per chi comincia un esercizio impegnativo non vale il tempo che
+            // resta (`P-BEGINNER-SIMPLER`).
+            !(profile.experience == experienceBeginner &&
+                c.technicalDemandHigh) &&
+            capSets(c) != null)
+          c,
     ], profile);
     if (pool.isEmpty) continue;
-    // Nel secondo passo si sceglie solo tra gli equivalenti del template: in
-    // coda al gruppo stanno le riserve (per esempio il calf seduto,
-    // `P-MUSCLE-LENGTH`), che non devono entrare solo perché gli altri sono
-    // già nella seduta o nella settimana.
-    if (supersetFill) {
+    // Si sceglie tra gli equivalenti del template: in coda al gruppo stanno le
+    // riserve (per esempio il calf seduto, `P-MUSCLE-LENGTH`), che non devono
+    // entrare solo perché gli altri sono già nella seduta o nella settimana.
+    {
       final all = availableCandidates(extension.slot, profile, kb);
       final equivalentIds = {
         for (final c in all.take(
@@ -190,8 +204,14 @@ List<ChosenSession> extendToDuration(
         ))
           c.id,
       };
-      pool.retainWhere((c) => equivalentIds.contains(c.id));
-      if (pool.isEmpty) continue;
+      final equivalents = [
+        for (final c in pool)
+          if (equivalentIds.contains(c.id)) c,
+      ];
+      if (equivalents.isEmpty && supersetFill) continue;
+      if (equivalents.isNotEmpty) {
+        pool = equivalents;
+      }
     }
     final fresh = [
       for (final c in pool)
@@ -208,6 +228,20 @@ List<ChosenSession> extendToDuration(
       '${sessions[i].session.id}|$n',
     );
     final allowed = capSets(exercise)!;
+    // Un muscolo piccolo già nella fascia non supera i muscoli grandi solo
+    // perché c'è tempo (`P-TIME-TRIM`).
+    final own = exercise.primaryMuscle;
+    final ownFloor = kb.weeklyVolumeMinFor(own, profile.goal);
+    if (!protectedMuscles.contains(own) &&
+        !excluded.contains(own) &&
+        ownFloor != null &&
+        (volume[own] ?? 0) >= ownFloor) {
+      final large = [for (final m in protectedMuscles) ?volume[m]];
+      if (large.isNotEmpty &&
+          (volume[own] ?? 0) + allowed > large.reduce(math.min) + 1e-9) {
+        continue;
+      }
+    }
     final block = ChosenBlock('single', null, [
       ChosenSlot(
         extension.slot,
@@ -356,6 +390,64 @@ List<ChosenSession> extendToDuration(
           ? sessions[i]
           : ChosenSession(sessions[i].session, arranged(i)),
   ];
+}
+
+/// La prossima estensione tra quelle rimaste [left]: quella che avvicina di più
+/// i muscoli della fascia al loro minimo per ogni secondo di seduta
+/// (`P-TIME-EXTEND`). Il vuoto di un muscolo è la quota del minimo che gli manca,
+/// al quadrato: conta di più chi è più lontano, e un multiarticolare vale per
+/// tutti i muscoli che allena. Se nessuna aiuta un muscolo sotto il minimo, la
+/// prima del template.
+int _neediest(
+  List<int> left,
+  KbTemplate template,
+  Map<String, double> volume,
+  Profile profile,
+  KbPrescription prescription,
+  KnowledgeBase kb,
+) {
+  final excluded = kb.volumeExcludedMuscles;
+  final model = prescription.perExercise;
+  double need(String m, double sets) {
+    if (excluded.contains(m)) return 0;
+    final floor = kb.weeklyVolumeMinFor(m, profile.goal);
+    if (floor == null || sets >= floor) return 0;
+    final gap = (floor - sets) / floor;
+    return gap * gap;
+  }
+
+  var best = left.first;
+  var bestScore = 0.0;
+  for (final n in left) {
+    final slot = template.extensions[n].slot;
+    final role = prescription.roles[slot.role];
+    final candidates = availableCandidates(slot, profile, kb);
+    if (candidates.isEmpty || role == null) continue;
+    final x = candidates.first;
+    var gain = 0.0;
+    void count(String m, double weight) {
+      final now = volume[m] ?? 0;
+      gain += need(m, now) - need(m, now + role.sets * weight);
+    }
+
+    count(x.primaryMuscle, kb.primaryWeight);
+    for (final m in x.secondaryMuscles) {
+      count(m, kb.secondaryWeight);
+    }
+    final seconds = model == null
+        ? role.sets
+        : role.sets *
+                  (model.executionSeconds(role.repsMin, role.repsMax) +
+                      role.restUpper) +
+              model.changeoverSeconds +
+              (x.isCompound ? model.warmupSeconds : 0);
+    final score = gain / seconds;
+    if (score > bestScore + 1e-12) {
+      bestScore = score;
+      best = n;
+    }
+  }
+  return best;
 }
 
 /// Per un'estensione di un muscolo grande (`trimProtectedMuscles`) che è sotto

@@ -13,6 +13,7 @@ muscles:
   - side_delts
   - triceps
 loading:
+  barKg: 0
   stepKg: 2.5
   whenLoadUnknown: manual
 substitutes:

@@ -1,0 +1,180 @@
+import '../contract/profile.dart';
+import '../kb/knowledge_base.dart';
+import '../kb/models.dart';
+import 'choose_exercises.dart';
+import 'session_time.dart';
+import 'superset_fill.dart';
+import 'weekly_volume.dart';
+
+// Valore dell'obiettivo del profilo (formato del contratto).
+const String _goalStrength = 'strength';
+
+/// Dopo le estensioni, nel tempo che resta: finché un muscolo della fascia è
+/// sotto il minimo, una serie in più a un esercizio del piano che lo ha come
+/// primario (`P-VOL-RAISE`), fino a `raiseMaxSets` serie. Parte dal muscolo
+/// più lontano, in proporzione, dal minimo e dall'esercizio con meno serie.
+/// Una serie entra solo se la seduta resta nel tempo scelto e nessun muscolo
+/// supera il tetto della settimana (rampa compresa) o della seduta.
+/// Con [pairToFit] (l'ultimo passo) la serie che da sola non ci sta entra se
+/// due esercizi singoli della seduta si possono mettere in superset, con le
+/// regole e il numero massimo di `P-SUPERSET-TRIM`. Alla fine il tempo che
+/// resta dà serie ai muscoli grandi (`trimProtectedMuscles`), dal più lontano dal
+/// tetto, senza altri superset. Con l'obiettivo forza, che non ha una fascia da
+/// riempire, o senza il valore nella KB restituisce [sessions].
+List<ChosenSession> raiseToBand(
+  List<ChosenSession> sessions,
+  Profile profile,
+  KbPrescription prescription,
+  KnowledgeBase kb, {
+  bool pairToFit = false,
+}) {
+  final maxSets = kb.raiseMaxSets;
+  final cap = kb.weeklyVolumeCapFor(profile.experience, profile.goal);
+  if (maxSets == null || cap == null || profile.goal == _goalStrength) {
+    return sessions;
+  }
+  final excluded = kb.volumeExcludedMuscles;
+  final work = [
+    for (final s in sessions)
+      ChosenSession(s.session, [
+        for (final b in s.blocks) ChosenBlock(b.type, b.label, [...b.slots]),
+      ]),
+  ];
+  final touched = <int>{};
+  final stuck = <String>{};
+  // Con [pairToFit], quando nessun muscolo si può più portare al minimo, il
+  // tempo che resta va ai muscoli grandi.
+  var spare = false;
+  final large = kb.trimProtectedMuscles;
+  while (true) {
+    final volume = weeklyVolume(work, prescription, kb);
+    String? muscle;
+    var worst = 0.0;
+    for (final s in work) {
+      for (final b in s.blocks) {
+        for (final slot in b.slots) {
+          final m = slot.exercise.primaryMuscle;
+          if (stuck.contains(m) || excluded.contains(m)) continue;
+          final num? target = spare
+              ? (large.contains(m) ? cap : null)
+              : kb.weeklyVolumeMinFor(m, profile.goal);
+          if (target == null) continue;
+          final gap = (target - (volume[m] ?? 0)) / target;
+          if (gap > worst + 1e-9) {
+            worst = gap;
+            muscle = m;
+          }
+        }
+      }
+    }
+    if (muscle == null) {
+      if (spare || !pairToFit) break;
+      spare = true;
+      stuck.clear();
+      continue;
+    }
+    final peak = weeklyVolume(work, prescription, kb, includeRamp: true);
+    final options = <({int s, int b, int j, int sets})>[];
+    for (var i = 0; i < work.length; i++) {
+      final blocks = work[i].blocks;
+      for (var b = 0; b < blocks.length; b++) {
+        for (var j = 0; j < blocks[b].slots.length; j++) {
+          final slot = blocks[b].slots[j];
+          final role = prescription.roles[slot.slot.role];
+          if (role == null ||
+              role.optional ||
+              !role.countsTowardDuration ||
+              slot.exercise.primaryMuscle != muscle) {
+            continue;
+          }
+          final sets = slot.sets ?? role.sets;
+          if (sets + (slot.rampSets ?? 0) < maxSets) {
+            options.add((s: i, b: b, j: j, sets: sets));
+          }
+        }
+      }
+    }
+    options.sort((a, b) {
+      final bySets = a.sets.compareTo(b.sets);
+      if (bySets != 0) return bySets;
+      final bySession = a.s.compareTo(b.s);
+      if (bySession != 0) return bySession;
+      final byBlock = a.b.compareTo(b.b);
+      return byBlock != 0 ? byBlock : a.j.compareTo(b.j);
+    });
+    var raised = false;
+    for (final at in options) {
+      final slots = work[at.s].blocks[at.b].slots;
+      final slot = slots[at.j];
+      // Il tempo che resta non sbilancia un superset.
+      if (spare &&
+          slots.any(
+            (o) =>
+                at.sets - (o.sets ?? prescription.roles[o.slot.role]!.sets) > 0,
+          )) {
+        continue;
+      }
+      final next = Map<String, double>.of(peak);
+      addSets(next, slot.exercise, 1, kb);
+      if ([
+        slot.exercise.primaryMuscle,
+        ...slot.exercise.secondaryMuscles,
+      ].any((m) => (next[m] ?? 0) > cap + 1e-9)) {
+        continue;
+      }
+      if (overSessionCap(
+        sessionVolume(work[at.s].blocks, prescription, kb, includeRamp: true),
+        slot.exercise,
+        1,
+        profile.goal,
+        kb,
+      )) {
+        continue;
+      }
+      if (overAxialCap(work[at.s].blocks, slot.exercise, 1, prescription, kb)) {
+        continue;
+      }
+      slots[at.j] = slot.withSets(at.sets + 1);
+      if (chosenSessionMinutes(work[at.s], profile, prescription, kb) >
+          profile.sessionDurationMin) {
+        final paired = pairToFit && !spare
+            ? pairedToFit(work[at.s], profile, prescription, kb)
+            : null;
+        if (paired == null) {
+          slots[at.j] = slot;
+          continue;
+        }
+        work[at.s] = paired;
+      }
+      touched.add(at.s);
+      raised = true;
+      break;
+    }
+    if (!raised) stuck.add(muscle);
+  }
+  return [
+    for (var i = 0; i < work.length; i++)
+      touched.contains(i) ? work[i] : sessions[i],
+  ];
+}
+
+/// [session] con due singoli in superset, se così sta nel tempo; altrimenti
+/// null.
+ChosenSession? pairedToFit(
+  ChosenSession session,
+  Profile profile,
+  KbPrescription prescription,
+  KnowledgeBase kb,
+) {
+  final most = kb.trimMaxSupersets ?? 0;
+  if (session.blocks.where((b) => b.type == 'superset').length >= most) {
+    return null;
+  }
+  final next = pairSingles(session.blocks, profile, prescription, kb);
+  if (next == null) return null;
+  final paired = ChosenSession(session.session, relabelSupersets(next));
+  return chosenSessionMinutes(paired, profile, prescription, kb) <=
+          profile.sessionDurationMin
+      ? paired
+      : null;
+}

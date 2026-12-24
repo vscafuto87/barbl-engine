@@ -22,21 +22,25 @@ import 'session_time.dart';
   Profile profile,
   KbPrescription prescription,
   KnowledgeBase kb,
-  bool Function(List<ChosenBlock>) fits,
-) {
+  bool Function(List<ChosenBlock>) fits, {
+  Set<String>? usedLabels,
+  List<ChosenBlock> after = const [],
+}) {
   final ext = extension.exercise;
   if (!ext.isIsolation || !_lastSetAllowed(extension, profile)) return null;
   final cite = kb.rationales.any(
     (r) => r.ruleId == supersetFillRuleId && r.inPlan,
   );
-  final usedLabels = {
-    for (final b in blocks)
-      if (b.label != null) b.label!,
-  };
+  final labels =
+      usedLabels ??
+      {
+        for (final b in blocks)
+          if (b.label != null) b.label!,
+      };
   String? label;
   for (var c = 'A'.codeUnitAt(0); c <= 'Z'.codeUnitAt(0); c++) {
     final l = String.fromCharCode(c);
-    if (!usedLabels.contains(l)) {
+    if (!labels.contains(l)) {
       label = l;
       break;
     }
@@ -53,6 +57,7 @@ import 'session_time.dart';
       label,
       cite,
       fits,
+      after,
     );
     if (paired != null) return (blocks: paired, sets: sets);
   }
@@ -68,6 +73,7 @@ List<ChosenBlock>? _pairWith(
   String label,
   bool cite,
   bool Function(List<ChosenBlock>) fits,
+  List<ChosenBlock> after,
 ) {
   final ext = extension.exercise;
   final extMuscles = {ext.primaryMuscle, ...ext.secondaryMuscles};
@@ -90,10 +96,15 @@ List<ChosenBlock>? _pairWith(
       continue;
     }
     if (!kb.nearby(h, ext)) continue;
+    // Mai due esercizi limitati dalla presa (`P-SUPERSET-TRIM`).
+    if (kb.gripPatterns.contains(h.pattern) &&
+        kb.gripPatterns.contains(ext.pattern)) {
+      continue;
+    }
     // L'isolamento non va prima di un multiarticolare della seduta per lo
     // stesso muscolo (`P-EXERCISE-ORDER`).
     final compoundAfter = [
-      for (final later in blocks.skip(b + 1))
+      for (final later in blocks.skip(b + 1).followedBy(after))
         for (final slot in later.slots)
           if (slot.exercise.isCompound &&
               slot.exercise.primaryMuscle == ext.primaryMuscle)
@@ -128,4 +139,54 @@ List<ChosenBlock>? _pairWith(
 bool _lastSetAllowed(ChosenSlot slot, Profile profile) {
   final lastSet = effectiveLastSet(slot.slot, slot.exercise, profile);
   return lastSet == null || lastSet == lastSetFailure;
+}
+
+/// Mette in superset due esercizi singoli di [blocks] per muscoli diversi, per
+/// far stare la seduta nel tempo senza toglierle serie (`P-SUPERSET-TRIM`), con
+/// le regole di [pairIntoSuperset]: il secondo è un isolamento, il primo un
+/// isolamento o un complementare leggero. Prova dall'ultimo isolamento;
+/// preferisce due esercizi con le stesse serie. Null se nessuna coppia va
+/// bene.
+List<ChosenBlock>? pairSingles(
+  List<ChosenBlock> blocks,
+  Profile profile,
+  KbPrescription prescription,
+  KnowledgeBase kb,
+) {
+  int setsOf(ChosenSlot s) => s.sets ?? prescription.roles[s.slot.role]!.sets;
+  for (final sameSets in [true, false]) {
+    for (var k = blocks.length - 1; k > 0; k--) {
+      final block = blocks[k];
+      if (block.type != 'single' || block.slots.length != 1) continue;
+      final slot = block.slots.single;
+      final role = prescription.roles[slot.slot.role];
+      if (role == null || role.optional || !role.countsTowardDuration) continue;
+      final sets = setsOf(slot);
+      final before = blocks.sublist(0, k);
+      final paired = pairIntoSuperset(
+        before,
+        slot,
+        sets,
+        null,
+        profile,
+        prescription,
+        kb,
+        (candidate) {
+          final pair = candidate.lastWhere(
+            (b) =>
+                b.type == 'superset' && b.slots.last.exercise == slot.exercise,
+          );
+          final gap = (setsOf(pair.slots.first) - sets).abs();
+          return sameSets ? gap == 0 : gap == 1;
+        },
+        usedLabels: {
+          for (final b in blocks)
+            if (b.label != null) b.label!,
+        },
+        after: blocks.sublist(k + 1),
+      );
+      if (paired != null) return [...paired.blocks, ...blocks.sublist(k + 1)];
+    }
+  }
+  return null;
 }

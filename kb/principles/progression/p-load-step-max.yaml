@@ -1,0 +1,26 @@
+id: P-LOAD-STEP-MAX
+topic: progression
+statement:
+  it: 'Il carico sale di poco alla volta: le linee guida indicano aumenti tra il 2 e il 10%, più piccoli
+    per i muscoli piccoli. Quando il passo disponibile è più grande (due chili in più su dieci sono il
+    20%) conviene prima aggiungere ripetizioni con lo stesso peso, che fa progredire quanto aggiungere
+    chili, e passare al peso dopo quando si può tenerlo per il numero minimo di ripetizioni.'
+  en: 'Load goes up in small steps: guidelines give increases between 2 and 10%, smaller for small muscles.
+    When the available step is larger (two more kilos on ten are 20%) it pays to add reps at the same
+    weight first, which drives progress as much as adding load, and to move to the next weight once it
+    can be held for the minimum number of reps.'
+evidence: medium
+status: provisional
+reviewedBy: null
+feeds:
+- parameters/loadGuard
+sources:
+- id: acsm-2009-progression-models
+  access: full_text
+  note: Aumenti del 2-10%, con la parte bassa per gli esercizi con poca massa muscolare.
+- id: plotkin-2022-load-reps-progression
+  access: full_text
+  note: Aumentare le ripetizioni o il carico dà risultati simili.
+- id: barbl-design
+  access: summary
+  note: Le sei ripetizioni oltre il massimo dell'intervallo sono una scelta di design.

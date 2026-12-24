@@ -12,6 +12,8 @@ import 'extend_to_duration.dart';
 import 'fill_to_minimum.dart';
 import 'fit_to_duration.dart';
 import 'prescribe.dart';
+import 'raise_to_band.dart';
+import 'spread_isolations.dart';
 import 'result.dart';
 import 'select_template.dart';
 import 'trim_to_cap.dart';
@@ -68,22 +70,33 @@ GenerationResult generatePlanForProfile(Profile profile, KnowledgeBase kb) {
   // La rampa del volume usa il tempo che resta dopo estensioni ed enfasi
   // (P-VOL-RAMP): una serie in più dalla settimana `fromWeek`. Poi le
   // estensioni che non ci stavano da sole entrano in superset
-  // (P-SUPERSET-FILL). Infine nessun muscolo sopra il tetto del livello
-  // (P-VOL-BAND-CAP): conta per chi ha meno di sei mesi, il cui tetto è sotto le
-  // serie di alcuni template.
-  List<ChosenSession> complete(List<ChosenSession> s, Profile p) => trimToCap(
-    extendToDuration(
-      addVolumeRamp(s, p, chosenPrescription, kb),
+  // (P-SUPERSET-FILL). Prima della rampa e alla fine, una serie in più agli
+  // esercizi dei muscoli ancora sotto il minimo (P-VOL-RAISE). Infine nessun
+  // muscolo sopra il tetto del livello (P-VOL-BAND-CAP): conta dove il tetto è
+  // sotto le serie di alcuni template.
+  List<ChosenSession> complete(List<ChosenSession> start, Profile p) {
+    final raised = raiseToBand(start, p, chosenPrescription, kb);
+    final ramped = addVolumeRamp(raised, p, chosenPrescription, kb);
+    final paired = extendToDuration(
+      ramped,
       selected,
       p,
       chosenPrescription,
       kb,
       supersetFill: true,
-    ),
-    p,
-    chosenPrescription,
-    kb,
-  );
+    );
+    final full = raiseToBand(
+      paired,
+      p,
+      chosenPrescription,
+      kb,
+      pairToFit: true,
+    );
+    final capped = trimToCap(full, p, chosenPrescription, kb);
+    // Senza tempo per la rampa, la rampa viene dalle serie che ci sono.
+    return deferToRamp(capped, p, chosenPrescription, kb);
+  }
+
   final base = complete(extended, profile.withEmphasis(const []));
   final capped = profile.emphasis.isEmpty
       ? base
@@ -97,7 +110,13 @@ GenerationResult generatePlanForProfile(Profile profile, KnowledgeBase kb) {
           kb: kb,
         );
 
-  final prescribed = prescribe(capped, profile, kb);
+  final prescribed = prescribe(
+    // Due isolamenti per lo stesso muscolo non stanno vicini
+    // (P-ISOLATION-SPREAD).
+    spreadIsolations(capped, profile, chosenPrescription, kb),
+    profile,
+    kb,
+  );
   if (prescribed is Rejected<List<PrescribedSession>>) return prescribed.reason;
   final sessions = (prescribed as Ok<List<PrescribedSession>>).value;
 

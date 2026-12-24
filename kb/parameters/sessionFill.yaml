@@ -1,0 +1,36 @@
+group: sessionFill
+target: engine
+# Come il motore riempie il tempo della seduta: non è un gruppo del contratto del piano.
+values:
+  # Un muscolo ancora sotto il minimo della fascia riceve una serie in più su un esercizio che ha già,
+  # fino a questo numero di serie (P-VOL-RAISE): costa meno tempo di un esercizio nuovo.
+  raiseMaxSets: 4
+  # Quando una seduta non ci sta, due esercizi leggeri per muscoli diversi vanno in superset prima di
+  # togliere serie (P-SUPERSET-TRIM), fino a questo numero di superset nella seduta.
+  trimMaxSupersets: 2
+  # Pattern limitati dalla presa: due non vanno nello stesso superset scelto dal motore (P-SUPERSET-TRIM).
+  gripPatterns:
+  - horizontal_pull
+  - vertical_pull
+  - hinge
+  - scapular_elevation
+  - forearm_isolation
+  # Esercizi oltre i quali la seduta non ne riceve altri (P-SESSION-MAX-EXERCISES): il tempo che resta va
+  # in serie agli esercizi che ha già.
+  maxExercises:
+    default: 10
+    under_6_months: 9
+  # Forza: serie della seduta che caricano la zona lombare oltre le quali le serie di back-off non ne
+  # aggiungono altre (P-AXIAL-SESSION-CAP).
+  axialMaxSets: 9
+  axialArea: lower_back
+  # «Sostituisci»: quando nessun sostituto dichiarato si può fare, al più tanti esercizi della KB per lo
+  # stesso muscolo (P-SWAP-FALLBACK).
+  swapFallbackMax: 4
+provisional: true
+principles:
+- P-VOL-RAISE
+- P-SUPERSET-TRIM
+- P-SESSION-MAX-EXERCISES
+- P-AXIAL-SESSION-CAP
+- P-SWAP-FALLBACK

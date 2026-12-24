@@ -99,9 +99,9 @@ sessions:
       - machine_pulldown
       - pull_up
       - chin_up
-      - chest_supported_dumbbell_row
       - neutral_grip_pull_up
       - assisted_pull_up
+      - chest_supported_dumbbell_row
       - elbows_out_dumbbell_row
   - type: superset
     label: B
@@ -303,10 +303,10 @@ sessions:
       - machine_pulldown
       - pull_up
       - chin_up
-      - dumbbell_row
-      - chest_supported_dumbbell_row
       - neutral_grip_pull_up
       - assisted_pull_up
+      - dumbbell_row
+      - chest_supported_dumbbell_row
       - elbows_out_dumbbell_row
   - type: single
     slots:

@@ -2,6 +2,29 @@
 
 Versioni della knowledge base (`kb/VERSION`, semver). Ogni modifica che cambia un piano generato alza la versione. Il tag di rilascio ha la forma `vX.Y.Z` e coincide con `kb/VERSION`. Si crea con il workflow «Crea tag» (Actions, Run workflow), che controlla `kb/VERSION` e questa pagina; il workflow «Tag di rilascio» lo ricontrolla a tag creato.
 
+## 0.64.0 — 2026-12-23
+
+Revisione completa del motore e del giudice dei piani, chiesta da Vincenzo. Il giudice è stato riscritto e ha trovato i difetti; le correzioni sono nel motore e nella KB. Il piano passa al contratto 3.10. Cambiano quasi tutti i piani generati. I numeri sono dello stesso giudice sui 7680 piani della matrice, prima e dopo (tabella completa in `docs/giudice-dei-piani.md`).
+
+- Giudice: da 8 a 49 criteri, divisi in errori (mai accettabili, a zero) e avvisi (compromessi, non possono peggiorare). Voto da 0 a 100 per area, elenco dei piani peggiori, stampa di un piano come lo legge un coach. Profili larghi con ogni campo del profilo (enfasi, zone, esclusi, carichi, giorni, attrezzature parziali, ciclo precedente), con copertura a coppie o a terne e fuzz ripetibile. Voto medio dei piani 90,7 → 95,0, minimo 47,7 → 60,8.
+- Tempo che resta (`P-VOL-RAISE`, scelta di design): un muscolo sotto il minimo riceve una serie in più su un esercizio che c'è già, fino a 4; poi i minuti che restano vanno ai muscoli grandi. Muscoli sotto la fascia 16302 → 14370, a meno di metà del minimo 4211 → 2683.
+- Superset per far posto (`P-SUPERSET-TRIM`, scelta di design): prima di togliere serie, due esercizi leggeri per muscoli diversi vanno in superset, al più 2 per seduta. Mai due esercizi limitati dalla presa (855 → 0) e mai lo stesso muscolo nei due (108 → 0).
+- Estensioni (`P-TIME-EXTEND`): entra per prima quella che riduce di più il deficit per minuto; un muscolo piccolo già nella fascia non supera i grandi. Muscoli grandi scoperti con braccia o polpacci in eccesso 152 → 12.
+- Numero di esercizi (`P-SESSION-MAX-EXERCISES`, scelta di design): al più 10 per seduta, 9 per chi ha meno di sei mesi, oltre all'addome. Prima una Full A da 90 minuti arrivava a 14; sedute oltre il massimo 1997 → 0.
+- Zona lombare (`P-AXIAL-SESSION-CAP` e `P-AXIAL-DAY-BEFORE`, scelte di design): le serie di back-off si fermano a 9 serie che la caricano nella stessa seduta (451 → 117); nei piani a 5 e 6 giorni il rematore principale prima delle gambe ha il petto appoggiato (1030 → 58).
+- Forza (`P-STRENGTH-BACKOFF`): i rematori crescono con le distensioni e non escono per primi. Spinta e tirata squilibrate, in tutti gli obiettivi, 945 → 160.
+- Taglio (`P-TIME-TRIM`): fuori dalla forza un esercizio principale può scendere a 3 serie prima che un pattern esca dalla settimana. Oltre il tetto (`P-VOL-BAND-CAP`) può uscire un esercizio intero: 208 → 39.
+- Ordine (`P-ISOLATION-SPREAD`, scelta di design): due isolamenti per lo stesso muscolo non stanno uno dopo l'altro se un altro li separa (825 → 16); un multiarticolare arrivato in coda passa prima dell'isolamento per lo stesso muscolo.
+- Enfasi senza posto (`P-EMPHASIS-SETS`, scelta di design): il distretto riceve serie agli esercizi che ha già, con la motivazione nuova `EMPHASIS-SETS` (livello `session`). I piani in cui l'enfasi dà almeno una serie in più passano dal 53% al 70% (a 45 minuti dal 18% al 47%).
+- Rampa (`P-VOL-RAMP`): se il tempo è già tutto usato, la rampa parte da qualche serie in meno e le riprende dalla settimana 3.
+- Principianti (`P-BEGINNER-SIMPLER`): se uno slot ha solo esercizi tecnici se ne cerca uno più semplice nella KB; prima 47 profili larghi su 2531 ne avevano almeno uno. I piegamenti non si danno più a meno di 8 ripetizioni (`repsFloor`, `P-REPS-FLOOR`).
+- Sostituisci (`P-SWAP-FALLBACK`, scelta di design): senza sostituti dichiarati eseguibili si offrono esercizi per lo stesso muscolo. Esercizi senza alternative 4443 → 54, alternative per un altro muscolo 4746 → 941.
+- Template: trazione verticale prima dei rematori tra i candidati degli slot verticali; estensione per il dorso nei full body; leg curl nella Full B avanzata per la forza. Il calf raise su una gamba con manubrio può avere i parziali.
+- Peggiora di poco la quota di serie pesanti con la forza (250 → 280 piani, tra il 52 e il 66% contro due terzi).
+- Contratto 3.10, in ogni piano (regole 28 e 29 dell'app). `parameters.loadGuard` (`P-LOAD-STEP-MAX`, `P-LOAD-RECOMPUTE`): aumenti entro il 10%, altrimenti prima altre ripetizioni; un carico molto sbagliato si ricalcola entro il 25%. `parameters.layoff` (`P-LAYOFF`): dopo 21, 42 e 84 giorni di pausa si riparte con il 5, 10 e 15% in meno. `barKg` sugli esercizi con una barra propria (`P-EXERCISE-BAR`, scelta di design): barra EZ 10 kg, landmine 0. `spareSets` sulle sedute (`P-SPARE-SETS`, scelta di design): quante serie la regola 8 può aggiungere restando nella durata scelta. `rirScaleTop` da 3 a 5, così chi ha un carico troppo leggero può dirlo.
+- Motivazioni nuove `LOAD-STEP`, `LOAD-RESET`, `LOAD-CORRECTION`, `LOAD-RAISE` e `LAYOFF`; fonti nuove Halonen 2024 e McMaster 2013; Remmert ora con il riferimento della versione pubblicata.
+- Casi d'oro 04, 05, 10, 13 e 18 aggiornati, con il motivo in ogni file. Test nuovi: `engine/test/judge/judge_mutation_test.dart` e `engine/test/flow/session_fill_test.dart`.
+
 ## 0.63.0 — 2026-12-23
 
 Otto difetti trovati dalla scansione del motore del 23 dicembre, correzioni approvate da Vincenzo. I piani senza limitazioni e senza enfasi non cambiano, tranne la lista delle alternative e i testi delle motivazioni (3840 piani confrontati con la 0.62.0).

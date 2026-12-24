@@ -11,7 +11,8 @@ import 'weekly_volume.dart';
 /// base. A ogni passo, per il muscolo più sopra il tetto, toglie una serie a
 /// uno slot non principale che lo allena: prima una serie della rampa, poi una
 /// serie dello slot finché resta sopra `timeBudget.minSetsPerExercise`, poi
-/// un'estensione intera. Tra gli slot sceglie prima quelli che hanno il
+/// un'estensione intera; per ultimo un esercizio intero, se la seduta ne ha un
+/// altro per lo stesso muscolo. Tra gli slot sceglie prima quelli che hanno il
 /// muscolo come primario, poi l'ordine dei ruoli (isolamenti prima dei
 /// complementari) e poi l'ultimo della settimana. Gli slot dell'enfasi,
 /// scelta della persona, e le estensioni garantite non si toccano. Una serie
@@ -60,7 +61,7 @@ List<ChosenSession> trimToCap(
     final base = weeklyVolume(work, prescription, kb);
 
     ({int s, int b, int j, int kind})? best;
-    var bestKey = (primary: 1, rank: 1 << 30, kind: 3, order: 0);
+    var bestKey = (primary: 4, rank: 1 << 30, kind: 3, order: 0);
     var order = 0;
     for (var s = 0; s < work.length; s++) {
       final blocks = work[s].blocks;
@@ -79,7 +80,8 @@ List<ChosenSession> trimToCap(
           final primary = ex.primaryMuscle == muscle;
           if (!primary && !ex.secondaryMuscles.contains(muscle)) continue;
           final sets = slot.sets ?? role.sets;
-          // 0: una serie della rampa; 1: una serie dello slot; 2: l'estensione.
+          // 0: una serie della rampa; 1: una serie dello slot; 2: l'estensione;
+          // 3: un esercizio intero, se la seduta ne ha un altro per il muscolo.
           final int kind;
           if ((slot.rampSets ?? 0) > 0) {
             kind = 0;
@@ -87,6 +89,9 @@ List<ChosenSession> trimToCap(
             kind = 1;
           } else if (slot.fromExtension) {
             kind = 2;
+          } else if (slot.slot.role != 'core' &&
+              _trainedTwice(work[s].blocks, ex.primaryMuscle)) {
+            kind = 3;
           } else {
             continue;
           }
@@ -104,7 +109,7 @@ List<ChosenSession> trimToCap(
             continue;
           }
           final key = (
-            primary: primary ? 0 : 1,
+            primary: (primary ? 0 : 1) + (kind == 3 ? 2 : 0),
             rank: _rank(slot.slot.role),
             kind: kind,
             order: -order,
@@ -145,6 +150,14 @@ List<ChosenSession> trimToCap(
   return work;
 }
 
+/// Vero se [blocks] hanno almeno due esercizi con [muscle] come primario.
+bool _trainedTwice(List<ChosenBlock> blocks, String muscle) =>
+    blocks
+        .expand((b) => b.slots)
+        .where((s) => s.exercise.primaryMuscle == muscle)
+        .length >=
+    2;
+
 /// Ordine dei ruoli: prima il finisher, poi gli isolamenti, poi i
 /// complementari (nomi di ruolo del formato del template).
 int _rank(String role) => switch (role) {
@@ -164,7 +177,7 @@ bool _better(
   return a.order < b.order;
 }
 
-/// Togliere a [ex] una serie (o, con [kind] 2, tutte le sue [sets]) non porta
+/// Togliere a [ex] una serie (o, con [kind] 2 o 3, tutte le sue [sets]) non porta
 /// sotto il minimo della fascia un muscolo diverso da [muscle] che ci stava.
 bool _keepsOthersInBand(
   KbExercise ex,
@@ -176,7 +189,7 @@ bool _keepsOthersInBand(
   KnowledgeBase kb,
   String goal,
 ) {
-  final removed = kind == 2 ? sets : 1;
+  final removed = kind >= 2 ? sets : 1;
   bool ok(String m, double weight) {
     if (m == muscle || excluded.contains(m)) return true;
     final min = kb.weeklyVolumeMinFor(m, goal);

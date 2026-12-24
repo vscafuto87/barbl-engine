@@ -1,0 +1,17 @@
+id: P-SPARE-SETS
+topic: structure
+statement:
+  it: 'Le serie aggiunte durante la settimana per riportare un muscolo nella fascia devono stare nella durata
+    scelta. Il piano dice quante ce ne stanno in ogni seduta: i minuti che restano divisi per il tempo medio
+    di una serie della seduta, recupero compreso. È una scelta di design di Barbl.'
+  en: 'Sets added during the week to bring a muscle back into its band must fit the chosen duration. The
+    plan says how many fit in each session: the minutes left divided by the average time of a set of that
+    session, rest included. This is a Barbl design choice.'
+evidence: design
+status: provisional
+reviewedBy: null
+feeds:
+- parameters/belowBand
+sources:
+- id: barbl-design
+  access: full_text

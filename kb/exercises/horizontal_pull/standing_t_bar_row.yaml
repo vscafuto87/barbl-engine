@@ -14,6 +14,7 @@ muscles:
   - biceps
   - rear_delts
 loading:
+  barKg: 0
   stepKg: 2.5
   whenLoadUnknown: manual
 substitutes:

@@ -13,22 +13,9 @@ import 'rationales.dart';
 import 'result.dart';
 
 // Costanti di formato del contratto del piano.
-/// Ogni piano ha i gruppi `stall`, `nextCycle` e `linearProgression` (contratto
-/// 3.6, che contiene i campi della 3.2 del livello avanzato, della 3.3 e della
-/// 3.5). Il contratto 3.7 aggiunge solo i valori `general_fitness` e
-/// `fat_loss` di `goal`: lo scrive solo un piano con uno di quegli obiettivi,
-/// così gli altri piani restano leggibili da un'app che conosce la 3.6.
-const String _planSchemaVersion = '3.6';
-const String _newGoalsPlanSchemaVersion = '3.7';
-
-/// Il contratto 3.8 aggiunge i gruppi `volumeAdapt` ed `earlyDeload`: lo scrive
-/// solo un piano per chi si allena da almeno sei mesi (contiene la 3.7).
-const String _adaptivePlanSchemaVersion = '3.8';
-
-/// Il contratto 3.9 aggiunge `lengthened_partials` di `lastSet` e
-/// `intensityTechniques.partialReps`: lo scrive ogni piano con le tecniche
-/// dell'ultima serie (contiene la 3.8).
-const String _techniquesPlanSchemaVersion = '3.9';
+/// Ogni piano ha i gruppi `loadGuard` e `layoff` e le `spareSets` delle sedute
+/// (contratto 3.10, che contiene tutte le versioni precedenti).
+const String _planSchemaVersion = '3.10';
 
 /// Motivazione del mesociclo per obiettivo (`P-GENERAL-FITNESS`, `P-FAT-LOSS`):
 /// i valori di `goal` del contratto 3.7 e la motivazione che ciascuno cita.
@@ -110,7 +97,8 @@ List<Map<String, Object?>> _schedule(KbTemplate template, Profile profile) {
 /// ([lastSetFor]: niente esercizi `noFailure`, drop set e myo-reps solo sugli
 /// isolamenti). E restano solo quelle che si possono fare alle ripetizioni dello
 /// slot, [repsMin]-[repsMax] ([fitsReps]), perché l'app le conserva: lo stacco da
-/// terra non prende il posto di uno stacco rumeno a 8-12.
+/// terra non prende il posto di uno stacco rumeno a 8-12. Senza sostituti
+/// eseguibili valgono quelli di [_fallbackAlternatives].
 List<Map<String, Object?>> _alternatives(
   KbExercise ex,
   Set<String> inSession,
@@ -121,22 +109,35 @@ List<Map<String, Object?>> _alternatives(
   bool withoutHeavy = false,
   String? lastSet,
 }) {
-  final usable = <KbExercise>[];
-  for (final id in ex.substitutes) {
-    final alt = kb.exercises[id];
-    if (alt == null || id == ex.id || inSession.contains(id)) continue;
-    if (!alt.requires.every(profile.equipment.contains)) continue;
+  bool canReplace(KbExercise alt) {
+    if (alt.id == ex.id || inSession.contains(alt.id)) return false;
+    if (!alt.requires.every(profile.equipment.contains)) return false;
     // Mai un esercizio escluso dal profilo (`P-EXCLUDED-EXERCISE`).
-    if (profile.excludedExercises.contains(id)) continue;
-    if (withoutHeavy && alt.heavyCompound) continue;
-    if (!fitsReps(alt, repsMin, repsMax)) continue;
+    if (profile.excludedExercises.contains(alt.id)) return false;
+    if (withoutHeavy && alt.heavyCompound) return false;
+    if (!fitsReps(alt, repsMin, repsMax)) return false;
     // Con una tecnica, l'alternativa deve riceverla uguale: il contratto non
     // permette all'app di cambiare `lastSet` dopo una sostituzione.
-    if (lastSet != null && lastSetFor(lastSet, alt, profile) != lastSet) {
-      continue;
-    }
-    usable.add(alt);
+    return lastSet == null || lastSetFor(lastSet, alt, profile) == lastSet;
   }
+
+  final listed = [
+    for (final id in ex.substitutes)
+      if (kb.exercises[id] case final alt?)
+        if (canReplace(alt)) alt,
+  ];
+  // Un sostituto che allena un altro muscolo con un altro schema resta solo se
+  // non ce n'è uno più vicino.
+  final close = [
+    for (final alt in listed)
+      if (alt.primaryMuscle == ex.primaryMuscle || alt.pattern == ex.pattern)
+        alt,
+  ];
+  final usable = close.isNotEmpty
+      ? close
+      : listed.isNotEmpty
+      ? listed
+      : _fallbackAlternatives(ex, profile, kb, canReplace);
   // Con zone protette, le alternative che le caricano restano solo se non ce
   // n'è un'altra (`P-PROTECT-AREA`).
   final gentle = [
@@ -151,9 +152,44 @@ List<Map<String, Object?>> _alternatives(
         'equipment': alt.equipment,
         'muscles': [alt.primaryMuscle, ...alt.secondaryMuscles],
         if (alt.stepKg != null) 'stepKg': alt.stepKg,
+        if (alt.barKg != null) 'barKg': alt.barKg,
         'initialLoad': {'kg': null, 'source': LoadSource.manual.json},
       },
   ];
+}
+
+/// Quando nessun sostituto dichiarato si può fare (pochi attrezzi, molti
+/// esclusi), gli esercizi della KB per lo stesso muscolo primario:
+/// prima lo stesso schema di movimento, poi lo stesso tipo (isolamento o
+/// multiarticolare), poi gli altri (`P-SWAP-FALLBACK`). Le riserve senza carico (`loadFallback`) e, per chi
+/// comincia, gli esercizi impegnativi restano fuori.
+List<KbExercise> _fallbackAlternatives(
+  KbExercise ex,
+  Profile profile,
+  KnowledgeBase kb,
+  bool Function(KbExercise) canReplace,
+) {
+  final same = [
+    for (final alt in kb.exercises.values)
+      if (alt.primaryMuscle == ex.primaryMuscle &&
+          !alt.loadFallback &&
+          !(alt.technicalDemandHigh &&
+              profile.experience == experienceBeginner) &&
+          canReplace(alt))
+        alt,
+  ];
+  final samePattern = [
+    for (final alt in same)
+      if (alt.pattern == ex.pattern) alt,
+  ];
+  final most = kb.swapFallbackMax;
+  return [
+    ...samePattern,
+    for (final alt in same)
+      if (alt.pattern != ex.pattern && alt.mechanics == ex.mechanics) alt,
+    for (final alt in same)
+      if (alt.pattern != ex.pattern && alt.mechanics != ex.mechanics) alt,
+  ].take(most).toList();
 }
 
 Map<String, Object?> _exercise(
@@ -224,6 +260,7 @@ Map<String, Object?> _exercise(
     'warmup': pe.warmup,
     'initialLoad': {'kg': load.kg, 'source': load.source.json},
     if (ex.stepKg != null) 'stepKg': ex.stepKg,
+    if (ex.barKg != null) 'barKg': ex.barKg,
     'rules': rules,
     if (pe.askLoad) 'askLoad': true,
     if (pe.optional) 'optional': true,
@@ -285,6 +322,31 @@ Map<String, Object?> _block(
   };
 }
 
+/// Quante serie in più stanno nella durata scelta (`P-SPARE-SETS`): i secondi
+/// che restano divisi per il tempo medio di una serie della seduta, recupero
+/// compreso. Null senza la stima per esercizio.
+int? _spareSets(PrescribedSession s, Profile profile, KnowledgeBase kb) {
+  final selected = selectPrescription(profile, kb);
+  if (selected is! Ok<KbPrescription>) return null;
+  final model = selected.value.perExercise;
+  if (model == null) return null;
+  var sets = 0;
+  var seconds = 0;
+  for (final b in s.blocks) {
+    for (final e in b.exercises) {
+      if (e.optional) continue;
+      sets += e.sets;
+      seconds +=
+          e.sets *
+          (model.executionSeconds(e.repsMin, e.repsMax) +
+              (e.restSeconds ?? b.restSeconds ?? 0));
+    }
+  }
+  final left =
+      (profile.sessionDurationMin - s.estimatedDurationMin) * secondsPerMinute;
+  return left <= 0 || seconds == 0 ? 0 : left * sets ~/ seconds;
+}
+
 /// Passi 5 e 6: compone il piano del contratto e ne controlla la coerenza.
 /// I controlli lanciano [StateError]: segnalano un errore della KB o del
 /// motore, non un problema del profilo.
@@ -313,6 +375,7 @@ Map<String, Object?> assemblePlan({
         'name': s.nameIt,
         'focus': s.focus,
         'estimatedDurationMin': s.estimatedDurationMin,
+        'spareSets': ?_spareSets(s, profile, kb),
         'blocks': [
           for (final b in s.blocks)
             _block(
@@ -375,13 +438,7 @@ Map<String, Object?> assemblePlan({
         ...(b! as Map<String, Object?>)['exercises']! as List<Object?>,
   ].any((e) => (e! as Map<String, Object?>).containsKey('lastSet'));
   final plan = <String, Object?>{
-    'schemaVersion': hasLastSet
-        ? _techniquesPlanSchemaVersion
-        : adaptive
-        ? _adaptivePlanSchemaVersion
-        : _goalRuleIds.containsKey(profile.goal)
-        ? _newGoalsPlanSchemaVersion
-        : _planSchemaVersion,
+    'schemaVersion': _planSchemaVersion,
     'id': '${template.id}-${profile.gymType}',
     'generatedBy': {
       'engine': 'barbl-engine $engineVersion',

@@ -1,0 +1,19 @@
+id: P-AXIAL-DAY-BEFORE
+topic: structure
+statement:
+  it: 'Quando il giorno prima di squat e stacco è dedicato alle trazioni, il rematore principale è uno con
+    il petto appoggiato, che non carica la zona lombare: così alla seduta per le gambe si arriva riposati.
+    Il rematore con bilanciere in piedi resta come riserva. È una scelta di design di Barbl che applica
+    il recupero tra sedute vicine (P-RECOVERY-48H) alla schiena bassa, da rivedere con il coach.'
+  en: 'When the day before squats and deadlifts is a pulling day, the main row is a chest-supported one,
+    which does not load the lower back: this way you reach the leg session fresh. The standing barbell
+    row stays as a reserve. This is a Barbl design choice that applies recovery between close sessions
+    (P-RECOVERY-48H) to the lower back, to be reviewed with the coach.'
+evidence: design
+status: provisional
+reviewedBy: null
+feeds:
+- templates
+sources:
+- id: barbl-design
+  access: full_text

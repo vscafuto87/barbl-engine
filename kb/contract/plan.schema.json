@@ -230,6 +230,11 @@
           "enum": ["linear"],
           "description": "Progressione del carico (dal contratto 3.6): linear = regola 24, un passo in più a ogni seduta che arriva al minimo delle ripetizioni, fino al primo stallo. Assente = doppia progressione (regola 1). Senza parameters.linearProgression si ignora"
         },
+        "barKg": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Peso della barra di questo esercizio quando non è quella della palestra (dal contratto 3.10): una barra EZ, oppure 0 dove il carico sono solo i dischi (landmine). Assente = gym.barKg del profilo"
+        },
         "alternatives": {
           "type": "array",
           "items": {
@@ -736,6 +741,48 @@
             "provisional": {"type": "boolean"}
           }
         },
+        "loadGuard": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["maxStepPct", "extraReps", "missedReps", "maxCorrectionPct", "missedSetsShare", "raiseRir", "stepRuleId", "resetRuleId", "correctionRuleId", "raiseRuleId", "provisional"],
+          "description": "Quanto può muoversi un carico (piano 3.10, regola 28). Facoltativo: senza, valgono i soli passi delle regole 1, 2, 11, 19 e 24",
+          "properties": {
+            "maxStepPct": {"type": "number", "exclusiveMinimum": 0, "maximum": 100, "description": "Aumento massimo tra due sedute, in percentuale del carico; un passo più grande aspetta altre ripetizioni"},
+            "extraReps": {"type": "integer", "minimum": 0, "description": "Ripetizioni oltre il massimo dell'intervallo che l'attesa può chiedere"},
+            "missedReps": {"type": "integer", "minimum": 1, "description": "Ripetizioni sotto il minimo che dicono che il carico era sbagliato"},
+            "maxCorrectionPct": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 100, "description": "Percentuale massima tolta al carico da una correzione"},
+            "missedSetsShare": {"type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Quota di serie sotto il minimo che fa un esito mancato, oltre alla prima serie"},
+            "raiseRir": {"type": "integer", "minimum": 1, "description": "RIR oltre il target da cui la serie successiva della seduta sale"},
+            "stepRuleId": {"type": "string", "description": "Motivazione del carico che aspetta (valori: kg, nextKg, reps)"},
+            "resetRuleId": {"type": "string", "description": "Motivazione del carico ricalcolato (valori: fromKg, reps, kg)"},
+            "correctionRuleId": {"type": "string", "description": "Motivazione della correzione in seduta dopo poche ripetizioni (valori: setNumber, reps, nextSetNumber, kg)"},
+            "raiseRuleId": {"type": "string", "description": "Motivazione della serie successiva che sale (valori: setNumber, rir, nextSetNumber, kg)"},
+            "provisional": {"type": "boolean"}
+          }
+        },
+        "layoff": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["steps", "ruleId", "provisional"],
+          "description": "Rientro dopo una pausa (piano 3.10, regola 29). Facoltativo",
+          "properties": {
+            "steps": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["fromDays", "dropPct"],
+                "properties": {
+                  "fromDays": {"type": "integer", "minimum": 1, "description": "Giorni senza allenamento da cui vale"},
+                  "dropPct": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 100, "description": "Percentuale tolta all'ultimo carico"}
+                }
+              }
+            },
+            "ruleId": {"type": "string", "description": "Motivazione del carico più leggero (valori: days, fromKg, kg)"},
+            "provisional": {"type": "boolean"}
+          }
+        },
         "volumeRamp": {
           "type": "object",
           "additionalProperties": false,
@@ -851,7 +898,12 @@
             "type": "string"
           }
         },
-        "stepKg": {
+        "barKg": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Come sull'esercizio (dal contratto 3.10)"
+          },
+          "stepKg": {
           "type": "number"
         },
         "initialLoad": {
@@ -902,7 +954,7 @@
   },
   "properties": {
     "schemaVersion": {
-      "enum": ["3.0", "3.1", "3.2", "3.3", "3.4", "3.5", "3.6", "3.7", "3.8", "3.9"]
+      "enum": ["3.0", "3.1", "3.2", "3.3", "3.4", "3.5", "3.6", "3.7", "3.8", "3.9", "3.10"]
     },
     "id": {
       "type": "string"
@@ -1039,6 +1091,11 @@
           },
           "estimatedDurationMin": {
             "type": "integer"
+          },
+          "spareSets": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Quante serie la regola 8 può aggiungere a questa seduta restando nel tempo scelto (dal contratto 3.10). Assente = vale solo belowBand.maxPerSession"
           },
           "blocks": {
             "type": "array",

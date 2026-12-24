@@ -1,0 +1,13 @@
+ruleId: LOAD-STEP
+key: progression.loadStep
+level: set
+text:
+  it: 'Il peso dopo è {nextKg} kg, un salto grande rispetto a {kg} kg: prima arriva a {reps} ripetizioni
+    qui, poi si sale.'
+  en: 'The next weight is {nextKg} kg, a big jump from {kg} kg: get to {reps} reps here first, then move
+    up.'
+exampleValues:
+  kg: 10
+  nextKg: 12
+  reps: 13
+sourcesFrom: parameters/loadGuard

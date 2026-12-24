@@ -1,0 +1,27 @@
+id: P-VOL-RAISE
+topic: volume
+statement:
+  it: 'Se dopo le estensioni la seduta ha ancora qualche minuto e un muscolo è sotto il minimo settimanale,
+    un esercizio che la seduta ha già riceve una serie in più, fino a 4: costa meno tempo di un esercizio
+    nuovo, che chiede anche il cambio di attrezzo. Si parte dal muscolo più lontano dal minimo e
+    dall''esercizio con meno serie, e valgono i tetti della settimana e della seduta. Quando
+    nessun muscolo si può più portare al minimo, i minuti che restano danno serie ai muscoli grandi, dal più
+    lontano dal tetto. Che più serie, fino
+    a un certo punto, facciano crescere di più viene da P-VOL-DIMINISHING; il numero massimo di serie per
+    esercizio è una scelta di design di Barbl.'
+  en: 'If the session still has a few minutes after the extensions and a muscle is below its weekly
+    minimum, an exercise already in the session gets one more set, up to 4: it costs less time than a new
+    exercise, which also needs an equipment change. It starts from the muscle furthest from its minimum and
+    from the exercise with the fewest sets, within the weekly and session ceilings. When no
+    muscle can be brought to its minimum any more, the minutes left give sets to the large muscles, from the
+    one furthest from the ceiling. That more sets, up to
+    a point, build more muscle comes from P-VOL-DIMINISHING; the maximum sets per exercise is a Barbl
+    design choice.'
+evidence: design
+status: provisional
+reviewedBy: null
+feeds:
+- parameters/sessionFill
+sources:
+- id: barbl-design
+  access: full_text

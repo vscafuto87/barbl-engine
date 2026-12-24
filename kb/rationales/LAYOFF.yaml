@@ -1,0 +1,13 @@
+ruleId: LAYOFF
+key: progression.layoff
+level: set
+text:
+  it: 'Sono passati {days} giorni senza allenarti: oggi riparti da {kg} kg invece di {fromKg} kg. Risalirai
+    in poche sedute.'
+  en: 'You have been away from training for {days} days: today you start from {kg} kg instead of {fromKg}
+    kg. You will be back up in a few sessions.'
+exampleValues:
+  days: 24
+  fromKg: 100
+  kg: 95
+sourcesFrom: parameters/layoff

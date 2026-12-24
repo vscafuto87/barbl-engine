@@ -130,7 +130,8 @@ List<String> _emphasisProblems(_Case c, List<String> emphasis) {
       }
       final added = _exercises(plan).any(
         (e) =>
-            (e['rules']! as List).contains(emphasisRuleId) &&
+            ((e['rules']! as List).contains(emphasisRuleId) ||
+                (e['rules']! as List).contains(emphasisSetsRuleId)) &&
             muscles.contains((e['muscles']! as List).first),
       );
       if (gain < -1e-9) out.add('$c $emphasis $id: $gain (rampa $ramp)');
@@ -264,6 +265,7 @@ void main() {
       final rules = _rules(plan);
       final cited = {
         emphasisRuleId,
+        emphasisSetsRuleId,
         emphasisNoRoomRuleId,
         emphasisAtCapRuleId,
       }.where(rules.contains).toList();
@@ -273,7 +275,8 @@ void main() {
         for (final r in plan['rationales']! as List) (r as Map)['ruleId'],
       ], contains(cited.single));
       expect(planSchemaErrors(plan, planSchema), isEmpty);
-      if (cited.single == emphasisRuleId) {
+      if (cited.single == emphasisRuleId ||
+          cited.single == emphasisSetsRuleId) {
         expect(
           _volume(plan, ramp: true)['quadriceps'],
           lessThanOrEqualTo(kb.weeklyVolumeCapFor(c.experience, c.goal)!),
@@ -281,7 +284,10 @@ void main() {
         );
       }
     }
-    expect(seen, {emphasisRuleId, emphasisNoRoomRuleId, emphasisAtCapRuleId});
+    // Dalla KB 0.64.0 senza posto per un esercizio entrano serie in più
+    // (P-EMPHASIS-SETS).
+    expect(seen, containsAll([emphasisRuleId, emphasisSetsRuleId]));
+    expect(seen, contains(emphasisAtCapRuleId));
   });
 
   test('senza enfasi al tetto il piano non porta EMPHASIS-AT-CAP', () {

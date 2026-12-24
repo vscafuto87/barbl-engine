@@ -1,0 +1,238 @@
+/// Il giudice deve accorgersi dei difetti: ogni prova rovina un piano buono in
+/// un modo e controlla che il criterio giusto lo dica. Senza queste prove uno
+/// zero nella baseline potrebbe voler dire solo che il controllo non guarda.
+library;
+
+import 'dart:convert';
+
+import 'package:barbl_engine/barbl_engine.dart';
+import 'package:test/test.dart';
+
+import 'covering.dart';
+import 'judge_matrix.dart';
+import 'plan_judge.dart';
+import 'scorecard.dart';
+import 'wide_profiles.dart';
+
+typedef Json = Map<String, Object?>;
+
+void main() {
+  final run = JudgeRun.load('../kb');
+  final schema = planSchema('../kb');
+
+  Json profile({
+    int days = 4,
+    int duration = 75,
+    String goal = 'muscle_gain',
+    String experience = 'over_2_years',
+    String gym = 'full',
+    List<String> excluded = const [],
+  }) => wideProfile(
+    days: days,
+    duration: duration,
+    goal: goal,
+    gym: wideGyms[gym]!,
+    experience: experience,
+    excluded: excluded,
+    loads: const [
+      {'exerciseId': 'barbell_bench_press', 'kg': 100, 'reps': 6},
+    ],
+  );
+
+  Json planOf(Json p) =>
+      jsonDecode(jsonEncode((generatePlan(p, run.kb) as Generated).plan))
+          as Json;
+
+  List<Json> sessions(Json plan) => [
+    for (final s in plan['sessions']! as List) s as Json,
+  ];
+  List<Json> exercises(Json session) => [
+    for (final b in session['blocks']! as List)
+      for (final e in (b as Map)['exercises'] as List) e as Json,
+  ];
+  Json first(Json plan) => exercises(sessions(plan).first).first;
+  Json find(Json plan, bool Function(Json) test) =>
+      [for (final s in sessions(plan)) ...exercises(s)].firstWhere(test);
+  void become(Map<Object?, Object?> e, String id) {
+    final x = run.kb.exercises[id]!;
+    e
+      ..['exerciseId'] = id
+      ..['name'] = {'it': x.nameIt, 'en': x.nameEn}
+      ..['muscles'] = [x.primaryMuscle, ...x.secondaryMuscles]
+      ..['equipment'] = x.equipment;
+  }
+
+  final mutations = <String, (Json, void Function(Json))>{
+    'duration_over': (
+      profile(),
+      (p) => sessions(p).first['estimatedDurationMin'] = 95,
+    ),
+    'duration_mismatch': (
+      profile(),
+      (p) => sessions(p).first['estimatedDurationMin'] = 30,
+    ),
+    'duplicate_in_session': (
+      profile(),
+      (p) {
+        final all = exercises(sessions(p).first);
+        become(all[1], all[0]['exerciseId']! as String);
+      },
+    ),
+    'equipment_missing': (
+      profile(gym: 'dumbbells'),
+      (p) => become(first(p), 'barbell_bench_press'),
+    ),
+    'excluded_used': (
+      profile(excluded: ['machine_chest_press']),
+      (p) => become(first(p), 'machine_chest_press'),
+    ),
+    'kb_mismatch': (profile(), (p) => first(p)['muscles'] = ['calves']),
+    'alternative_invalid': (
+      profile(),
+      (p) => become(
+        (first(p)['alternatives']! as List).first as Map,
+        first(p)['exerciseId']! as String,
+      ),
+    ),
+    'reps_unsuitable': (
+      profile(),
+      (p) {
+        become(first(p), 'deadlift');
+        first(p)['reps'] = {'min': 15, 'max': 20};
+      },
+    ),
+    'sets_out_of_range': (profile(), (p) => first(p)['sets'] = 9),
+    'unsafe_technique': (
+      profile(),
+      (p) {
+        become(first(p), 'squat');
+        first(p)['lastSet'] = 'failure';
+      },
+    ),
+    'warmup_missing': (profile(), (p) => first(p)['warmup'] = false),
+    'rir_invalid': (
+      profile(),
+      (p) =>
+          (((p['mesocycle']! as Map)['weeks'] as List)[1] as Map)['rirTarget'] =
+              5,
+    ),
+    'schedule_invalid': (
+      profile(),
+      (p) => ((p['schedule']! as List).first as Map)['day'] =
+          ((p['schedule']! as List).last as Map)['day'],
+    ),
+    'load_invalid': (
+      profile(),
+      (p) => find(p, (e) => e['askLoad'] == true)['initialLoad'] = {
+        'kg': 500,
+        'source': 'estimate',
+      },
+    ),
+    'rationale_invalid': (profile(), (p) => (p['rationales']! as List).clear()),
+    'superset_same_primary': (
+      profile(),
+      (p) {
+        final blocks = sessions(p).first['blocks']! as List;
+        final two = [
+          for (final id in ['cable_curl', 'dumbbell_curl'])
+            {...first(p), 'exerciseId': id},
+        ];
+        for (final e in two) {
+          become(e, e['exerciseId']! as String);
+        }
+        blocks.add({
+          'type': 'superset',
+          'label': 'Z',
+          'restSeconds': 60,
+          'exercises': two,
+        });
+      },
+    ),
+    'beginner_too_technical': (
+      profile(experience: 'under_6_months'),
+      (p) => become(first(p), 'front_squat'),
+    ),
+    'volume_below_band': (
+      profile(),
+      (p) {
+        for (final s in sessions(p)) {
+          for (final e in exercises(s)) {
+            e['sets'] = 1;
+          }
+        }
+      },
+    ),
+    'isolation_before_compound': (
+      profile(),
+      (p) {
+        for (final s in sessions(p)) {
+          s['blocks'] = (s['blocks']! as List).reversed.toList();
+        }
+      },
+    ),
+    'push_pull_imbalance': (
+      profile(),
+      (p) {
+        for (final s in sessions(p)) {
+          for (final e in exercises(s)) {
+            if (run.kb.exercises[e['exerciseId']]!.pattern.endsWith('_pull')) {
+              e['sets'] = 1;
+            }
+          }
+        }
+      },
+    ),
+    'no_alternatives': (profile(), (p) => first(p)['alternatives'] = <Json>[]),
+    'axial_session': (
+      profile(goal: 'strength'),
+      (p) => find(p, (e) => e['exerciseId'] == 'deadlift')['sets'] = 10,
+    ),
+  };
+
+  for (final e in mutations.entries) {
+    test('il giudice vede ${e.key}', () {
+      final (p, mutate) = e.value;
+      final plan = planOf(p);
+      Iterable<Finding> of() =>
+          run.judge(plan, p).where((f) => f.criterion == e.key);
+      final before = of().length;
+      final score = Scorecard.of(run.judge(plan, p)).total;
+      mutate(plan);
+      expect(of().length, greaterThan(before));
+      final after = Scorecard.of(run.judge(plan, p)).total;
+      if (criteria[e.key]!.severity == Severity.error) {
+        expect(after, lessThanOrEqualTo(errorCap));
+      } else {
+        expect(after, lessThan(score));
+      }
+    });
+  }
+
+  test('lo schema del contratto rifiuta un campo sbagliato', () {
+    final plan = planOf(profile());
+    expect(schema.validate(plan).isValid, isTrue);
+    first(plan)['sets'] = 'tre';
+    expect(schema.validate(plan).isValid, isFalse);
+  });
+
+  test('il disegno copre ogni coppia ammessa e il fuzz è ripetibile', () {
+    final rows = coveringRows(wideLevels, 2, wideAllowed);
+    for (var a = 0; a < wideLevels.length; a++) {
+      for (var b = a + 1; b < wideLevels.length; b++) {
+        final seen = {for (final r in rows) (r[a], r[b])};
+        for (var i = 0; i < wideLevels[a]; i++) {
+          for (var j = 0; j < wideLevels[b]; j++) {
+            final partial = List<int?>.filled(wideLevels.length, null)
+              ..[a] = i
+              ..[b] = j;
+            if (wideAllowed(partial)) expect(seen, contains((i, j)));
+          }
+        }
+      }
+    }
+    String fuzz() => jsonEncode([
+      for (final c in fuzzCases(run.kb, seed: 3, count: 50)) c.profile,
+    ]);
+    expect(fuzz(), fuzz());
+  });
+}

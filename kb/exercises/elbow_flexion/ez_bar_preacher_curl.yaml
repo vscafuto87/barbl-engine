@@ -12,6 +12,7 @@ muscles:
   primary: biceps
   secondary: []
 loading:
+  barKg: 10
   stepKg: 2.5
   whenLoadUnknown: manual
 substitutes:

@@ -12,6 +12,10 @@ const String regionLower = 'lower';
 /// Regola che il motore cita negli esercizi aggiunti per enfasi.
 const String emphasisRuleId = 'EMPHASIS';
 
+/// Motivazione di un esercizio del piano che riceve le serie di un'enfasi senza
+/// posto per un esercizio in più (`P-EMPHASIS-SETS`).
+const String emphasisSetsRuleId = 'EMPHASIS-SETS';
+
 /// Regola che il motore cita negli esercizi aggiunti per usare il tempo che
 /// resta (estensioni dei template).
 const String extensionRuleId = 'TIME-EXTEND';
@@ -100,6 +104,7 @@ class KbExercise {
     required this.primaryMuscle,
     required this.secondaryMuscles,
     required this.stepKg,
+    this.barKg,
     required this.whenLoadUnknown,
     this.substitutes = const [],
     this.technique,
@@ -127,6 +132,7 @@ class KbExercise {
       primaryMuscle: stringAt(muscles, 'primary', '$path.muscles'),
       secondaryMuscles: stringsOrEmpty(muscles, 'secondary', '$path.muscles'),
       stepKg: doubleOrNull(loading, 'stepKg', '$path.loading'),
+      barKg: doubleOrNull(loading, 'barKg', '$path.loading'),
       whenLoadUnknown: stringAt(loading, 'whenLoadUnknown', '$path.loading'),
       substitutes: stringsOrEmpty(json, 'substitutes', path),
       mechanics: stringOrNull(json, 'mechanics', path),
@@ -238,6 +244,10 @@ class KbExercise {
 
   /// Passo di carico in kg; nullo per gli esercizi a corpo libero.
   final double? stepKg;
+
+  /// Peso della sua barra quando non è quella della palestra
+  /// (`P-EXERCISE-BAR`).
+  final double? barKg;
   final String whenLoadUnknown;
 }
 
@@ -928,6 +938,7 @@ class KbPrescription {
     required this.minutesPerSet,
     this.perExercise,
     this.minSetsPerExercise,
+    this.minSetsMain,
     this.heavySetShare,
     this.experience = const [],
     this.techniqueMinutes = const {},
@@ -957,6 +968,7 @@ class KbPrescription {
               maxSets: intAt(backOff, 'maxSets', bpath),
               roles: stringsAt(backOff, 'roles', bpath),
               patterns: stringsOrEmpty(backOff, 'patterns', bpath),
+              extraPatterns: stringsOrEmpty(backOff, 'extraPatterns', bpath),
             ),
       rampRoles: stringsOrEmpty(json, 'rampRoles', path).toSet(),
       rampSets: json['rampSets'] == null ? null : intAt(json, 'rampSets', path),
@@ -999,6 +1011,9 @@ class KbPrescription {
       minSetsPerExercise: budget['minSetsPerExercise'] == null
           ? null
           : intAt(budget, 'minSetsPerExercise', '$path.timeBudget'),
+      minSetsMain: budget['minSetsMain'] == null
+          ? null
+          : intAt(budget, 'minSetsMain', '$path.timeBudget'),
       perExercise: budget['perExercise'] == null
           ? null
           : KbTimeModel.fromJson(
@@ -1035,6 +1050,12 @@ class KbPrescription {
   /// all'enfasi (`timeBudget.minSetsPerExercise`, `P-SETS-MIN-2`); null = gli
   /// esercizi non perdono serie.
   final int? minSetsPerExercise;
+
+  /// Serie fino a cui scende un esercizio principale quando la seduta è troppo
+  /// lunga e l'alternativa sarebbe togliere un esercizio intero
+  /// (`timeBudget.minSetsMain`, `P-TIME-TRIM`); nullo = i principali restano
+  /// interi.
+  final int? minSetsMain;
 
   /// Quota minima di serie pesanti della settimana (`heavySetShare`,
   /// `P-STRENGTH-REP-ZONE`): una serie è pesante se il massimo delle sue
@@ -1074,11 +1095,16 @@ class KbBackOffSets {
     required this.maxSets,
     required this.roles,
     this.patterns = const [],
+    this.extraPatterns = const [],
   });
 
   final int maxSets;
   final List<String> roles;
   final List<String> patterns;
+
+  /// Pattern che ricevono le serie in più senza essere alzate principali (i
+  /// rematori): il taglio per la durata li può togliere.
+  final List<String> extraPatterns;
 }
 
 /// Gruppo del blocco `parameters` del contratto (o il mesociclo).

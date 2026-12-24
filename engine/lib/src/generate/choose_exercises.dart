@@ -205,6 +205,42 @@ List<KbExercise> limitationReserves(
   );
 }
 
+/// Esercizi di tutta la KB con il pattern di [slot] e il muscolo primario di
+/// [pool], con gli stessi filtri degli altri candidati.
+List<KbExercise> _samePatternInKb(
+  KbSlot slot,
+  List<KbExercise> pool,
+  Profile profile,
+  KnowledgeBase kb,
+) {
+  if (pool.isEmpty) return const [];
+  final muscle = pool.first.primaryMuscle;
+  final found = availableCandidates(
+    slot.withCandidates([
+      for (final e in kb.exercises.values)
+        if (e.pattern == slot.pattern && e.primaryMuscle == muscle) e.id,
+    ]),
+    profile,
+    kb,
+  );
+  // Mai una riserva peggiore di un doppione: niente esercizi senza carico, su
+  // una zona protetta o impegnativi per chi comincia.
+  return [
+    for (final e in found)
+      if (!e.loadFallback &&
+          !stressesProtectedArea(e, profile) &&
+          !(profile.experience == experienceBeginner && e.technicalDemandHigh))
+        e,
+  ];
+}
+
+/// Vero se il muscolo primario di uno dei due esercizi lavora anche
+/// nell'altro.
+bool _shareMuscle(KbExercise a, KbExercise b) =>
+    a.primaryMuscle == b.primaryMuscle ||
+    a.secondaryMuscles.contains(b.primaryMuscle) ||
+    b.secondaryMuscles.contains(a.primaryMuscle);
+
 /// Le motivazioni delle limitazioni da citare per [chosen] in [slot]: tra i
 /// candidati equivalenti che lo slot avrebbe avuto senza limitazioni c'era un
 /// esercizio escluso (`excludedRuleId`), o uno che carica una zona protetta
@@ -376,6 +412,37 @@ Result<List<ChosenSession>> chooseExercises(
             continue;
           }
           usedReserve = true;
+        } else if (profile.hasLimitations &&
+            profile.experience == experienceBeginner &&
+            pool.every((e) => e.technicalDemandHigh)) {
+          // Per chi comincia una riserva semplice vale più dell'unico
+          // candidato rimasto, se è impegnativo (`P-BEGINNER-SIMPLER`).
+          final simple = [
+            for (final e in {
+              ...limitationReserves(slot, profile, kb),
+              ..._samePatternInKb(slot, pool, profile, kb),
+            })
+              if (!e.technicalDemandHigh && !chosenInSession.contains(e.id)) e,
+          ];
+          if (simple.isNotEmpty) {
+            pool = simple;
+            usedReserve = true;
+          }
+        }
+        if (profile.hasLimitations &&
+            slot.role != _roleMain &&
+            pool.every((e) => chosenInWeek.contains(e.id))) {
+          // Con molti esclusi il gruppo dello slot può essere finito: prima di
+          // ripetere un esercizio della settimana, un altro della KB con lo
+          // stesso schema e lo stesso muscolo (`P-WEEK-VARIATION`).
+          final wider = [
+            for (final e in _samePatternInKb(slot, pool, profile, kb))
+              if (!chosenInWeek.contains(e.id)) e,
+          ];
+          if (wider.isNotEmpty) {
+            pool = wider;
+            usedReserve = true;
+          }
         }
         // Per la forza la specificità vince: gli esercizi principali e
         // secondari non si scambiano (P-STRENGTH-SPECIFICITY); l'isolamento sì.
@@ -384,6 +451,16 @@ Result<List<ChosenSession>> chooseExercises(
         var width = usedReserve
             ? pool.length
             : equivalentWidth(slot, profile, pool.length);
+        if (!usedReserve && compoundRoles.contains(slot.role)) {
+          // Con poca attrezzatura gli equivalenti possono arrivare alle riserve
+          // di un altro schema (i rematori al posto delle trazioni): valgono
+          // solo se quello dello slot non c'è (`P-PATTERNS`).
+          final own = pool
+              .take(width)
+              .takeWhile((e) => e.pattern == slot.pattern)
+              .length;
+          if (own > 0) width = own;
+        }
         final slotKey = '${session.id}|$slotIndex';
         final hashKey = '${variantKey(profile)}|$slotKey';
         final compound = compoundRoles.contains(slot.role);
@@ -407,12 +484,19 @@ Result<List<ChosenSession>> chooseExercises(
         // In un superset, tra i candidati equivalenti si preferiscono quelli
         // vicini agli esercizi già scelti del blocco (P-SUPERSET-NEARBY); se
         // nessuno lo è, la scelta resta quella di sempre.
-        final near = block.type == 'superset' && slots.isNotEmpty
+        final closest = block.type == 'superset' && slots.isNotEmpty
             ? [
                 for (final e in pool.take(width))
                   if (slots.every((s) => kb.nearby(s.exercise, e))) e,
               ]
             : const <KbExercise>[];
+        // Tra i vicini, prima quelli che non allenano un muscolo del compagno
+        // (`P-SUPERSET-ANTAGONIST`).
+        final apart = [
+          for (final e in closest)
+            if (slots.every((s) => !_shareMuscle(s.exercise, e))) e,
+        ];
+        final near = apart.isNotEmpty ? apart : closest;
         // Gli esercizi tenuti che hanno il loro posto in un altro slot valgono
         // come già usati: qui si preferisce un equivalente.
         final taken = nextCycle == null

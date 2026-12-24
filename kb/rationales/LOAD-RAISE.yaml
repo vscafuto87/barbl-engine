@@ -1,0 +1,12 @@
+ruleId: LOAD-RAISE
+key: correction.setEasy
+level: set
+text:
+  it: 'Serie {setNumber} a RIR {rir}, molto facile: per la {nextSetNumber} ti propongo **{kg} kg**.'
+  en: 'Set {setNumber} at {rir} RIR, very easy: for set {nextSetNumber} I suggest **{kg} kg**.'
+exampleValues:
+  setNumber: 1
+  rir: 5
+  nextSetNumber: 2
+  kg: 62.5
+sourcesFrom: parameters/loadGuard

@@ -75,6 +75,8 @@ timeBudget:
   # Con poco tempo un esercizio scende fino a 2 serie prima di uscire dalla seduta
   # (P-SETS-MIN-2, P-TIME-TRIM); stesso minimo per le serie cedute all'enfasi.
   minSetsPerExercise: 2
+  # Un principale scende a 3 serie prima che dalla seduta esca un esercizio intero (P-TIME-TRIM).
+  minSetsMain: 3
   perExercise:
     setSeconds: 15
     repSeconds: 3

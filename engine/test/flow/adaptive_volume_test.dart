@@ -76,11 +76,7 @@ void main() {
       for (final goal in _goals) {
         for (final x in ['6_months_2_years', 'over_2_years']) {
           final plan = _plan(_profile(goal: goal, experience: x));
-          // Gli avanzati hanno le tecniche dell'ultima serie: contratto 3.9.
-          final version = x == 'over_2_years' && goal != 'general_fitness'
-              ? '3.9'
-              : '3.8';
-          expect(plan['schemaVersion'], version, reason: '$goal $x');
+          expect(plan['schemaVersion'], '3.10', reason: '$goal $x');
           expect(planSchemaErrors(plan, _planSchema), isEmpty);
           final params = plan['parameters']! as Map<String, Object?>;
           expect(params['volumeAdapt'], {
@@ -106,19 +102,15 @@ void main() {
     },
   );
 
-  test(
-    'principiante: nessun gruppo nuovo, nessuna motivazione, niente 3.8',
-    () {
-      for (final goal in _goals) {
-        final plan = _plan(_profile(goal: goal, experience: 'under_6_months'));
-        expect(plan['schemaVersion'], isNot('3.8'), reason: goal);
-        final params = plan['parameters']! as Map<String, Object?>;
-        expect(params.containsKey('volumeAdapt'), isFalse);
-        expect(params.containsKey('earlyDeload'), isFalse);
-        final rationales = _rationales(plan);
-        expect(rationales.containsKey('VOL-ADAPT'), isFalse);
-        expect(rationales.containsKey('EARLY-DELOAD'), isFalse);
-      }
-    },
-  );
+  test('principiante: nessun gruppo nuovo, nessuna motivazione', () {
+    for (final goal in _goals) {
+      final plan = _plan(_profile(goal: goal, experience: 'under_6_months'));
+      final params = plan['parameters']! as Map<String, Object?>;
+      expect(params.containsKey('volumeAdapt'), isFalse);
+      expect(params.containsKey('earlyDeload'), isFalse);
+      final rationales = _rationales(plan);
+      expect(rationales.containsKey('VOL-ADAPT'), isFalse);
+      expect(rationales.containsKey('EARLY-DELOAD'), isFalse);
+    }
+  });
 }
