@@ -36,7 +36,7 @@ technique:
     focus:
       part: chest
       at: stretched
-  - it: Spingi in alto e un po' indietro, sopra le spalle.
+  - it: Spingi in alto e un po’ indietro, sopra le spalle.
     en: Press up and slightly back, over your shoulders.
     focus:
       part: hand
@@ -46,7 +46,7 @@ technique:
       it: Lo schienale è troppo dritto e lavorano soprattutto le spalle.
       en: The backrest is too upright and your shoulders do most of the work.
     fix:
-      it: Abbassa l'inclinazione verso i 30 gradi.
+      it: Abbassa l’inclinazione verso i 30 gradi.
       en: Lower the incline toward 30 degrees.
   - what:
       it: Stacchi il bacino dalla panca per spingere.

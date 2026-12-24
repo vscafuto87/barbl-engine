@@ -1,6 +1,6 @@
 id: machine_hip_abduction
 name:
-  it: Abduzione dell'anca alla macchina
+  it: Abduzione dell’anca alla macchina
   en: Machine hip abduction
 equipment: machine
 requires:
@@ -20,7 +20,7 @@ technique:
   setup:
   - it: Siediti con la schiena appoggiata, oppure con il busto inclinato in avanti.
     en: Sit with your back supported, or with your torso leaned forward.
-  - it: Cuscinetti all'esterno delle ginocchia, gambe chiuse all'inizio.
+  - it: Cuscinetti all’esterno delle ginocchia, gambe chiuse all’inizio.
     en: Pads on the outside of your knees, legs together at the start.
   - it: Prendi le maniglie per restare fermo.
     en: Hold the handles to stay steady.

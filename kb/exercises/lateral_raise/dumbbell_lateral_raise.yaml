@@ -40,7 +40,7 @@ technique:
     focus:
       part: elbow
       at: whole
-  - it: Alza le braccia un po' davanti al busto, fino all'altezza delle spalle.
+  - it: Alza le braccia un po’ davanti al busto, fino all’altezza delle spalle.
     en: Raise your arms slightly in front of your torso, up to shoulder height.
     focus:
       part: elbow
@@ -63,7 +63,7 @@ technique:
       it: Alzi i manubri troppo sopra le spalle.
       en: You lift the dumbbells well above shoulder height.
     fix:
-      it: Fermati all'altezza delle spalle e scendi piano.
+      it: Fermati all’altezza delle spalle e scendi piano.
       en: Stop at shoulder height and lower slowly.
   - what:
       it: Lasci cadere i manubri e perdi controllo.

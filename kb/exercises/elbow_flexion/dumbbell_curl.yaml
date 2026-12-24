@@ -36,7 +36,7 @@ technique:
     focus:
       part: hand
       at: whole
-  - it: Gomiti fermi, solo l'avambraccio si muove.
+  - it: Gomiti fermi, solo l’avambraccio si muove.
     en: Elbows still, only your forearm moves.
     focus:
       part: elbow
@@ -56,7 +56,7 @@ technique:
       it: Tieni i gomiti vicini ai fianchi.
       en: Keep your elbows close to your sides.
   - what:
-      it: Stringi i manubri troppo forte e senti l'avambraccio bruciare.
+      it: Stringi i manubri troppo forte e senti l’avambraccio bruciare.
       en: You grip too hard and your forearms burn first.
     fix:
       it: Allenta la presa e spingi con il mignolo.

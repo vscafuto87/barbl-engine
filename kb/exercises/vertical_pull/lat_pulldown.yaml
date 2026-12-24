@@ -28,7 +28,7 @@ technique:
   setup:
   - it: Aggancia la barra dritta al cavo alto.
     en: Attach a straight bar to the high cable.
-  - it: Impugna la barra con presa prona, un po' più larga delle spalle.
+  - it: Impugna la barra con presa prona, un po’ più larga delle spalle.
     en: Grip the bar overhand, a little wider than your shoulders.
   - it: Siediti con le cosce ben bloccate sotto i cuscinetti.
     en: Sit with your thighs locked firmly under the pads.
@@ -54,10 +54,10 @@ technique:
       at: stretched
   mistakes:
   - what:
-      it: Ti butti all'indietro e tiri la barra con lo slancio.
+      it: Ti butti all’indietro e tiri la barra con lo slancio.
       en: You lean back far and yank the bar down with momentum.
     fix:
-      it: Riduci il peso e inclinati solo un po', senza dondolare.
+      it: Riduci il peso e inclinati solo un po’, senza dondolare.
       en: Lower the weight and lean back only slightly, without swinging.
     figure: torso_back
   - what:
@@ -82,7 +82,7 @@ technique:
     figure: half_range
   - what:
       it: Le cosce non sono bloccate e il corpo si solleva dal sedile.
-      en: Your thighs aren't locked and your body lifts off the seat.
+      en: Your thighs aren’t locked and your body lifts off the seat.
     fix:
       it: Regola i cuscinetti in modo che non ci sia spazio sulle cosce.
       en: Adjust the pads so there is no gap over your thighs.

@@ -47,7 +47,12 @@ GenerationResult generatePlanForProfile(Profile profile, KnowledgeBase kb) {
   // le stesse con e senza enfasi, e l'enfasi fa spazio solo togliendo serie a
   // chi ha margine (`P-EMPHASIS-TRADE`).
   // Per la forza, la quota di serie pesanti (P-STRENGTH-REP-ZONE).
-  final balanced = balanceHeavyShare(fitted, chosenPrescription, kb);
+  final balanced = balanceHeavyShare(
+    fitted,
+    chosenPrescription,
+    kb,
+    profile.goal,
+  );
   // Per la forza, le serie di back-off delle alzate principali
   // (P-STRENGTH-BACKOFF), prima degli accessori.
   final backedOff = addBackOffSets(balanced, profile, chosenPrescription, kb);

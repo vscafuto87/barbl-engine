@@ -36,7 +36,7 @@ technique:
     focus:
       part: elbow
       at: contracted
-  - it: Risali lento fino ad allungare l'addome.
+  - it: Risali lento fino ad allungare l’addome.
     en: Come back up slowly until your abs stretch.
     focus:
       part: core
@@ -58,7 +58,7 @@ technique:
       it: Ampiezza corta in alto.
       en: Short range at the top.
     fix:
-      it: Lascia risalire il busto fino a sentire l'allungamento.
+      it: Lascia risalire il busto fino a sentire l’allungamento.
       en: Let your torso rise until you feel a stretch.
   sources:
   - id: nippard-muscle-ladder

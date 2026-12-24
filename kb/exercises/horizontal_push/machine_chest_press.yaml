@@ -22,7 +22,7 @@ substitutes:
 - dip
 technique:
   setup:
-  - it: 'Regola il sedile: le maniglie sono all''altezza del centro del petto.'
+  - it: 'Regola il sedile: le maniglie sono all’altezza del centro del petto.'
     en: Adjust the seat so the handles are at mid-chest height.
   - it: Siediti con schiena e testa appoggiate allo schienale.
     en: Sit with your back and head against the pad.

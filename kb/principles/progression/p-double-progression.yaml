@@ -1,7 +1,7 @@
 id: P-DOUBLE-PROGRESSION
 topic: progression
 statement:
-  it: Si aumenta il carico di un passo quando tutte le serie raggiungono il massimo dell'intervallo al RIR
+  it: Si aumenta il carico di un passo quando tutte le serie raggiungono il massimo dell’intervallo al RIR
     previsto; altrimenti si cerca una ripetizione in più. Aggiungere ripetizioni allo stesso carico è un sovraccarico
     efficace quanto alzare il carico (Plotkin 2022).
   en: Load goes up one step when every set reaches the top of the range at the planned RIR; otherwise aim for

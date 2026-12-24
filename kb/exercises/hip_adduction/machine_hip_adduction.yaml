@@ -1,6 +1,6 @@
 id: machine_hip_adduction
 name:
-  it: Adduzione dell'anca alla macchina
+  it: Adduzione dell’anca alla macchina
   en: Machine hip adduction
 equipment: machine
 requires:
@@ -20,7 +20,7 @@ technique:
   setup:
   - it: Siediti con la schiena appoggiata.
     en: Sit with your back against the pad.
-  - it: Cuscinetti all'interno delle ginocchia, gambe aperte quanto ti è comodo.
+  - it: Cuscinetti all’interno delle ginocchia, gambe aperte quanto ti è comodo.
     en: Pads on the inside of your knees, legs as wide as is comfortable.
   - it: Prendi le maniglie per restare fermo.
     en: Hold the handles to stay steady.
@@ -30,17 +30,17 @@ technique:
     focus:
       part: knee
       at: contracted
-  - it: Riapri lento fino a sentire l'interno coscia allungato.
+  - it: Riapri lento fino a sentire l’interno coscia allungato.
     en: Open slowly until your inner thighs stretch.
     focus:
       part: knee
       at: stretched
   mistakes:
   - what:
-      it: Parti troppo aperto e senti fastidio all'inguine.
+      it: Parti troppo aperto e senti fastidio all’inguine.
       en: You start too wide and feel it in your groin.
     fix:
-      it: Riduci l'apertura iniziale.
+      it: Riduci l’apertura iniziale.
       en: Narrow the starting position.
   - what:
       it: Chiudi di scatto.

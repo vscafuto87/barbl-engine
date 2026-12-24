@@ -25,7 +25,7 @@ substitutes:
 - dumbbell_sumo_romanian_deadlift
 technique:
   setup:
-  - it: Posiziona il bilanciere all'altezza di metà coscia, per esempio nel rack.
+  - it: Posiziona il bilanciere all’altezza di metà coscia, per esempio nel rack.
     en: Set the bar at mid-thigh height, for example in a rack.
   - it: Impugna il bilanciere appena fuori dalle cosce.
     en: Grip the bar just outside your thighs.
@@ -55,7 +55,7 @@ technique:
       en: Your back rounds as you lower.
     fix:
       it: Scendi meno e tieni il petto alto e la schiena dritta.
-      en: Don't go as low and keep your chest up and back flat.
+      en: Don’t go as low and keep your chest up and back flat.
   - what:
       it: Il bilanciere si allontana dalle gambe.
       en: The bar drifts away from your legs.
@@ -69,10 +69,10 @@ technique:
       it: Tieni le ginocchia appena piegate e spingi i fianchi indietro.
       en: Keep a slight knee bend and push your hips back.
   - what:
-      it: Scendi oltre dove senti l'allungamento dietro le cosce.
+      it: Scendi oltre dove senti l’allungamento dietro le cosce.
       en: You go past the point where you feel the back-of-thigh stretch.
     fix:
-      it: Fermati quando senti l'allungamento, prima che la schiena si arrotondi.
+      it: Fermati quando senti l’allungamento, prima che la schiena si arrotondi.
       en: Stop at the stretch, before your back starts to round.
   sources:
   - id: nippard-muscle-ladder

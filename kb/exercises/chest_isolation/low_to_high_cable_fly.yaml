@@ -22,12 +22,12 @@ technique:
   setup:
   - it: Metti le carrucole nella posizione più bassa.
     en: Set both pulleys to the lowest position.
-  - it: Prendi le maniglie e fai un passo avanti, un piede davanti all'altro.
+  - it: Prendi le maniglie e fai un passo avanti, un piede davanti all’altro.
     en: Grab the handles and step forward in a split stance.
   - it: Braccia in basso e ai lati, gomiti appena piegati.
     en: Arms low and out to the sides, elbows slightly bent.
   cues:
-  - it: Porta le mani in alto e verso il centro, all'altezza del mento.
+  - it: Porta le mani in alto e verso il centro, all’altezza del mento.
     en: Sweep your hands up and in to chin height.
     focus:
       part: hand

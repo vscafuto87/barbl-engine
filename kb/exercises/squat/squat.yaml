@@ -23,7 +23,7 @@ substitutes:
 - pause_squat
 technique:
   setup:
-  - it: Metti il bilanciere nel rack all'altezza delle ascelle.
+  - it: Metti il bilanciere nel rack all’altezza delle ascelle.
     en: Set the bar in the rack at armpit height.
   - it: Impugna il bilanciere appena fuori dalle spalle.
     en: Grip the bar just outside your shoulders.
@@ -31,7 +31,7 @@ technique:
     en: Duck under and rest it on your upper back.
   - it: Stendi le gambe, sgancia il bilanciere e fai due o tre passi indietro.
     en: Stand to unrack, then take two or three steps back.
-  - it: Piedi più larghi delle spalle, punte un po' in fuori.
+  - it: Piedi più larghi delle spalle, punte un po’ in fuori.
     en: Feet wider than your shoulders, toes slightly out.
   cues:
   - it: Porta i fianchi indietro e scendi tra le gambe.
@@ -44,7 +44,7 @@ technique:
     focus:
       part: shoulder
       at: whole
-  - it: Prendi aria e contrai l'addome prima di scendere.
+  - it: Prendi aria e contrai l’addome prima di scendere.
     en: Take a breath and brace your abs before you go down.
     focus:
       part: core
@@ -57,7 +57,7 @@ technique:
       it: Spingi i talloni a terra e porta i fianchi più indietro.
       en: Press your heels down and sit your hips further back.
   - what:
-      it: Le ginocchia cadono verso l'interno.
+      it: Le ginocchia cadono verso l’interno.
       en: Your knees cave inward.
     fix:
       it: Spingi le ginocchia verso le punte dei piedi.
@@ -67,7 +67,7 @@ technique:
       en: At the bottom your lower back rounds a lot.
     fix:
       it: Scendi meno e tieni il petto alto.
-      en: Don't go as deep and keep your chest up.
+      en: Don’t go as deep and keep your chest up.
   - what:
       it: Il busto cade in avanti e il bilanciere si sposta.
       en: Your torso tips forward and the bar shifts.

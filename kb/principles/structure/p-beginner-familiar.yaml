@@ -1,10 +1,10 @@
 id: P-BEGINNER-FAMILIAR
 topic: structure
 statement:
-  it: 'Chi si allena da meno di sei mesi riceve la versione più comune di un esercizio: l''alzata laterale in
+  it: 'Chi si allena da meno di sei mesi riceve la versione più comune di un esercizio: l’alzata laterale in
     piedi e non quella sdraiata su un fianco, il curl con manubri e non lo Zottman. Le versioni comuni si
     trovano in ogni palestra, chiunque le sa spiegare e ripeterle fa imparare prima il gesto. Una variante
-    poco comune entra solo se lo slot non offre altro; ripetere l''esercizio comune in due sedute vale più di
+    poco comune entra solo se lo slot non offre altro; ripetere l’esercizio comune in due sedute vale più di
     una variante. Le varianti restano tra le alternative di «Sostituisci». Quali sono poco comuni è una
     scelta di design di Barbl, da rivedere con un coach.'
   en: 'People training for less than six months get the most common version of an exercise: the standing

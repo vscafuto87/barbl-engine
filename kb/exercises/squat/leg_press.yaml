@@ -24,7 +24,7 @@ technique:
   setup:
   - it: Siediti con schiena e bacino ben appoggiati allo schienale.
     en: Sit with your back and hips flat against the pad.
-  - it: Piedi sulla pedana larghi come le spalle, punte un po' in fuori.
+  - it: Piedi sulla pedana larghi come le spalle, punte un po’ in fuori.
     en: Feet on the platform shoulder-width apart, toes slightly out.
   - it: Spingi la pedana in alto e sblocca le sicure.
     en: Push the platform up and release the safety catches.
@@ -57,7 +57,7 @@ technique:
       it: Talloni che si sollevano dalla pedana.
       en: Heels lifting off the platform.
     fix:
-      it: Alza un po' i piedi sulla pedana e spingi dai talloni.
+      it: Alza un po’ i piedi sulla pedana e spingi dai talloni.
       en: Move your feet a bit higher and push through your heels.
   - what:
       it: Ginocchia che cadono verso l’interno nella spinta.

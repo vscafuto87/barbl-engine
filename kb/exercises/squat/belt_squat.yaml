@@ -25,7 +25,7 @@ technique:
     en: Clip the belt around your hips so the load hangs between your legs.
   - it: Piedi poco più larghi delle spalle, punte appena in fuori.
     en: Feet a bit wider than shoulders, toes slightly out.
-  - it: Tieni le maniglie solo per l'equilibrio.
+  - it: Tieni le maniglie solo per l’equilibrio.
     en: Hold the handles for balance only.
   cues:
   - it: Scendi dritto tra le ginocchia, busto alto.
@@ -46,16 +46,16 @@ technique:
       it: Appoggia appena le mani e lascia lavorare le gambe.
       en: Rest your hands lightly and let your legs work.
   - what:
-      it: Le ginocchia cadono verso l'interno.
+      it: Le ginocchia cadono verso l’interno.
       en: Your knees cave inward.
     fix:
       it: Spingile in fuori sopra le punte.
       en: Push them out over your toes.
   - what:
-      it: Ti fermi alto per non perdere l'equilibrio.
+      it: Ti fermi alto per non perdere l’equilibrio.
       en: You stop high to keep your balance.
     fix:
-      it: Allarga un po' i piedi e scendi con calma.
+      it: Allarga un po’ i piedi e scendi con calma.
       en: Widen your stance slightly and lower under control.
   sources:
   - id: nippard-min-max

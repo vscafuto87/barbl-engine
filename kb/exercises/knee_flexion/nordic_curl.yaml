@@ -51,10 +51,10 @@ technique:
       it: Scendi solo fin dove controlli e usa un aiuto.
       en: Lower only as far as you control and use assistance.
   - what:
-      it: Le caviglie si sollevano dall'appoggio.
+      it: Le caviglie si sollevano dall’appoggio.
       en: Your ankles lift off the support.
     fix:
-      it: Fissa meglio l'appoggio o chiedi a un compagno.
+      it: Fissa meglio l’appoggio o chiedi a un compagno.
       en: Secure the anchor better or ask a partner.
   sources:
   - id: nippard-muscle-ladder

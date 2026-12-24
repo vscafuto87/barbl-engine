@@ -21,12 +21,12 @@ technique:
   setup:
   - it: 'Due cavi bassi: in mezzo, prendi una maniglia per mano.'
     en: 'Two low cables: stand between them, one handle in each hand.'
-  - it: Braccia tese e un po' aperte, i cavi tirano in fuori.
+  - it: Braccia tese e un po’ aperte, i cavi tirano in fuori.
     en: Arms straight and slightly out, cables pulling outward.
   - it: Piedi alla larghezza dei fianchi.
     en: Feet hip-width apart.
   cues:
-  - it: Porta le spalle in alto e un poco verso l'interno.
+  - it: Porta le spalle in alto e un poco verso l’interno.
     en: Shrug your shoulders up and slightly in.
     focus:
       part: shoulder

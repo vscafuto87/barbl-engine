@@ -1,0 +1,21 @@
+id: P-STRENGTH-HEAVY-FIRST
+topic: structure
+statement:
+  it: 'Per la forza, quando il tempo è poco, un secondo isolamento per lo stesso muscolo cede il posto alle
+    serie pesanti. Se gli isolamenti sono già a due serie e la quota di lavoro pesante (P-STRENGTH-REP-ZONE)
+    non c’è ancora, ne esce uno: solo di un muscolo che nella settimana ha un altro esercizio suo e resta
+    sopra il minimo della fascia, e solo se la seduta conserva almeno quattro esercizi. È una scelta di
+    design di Barbl, da rivedere con un coach.'
+  en: 'For strength, when time is short, a second isolation exercise for the same muscle makes room for heavy
+    sets. If isolation work is already at two sets and the share of heavy work (P-STRENGTH-REP-ZONE) is still
+    missing, one goes: only for a muscle that has another exercise of its own in the week and stays above the
+    minimum of the band, and only if the session keeps at least four exercises. This is a Barbl design
+    choice, to be reviewed with a coach.'
+evidence: design
+status: provisional
+reviewedBy: null
+feeds:
+- parameters/sessionFill
+sources:
+- id: barbl-design
+  access: full_text

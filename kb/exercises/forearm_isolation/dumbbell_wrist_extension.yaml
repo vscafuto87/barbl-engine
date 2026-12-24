@@ -19,7 +19,7 @@ substitutes:
 - ez_bar_reverse_curl
 technique:
   setup:
-  - it: Inginocchiati accanto alla panca oppure siediti con l'avambraccio appoggiato sulla coscia.
+  - it: Inginocchiati accanto alla panca oppure siediti con l’avambraccio appoggiato sulla coscia.
     en: Kneel beside the bench or sit with your forearm resting on your thigh.
   - it: Avambraccio sulla panca, palmo in basso, polso oltre il bordo.
     en: Forearm on the bench, palm down, wrist past the edge.
@@ -44,7 +44,7 @@ technique:
       it: 'Gli estensori sono più deboli: parti leggero.'
       en: 'The extensors are weaker: start light.'
   - what:
-      it: L'avambraccio si solleva.
+      it: L’avambraccio si solleva.
       en: Your forearm lifts.
     fix:
       it: Tienilo fermo sulla panca.

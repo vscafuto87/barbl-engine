@@ -133,7 +133,12 @@ void main() {
     );
     // 3 pesanti su 9: le due moderate scendono a 2 serie (3 su 7) e poi ci si
     // ferma, perché gli esercizi non escono.
-    final out = balanceHeavyShare([session], prescription, kb).single;
+    final out = balanceHeavyShare(
+      [session],
+      prescription,
+      kb,
+      'strength',
+    ).single;
     expect([for (final b in out.blocks) b.slots.single.sets], [null, 2, 2]);
     expect(heavySets([out], prescription, 6), (heavy: 3, total: 7));
   });

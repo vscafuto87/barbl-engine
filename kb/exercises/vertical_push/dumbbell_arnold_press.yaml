@@ -71,7 +71,7 @@ technique:
       it: I gomiti vanno troppo indietro.
       en: Your elbows drift too far back.
     fix:
-      it: Tieni i gomiti davanti al corpo all'inizio.
+      it: Tieni i gomiti davanti al corpo all’inizio.
       en: Keep your elbows in front of your body at the start.
   sources:
   - id: nippard-muscle-ladder

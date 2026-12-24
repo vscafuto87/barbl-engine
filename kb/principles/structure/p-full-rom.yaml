@@ -1,11 +1,11 @@
 id: P-FULL-ROM
 topic: structure
 statement:
-  it: 'Gli esercizi si eseguono con l''escursione completa, o comunque lunga, che porta il muscolo in allungamento.
-    Le ripetizioni parziali non prendono il posto dell''escursione completa: in una meta-analisi l''escursione
-    completa dà risultati pari o un po'' migliori della parziale (Wolf 2023), e i parziali nella parte allungata
-    danno una crescita equivalente all''escursione completa, anche in persone allenate e in uno studio con quasi
-    300 persone (Gschneidner 2025, Wolf 2025, Plotkin 2026). Per gli avanzati, dopo il cedimento con l''escursione
+  it: 'Gli esercizi si eseguono con l’escursione completa, o comunque lunga, che porta il muscolo in allungamento.
+    Le ripetizioni parziali non prendono il posto dell’escursione completa: in una meta-analisi l’escursione
+    completa dà risultati pari o un po’ migliori della parziale (Wolf 2023), e i parziali nella parte allungata
+    danno una crescita equivalente all’escursione completa, anche in persone allenate e in uno studio con quasi
+    300 persone (Gschneidner 2025, Wolf 2025, Plotkin 2026). Per gli avanzati, dopo il cedimento con l’escursione
     completa, alcuni isolamenti possono continuare con parziali in allungamento (P-LENGTHENED-PARTIALS).'
   en: 'Exercises are done through a full, or at least long, range of motion that takes the muscle into a lengthened
     position. Partial reps do not replace the full range: in a meta-analysis the full range gives results
@@ -21,7 +21,7 @@ feeds:
 sources:
 - id: wolf-2023-partial-rom
   access: abstract_only
-  note: escursione completa pari o un po' meglio per quasi tutti gli esiti
+  note: escursione completa pari o un po’ meglio per quasi tutti gli esiti
 - id: gschneidner-2025-lengthened-partials
   access: abstract_only
   note: '297 persone, 15 sedi: crescita praticamente equivalente'

@@ -458,6 +458,22 @@ def main() -> int:
             if ex_id not in exercises:
                 r.error("limitations", f"reservesByPattern.{pat}: esercizio sconosciuto '{ex_id}'")
 
+    # Testi mostrati alle persone: apostrofo tipografico, come nell'interfaccia dell'app.
+    def straight(node) -> bool:
+        if isinstance(node, str):
+            return "'" in node
+        if isinstance(node, dict):
+            return any(straight(v) for v in node.values())
+        return isinstance(node, list) and any(straight(v) for v in node)
+
+    for folder in ("exercises", "rationales", "principles", "templates", "emphasis", "vocab"):
+        for path in sorted((ROOT / folder).glob("**/*.yaml")):
+            doc = load_yaml(path)
+            if isinstance(doc, dict):
+                doc = {k: v for k, v in doc.items() if k != "sources"}
+            if straight(doc):
+                r.error(rel(path), "apostrofo dritto in un testo: usa ’")
+
     # Famiglie e varianti poco comuni (P-VARIANT-FAMILY, P-BEGINNER-FAMILIAR): isolamenti della KB con lo
     # stesso muscolo, ognuno in una sola famiglia.
     choice = parameters.get("exerciseChoice", {}).get("values", {})

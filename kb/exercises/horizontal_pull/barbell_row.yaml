@@ -26,7 +26,7 @@ technique:
   setup:
   - it: Metti il bilanciere sul rack a metà coscia.
     en: Set the bar in the rack at mid-thigh height.
-  - it: Impugna con presa prona, un po' più larga delle spalle.
+  - it: Impugna con presa prona, un po’ più larga delle spalle.
     en: Grip it overhand, a little wider than your shoulders.
   - it: Solleva il bilanciere e fai due o tre passi indietro.
     en: Unrack the bar and walk back a few steps.
@@ -35,7 +35,7 @@ technique:
   - it: Tieni la schiena piatta e le braccia tese verso il basso.
     en: Keep your back flat and your arms hanging straight down.
   cues:
-  - it: Porta il bilanciere verso la parte alta dell'addome.
+  - it: Porta il bilanciere verso la parte alta dell’addome.
     en: Pull the bar toward your upper stomach.
     focus:
       part: hand
@@ -67,10 +67,10 @@ technique:
       it: Tiri il bilanciere verso il petto invece che verso la pancia.
       en: You pull the bar to your chest instead of your belly.
     fix:
-      it: Porta il bilanciere alla parte alta dell'addome.
+      it: Porta il bilanciere alla parte alta dell’addome.
       en: Bring the bar to your upper stomach.
   - what:
-      it: Ti alzi a ogni ripetizione e perdi l'inclinazione.
+      it: Ti alzi a ogni ripetizione e perdi l’inclinazione.
       en: You stand up each rep and lose your lean.
     fix:
       it: Resta inclinato di circa 45 gradi per tutta la serie.

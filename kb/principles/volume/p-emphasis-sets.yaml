@@ -1,9 +1,9 @@
 id: P-EMPHASIS-SETS
 topic: volume
 statement:
-  it: 'Quando per il distretto scelto non c''è posto per un esercizio in più, le serie in più vanno agli
+  it: 'Quando per il distretto scelto non c’è posto per un esercizio in più, le serie in più vanno agli
     esercizi che il piano ha già per quel distretto: una alla volta, da quello che ne ha meno, al più
-    quante ne avrebbe l''esercizio nuovo e fino a 4 per esercizio (P-VOL-RAISE). Una serie in più costa
+    quante ne avrebbe l’esercizio nuovo e fino a 4 per esercizio (P-VOL-RAISE). Una serie in più costa
     meno tempo di un esercizio nuovo, che chiede anche il cambio di attrezzo. Per farla entrare valgono le
     stesse regole: due esercizi in superset (P-SUPERSET-TRIM) o una serie da un muscolo con margine
     (P-EMPHASIS-TRADE). È una scelta di design di Barbl; che più serie diano più crescita viene da

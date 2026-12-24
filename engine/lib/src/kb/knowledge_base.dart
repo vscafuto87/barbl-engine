@@ -512,6 +512,14 @@ class KnowledgeBase {
     _ => const {},
   };
 
+  /// Esercizi sotto i quali una seduta non perde un isolamento per la quota di
+  /// serie pesanti (`heavyShareMinExercises`, `P-STRENGTH-REP-ZONE`); nullo se
+  /// il pacchetto non lo ha: gli esercizi non escono.
+  int? get heavyShareMinExercises => switch (_fill('heavyShareMinExercises')) {
+    final num n => n.toInt(),
+    _ => null,
+  };
+
   Set<String> _fillPatterns(String key) => switch (_fill(key)) {
     final List<Object?> v => {for (final p in v) '$p'},
     _ => const {},

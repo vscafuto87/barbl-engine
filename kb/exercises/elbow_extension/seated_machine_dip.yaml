@@ -22,7 +22,7 @@ substitutes:
 - assisted_dip
 technique:
   setup:
-  - it: 'Regola il sedile: le maniglie partono all''altezza del petto o poco sotto.'
+  - it: 'Regola il sedile: le maniglie partono all’altezza del petto o poco sotto.'
     en: Set the seat so the handles start at chest height or a little below.
   - it: Siediti con la schiena contro lo schienale e prendi le maniglie.
     en: Sit with your back against the pad and take the handles.

@@ -13,7 +13,7 @@ statement:
     presses, so it gets a lot of indirect work. For this reason it stays out of the minimum of the volume
     range, like the areas of P-VOL-INDIRECT-SMALL: neither the engine nor rule 8 add sets to bring it to
     the minimum. It stays under the cap of the range, though, because the presses that train it add up.
-    This is a Barbl design choice (Vincenzo''s decision of 29 November 2026), to be reviewed with the
+    This is a Barbl design choice (Vincenzo’s decision of 29 November 2026), to be reviewed with the
     coach.'
 evidence: design
 status: provisional

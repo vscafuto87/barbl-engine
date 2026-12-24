@@ -3,7 +3,7 @@ key: correction.setEasy
 level: set
 text:
   it: 'Serie {setNumber} a RIR {rir}, molto facile: per la {nextSetNumber} ti propongo **{kg} kg**.'
-  en: 'Set {setNumber} at {rir} RIR, very easy: for set {nextSetNumber} I suggest **{kg} kg**.'
+  en: 'Set {setNumber} at RIR {rir}, very easy: for set {nextSetNumber} I suggest **{kg} kg**.'
 exampleValues:
   setNumber: 1
   rir: 5

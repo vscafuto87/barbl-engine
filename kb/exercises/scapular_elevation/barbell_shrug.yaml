@@ -20,14 +20,14 @@ substitutes:
 - machine_shrug
 technique:
   setup:
-  - it: Prendi il bilanciere dal rack all'altezza delle cosce.
+  - it: Prendi il bilanciere dal rack all’altezza delle cosce.
     en: Take the bar from the rack at thigh height.
   - it: Presa larga, mani ben fuori dalle spalle, braccia tese.
     en: Wide grip, hands well outside your shoulders, arms straight.
   - it: In piedi dritto, busto appena in avanti.
     en: Stand tall, leaning very slightly forward.
   cues:
-  - it: Porta le spalle in alto e un po' verso l'interno, verso le orecchie, e fermati in alto.
+  - it: Porta le spalle in alto e un po’ verso l’interno, verso le orecchie, e fermati in alto.
     en: Shrug up and slightly in, toward your ears, and pause at the top.
     focus:
       part: shoulder

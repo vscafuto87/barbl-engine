@@ -20,7 +20,7 @@ substitutes:
 - behind_the_body_cable_curl
 technique:
   setup:
-  - it: Regola la panca a un'inclinazione moderata e prendi due manubri.
+  - it: Regola la panca a un’inclinazione moderata e prendi due manubri.
     en: Set the bench to a moderate incline and grab two dumbbells.
   - it: Siediti con la schiena e la testa ben appoggiate.
     en: Sit with your back and head resting on the bench.
@@ -54,7 +54,7 @@ technique:
       en: Lower the weight and stay supported.
   - what:
       it: Non distendi le braccia in basso e perdi lo stiramento.
-      en: You don't straighten your arms and lose the stretch.
+      en: You don’t straighten your arms and lose the stretch.
     fix:
       it: Scendi piano finché le braccia sono distese.
       en: Lower slowly until your arms are fully straight.

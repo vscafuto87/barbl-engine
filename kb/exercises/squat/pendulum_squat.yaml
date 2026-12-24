@@ -42,14 +42,14 @@ technique:
       it: Scendi solo a metà.
       en: You only go halfway down.
     fix:
-      it: Usa meno peso e cerca tutta l'ampiezza.
+      it: Usa meno peso e cerca tutta l’ampiezza.
       en: Use less weight and aim for full depth.
     figure: half_range
   - what:
       it: I talloni si staccano dalla pedana.
       en: Your heels lift off the platform.
     fix:
-      it: Sposta i piedi un po' più in alto.
+      it: Sposta i piedi un po’ più in alto.
       en: Move your feet slightly higher.
   - what:
       it: Blocchi le ginocchia di scatto in alto.

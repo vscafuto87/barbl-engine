@@ -52,7 +52,7 @@ technique:
       it: Inarchi troppo per spingere.
       en: You arch hard to press.
     fix:
-      it: 'Qui l''arco resta piccolo: lavora il petto.'
+      it: 'Qui l’arco resta piccolo: lavora il petto.'
       en: 'Keep the arch small here: let your chest do the work.'
   - what:
       it: Rimbalzi la barra sul petto.
@@ -70,7 +70,7 @@ technique:
     pages:
     - 276
     access: full_text
-    note: le varianti dell'esercizio come stimolo diverso per lo stesso muscolo
+    note: le varianti dell’esercizio come stimolo diverso per lo stesso muscolo
   - id: barbl-design
     access: summary
     note: Errori comuni dalla pratica di coaching, da rivedere con il coach.

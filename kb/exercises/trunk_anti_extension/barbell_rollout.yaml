@@ -38,7 +38,7 @@ technique:
     focus:
       part: back
       at: whole
-  - it: Torna indietro tirando con l'addome, non con le anche.
+  - it: Torna indietro tirando con l’addome, non con le anche.
     en: Come back by pulling with your abs, not your hips.
     focus:
       part: core
@@ -48,7 +48,7 @@ technique:
       it: La zona lombare si inarca in fondo al movimento.
       en: Your lower back arches at the end of the movement.
     fix:
-      it: Accorcia l'escursione e allungala con le settimane.
+      it: Accorcia l’escursione e allungala con le settimane.
       en: Shorten the range and lengthen it over the weeks.
     figure: hips_sag
   - what:

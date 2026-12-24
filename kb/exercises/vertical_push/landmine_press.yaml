@@ -22,16 +22,16 @@ substitutes:
 - seated_dumbbell_shoulder_press
 technique:
   setup:
-  - it: Infila un'estremità del bilanciere in un angolo o in un attacco a terra.
+  - it: Infila un’estremità del bilanciere in un angolo o in un attacco a terra.
     en: Wedge one end of the barbell into a corner or a floor attachment.
-  - it: Carica l'altra estremità e portala alla spalla con una mano.
+  - it: Carica l’altra estremità e portala alla spalla con una mano.
     en: Load the other end and bring it to your shoulder with one hand.
   - it: Piedi sfalsati, il piede opposto al braccio che spinge è avanti; busto appena inclinato in avanti.
     en: Staggered stance, the foot opposite your pressing arm goes forward; torso leaning slightly forward.
 
   cues:
-  - it: Spingi in alto e in avanti seguendo l'arco della barra.
-    en: Press up and forward along the bar's arc.
+  - it: Spingi in alto e in avanti seguendo l’arco della barra.
+    en: Press up and forward along the bar’s arc.
     focus:
       part: hand
       at: contracted
@@ -51,10 +51,10 @@ technique:
       it: Il gomito si apre di lato.
       en: Your elbow flares out to the side.
     fix:
-      it: Tienilo un po' avanti, verso il centro.
+      it: Tienilo un po’ avanti, verso il centro.
       en: Keep it slightly forward, toward your midline.
   - what:
-      it: L'estremità a terra scivola.
+      it: L’estremità a terra scivola.
       en: The end on the floor slides.
     fix:
       it: Bloccala bene in un angolo o con un attacco.

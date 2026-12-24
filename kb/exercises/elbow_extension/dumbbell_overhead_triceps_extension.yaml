@@ -23,7 +23,7 @@ technique:
   setup:
   - it: Siediti con lo schienale dritto e tieni un manubrio con due mani.
     en: Sit upright and hold one dumbbell with both hands.
-  - it: Sostieni un'estremità del manubrio con i palmi a coppa.
+  - it: Sostieni un’estremità del manubrio con i palmi a coppa.
     en: Cup the top end of the dumbbell with both palms.
   - it: Portalo sopra la testa con le braccia tese.
     en: Raise it overhead with straight arms.
@@ -40,7 +40,7 @@ technique:
     focus:
       part: elbow
       at: whole
-  - it: Senti l'allungamento in basso, poi stendi.
+  - it: Senti l’allungamento in basso, poi stendi.
     en: Feel the stretch at the bottom, then extend.
     focus:
       part: elbow
@@ -59,7 +59,7 @@ technique:
       it: Stringi glutei e addome e riduci il carico.
       en: Squeeze your glutes and abs and lower the load.
   - what:
-      it: Scendi poco e perdi l'allungamento.
+      it: Scendi poco e perdi l’allungamento.
       en: You lower only a little and lose the stretch.
     fix:
       it: Scendi finché senti il tricipite allungarsi.

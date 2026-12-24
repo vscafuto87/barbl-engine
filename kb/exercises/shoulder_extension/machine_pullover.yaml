@@ -19,11 +19,11 @@ substitutes:
 - lat_pulldown
 technique:
   setup:
-  - it: 'Regola il sedile: le spalle stanno all''altezza del perno della macchina.'
-    en: Set the seat so your shoulders line up with the machine's pivot.
+  - it: 'Regola il sedile: le spalle stanno all’altezza del perno della macchina.'
+    en: Set the seat so your shoulders line up with the machine’s pivot.
   - it: Gomiti sui cuscinetti, mani appena appoggiate alla barra.
     en: Elbows on the pads, hands resting lightly on the bar.
-  - it: Schiena contro lo schienale e cintura stretta se c'è.
+  - it: Schiena contro lo schienale e cintura stretta se c’è.
     en: Back against the pad, belt snug if there is one.
   cues:
   - it: Spingi i gomiti in basso verso i fianchi.

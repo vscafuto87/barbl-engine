@@ -26,7 +26,7 @@ technique:
   setup:
   - it: Aggancia al cavo alto una maniglia a V.
     en: Attach a V-handle to the high cable.
-  - it: Impugna la maniglia con i palmi uno di fronte all'altro.
+  - it: Impugna la maniglia con i palmi uno di fronte all’altro.
     en: Grip the handle with your palms facing each other.
   - it: Siediti con le cosce ben bloccate sotto i cuscinetti.
     en: Sit with your thighs locked firmly under the pads.
@@ -52,10 +52,10 @@ technique:
       at: stretched
   mistakes:
   - what:
-      it: Ti butti all'indietro e tiri con lo slancio.
+      it: Ti butti all’indietro e tiri con lo slancio.
       en: You lean back far and yank with momentum.
     fix:
-      it: Riduci il peso e inclinati solo un po'.
+      it: Riduci il peso e inclinati solo un po’.
       en: Lower the weight and lean back only a little.
     figure: torso_back
   - what:
@@ -72,7 +72,7 @@ technique:
       en: Drop your shoulders before every rep.
   - what:
       it: Non risali del tutto e perdi lo stiramento in alto.
-      en: You don't rise fully and lose the stretch at the top.
+      en: You don’t rise fully and lose the stretch at the top.
     fix:
       it: Lascia salire la maniglia finché le braccia sono tese.
       en: Let the handle rise until your arms are straight.

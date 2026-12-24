@@ -22,7 +22,7 @@ technique:
     en: Ball of your foot on a step, heel hanging off.
   - it: Manubrio nella mano dello stesso lato della gamba che lavora.
     en: Dumbbell in the hand on the same side as the working leg.
-  - it: L'altra mano su un appoggio per l'equilibrio.
+  - it: L’altra mano su un appoggio per l’equilibrio.
     en: Other hand on a support for balance.
   cues:
   - it: Scendi fino a sentire i polpacci allungati e fermati un attimo.
@@ -52,7 +52,7 @@ technique:
       it: Ti appoggi troppo con la mano.
       en: You lean heavily on your hand.
     fix:
-      it: Usa la mano solo per l'equilibrio.
+      it: Usa la mano solo per l’equilibrio.
       en: Use your hand for balance only.
   sources:
   - id: nippard-powerbuilding-2

@@ -42,7 +42,7 @@ technique:
       at: stretched
   mistakes:
   - what:
-      it: Ti inclini all'indietro per tirare il cavo.
+      it: Ti inclini all’indietro per tirare il cavo.
       en: You lean back to pull the cable.
     fix:
       it: Riduci il peso e resta in piedi dritto.

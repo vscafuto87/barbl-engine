@@ -19,13 +19,13 @@ substitutes:
 - donkey_calf_raise
 technique:
   setup:
-  - it: 'Regola l''altezza dei cuscini: devi piegare un po'' le ginocchia per entrare.'
+  - it: 'Regola l’altezza dei cuscini: devi piegare un po’ le ginocchia per entrare.'
     en: Set the pad height so you bend your knees slightly to get under.
   - it: Appoggia le spalle sotto i cuscini e la parte anteriore dei piedi sulla pedana.
     en: Set your shoulders under the pads and your forefoot on the platform.
   - it: Stendi le ginocchia e sali in piedi per sganciare il peso.
     en: Straighten your knees and stand up to lift the weight off.
-  - it: Abbassa i talloni fino a sentire un bell'allungamento.
+  - it: Abbassa i talloni fino a sentire un bell’allungamento.
     en: Lower your heels until you feel a good stretch.
   cues:
   - it: Spingi la pedana con la parte anteriore del piede.
@@ -43,7 +43,7 @@ technique:
       it: Il tallone sale poco e senti poco allungamento in basso.
       en: Your heel rises little and you feel almost no stretch at the bottom.
     fix:
-      it: Scendi più in basso e fermati un secondo nell'allungamento.
+      it: Scendi più in basso e fermati un secondo nell’allungamento.
       en: Lower further and pause for a second in the stretch.
     figure: half_range
   - what:

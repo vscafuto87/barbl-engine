@@ -25,7 +25,7 @@ technique:
     en: Set the Smith bar on your upper back.
   - it: Piedi sotto la barra, alla larghezza delle anche.
     en: Feet under the bar, hip-width apart.
-  - it: Sblocca la barra e trova l'equilibrio prima di partire.
+  - it: Sblocca la barra e trova l’equilibrio prima di partire.
     en: Unrack the bar and get balanced before you start.
   cues:
   - it: Passo indietro e ginocchio dietro verso terra.
@@ -56,7 +56,7 @@ technique:
       it: Ti spingi su con la gamba dietro.
       en: You push up with your back leg.
     fix:
-      it: Usala solo per l'equilibrio, lavora quella davanti.
+      it: Usala solo per l’equilibrio, lavora quella davanti.
       en: Use it only for balance; work the front leg.
   sources:
   - id: nippard-int-adv-ppl

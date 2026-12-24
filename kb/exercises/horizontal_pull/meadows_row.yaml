@@ -23,7 +23,7 @@ substitutes:
 - standing_t_bar_row
 technique:
   setup:
-  - it: Un'estremità del bilanciere in un angolo o in un landmine, l'altra carica.
+  - it: Un’estremità del bilanciere in un angolo o in un landmine, l’altra carica.
     en: One end of the bar in a corner or landmine, the other loaded.
   - it: Mettiti di fianco alla barra, piede lontano davanti, busto piegato.
     en: Stand beside the bar, far foot forward, torso hinged.

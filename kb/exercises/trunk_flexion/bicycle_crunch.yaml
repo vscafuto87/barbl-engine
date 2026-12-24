@@ -26,7 +26,7 @@ technique:
   - it: Zona lombare appoggiata a terra.
     en: Lower back pressed into the floor.
   cues:
-  - it: Porta un gomito verso il ginocchio opposto mentre l'altra gamba si allunga.
+  - it: Porta un gomito verso il ginocchio opposto mentre l’altra gamba si allunga.
     en: Bring one elbow toward the opposite knee while the other leg extends.
     focus:
       part: elbow
@@ -49,7 +49,7 @@ technique:
       it: Pedali veloce senza arrotolare la colonna.
       en: You pedal fast without curling your spine.
     fix:
-      it: Rallenta e stringi l'addome a ogni lato.
+      it: Rallenta e stringi l’addome a ogni lato.
       en: Slow down and squeeze your abs on each side.
   - what:
       it: La zona lombare si stacca da terra.

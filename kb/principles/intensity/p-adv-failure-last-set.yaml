@@ -1,7 +1,7 @@
 id: P-ADV-FAILURE-LAST-SET
 topic: intensity
 statement:
-  it: Per chi si allena da anni il cedimento ha senso se è selettivo, cioè solo sull'ultima serie di un esercizio,
+  it: Per chi si allena da anni il cedimento ha senso se è selettivo, cioè solo sull’ultima serie di un esercizio,
     con più libertà sugli esercizi di isolamento e con prudenza sui multiarticolari pesanti, che affaticano
     tutto il corpo. Il cedimento non dà più ipertrofia del fermarsi vicino (Refalo 2023), ma la crescita aumenta
     man mano che ci si avvicina (Robinson 2024) e, con una sola serie per esercizio, il cedimento ha dato un
@@ -19,7 +19,7 @@ statement:
     balance, a barbell over the face (a design choice, noFailure on the exercises).
 howTo:
   it:
-  - 'Fai l''ultima serie con lo stesso carico delle altre.'
+  - 'Fai l’ultima serie con lo stesso carico delle altre.'
   - 'Vai avanti finché non riesci più a chiudere una ripetizione con la tecnica pulita: lì ti fermi. Se la tecnica cede prima, ti fermi prima.'
   - 'Segna le ripetizioni che hai fatto: in questa serie il RIR è 0.'
   en:
@@ -56,7 +56,7 @@ sources:
   note: struttura con serie iniziali a 1-2 RIR e ultima serie a cedimento
 - id: hermann-2025-single-set-failure
   access: abstract_only
-  note: 'con una sola serie il cedimento aiuta un poco la crescita: argomento per il cedimento sull''ultima
+  note: 'con una sola serie il cedimento aiuta un poco la crescita: argomento per il cedimento sull’ultima
     serie'
 conflicts:
 - with: conflicts.yaml#C-ADVANCED-FAILURE

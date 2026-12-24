@@ -2,7 +2,7 @@ id: P-VOL-RAMP
 topic: volume
 statement:
   it: 'Per chi si allena da più di due anni il volume sale durante il mesociclo: dalla settimana 3, e fino
-    all''ultima settimana di carico, gli esercizi complementari e di isolamento della seduta possono fare
+    all’ultima settimana di carico, gli esercizi complementari e di isolamento della seduta possono fare
     una serie in più, se la seduta resta nel tempo scelto e nessun muscolo supera il tetto della fascia di
     volume; nello scarico le serie tornano quelle di partenza e scendono come sempre. Se il tempo
     è già tutto usato, la serie della rampa è una di quelle che ci sono: un esercizio di un muscolo sopra il
@@ -10,11 +10,11 @@ statement:
     aggiungere serie a intervalli regolari durante il blocco ha dato più forza che tenerle fisse, mentre
     sulla crescita il vantaggio è solo probabile (Enes 2024); più serie a settimana danno più crescita, con
     rendimenti che calano (Pelland 2026); nei programmi a blocchi per avanzati le serie settimanali salgono
-    durante l''accumulo (Helms). La settimana 3, una sola serie per esercizio e i ruoli ammessi
-    (complementari e isolamenti, non l''esercizio principale) sono scelte di design di Barbl: la serie in più
-    arriva insieme al RIR più basso (P-RIR-SEQUENCE), quando l''impegno sale.'
+    durante l’accumulo (Helms). La settimana 3, una sola serie per esercizio e i ruoli ammessi
+    (complementari e isolamenti, non l’esercizio principale) sono scelte di design di Barbl: la serie in più
+    arriva insieme al RIR più basso (P-RIR-SEQUENCE), quando l’impegno sale.'
   en: 'For people who have trained for more than two years volume rises during the mesocycle: from week 3,
-    and up to the last loading week, the session''s accessory and isolation exercises can do one extra set,
+    and up to the last loading week, the session’s accessory and isolation exercises can do one extra set,
     if the session stays within the chosen time and no muscle goes over the ceiling of the volume band; in
     the deload sets go back to the starting ones and drop as usual. If the time is
     already all used, the extra set is one of those already there: an exercise for a muscle above its minimum
@@ -44,7 +44,7 @@ sources:
   - 211
   access: full_text
   note: aggiungere 1-2 serie per gruppo muscolare; mesocicli a blocchi per avanzati con le serie settimanali
-    che salgono nell'accumulo
+    che salgono nell’accumulo
 - id: barbl-design
   access: full_text
   note: settimana 3, una serie in più, solo complementari e isolamenti; scelta di Vincenzo del 13/12/2026

@@ -19,7 +19,7 @@ substitutes:
 - ez_bar_reverse_curl
 technique:
   setup:
-  - it: Inginocchiati accanto alla panca oppure siediti con l'avambraccio appoggiato sulla coscia.
+  - it: Inginocchiati accanto alla panca oppure siediti con l’avambraccio appoggiato sulla coscia.
     en: Kneel beside the bench or sit with your forearm resting on your thigh.
   - it: Avambraccio sulla panca, palmo in alto, polso oltre il bordo.
     en: Forearm on the bench, palm up, wrist past the edge.
@@ -38,7 +38,7 @@ technique:
       at: contracted
   mistakes:
   - what:
-      it: L'avambraccio si stacca dalla panca.
+      it: L’avambraccio si stacca dalla panca.
       en: Your forearm lifts off the bench.
     fix:
       it: Tienilo appoggiato.
@@ -53,7 +53,7 @@ technique:
       it: Peso troppo alto e ampiezza corta.
       en: Too heavy, short range.
     fix:
-      it: Usa un peso con cui fai tutta l'ampiezza.
+      it: Usa un peso con cui fai tutta l’ampiezza.
       en: Use a weight you can move through the full range.
   sources:
   - id: nippard-muscle-ladder

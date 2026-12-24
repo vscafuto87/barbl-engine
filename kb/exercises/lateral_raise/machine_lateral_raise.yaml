@@ -21,7 +21,7 @@ substitutes:
 - cable_upright_row
 technique:
   setup:
-  - it: 'Regola il sedile: le spalle sono all''altezza dei perni dei bracci.'
+  - it: 'Regola il sedile: le spalle sono all’altezza dei perni dei bracci.'
     en: Adjust the seat so your shoulders line up with the arm pivots.
   - it: Siediti con schiena appoggiata e petto in fuori.
     en: Sit with your back on the pad and chest up.
@@ -30,12 +30,12 @@ technique:
   - it: Piedi a terra, ben fermi.
     en: Plant your feet flat on the floor.
   cues:
-  - it: Spingi i gomiti verso l'esterno.
+  - it: Spingi i gomiti verso l’esterno.
     en: Push your elbows out to the sides.
     focus:
       part: elbow
       at: whole
-  - it: Sali fino all'altezza delle spalle.
+  - it: Sali fino all’altezza delle spalle.
     en: Lift up to shoulder height.
     focus:
       part: elbow
@@ -69,7 +69,7 @@ technique:
       en: The weight drops back fast.
     fix:
       it: Controlla la discesa e non appoggiare i pesi.
-      en: Control the way down and don't rest the stack.
+      en: Control the way down and don’t rest the stack.
   sources:
   - id: nippard-essentials
     pages:

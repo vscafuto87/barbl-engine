@@ -23,7 +23,7 @@ technique:
   setup:
   - it: Stai in piedi con i piedi alla larghezza delle anche.
     en: Stand with your feet hip-width apart.
-  - it: Porta i manubri all'altezza delle spalle, gomiti un po' avanti.
+  - it: Porta i manubri all’altezza delle spalle, gomiti un po’ avanti.
     en: Bring the dumbbells to shoulder height, elbows slightly forward.
   - it: Contrai addome e glutei.
     en: Brace your abs and glutes.
@@ -56,7 +56,7 @@ technique:
       it: Scendi solo a metà.
       en: You only come halfway down.
     fix:
-      it: Porta i manubri fino all'altezza delle spalle.
+      it: Porta i manubri fino all’altezza delle spalle.
       en: Bring the dumbbells all the way to shoulder height.
     figure: half_range
   sources:

@@ -26,11 +26,11 @@ technique:
   setup:
   - it: Regola la puleggia in alto, sopra la testa.
     en: Set the pulley high, above your head.
-  - it: Afferra l'attacco con le mani sopra, poi fai un passo indietro.
+  - it: Afferra l’attacco con le mani sopra, poi fai un passo indietro.
     en: Grab the attachment overhand and step back.
-  - it: Piedi larghi tra anche e spalle, busto un po' inclinato in avanti.
+  - it: Piedi larghi tra anche e spalle, busto un po’ inclinato in avanti.
     en: Feet between hip and shoulder width, torso leaning slightly forward.
-  - it: Porta le mani all'altezza del petto, avambracci vicino ai bicipiti.
+  - it: Porta le mani all’altezza del petto, avambracci vicino ai bicipiti.
     en: Bring your hands to chest height, forearms near your biceps.
   - it: Gomiti vicini ai fianchi, cavo già teso.
     en: Elbows close to your sides, cable already tight.
@@ -73,7 +73,7 @@ technique:
       it: Risali troppo e perdi tensione sul cavo.
       en: You rise too far and lose tension on the cable.
     fix:
-      it: Fermati con le mani all'altezza del petto.
+      it: Fermati con le mani all’altezza del petto.
       en: Stop with your hands at chest height.
   sources:
   - id: nippard-muscle-ladder

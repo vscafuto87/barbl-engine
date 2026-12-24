@@ -126,8 +126,8 @@ notes:
     prescrizione strength (dalla KB 0.40.0, per la quota di serie pesanti di P-STRENGTH-REP-ZONE) e
     isolamenti con 2 serie (P-ADV-STRUCTURE, minimo di P-SETS-MIN-2) per far stare più esercizi nella
     seduta. Recuperi e stima della durata come strength (P-REST-LONG-COMPOUND, P-REST-MAIN-STR,
-    P-TIME-ESTIMATE). Con l''obiettivo forza il motore tiene solo il cedimento sull''ultima serie degli
+    P-TIME-ESTIMATE). Con l’obiettivo forza il motore tiene solo il cedimento sull’ultima serie degli
     isolamenti: drop set e myo-reps si tolgono. I minuti delle tecniche restano dichiarati per coerenza
     con la prescrizione di massa.
     Dalla KB 0.52.0 due complementari antagonisti in superset con 120 s tra i giri (P-SUPERSET-COMPOUND) e,
-    dalla settimana 3, una serie in più a complementari e isolamenti dove c''è tempo (P-VOL-RAMP).'
+    dalla settimana 3, una serie in più a complementari e isolamenti dove c’è tempo (P-VOL-RAMP).'

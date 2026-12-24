@@ -2,7 +2,7 @@ id: P-RIR-SEQUENCE
 topic: intensity
 statement:
   it: 'Nel mesociclo il RIR target scende settimana dopo settimana (3, 2, 2, 1) e risale nello scarico
-    (4): partire da 3 lascia margine all''errore di stima delle prime sedute, che vale circa una ripetizione
+    (4): partire da 3 lascia margine all’errore di stima delle prime sedute, che vale circa una ripetizione
     (Halperin 2022). Si resta a 3 per una sola settimana, perché la crescita aumenta man mano che le serie
     si chiudono più vicino al cedimento (Robinson 2024) e metà delle settimane di carico a 3 resterebbe
     lontana. La sequenza è una scelta di Barbl.'

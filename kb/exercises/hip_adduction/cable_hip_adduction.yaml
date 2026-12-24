@@ -1,6 +1,6 @@
 id: cable_hip_adduction
 name:
-  it: Adduzione dell'anca ai cavi
+  it: Adduzione dell’anca ai cavi
   en: Cable hip adduction
 equipment: cable
 requires:
@@ -25,12 +25,12 @@ technique:
   - it: Fai un passo lontano finché il cavo tira la gamba in fuori.
     en: Step away until the cable pulls your leg out.
   cues:
-  - it: Porta la gamba davanti all'altra, incrociando.
+  - it: Porta la gamba davanti all’altra, incrociando.
     en: Sweep the leg across in front of the other.
     focus:
       part: foot
       at: contracted
-  - it: Torna lento fino a sentire l'interno coscia allungato.
+  - it: Torna lento fino a sentire l’interno coscia allungato.
     en: Return slowly until your inner thigh stretches.
     focus:
       part: knee

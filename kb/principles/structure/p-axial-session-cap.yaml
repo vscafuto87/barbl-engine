@@ -1,7 +1,7 @@
 id: P-AXIAL-SESSION-CAP
 topic: structure
 statement:
-  it: 'Con l''obiettivo forza, squat e stacco nella stessa seduta caricano la stessa zona lombare: le serie
+  it: 'Con l’obiettivo forza, squat e stacco nella stessa seduta caricano la stessa zona lombare: le serie
     di back-off (P-STRENGTH-BACKOFF) non portano le serie che la caricano oltre 9 nella seduta, per esempio
     5 di stacco e 4 di squat. Il tempo che resta va alle alzate per la parte alta e ai rematori. È una
     scelta di design di Barbl, da rivedere con il coach.'

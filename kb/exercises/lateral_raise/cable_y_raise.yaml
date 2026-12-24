@@ -30,7 +30,7 @@ technique:
     focus:
       part: hand
       at: contracted
-  - it: Fermati all'altezza delle orecchie e scendi lento.
+  - it: Fermati all’altezza delle orecchie e scendi lento.
     en: Stop around ear height and lower slowly.
     focus:
       part: hand

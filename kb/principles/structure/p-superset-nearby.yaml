@@ -1,9 +1,9 @@
 id: P-SUPERSET-NEARBY
 topic: structure
 statement:
-  it: 'Un superset fa risparmiare tempo solo se si passa subito da un esercizio all''altro. Per questo Barbl
+  it: 'Un superset fa risparmiare tempo solo se si passa subito da un esercizio all’altro. Per questo Barbl
     sceglie gli esercizi di un superset nello stesso posto della palestra: due esercizi al cavo, al bilanciere
-    o al multipower, oppure un esercizio con i manubri o a corpo libero, che si fa accanto all''altro attrezzo. Se i
+    o al multipower, oppure un esercizio con i manubri o a corpo libero, che si fa accanto all’altro attrezzo. Se i
     candidati equivalenti non offrono una coppia così, la scelta resta quella di sempre. Nessuno studio confronta
     attrezzi vicini e lontani: è una scelta di design che segue dal guadagno di tempo dei superset.'
   en: 'A superset only saves time if you move straight from one exercise to the next. For this reason Barbl

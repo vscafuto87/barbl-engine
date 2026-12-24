@@ -5,7 +5,7 @@ statement:
     esercizi con la barra infilata in un angolo si contano solo i dischi, quindi si parte da 0. Il carico
     più basso di un esercizio è quello della sua barra. È una scelta di design di Barbl: il peso vero
     cambia da palestra a palestra.'
-  en: 'Not every bar weighs as much as the gym''s: an EZ bar is about 10 kg, and in landmine exercises only
+  en: 'Not every bar weighs as much as the gym’s: an EZ bar is about 10 kg, and in landmine exercises only
     the plates are counted, so the load starts from 0. The lightest load of an exercise is that of its own
     bar. This is a Barbl design choice: the real weight changes from gym to gym.'
 evidence: design

@@ -4,7 +4,7 @@ statement:
   it: 'Tra un mesociclo e il successivo la variazione si pianifica: si tiene un nucleo di multiarticolari
     che stanno ancora salendo e si cambiano gli altri esercizi con altri equivalenti per muscolo e
     attrezzo, scelti una volta per tutto il ciclo. Un multiarticolare che progredisce non si cambia;
-    gli isolamenti possono cambiare a ogni ciclo. Per l''obiettivo forza le alzate principali e quelle
+    gli isolamenti possono cambiare a ogni ciclo. Per l’obiettivo forza le alzate principali e quelle
     secondarie restano le stesse (specificità).'
   en: 'Between one mesocycle and the next, variation is planned: a core of compound lifts that are still
     going up is kept, and the other exercises are swapped for equivalent ones (same muscle, same kind of
@@ -28,7 +28,7 @@ sources:
   pages:
   - 94
   access: full_text
-  note: Finito lo scarico si può rifare il programma dall'inizio o passare a un altro. Pagina del PDF.
+  note: Finito lo scarico si può rifare il programma dall’inizio o passare a un altro. Pagina del PDF.
 - id: kassiano-2022-exercise-variation
   access: abstract_only
   note: La variazione pianificata può aiutare, quella casuale no (vedi P-EXERCISE-VARIATION).

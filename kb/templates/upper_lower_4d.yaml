@@ -75,8 +75,8 @@ sessions:
         min: 6
         max: 8
       overrideReason:
-        it: 'Come nel piano fisso dell''app: il carico noto del profilo d''esempio (47,5 kg × 7) sta in
-          6-8, non nell''intervallo del ruolo secondario.'
+        it: 'Come nel piano fisso dell’app: il carico noto del profilo d’esempio (47,5 kg × 7) sta in
+          6-8, non nell’intervallo del ruolo secondario.'
       byGoal:
         strength:
           repsOverride: null
@@ -519,7 +519,7 @@ structureSources:
   note: 'struttura della seduta Upper della versione 4x: spinta orizzontale pesante, trazioni, spinta
     verticale, superset di braccia'
 notes:
-  it: Upper A e Lower A partono dal piano fisso dell'app (panca, superset rematore e military, squat,
+  it: Upper A e Lower A partono dal piano fisso dell’app (panca, superset rematore e military, squat,
     leg curl); il resto completa gli slot che nel piano fisso erano da definire. Per ogni slot il motore
     sceglie il primo candidato disponibile nella palestra del profilo.
 extensions:
