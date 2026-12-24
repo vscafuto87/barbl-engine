@@ -152,7 +152,7 @@ Peggiorano, e perché:
 - Enfasi: trova posto meno spesso, perché il piano ha meno serie da cedere. Su 2520 profili (ogni enfasi da sola e in coppia, massa e forza, tre palestre) i distretti che guadagnano serie passano da 3120 a 3051; il calo più grande è a 2 giorni con due distretti (254 → 218). Le serie totali dei distretti scelti restano quasi pari: da +0,7% a 6 giorni a -2,3% a 2 giorni.
 - Nel campione della baseline larga (525 profili) media e minimo salgono (95,2 → 95,6 e 56,8 → 64,8) ma il quinto percentile scende da 75,5 a 73,9; sul fuzz di 3000 profili (seme 9104) sale da 77,8 a 78,7.
 
-- `priority_inversion`, ricontrollato: nelle sedute per le gambe una serie in più ai femorali porta i glutei oltre il tetto della settimana, o la seduta oltre i 45 minuti.
+- `priority_inversion`, ricontrollato: nelle sedute per le gambe una serie in più ai femorali non entra: in un caso la seduta supera i 45 minuti, nell’altro sembra fermarla il tetto settimanale dei glutei (dedotto, non tracciato).
 
 Spinta e tirata (`P-PUSH-PULL`): l'ultimo passo del motore dà serie alle tirate finché le spinte non sono più di 1,25 volte tanto. Restano 17 piani, a 2 giorni (forza a 75 e 90 minuti, gli altri obiettivi a 45 e 75) e uno a 4 giorni da 45: chi potrebbe cedere è già al minimo, oppure la quota di serie pesanti scenderebbe. Resta anche il volume sotto la fascia delle sedute corte.
 
