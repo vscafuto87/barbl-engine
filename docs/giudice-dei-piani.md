@@ -39,6 +39,7 @@ Tutto in `engine/test/judge/`, tranne lo strumento. Non è codice del motore e n
 | `rir_invalid` | P-RIR-SEQUENCE: RIR che risale nelle settimane di carico, sotto il minimo del livello, o nessuno scarico alla fine |
 | `schedule_invalid` | il calendario non ha ogni seduta una volta, o non nei giorni scelti |
 | `load_invalid` | P-KNOWN-LOAD-RIR: carico iniziale nullo o negativo, sopra il massimale stimato, fuori dai manubri della palestra, o prova dove non si può fare |
+| `rationale_conflict` | lo stesso esercizio dice che c'è ancora tempo (`TIME-EXTEND`) e che non c'è posto per l'enfasi (`EMPHASIS-SETS`, `EMPHASIS-NO-ROOM`) |
 | `rationale_invalid` | una regola senza motivazione, un testo vuoto in una lingua o un segnaposto senza valore |
 | `superset_same_primary` | P-SUPERSET-ANTAGONIST: superset tra due esercizi per lo stesso muscolo |
 | `superset_main_strength` | P-SUPERSET-COMPOUND: alzata principale in superset con la forza |
@@ -113,54 +114,54 @@ dart run tool/plan_judge.dart --update-baseline        # dopo una correzione, ne
 
 Dopo una modifica del motore o della KB si guardano, in ordine: gli errori (zero), i criteri che peggiorano, i peggiori 20, e una ventina di piani diversi con `--show`. I numeri non vedono tutto.
 
-## Stato (KB 0.65.0)
+## Stato (KB 0.66.0)
 
-Il giudice con i cinque criteri nuovi, sul motore 0.64.0 e sul motore 0.65.0: piani / difetti. I larghi sono 2531 (terne più 1500 di fuzz, seme 5). Gli errori sono a zero, anche su 7031 profili larghi con un altro seme.
+Il giudice della 0.66.0 sui piani della 0.65.0 e della 0.66.0: piani / difetti. I larghi sono 2531 (terne più 1500 di fuzz, seme 5). Dopo, gli errori sono a zero.
 
 | Criterio | Matrice, prima | Matrice, dopo | Larghi, prima | Larghi, dopo |
 | --- | --- | --- | --- | --- |
-| `volume_below_band` | 2928 / 14370 | 3011 / 15157 | 965 / 4413 | 988 / 4648 |
-| `muscle_neglected` | 1756 / 2683 | 1406 / 2480 | 560 / 830 | 463 / 775 |
-| `volume_over_cap` | 39 / 39 | 0 / 0 | 67 / 67 | 45 / 46 |
-| `session_volume_over` | 0 / 0 | 0 / 0 | 2 / 2 | 0 / 0 |
-| `muscle_absent` | 1049 / 1049 | 542 / 542 | 328 / 336 | 164 / 172 |
-| `priority_inversion` | 12 / 12 | 7 / 7 | 4 / 7 | 8 / 10 |
-| `push_pull_imbalance` | 160 / 160 | 194 / 194 | 23 / 23 | 28 / 28 |
-| `quad_ham_imbalance` | 114 / 114 | 114 / 114 | 11 / 11 | 11 / 11 |
-| `pattern_missing` | 0 / 0 | 0 / 0 | 25 / 25 | 22 / 22 |
-| `frequency_below_2` | 223 / 291 | 275 / 373 | 75 / 101 | 82 / 117 |
-| `strength_heavy_share` | 280 / 280 | 227 / 227 | 168 / 168 | 163 / 163 |
-| `axial_session` | 117 / 117 | 123 / 123 | 30 / 30 | 33 / 33 |
-| `axial_back_to_back` | 58 / 58 | 81 / 81 | 8 / 8 | 5 / 5 |
-| `same_muscle_adjacent` | 16 / 16 | 0 / 0 | 1 / 1 | 0 / 0 |
-| `pattern_overload` | 210 / 210 | 213 / 233 | 186 / 228 | 140 / 172 |
-| `superset_far` | 723 / 779 | 731 / 787 | 316 / 330 | 332 / 350 |
-| `superset_awkward` | 1103 / 1186 | 0 / 0 | 412 / 459 | 0 / 0 |
-| `near_duplicate_in_session` | 1246 / 2141 | 0 / 0 | 641 / 1241 | 0 / 0 |
-| `secondary_first` | 1800 / 3600 | 0 / 0 | 532 / 1064 | 0 / 0 |
-| `superset_uneven` | 444 / 453 | 353 / 361 | 149 / 154 | 179 / 202 |
-| `session_underused` | 428 / 871 | 461 / 984 | 160 / 369 | 191 / 451 |
-| `too_many_exercises` | 0 / 0 | 0 / 0 | 17 / 23 | 9 / 10 |
-| `too_few_exercises` | 86 / 86 | 76 / 76 | 35 / 36 | 32 / 33 |
-| `duplicate_in_week` | 143 / 143 | 216 / 216 | 340 / 414 | 286 / 331 |
-| `beginner_uncommon` | 2292 / 10579 | 0 / 0 | 740 / 3153 | 34 / 34 |
-| `no_alternatives` | 54 / 54 | 0 / 0 | 18 / 18 | 5 / 5 |
-| `alternative_off_target` | 941 / 941 | 0 / 0 | 291 / 332 | 1 / 1 |
+| `duration_mismatch` | 6811 / 16077 | 0 / 0 | 2274 / 5613 | 0 / 0 |
+| `rationale_conflict` | 0 / 0 | 0 / 0 | 270 / 335 | 0 / 0 |
+| `volume_below_band` | 3011 / 15157 | 3047 / 16237 | 988 / 4648 | 1013 / 4995 |
+| `muscle_neglected` | 1406 / 2480 | 1550 / 2792 | 463 / 775 | 498 / 880 |
+| `volume_over_cap` | 0 / 0 | 0 / 0 | 45 / 46 | 36 / 37 |
+| `muscle_absent` | 542 / 542 | 534 / 534 | 164 / 172 | 161 / 168 |
+| `priority_inversion` | 54 / 54 | 12 / 12 | 18 / 22 | 8 / 10 |
+| `push_pull_imbalance` | 194 / 194 | 290 / 290 | 28 / 28 | 26 / 26 |
+| `quad_ham_imbalance` | 114 / 114 | 129 / 129 | 11 / 11 | 13 / 13 |
+| `pattern_missing` | 0 / 0 | 0 / 0 | 22 / 22 | 22 / 22 |
+| `frequency_below_2` | 275 / 373 | 315 / 415 | 82 / 117 | 101 / 139 |
+| `strength_heavy_share` | 227 / 227 | 194 / 194 | 163 / 163 | 147 / 147 |
+| `axial_session` | 123 / 123 | 114 / 114 | 33 / 33 | 31 / 31 |
+| `axial_back_to_back` | 81 / 81 | 75 / 75 | 5 / 5 | 5 / 5 |
+| `pattern_overload` | 213 / 233 | 130 / 130 | 140 / 172 | 107 / 118 |
+| `superset_far` | 731 / 787 | 764 / 859 | 332 / 350 | 365 / 395 |
+| `superset_shared_muscle` | 0 / 0 | 0 / 0 | 0 / 0 | 1 / 1 |
+| `near_duplicate_in_session` | 704 / 748 | 0 / 0 | 231 / 268 | 2 / 2 |
+| `superset_uneven` | 353 / 361 | 256 / 267 | 179 / 202 | 151 / 162 |
+| `session_underused` | 461 / 984 | 406 / 833 | 191 / 451 | 179 / 411 |
+| `too_many_exercises` | 0 / 0 | 0 / 0 | 9 / 10 | 8 / 9 |
+| `too_few_exercises` | 76 / 76 | 160 / 163 | 32 / 33 | 63 / 65 |
+| `duplicate_in_week` | 216 / 216 | 207 / 207 | 286 / 331 | 278 / 321 |
+| `beginner_uncommon` | 0 / 0 | 0 / 0 | 34 / 34 | 34 / 34 |
+| `no_alternatives` | 0 / 0 | 0 / 0 | 5 / 5 | 5 / 5 |
+| `alternative_off_target` | 0 / 0 | 0 / 0 | 1 / 1 | 1 / 1 |
 
 | Voto | Matrice, prima | Matrice, dopo | Larghi, prima | Larghi, dopo |
 | --- | --- | --- | --- | --- |
-| media | 91,5 | 94,9 | 91,0 | 94,6 |
-| quinto percentile | 70,8 | 77,7 | 73,2 | 78,1 |
-| minimo | 60,8 | 60,8 | 60,2 | 60,8 |
+| media | 53,7 | 94,5 | 52,9 | 94,3 |
+| quinto percentile | 49,0 | 74,7 | 49,0 | 77,3 |
+| minimo | 49,0 | 60,8 | 49,0 | 60,8 |
 
-Con i criteri della 0.64.0 la media «prima» era 95,0: i cinque criteri nuovi l'hanno abbassata a 91,5.
+La media «prima» è bassa perché un errore ferma il voto a 49 e la durata della 0.65.0 contava un lato solo per gli esercizi a un braccio o a una gamba. Con il giudice di allora la media era 94,9: il confronto giusto sul volume tiene conto che quei piani, con i tempi veri, uscivano di qualche minuto dalla durata.
 
 ### Cosa resta e perché
 
-- **Muscoli sotto la fascia**: quasi tutti con 2 giorni (a ogni durata) e con 3 giorni da 45 e 60 minuti. È un limite di tempo (`C-TIME-VOLUME`, `C-TWO-DAYS-VOLUME`). Rispetto alla 0.64.0 qualche muscolo in più resta poco sotto il minimo (15157 contro 14370), perché i polpacci entrano nei full body e un secondo isolamento quasi uguale non riempie più la seduta; quelli a meno di metà del minimo sono di meno.
+- **Muscoli sotto la fascia**: quasi tutti con 2 giorni (a ogni durata) e con 3 giorni da 45 e 60 minuti. È un limite di tempo (`C-TIME-VOLUME`, `C-TWO-DAYS-VOLUME`). Nella 0.66.0 solo circa 90 dei 16237 casi hanno una seduta con almeno 5 minuti liberi, quasi tutti a 6 giorni: il resto è tempo già usato. Le serie contate prima nello stesso tempo erano in parte un effetto della stima ottimista.
 - **Muscoli senza serie** (`muscle_absent`): solo i polpacci nei full body da 45 minuti, a 2 e 3 giorni.
 - **Quota di serie pesanti** (`strength_heavy_share`): il resto dei casi sta tra il 60 e il 66% contro due terzi, dove l'ultimo superset o un esercizio che non regge poche ripetizioni non lasciano altro da togliere.
-- **Sedute con tempo che avanza** (`session_underused`): quasi tutte con la forza a 75 e 90 minuti, che non si riempiono con isolamenti in più.
+- **Sedute con tempo che avanza** (`session_underused`): quasi tutte con la forza a 75 e 90 minuti, che non si riempiono con isolamenti in più. Nella parte bassa crescono anche i secondari (`P-STRENGTH-TIME`); una seduta di forza più corta del tempo scelto resta accettabile.
 - **Doppioni nella settimana**: chi comincia ripete l'esercizio comune invece di ricevere una variante rara; il resto sono limiti del catalogo con i soli manubri.
 - **Zona lombare due giorni di fila** (`axial_back_to_back`): casi sparsi a 4, 5 e 6 giorni, con pesi liberi in due sedute vicine.
 - **Superset lontani**: quasi tutti nelle sedute da 45 minuti con panca e trazione al cavo: senza il superset uno dei due uscirebbe.
+- **Sedute di forza da 45 minuti con 2 o 3 esercizi** (`too_few_exercises`): squat e stacco con i loro recuperi riempiono il tempo; il terzo esercizio era a una gamba e non ci stava davvero.

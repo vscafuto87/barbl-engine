@@ -30,7 +30,7 @@ expect:
     values:
       chest: 10
       back: 9
-      quadriceps: 10
+      quadriceps: 9
       biceps: 6.5
       triceps: 9
       side_delts: 8
@@ -39,4 +39,5 @@ expect:
 origin:
   it: Caso di Barbl, non del contratto dell'app. Profilo 1.1 senza carichi noti. Gli esercizi con
     askLoad che ammettono la serie di prova (panca e squat) la ricevono, gli altri hanno il carico
-    da digitare a mano.
+    da digitare a mano. Dalla KB 0.66.0 affondi e rematori con manubrio contano il tempo dei due
+    lati (P-TIME-ESTIMATE), quindi per i quadricipiti la simulazione statica dà 9 serie; il motore 10.

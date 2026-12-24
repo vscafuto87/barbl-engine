@@ -7,7 +7,7 @@ import 'package:test/test.dart';
 
 import '../judge/judge_matrix.dart';
 
-/// La scelta tra esercizi simili (`parameters/exerciseChoice`, KB 0.65.0) e i
+/// La scelta tra esercizi simili (`parameters/exerciseChoice`, KB 0.65.0 e 0.66.0) e i
 /// superset praticabili, su profili di ogni tipo; con la KB senza quei valori
 /// gli stessi profili danno i difetti che le regole tolgono.
 void main() {

@@ -39,7 +39,7 @@ expect:
       chest: 10
       back: 10
       shoulders: 6
-      side_delts: 9
+      side_delts: 8.5
       quadriceps: 10
       hamstrings: 10.5
       glutes: 13.5
@@ -59,4 +59,6 @@ origin:
     P-VOL-DELT-HEADS), è sotto la fascia e non cede; i tricipiti restano come senza enfasi. Dalla KB
     0.42.0 l'estensione del gomito torna a entrare, perché l'alzata laterale della Push è garantita
     (P-SIDE-DELTS-FLOOR) e il taglio fa posto prendendo serie altrove. Dalla KB 0.65.0 il curl della Pull è
-    quello a martello, perché la seduta ne ha già uno in piedi (P-VARIANT-FAMILY).
+    quello a martello, perché la seduta ne ha già uno in piedi (P-VARIANT-FAMILY). Dalla KB 0.66.0 gli
+    esercizi a un lato alla volta contano il tempo dei due lati (P-TIME-ESTIMATE) e per il deltoide laterale la
+    simulazione statica dà 8,5 serie, il motore 9; il minimo del muscolo è 8 (P-SIDE-DELTS-FLOOR).

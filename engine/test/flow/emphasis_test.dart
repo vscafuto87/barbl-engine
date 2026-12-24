@@ -325,9 +325,6 @@ void main() {
         // esercizio in più, quindi lì l'enfasi c'è (a 5 giorni nella seduta Upper).
         final skipped =
             const {
-              // Dalla KB 0.40.0 le estensioni vengono prima dell'enfasi:
-              // l'alzata posteriore con manubri è già un'estensione.
-              '4 shoulders': {'upper_b'},
               '5 back': {'pull'},
             }['$days $emphasis'] ??
             const <String>{};
