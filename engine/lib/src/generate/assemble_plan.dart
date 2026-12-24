@@ -133,11 +133,15 @@ List<Map<String, Object?>> _alternatives(
       if (alt.primaryMuscle == ex.primaryMuscle || alt.pattern == ex.pattern)
         alt,
   ];
-  // Prima di un sostituto per un altro muscolo, un esercizio qualsiasi della KB
-  // per lo stesso (`P-SWAP-FALLBACK`).
-  final same = close.isNotEmpty
-      ? close
-      : _fallbackAlternatives(ex, profile, kb, canReplace);
+  // Prima di un sostituto per un altro muscolo, o di sole riserve senza carico
+  // regolabile (`P-LOAD-REGULATED`), un esercizio qualsiasi della KB per lo
+  // stesso (`P-SWAP-FALLBACK`).
+  final same = [
+    ...close,
+    if (close.every((alt) => alt.loadFallback))
+      for (final alt in _fallbackAlternatives(ex, profile, kb, canReplace))
+        if (!close.contains(alt)) alt,
+  ];
   final usable = same.isNotEmpty ? same : listed;
   // Con zone protette, le alternative che le caricano restano solo se non ce
   // n'è un'altra (`P-PROTECT-AREA`).
@@ -145,8 +149,13 @@ List<Map<String, Object?>> _alternatives(
     for (final alt in usable)
       if (!stressesProtectedArea(alt, profile)) alt,
   ];
+  final offered = gentle.isNotEmpty ? gentle : usable;
   return [
-    for (final alt in gentle.isNotEmpty ? gentle : usable)
+    // Le riserve senza carico regolabile restano, ma in fondo.
+    for (final alt in [
+      ...offered.where((a) => !a.loadFallback),
+      ...offered.where((a) => a.loadFallback),
+    ])
       {
         'exerciseId': alt.id,
         'name': {'it': alt.nameIt, 'en': alt.nameEn},
@@ -163,23 +172,25 @@ List<Map<String, Object?>> _alternatives(
 /// Quando nessun sostituto dichiarato si può fare (pochi attrezzi, molti
 /// esclusi), gli esercizi della KB per lo stesso muscolo primario:
 /// prima lo stesso schema di movimento, poi lo stesso tipo (isolamento o
-/// multiarticolare), poi gli altri (`P-SWAP-FALLBACK`). Le riserve senza carico (`loadFallback`) e, per chi
-/// comincia, gli esercizi impegnativi restano fuori.
+/// multiarticolare), poi gli altri (`P-SWAP-FALLBACK`). Le riserve senza carico
+/// (`loadFallback`) solo se non c'è altro; per chi comincia gli esercizi
+/// impegnativi restano fuori.
 List<KbExercise> _fallbackAlternatives(
   KbExercise ex,
   Profile profile,
   KnowledgeBase kb,
   bool Function(KbExercise) canReplace,
 ) {
-  final same = [
+  final all = [
     for (final alt in kb.exercises.values)
       if (alt.primaryMuscle == ex.primaryMuscle &&
-          !alt.loadFallback &&
           !(alt.technicalDemandHigh &&
               profile.experience == experienceBeginner) &&
           canReplace(alt))
         alt,
   ];
+  final loaded = all.where((a) => !a.loadFallback).toList();
+  final same = loaded.isNotEmpty ? loaded : all;
   final samePattern = [
     for (final alt in same)
       if (alt.pattern == ex.pattern) alt,

@@ -124,6 +124,12 @@ const Map<String, Criterion> criteria = {
     'P-FREQ-STR: con la forza e il bilanciere, spinta e squat pesanti in meno '
     'di due sedute o nessuno stacco pesante',
   ),
+  'main_lift_behind': Criterion(
+    Area.balance,
+    10,
+    'P-STRENGTH-BACKOFF: con la forza, un’alzata principale con meno serie del '
+    'rematore della sua seduta o di una variante dello stesso schema',
+  ),
   'strength_heavy_share': Criterion(
     Area.balance,
     30,
@@ -211,7 +217,7 @@ const Map<String, Criterion> criteria = {
     Area.structure,
     15,
     'P-LOAD-REGULATED: un esercizio a corpo libero senza carico regolabile (nordic, '
-    'sissy squat, piegamenti) quando la palestra ne offre uno con il carico '
+    'leg curl scivolato, sissy squat, piegamenti) quando la palestra ne offre uno con il carico '
     'per lo stesso schema',
   ),
   'superset_uneven': Criterion(

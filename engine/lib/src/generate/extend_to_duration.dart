@@ -185,7 +185,7 @@ List<ChosenSession> extendToDuration(
     // Gli esercizi fermi del ciclo scorso si evitano finché resta altro
     // (`previousCycle.avoid`).
     var pool = withoutAvoided([
-      for (final c in availableCandidates(extension.slot, profile, kb))
+      for (final c in extraCandidates(extension.slot, profile, kb))
         // Un esercizio quasi uguale a uno della seduta non entra: crescono
         // le serie di quello che c'è (`P-VARIANT-FAMILY`).
         if (!inSession[i]!.any((id) => kb.sameFamily(id, c.id)) &&
@@ -206,7 +206,7 @@ List<ChosenSession> extendToDuration(
     // riserve (per esempio il calf seduto, `P-MUSCLE-LENGTH`), che non devono
     // entrare solo perché gli altri sono già nella seduta o nella settimana.
     {
-      final all = availableCandidates(extension.slot, profile, kb);
+      final all = extraCandidates(extension.slot, profile, kb);
       final equivalentIds = {
         for (final c in all.take(
           equivalentWidth(extension.slot, profile, all.length),
@@ -479,7 +479,7 @@ int _neediest(
   for (final n in left) {
     final slot = template.extensions[n].slot;
     final role = prescription.roles[slot.role];
-    final candidates = availableCandidates(slot, profile, kb);
+    final candidates = extraCandidates(slot, profile, kb);
     if (candidates.isEmpty || role == null) continue;
     final x = candidates.first;
     var gain = 0.0;

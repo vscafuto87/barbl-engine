@@ -241,6 +241,15 @@ void main() {
         'nordic_curl',
       ),
     ),
+    'main_lift_behind': (
+      profile(goal: 'strength'),
+      (p) => find(
+        p,
+        (e) =>
+            (e['muscles']! as List).first == 'back' &&
+            '${e['reps']}'.contains('6'),
+      )['sets'] = 6,
+    ),
     'strength_muscle_low': (
       profile(goal: 'strength'),
       (p) {
@@ -278,6 +287,30 @@ void main() {
       }
     });
   }
+
+  test('unregulated_load vale per ogni riserva della KB', () {
+    for (final reserve in [
+      'sliding_leg_curl',
+      'single_leg_hip_thrust',
+      'inverted_row',
+      'side_lying_hip_abduction',
+      'copenhagen_adduction',
+    ]) {
+      final p = profile();
+      final plan = planOf(p);
+      become(
+        find(plan, (e) => '${e['exerciseId']}'.contains('leg_curl')),
+        reserve,
+      );
+      expect(
+        run
+            .judge(plan, p)
+            .where((f) => f.criterion == 'unregulated_load')
+            .map((f) => f.detail),
+        contains(contains(reserve)),
+      );
+    }
+  });
 
   test('una serie a un lato alla volta dura il doppio delle ripetizioni', () {
     final p = profile();

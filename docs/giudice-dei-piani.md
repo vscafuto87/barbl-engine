@@ -63,6 +63,7 @@ Tutto in `engine/test/judge/`, tranne lo strumento. Non è codice del motore e n
 | `pattern_missing` | equilibrio | `P-PATTERNS` | la settimana non ha spinta e tirata orizzontali e verticali, uno squat o affondo e uno stacco |
 | `frequency_below_2` | equilibrio | `P-FREQ-MIN-2` | un grande gruppo muscolare allenato in meno di due sedute |
 | `strength_frequency` | equilibrio | `P-FREQ-STR` | con la forza e il bilanciere, spinta e squat pesanti in meno di due sedute o nessuno stacco pesante |
+| `main_lift_behind` | equilibrio | `P-STRENGTH-BACKOFF` | con la forza, un’alzata principale con meno serie del rematore della sua seduta o di una variante dello stesso schema; tra due alzate principali conta la prima della settimana |
 | `strength_heavy_share` | equilibrio | `P-STRENGTH-REP-ZONE` | quota di serie pesanti sotto quella della prescrizione |
 | `lower_back_to_back` | recupero | `P-RECOVERY-48H` | lo stesso muscolo della parte bassa allenato con molte serie in due giorni di fila (calendario predefinito) |
 | `upper_back_to_back` | recupero | `P-RECOVERY-48H` | petto, dorso o spalle con almeno 6 serie dirette in due giorni di fila (calendario predefinito) |
@@ -77,7 +78,7 @@ Tutto in `engine/test/judge/`, tranne lo strumento. Non è codice del motore e n
 | `superset_uneven` | struttura | `P-SUPERSET-FILL` | le serie dei due esercizi differiscono di 2 o più |
 | `superset_awkward` | struttura | `P-SUPERSET-PRACTICAL` | avambracci in superset, uno stacco in superset per chi comincia, o un multiarticolare a cavi, macchina o bilanciere con un isolamento dell'altra metà del corpo |
 | `near_duplicate_in_session` | struttura | `P-VARIANT-FAMILY` | due esercizi quasi uguali (stessa famiglia) nella stessa seduta |
-| `unregulated_load` | struttura | `P-LOAD-REGULATED` | un esercizio a corpo libero senza carico regolabile (nordic, sissy squat, piegamenti) quando la palestra ne offre uno con il carico per lo stesso schema e lo stesso muscolo |
+| `unregulated_load` | struttura | `P-LOAD-REGULATED` | un esercizio a corpo libero senza carico regolabile (nordic, leg curl scivolato, sissy squat, piegamenti) quando la palestra ne offre uno con il carico per lo stesso schema e lo stesso muscolo |
 | `secondary_first` | struttura | `P-SCHEDULE-A-FIRST` | la settimana comincia dalla seduta B di una coppia A e B |
 | `session_underused` | tempo | `P-TIME-EXTEND` | meno di tre quarti del tempo scelto, con un muscolo sotto il minimo o con l'obiettivo forza |
 | `too_many_exercises` | tempo | `P-SESSION-MAX-EXERCISES` | più di 10 esercizi non facoltativi (9 per chi comincia) |
@@ -115,6 +116,52 @@ dart run tool/plan_judge.dart --update-baseline        # dopo una correzione, ne
 ```
 
 Dopo una modifica del motore o della KB si guardano, in ordine: gli errori (zero), i criteri che peggiorano, i peggiori 20, e una ventina di piani diversi con `--show`. I numeri non vedono tutto.
+
+## Stato (KB 0.70.0)
+
+Secondo parere: 45 piani letti alla cieca (senza guardare voti né documenti), con un voto da 1 a 10, poi confrontati con il giudice. Piani / difetti con lo stesso giudice (quello della 0.70.0), della 0.69.0 e della 0.70.0. Il fuzz è `--fuzz 3000 --seed 9305`. I criteri che mancano non cambiano; gli errori sono a zero.
+
+| Criterio | Matrice, prima | Matrice, dopo | Fuzz, prima | Fuzz, dopo |
+| --- | --- | --- | --- | --- |
+| `volume_below_band` | 2569 / 13870 | 2589 / 13904 | 1090 / 5496 | 1103 / 5513 |
+| `muscle_neglected` | 1144 / 2557 | 1154 / 2621 | 433 / 938 | 426 / 942 |
+| `volume_over_cap` | 0 / 0 | 0 / 0 | 20 / 20 | 17 / 17 |
+| `strength_muscle_low` | 123 / 143 | 120 / 140 | 55 / 70 | 52 / 67 |
+| `muscle_absent` | 30 / 30 | 33 / 33 | 18 / 18 | 20 / 20 |
+| `priority_inversion` | 2 / 4 | 0 / 0 | 1 / 2 | 0 / 0 |
+| `push_pull_imbalance` | 17 / 17 | 29 / 29 | 8 / 8 | 10 / 10 |
+| `quad_ham_imbalance` | 69 / 69 | 75 / 75 | 11 / 11 | 12 / 12 |
+| `pattern_missing` | 0 / 0 | 0 / 0 | 12 / 12 | 11 / 11 |
+| `frequency_below_2` | 194 / 244 | 194 / 244 | 92 / 114 | 86 / 108 |
+| `main_lift_behind` | 240 / 289 | 100 / 105 | 75 / 91 | 27 / 28 |
+| `strength_heavy_share` | 162 / 162 | 150 / 150 | 101 / 101 | 102 / 102 |
+| `axial_session` | 0 / 0 | 0 / 0 | 6 / 6 | 7 / 7 |
+| `axial_back_to_back` | 82 / 82 | 86 / 86 | 15 / 15 | 22 / 22 |
+| `pattern_overload` | 25 / 25 | 25 / 25 | 46 / 50 | 45 / 48 |
+| `superset_far` | 503 / 563 | 500 / 560 | 236 / 257 | 242 / 266 |
+| `unregulated_load` | 0 / 0 | 0 / 0 | 23 / 28 | 21 / 24 |
+| `superset_uneven` | 113 / 122 | 90 / 90 | 86 / 95 | 83 / 91 |
+| `session_underused` | 360 / 717 | 360 / 714 | 148 / 300 | 148 / 298 |
+| `too_many_exercises` | 0 / 0 | 0 / 0 | 4 / 4 | 6 / 6 |
+| `too_few_exercises` | 215 / 227 | 215 / 232 | 94 / 102 | 92 / 101 |
+| `duplicate_in_week` | 200 / 200 | 142 / 142 | 246 / 284 | 216 / 246 |
+| `no_alternatives` | 0 / 0 | 0 / 0 | 8 / 9 | 8 / 10 |
+| voto medio | 95,9 | 95,9 | 95,6 | 95,7 |
+| quinto percentile | 79,0 | 79,0 | 79,0 | 79,0 |
+| minimo | 62,0 | 62,0 | 65,4 | 66,0 |
+
+`unregulated_load` legge `loadFallback` della KB, quindi prima non contava le cinque riserve nuove. Contate a mano, erano in 5773 posti della matrice; restano 589 abduzioni su un fianco, in casa o con i soli manubri, dove non c’è un’altra abduzione con il carico. Erano 298: sono estensioni da due serie che ora riempiono il posto dell’hip thrust a una gamba.
+
+**Accordo con il giudice.** Media dei voti del lettore 7,5 su 10, del giudice 97 su 100; la correlazione è quasi nulla (Pearson 0,16, Spearman -0,05 su 45 piani). Il giudice dà quasi sempre il massimo e scende solo per il volume dei 2 giorni e delle sedute corte, che il lettore ha perdonato; il lettore ha tolto punti per la scelta degli esercizi e per l’ordine delle priorità, che il giudice non vedeva. Il voto dice se un piano ha difetti noti, non se è un buon piano: 100 non vuol dire «niente da migliorare».
+
+Peggiorano, e perché:
+
+- `push_pull_imbalance`: forza a 2 giorni e a 4 giorni da 45 minuti. La serie che andava al rematore ora è della panca, e chi potrebbe cederne è già al minimo.
+- `volume_below_band`, `muscle_neglected` e `muscle_absent`: soprattutto i glutei nelle sedute corte in casa, perché il leg curl con manubrio non li conta come secondari e quello scivolato sì, e i polpacci a 2 giorni da 45 minuti.
+- `quad_ham_imbalance`: forza a 3 giorni da 45 minuti, avanzati in casa: 9,5 serie contro 4,5, appena oltre la soglia.
+- `axial_back_to_back`: al posto del rematore inverso torna quello con il bilanciere, il giorno dopo o prima delle gambe.
+- Enfasi: 937 posti applicati invece di 960; il calo più netto è a 2 giorni da 45 minuti in casa (10 → 0), dove ogni muscolo è già sotto il minimo.
+- `main_lift_behind`: nei 100 piani che restano l’alzata di gara ha quasi sempre una serie in meno; sembra fermarla il tempo della sua seduta o il tetto di un muscolo (dedotto dal motore, non tracciato caso per caso).
 
 ## Stato (KB 0.69.0)
 

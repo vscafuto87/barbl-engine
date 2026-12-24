@@ -1159,29 +1159,32 @@ const Map<String, (int, int)> _expectedEmphasis = {
   // Dalla KB 0.69.0 il taglio tiene la seconda seduta dei muscoli grandi e le
   // tirate della forza hanno un secondo multiarticolare (P-TIME-TRIM,
   // P-STRENGTH-TIME): resta meno da cedere, e i posti scendono da 996 a 960.
+  // Dalla KB 0.70.0 il leg curl scivolato è una riserva (P-LOAD-REGULATED): a
+  // 2 giorni da 45 minuti in casa, con ogni muscolo sotto il minimo, l'enfasi
+  // non trova più posto.
   'advanced_ppl_6d 45': (36, 144),
-  'advanced_ppl_6d 60': (50, 144),
-  'advanced_ppl_6d 75': (57, 144),
-  'advanced_ppl_6d 90': (65, 144),
+  'advanced_ppl_6d 60': (47, 144),
+  'advanced_ppl_6d 75': (54, 144),
+  'advanced_ppl_6d 90': (62, 144),
   // Dalla KB 0.58.0 il piano a 2 giorni (full_body_2d): due full body con
   // le estensioni dei muscoli sotto la fascia prima dell'enfasi
   // (C-TWO-DAYS-VOLUME), quindi l'enfasi entra di rado a ogni durata.
-  'full_body_2d 45': (10, 144),
+  'full_body_2d 45': (0, 144),
   'full_body_2d 60': (4, 144),
-  'full_body_2d 75': (12, 144),
-  'full_body_2d 90': (25, 144),
+  'full_body_2d 75': (19, 144),
+  'full_body_2d 90': (23, 144),
   'full_body_3d 45': (0, 144),
-  'full_body_3d 60': (3, 144),
-  'full_body_3d 75': (58, 144),
-  'full_body_3d 90': (104, 144),
+  'full_body_3d 60': (1, 144),
+  'full_body_3d 75': (64, 144),
+  'full_body_3d 90': (103, 144),
   'upper_lower_4d 45': (13, 126),
   'upper_lower_4d 60': (53, 126),
-  'upper_lower_4d 75': (74, 126),
+  'upper_lower_4d 75': (72, 126),
   'upper_lower_4d 90': (93, 126),
-  'ppl_ul_5d 45': (44, 126),
-  'ppl_ul_5d 60': (87, 126),
-  'ppl_ul_5d 75': (85, 126),
-  'ppl_ul_5d 90': (87, 126),
+  'ppl_ul_5d 45': (40, 126),
+  'ppl_ul_5d 60': (81, 126),
+  'ppl_ul_5d 75': (86, 126),
+  'ppl_ul_5d 90': (86, 126),
 };
 
 /// Conteggi dell'enfasi: posti applicati e totali per «template durata», e
@@ -1403,7 +1406,7 @@ void main() {
       _emphasisCombos.where((c) => _outcomes[c.key] is Generated).length,
     );
     // Dalla KB 0.69.0 le enfasi doppie entrano più spesso a metà.
-    expect((stats.all, stats.some, stats.none), (269, 361, 630));
+    expect((stats.all, stats.some, stats.none), (259, 356, 645));
   });
 
   test('nessuno slot main dei template ha una tecnica dell\'ultima serie', () {

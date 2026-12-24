@@ -196,10 +196,11 @@ sessions:
       candidates:
       - squat
       - leg_press
-      - goblet_squat
-      - front_squat
+      - hack_squat
       - pendulum_squat
+      - front_squat
       - belt_squat
+      - goblet_squat
       - single_leg_press
   - type: single
     slots:

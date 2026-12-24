@@ -7,6 +7,8 @@ requires:
 - bench
 pattern: hip_adduction
 mechanics: isolation
+# Riserva: solo se lo slot non offre un esercizio con carico regolabile (P-LOAD-REGULATED).
+loadFallback: true
 perSide: true
 technicalDemand: high
 muscles:

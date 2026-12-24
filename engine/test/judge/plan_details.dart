@@ -86,6 +86,8 @@ List<Finding> judgeDetails(
   final axialBySession = <String, int>{};
   final directBySession = <String, Map<String, int>>{};
   final heavySessions = <String, Set<String>>{};
+  final heavyLifts =
+      <({String session, KbExercise exercise, int sets, bool main})>[];
   var heavy = 0;
   var total = 0;
   var underused = <String>[];
@@ -224,6 +226,13 @@ List<Finding> judgeDetails(
           if (share != null && max <= share.repsMax) {
             heavy += sets;
             (heavySessions[x.pattern] ??= {}).add(sid);
+            heavyLifts.add((
+              session: sid,
+              exercise: x,
+              sets: sets,
+              main:
+                  x.heavyCompound && max <= prescription.roles['main']!.repsMax,
+            ));
           }
           direct.update(x.primaryMuscle, (n) => n + sets, ifAbsent: () => sets);
           directSets.update(
@@ -324,6 +333,28 @@ List<Finding> judgeDetails(
       ]) {
         final got = heavySessions[p]?.length ?? 0;
         if (got < n) add('strength_frequency', '$p pesante in $got sedute');
+      }
+    }
+    // Un'alzata principale non fa meno serie del rematore della sua seduta, né
+    // di una variante dello stesso schema nella settimana.
+    for (final (i, o) in heavyLifts.indexed) {
+      final row = o.exercise.pattern == 'horizontal_pull';
+      // Tra due alzate principali conta la prima della settimana.
+      final mains = (o.main ? heavyLifts.take(i) : heavyLifts).where(
+        (m) =>
+            m.main &&
+            m.exercise.id != o.exercise.id &&
+            (row
+                ? m.session == o.session &&
+                      m.exercise.pattern == 'horizontal_push'
+                : m.exercise.pattern == o.exercise.pattern),
+      );
+      if (mains.isNotEmpty && mains.every((m) => m.sets < o.sets)) {
+        add(
+          'main_lift_behind',
+          '${o.session}: ${o.exercise.id} ${o.sets}, '
+              '${mains.first.exercise.id} ${mains.first.sets}',
+        );
       }
     }
     // Una seduta corta va bene se i suoi muscoli sono già al tetto.

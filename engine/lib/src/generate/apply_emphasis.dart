@@ -233,11 +233,7 @@ List<ChosenSession> applyEmphasis(
       // Tra questi, un esercizio fermo del ciclo scorso solo se non c'è
       // altro (`previousCycle.avoid`).
       final fresh = withoutAvoided([
-        for (final candidate in availableCandidates(
-          placement.slot,
-          profile,
-          kb,
-        ))
+        for (final candidate in extraCandidates(placement.slot, profile, kb))
           if (!used.any((id) => kb.sameFamily(id, candidate.id))) candidate,
       ], profile);
       final exercise = fresh.isEmpty ? null : fresh.first;
