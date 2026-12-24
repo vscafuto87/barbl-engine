@@ -61,6 +61,14 @@ engineConstraints:
   # Quando il tempo non basta per portare tutti al minimo, nessun muscolo della fascia resta sotto
   # queste serie frazionarie a settimana, se c'è un modo (P-VOL-FLOOR).
   weeklyFloor: 4
+  # Le tirate dietro alle spinte (P-PUSH-PULL): sopra questo rapporto tra le serie, con il dorso sotto
+  # il petto, le tirate prendono serie alle distensioni non principali, alle croci e agli isolamenti.
+  pushPull:
+    maxRatio: 1.25
+    push: [horizontal_push, vertical_push]
+    pull: [horizontal_pull, vertical_pull, shoulder_extension]
+    pushMuscle: chest
+    pullMuscle: back
   # Muscoli opposti: chi cede serie a un altro muscolo non scende sotto il suo opposto (P-VOL-FLOOR).
   balancedMuscles:
   - [chest, back]
@@ -85,6 +93,7 @@ provisional: true
 principles:
 - P-VOL-FLOOR
 - P-SPARE-SETS
+- P-PUSH-PULL
 - P-VOL-MIN-10
 - P-VOL-DIMINISHING
 - P-VOL-BAND-CAP

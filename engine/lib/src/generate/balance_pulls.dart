@@ -1,0 +1,407 @@
+import '../contract/profile.dart';
+import '../kb/knowledge_base.dart';
+import '../kb/models.dart';
+import 'balance_heavy_share.dart';
+import 'choose_exercises.dart';
+import 'raise_to_band.dart';
+import 'session_time.dart';
+import 'weekly_volume.dart';
+
+// Ruolo degli esercizi principali (formato del template).
+const String _roleMain = 'main';
+
+/// Ultimo passo: le tirate stanno dietro alle spinte (`P-PUSH-PULL`). Finché le
+/// serie di spinta della settimana sono più di `pushPull.maxRatio` volte quelle
+/// di tirata e il dorso ha meno serie del petto, una serie in più a una tirata
+/// del piano, da quella che ne ha meno; prima le pesanti, se la prescrizione
+/// ha una quota di serie pesanti.
+///
+/// Se la seduta non ha tempo, lo danno prima un superset di due esercizi
+/// leggeri (`P-SUPERSET-TRIM`) o della tirata con una distensione sopra la testa
+/// (`P-SUPERSET-COMPOUND`), poi nella stessa seduta le croci, le
+/// distensioni non principali e gli altri isolamenti, mai un'alzata principale
+/// (nemmeno la panca pesante di un'altra seduta), un multiarticolare per le
+/// gambe, un esercizio dell'enfasi o un'estensione garantita. Chi cede resta
+/// sopra il minimo della fascia (con la forza sopra `weeklyFloor`); la quota
+/// pesante non scende sotto quella della prescrizione. Senza modo, o senza il
+/// valore nella KB, il piano resta com'è.
+List<ChosenSession> balancePulls(
+  List<ChosenSession> sessions,
+  Profile profile,
+  KbPrescription prescription,
+  KnowledgeBase kb,
+) {
+  final rule = kb.pushPull;
+  if (rule == null) return sessions;
+  var work = sessions;
+  while (_pushesLead(work, rule, prescription, kb)) {
+    final next = _oneMorePull(work, rule, profile, prescription, kb);
+    if (next == null) break;
+    work = next;
+  }
+  return work;
+}
+
+int _setsOf(ChosenSlot slot, KbPrescription prescription) =>
+    slot.sets ?? prescription.roles[slot.slot.role]!.sets;
+
+bool _counts(ChosenSlot slot, KbPrescription prescription) {
+  final role = prescription.roles[slot.slot.role];
+  return role != null && !role.optional && role.countsTowardDuration;
+}
+
+bool _pushesLead(
+  List<ChosenSession> work,
+  KbPushPull rule,
+  KbPrescription prescription,
+  KnowledgeBase kb,
+) {
+  var push = 0;
+  var pull = 0;
+  for (final s in work) {
+    for (final slot in s.blocks.expand((b) => b.slots)) {
+      if (!_counts(slot, prescription)) continue;
+      if (rule.push.contains(slot.exercise.pattern)) {
+        push += _setsOf(slot, prescription);
+      } else if (rule.pull.contains(slot.exercise.pattern)) {
+        pull += _setsOf(slot, prescription);
+      }
+    }
+  }
+  final volume = weeklyVolume(work, prescription, kb);
+  return pull > 0 &&
+      push > rule.maxRatio * pull &&
+      (volume[rule.pullMuscle] ?? 0) < (volume[rule.pushMuscle] ?? 0);
+}
+
+List<ChosenSession>? _oneMorePull(
+  List<ChosenSession> work,
+  KbPushPull rule,
+  Profile profile,
+  KbPrescription prescription,
+  KnowledgeBase kb,
+) {
+  final share = prescription.heavySetShare;
+  final most = prescription.backOffSets?.maxSets ?? kb.raiseMaxSets;
+  final cap = kb.weeklyVolumeCapFor(profile.experience, profile.goal);
+  if (most == null) return null;
+  final options = <({int i, int b, int j, int sets, bool heavy})>[];
+  for (var i = 0; i < work.length; i++) {
+    final blocks = work[i].blocks;
+    for (var b = 0; b < blocks.length; b++) {
+      for (var j = 0; j < blocks[b].slots.length; j++) {
+        final slot = blocks[b].slots[j];
+        if (!_counts(slot, prescription) ||
+            !rule.pull.contains(slot.exercise.pattern)) {
+          continue;
+        }
+        final sets = _setsOf(slot, prescription);
+        if (sets + (slot.rampSets ?? 0) >= most) continue;
+        final role = prescription.roles[slot.slot.role]!;
+        options.add((
+          i: i,
+          b: b,
+          j: j,
+          sets: sets,
+          heavy: share != null && slotReps(slot, role).max <= share.repsMax,
+        ));
+      }
+    }
+  }
+  options.sort((x, y) {
+    if (x.heavy != y.heavy) return x.heavy ? -1 : 1;
+    if (x.sets != y.sets) return x.sets - y.sets;
+    if (x.i != y.i) return x.i - y.i;
+    return x.b != y.b ? x.b - y.b : x.j - y.j;
+  });
+  ({int heavy, int total}) heavyOf(List<ChosenSession> plan) =>
+      heavySets(plan, prescription, share!.repsMax);
+  for (final o in options) {
+    final pull = work[o.i].blocks[o.b].slots[o.j];
+    if (overAxialCap(work[o.i].blocks, pull.exercise, 1, prescription, kb) ||
+        overSessionCap(
+          sessionVolume(work[o.i].blocks, prescription, kb, includeRamp: true),
+          pull.exercise,
+          1,
+          profile.goal,
+          kb,
+        )) {
+      continue;
+    }
+    final fitted = _fitted(
+      work,
+      o.i,
+      withSlotSets(work[o.i], o.b, o.j, o.sets + 1),
+      pull.exercise,
+      rule,
+      profile,
+      prescription,
+      kb,
+    );
+    if (fitted == null) continue;
+    final next = [...work]..[o.i] = fitted;
+    if (cap != null) {
+      final peak = weeklyVolume(next, prescription, kb, includeRamp: true);
+      if ([
+        pull.exercise.primaryMuscle,
+        ...pull.exercise.secondaryMuscles,
+      ].any((m) => (peak[m] ?? 0) > cap + 1e-9)) {
+        continue;
+      }
+    }
+    if (share != null) {
+      final before = heavyOf(work);
+      final after = heavyOf(next);
+      // Mai sotto la quota; se era già sotto, mai più in basso.
+      if (after.heavy < share.minShare * after.total &&
+          after.heavy * before.total < before.heavy * after.total) {
+        continue;
+      }
+    }
+    return next;
+  }
+  return null;
+}
+
+/// [session], la seduta [index] di [work] con una serie di [pull] in più,
+/// riportata nel tempo; null se non c'è modo o se un superset si sbilancia.
+ChosenSession? _fitted(
+  List<ChosenSession> work,
+  int index,
+  ChosenSession session,
+  KbExercise pull,
+  KbPushPull rule,
+  Profile profile,
+  KbPrescription prescription,
+  KnowledgeBase kb,
+) {
+  bool fits(ChosenSession s) =>
+      chosenSessionMinutes(s, profile, prescription, kb) <=
+      profile.sessionDurationMin;
+  var now = session;
+  if (!fits(now)) {
+    now =
+        pairedToFit(now, profile, prescription, kb) ??
+        _withPress(now, pull, rule, profile, prescription, kb) ??
+        now;
+  }
+  // Al più un isolamento intero per una serie, e solo con la forza: due
+  // esercizi per una serie non valgono lo scambio.
+  var whole = prescription.heavySetShare != null;
+  int slots(ChosenSession s) => s.blocks.fold(0, (n, b) => n + b.slots.length);
+  while (!fits(now) || !_even(now, prescription)) {
+    final next = _donate(
+      work,
+      index,
+      now,
+      pull,
+      rule,
+      profile,
+      prescription,
+      kb,
+      whole: whole,
+    );
+    if (next == null) return null;
+    if (slots(next) < slots(now)) whole = false;
+    now = next;
+  }
+  return now;
+}
+
+/// [session] con la tirata [pull], in un blocco singolo, in superset con una
+/// distensione singola non principale con le stesse serie o una di differenza
+/// (`P-SUPERSET-COMPOUND`): solo per chi si allena da più di due anni, mai con
+/// un'alzata principale né oltre `trimMaxSupersets` superset. Null se non c'è.
+ChosenSession? _withPress(
+  ChosenSession session,
+  KbExercise pull,
+  KbPushPull rule,
+  Profile profile,
+  KbPrescription prescription,
+  KnowledgeBase kb,
+) {
+  if (profile.experience != experienceAdvanced ||
+      session.blocks.where((b) => b.type == 'superset').length >=
+          (kb.trimMaxSupersets ?? 0)) {
+    return null;
+  }
+  ChosenSlot? single(ChosenBlock b) {
+    if (b.type != 'single' || b.slots.length != 1) return null;
+    final slot = b.slots.single;
+    return slot.slot.role != _roleMain && _counts(slot, prescription)
+        ? slot
+        : null;
+  }
+
+  final blocks = [...session.blocks];
+  final a = blocks.indexWhere((b) => single(b)?.exercise.id == pull.id);
+  if (a < 0) return null;
+  final sets = _setsOf(blocks[a].slots.single, prescription);
+  for (var i = 0; i < blocks.length; i++) {
+    final press = single(blocks[i]);
+    if (press == null ||
+        !press.exercise.isCompound ||
+        !rule.push.contains(press.exercise.pattern) ||
+        press.exercise.primaryMuscle == rule.pushMuscle ||
+        // Attrezzi vicini (`P-SUPERSET-NEARBY`).
+        !kb.nearby(press.exercise, pull) ||
+        (_setsOf(press, prescription) - sets).abs() > 1) {
+      continue;
+    }
+    final first = a < i ? a : i;
+    final second = a < i ? i : a;
+    blocks[first] = ChosenBlock('superset', 'A', [
+      ...blocks[first].slots,
+      ...blocks[second].slots,
+    ]);
+    blocks.removeAt(second);
+    return ChosenSession(session.session, relabelSupersets(blocks));
+  }
+  return null;
+}
+
+/// Vero se in ogni superset le serie differiscono al più di una.
+bool _even(ChosenSession session, KbPrescription prescription) {
+  for (final b in session.blocks) {
+    if (b.type != 'superset') continue;
+    final sets = [for (final s in b.slots) _setsOf(s, prescription)]..sort();
+    if (sets.last - sets.first > 1) return false;
+  }
+  return true;
+}
+
+/// [session] con una serie in meno a chi può cederla, o con un isolamento in
+/// meno; null se nessuno può.
+ChosenSession? _donate(
+  List<ChosenSession> work,
+  int index,
+  ChosenSession session,
+  KbExercise pull,
+  KbPushPull rule,
+  Profile profile,
+  KbPrescription prescription,
+  KnowledgeBase kb, {
+  required bool whole,
+}) {
+  final minSets = prescription.minSetsPerExercise;
+  final least = kb.heavyShareMinExercises;
+  final floor = kb.weeklyVolumeFloor;
+  if (minSets == null || least == null || floor == null) return null;
+  final week = [...work]..[index] = session;
+  final volume = weeklyVolume(week, prescription, kb);
+  final spared = {
+    for (final id in profile.emphasis) ...?kb.emphases[id]?.muscles,
+  };
+  final direct = <String, int>{};
+  var here = 0;
+  for (var i = 0; i < week.length; i++) {
+    for (final slot in week[i].blocks.expand((b) => b.slots)) {
+      if (!_counts(slot, prescription)) continue;
+      if (i == index) here++;
+      direct.update(
+        slot.exercise.primaryMuscle,
+        (n) => n + 1,
+        ifAbsent: () => 1,
+      );
+    }
+  }
+  final share = prescription.heavySetShare;
+  final strength = share != null;
+  var short = false;
+  if (share != null) {
+    final c = heavySets(week, prescription, share.repsMax);
+    short = c.heavy < share.minShare * c.total;
+  }
+  final large = kb.oppositeMuscles.keys.toSet();
+  bool keeps(String m, double less) {
+    if (kb.volumeExcludedMuscles.contains(m)) return true;
+    final now = volume[m] ?? 0;
+    final left = now - less + 1e-9;
+    // Il petto non finisce sotto il dorso.
+    if (m == rule.pushMuscle && left < (volume[rule.pullMuscle] ?? 0)) {
+      return false;
+    }
+    // Con la forza conta il minimo di fondo; altrimenti chi è sotto il minimo
+    // della fascia non cede.
+    final min = strength ? floor : kb.weeklyVolumeMinFor(m, profile.goal);
+    return left >= (min ?? floor);
+  }
+
+  ({int b, int j, int sets})? best;
+  (int, double)? bestRank;
+  for (var b = 0; b < session.blocks.length; b++) {
+    final slots = session.blocks[b].slots;
+    for (var j = 0; j < slots.length; j++) {
+      final slot = slots[j];
+      final e = slot.exercise;
+      final m = e.primaryMuscle;
+      if (!_counts(slot, prescription) ||
+          slot.slot.role == _roleMain ||
+          // Con la forza le alzate laterali garantite cedono serie, non il posto.
+          (slot.guaranteed && !strength) ||
+          slot.fromEmphasis ||
+          m == rule.pullMuscle ||
+          spared.contains(m) ||
+          (slot.rampSets ?? 0) > 0) {
+        continue;
+      }
+      final isPush = rule.push.contains(e.pattern);
+      // Solo spinte non principali e isolamenti.
+      if (!e.isIsolation && !isPush) continue;
+      if (e.heavyCompound && m == rule.pushMuscle) continue;
+      final sets = _setsOf(slot, prescription);
+      final int after;
+      if (sets > minSets) {
+        after = sets - 1;
+      } else if (whole &&
+          e.isIsolation &&
+          !slot.guaranteed &&
+          here > least &&
+          (direct[m] ?? 0) > 1 &&
+          // Un altro muscolo grande tiene le sue sedute (`P-FREQ-MIN-2`).
+          (m == rule.pushMuscle || !kb.trimProtectedMuscles.contains(m))) {
+        after = 0;
+      } else {
+        continue;
+      }
+      final given = (sets - after).toDouble();
+      if (!keeps(m, given * kb.primaryWeight) ||
+          !e.secondaryMuscles
+              // Con la forza il lavoro indiretto conta per i muscoli grandi.
+              .where(
+                (x) =>
+                    !pull.secondaryMuscles.contains(x) &&
+                    (!strength || large.contains(x)),
+              )
+              .every((x) => keeps(x, given * kb.secondaryWeight))) {
+        continue;
+      }
+      // Prima croci e distensioni, poi le serie degli altri, poi un isolamento
+      // intero; a parità il muscolo con più serie. Sotto la quota pesante una
+      // distensione pesante cede per ultima.
+      final tier =
+          share != null &&
+              short &&
+              slotReps(slot, prescription.roles[slot.slot.role]!).max <=
+                  share.repsMax
+          ? 3
+          : isPush || m == rule.pushMuscle
+          ? 0
+          : after > 0
+          ? 1
+          : 2;
+      final v = volume[m] ?? 0;
+      final top = bestRank;
+      if (top == null || tier < top.$1 || (tier == top.$1 && v >= top.$2)) {
+        bestRank = (tier, v);
+        best = (b: b, j: j, sets: after);
+      }
+    }
+  }
+  final at = best;
+  if (at == null) return null;
+  final next = withSlotSets(session, at.b, at.j, at.sets);
+  return at.sets > 0
+      ? next
+      : ChosenSession(next.session, relabelSupersets(next.blocks));
+}

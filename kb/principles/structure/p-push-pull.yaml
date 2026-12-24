@@ -1,0 +1,28 @@
+id: P-PUSH-PULL
+topic: structure
+statement:
+  it: 'Le tirate devono stare dietro alle spinte: se nella settimana le serie di spinta sono più di una volta
+    e un quarto quelle di tirata e il dorso ha meno serie del petto, il motore dà serie alle tirate. Le prende
+    prima da un superset (due esercizi leggeri, o per chi si allena da più di due anni la tirata con una
+    distensione sopra la testa, P-SUPERSET-COMPOUND), poi dalle croci e dalle distensioni non principali, poi
+    dagli isolamenti, e con la forza al più un isolamento intero per ogni serie; mai dalle alzate principali né dai multiarticolari per le gambe. Chi si allena spinge di solito
+    più di quanto tira, ma nessuno studio dà un rapporto ideale tra le serie né dimostra che uno squilibrio
+    porti a infortuni: il rapporto e l’ordine sono scelte di design di Barbl.'
+  en: 'Pulling has to keep up with pushing: if the week has more than one and a quarter push sets for each pull
+    set and the back gets fewer sets than the chest, the engine gives sets to the pulls. It takes them first
+    from a superset (two light exercises or, for people who have trained for more than two years, the pull
+    with an overhead press, P-SUPERSET-COMPOUND), then from flyes and presses that are not main lifts, then
+    from isolation work, and with strength at most one whole isolation exercise for each set; never from the main lifts or the compound leg lifts. People usually push more than they
+    pull, but no study gives an ideal ratio between the sets or shows that an imbalance leads to injuries: the
+    ratio and the order are Barbl design choices.'
+evidence: design
+status: provisional
+reviewedBy: null
+feeds:
+- parameters/belowBand
+sources:
+- id: negrete-2013-push-pull
+  access: abstract_only
+  note: più forza di spinta che di tirata in 180 adulti attivi; nessun legame dimostrato con gli infortuni
+- id: barbl-design
+  access: full_text

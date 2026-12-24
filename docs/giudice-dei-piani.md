@@ -127,10 +127,10 @@ Lettura di 44 piani come un coach, poi correzioni a motore e KB. Piani / difetti
 | `strength_muscle_low` | 173 / 205 | 123 / 143 |
 | `muscle_absent` | 84 / 84 | 30 / 30 |
 | `priority_inversion` | 0 / 0 | 2 / 4 |
-| `push_pull_imbalance` | 303 / 303 | 101 / 101 |
+| `push_pull_imbalance` | 303 / 303 | 17 / 17 |
 | `quad_ham_imbalance` | 132 / 132 | 69 / 69 |
 | `frequency_below_2` | 277 / 383 | 194 / 244 |
-| `strength_heavy_share` | 194 / 194 | 186 / 186 |
+| `strength_heavy_share` | 194 / 194 | 162 / 162 |
 | `axial_back_to_back` | 79 / 79 | 82 / 82 |
 | `pattern_overload` | 130 / 130 | 25 / 25 |
 | `superset_far` | 764 / 859 | 503 / 563 |
@@ -138,7 +138,7 @@ Lettura di 44 piani come un coach, poi correzioni a motore e KB. Piani / difetti
 | `session_underused` | 406 / 833 | 360 / 717 |
 | `too_few_exercises` | 160 / 163 | 215 / 227 |
 | `duplicate_in_week` | 207 / 207 | 200 / 200 |
-| voto medio | 95,3 | 95,8 |
+| voto medio | 95,3 | 95,9 |
 | quinto percentile | 78,0 | 79,0 |
 | minimo | 50,0 | 62,0 |
 
@@ -152,7 +152,9 @@ Peggiorano, e perché:
 - Enfasi: trova posto meno spesso, perché il piano ha meno serie da cedere. Su 2520 profili (ogni enfasi da sola e in coppia, massa e forza, tre palestre) i distretti che guadagnano serie passano da 3120 a 3051; il calo più grande è a 2 giorni con due distretti (254 → 218). Le serie totali dei distretti scelti restano quasi pari: da +0,7% a 6 giorni a -2,3% a 2 giorni.
 - Nel campione della baseline larga (525 profili) media e minimo salgono (95,2 → 95,6 e 56,8 → 64,8) ma il quinto percentile scende da 75,5 a 73,9; sul fuzz di 3000 profili (seme 9104) sale da 77,8 a 78,7.
 
-Restano: spinta e tirata nella forza a 2 e 3 giorni (`push_pull_imbalance`), dove panca e distensione verticale pesanti vengono prima delle tirate, e il volume sotto la fascia delle sedute corte.
+- `priority_inversion`, ricontrollato: nelle sedute per le gambe una serie in più ai femorali porta i glutei oltre il tetto della settimana, o la seduta oltre i 45 minuti.
+
+Spinta e tirata (`P-PUSH-PULL`): l'ultimo passo del motore dà serie alle tirate finché le spinte non sono più di 1,25 volte tanto. Restano 17 piani, a 2 giorni (forza a 75 e 90 minuti, gli altri obiettivi a 45 e 75) e uno a 4 giorni da 45: chi potrebbe cedere è già al minimo, oppure la quota di serie pesanti scenderebbe. Resta anche il volume sotto la fascia delle sedute corte.
 
 ## Stato (KB 0.68.0)
 

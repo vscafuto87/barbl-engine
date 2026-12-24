@@ -2,7 +2,7 @@
   "matrix": {
     "plans": 7680,
     "score": {
-      "mean": 95.8,
+      "mean": 95.9,
       "p5": 79.0,
       "min": 62.0
     },
@@ -36,8 +36,8 @@
         "findings": 4
       },
       "push_pull_imbalance": {
-        "plans": 101,
-        "findings": 101
+        "plans": 17,
+        "findings": 17
       },
       "quad_ham_imbalance": {
         "plans": 69,
@@ -56,8 +56,8 @@
         "findings": 0
       },
       "strength_heavy_share": {
-        "plans": 186,
-        "findings": 186
+        "plans": 162,
+        "findings": 162
       },
       "lower_back_to_back": {
         "plans": 0,
@@ -274,8 +274,8 @@
         "findings": 0
       },
       "push_pull_imbalance": {
-        "plans": 5,
-        "findings": 5
+        "plans": 2,
+        "findings": 2
       },
       "quad_ham_imbalance": {
         "plans": 1,
@@ -354,8 +354,8 @@
         "findings": 3
       },
       "superset_uneven": {
-        "plans": 19,
-        "findings": 20
+        "plans": 18,
+        "findings": 19
       },
       "session_underused": {
         "plans": 21,
