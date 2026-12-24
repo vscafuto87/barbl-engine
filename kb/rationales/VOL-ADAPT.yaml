@@ -5,7 +5,7 @@ text:
   it: 'Le serie di {muscle} seguono come rispondi: questa settimana {delta} rispetto al piano, per come
     sono andate le sedute della settimana scorsa e per l’indolenzimento che hai segnato.'
   en: 'Your {muscle} sets follow how you respond: this week {delta} compared with the plan, based on how
-    last week’s sessions went and the soreness you reported.'
+    last week’s workouts went and the soreness you reported.'
 exampleValues:
   muscle: petto
   delta: '+1'
