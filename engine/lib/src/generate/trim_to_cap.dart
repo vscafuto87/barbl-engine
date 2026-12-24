@@ -18,7 +18,8 @@ import 'weekly_volume.dart';
 /// scelta della persona, e le estensioni garantite non si toccano. Una serie
 /// tolta non porta un altro muscolo della fascia sotto il suo minimo. Se per un
 /// muscolo non resta niente da togliere, resta com'è; i muscoli dell'enfasi
-/// non si toccano.
+/// non si toccano. Se così non c'è niente da togliere, un muscolo secondario
+/// può scendere sotto il minimo di una sola serie secondaria.
 List<ChosenSession> trimToCap(
   List<ChosenSession> sessions,
   Profile profile,
@@ -43,6 +44,8 @@ List<ChosenSession> trimToCap(
     for (final id in profile.emphasis) ...?kb.emphases[id]?.muscles,
   };
 
+  // Muscoli per cui niente si toglie senza portarne un altro sotto il minimo.
+  final lenient = <String>{};
   while (true) {
     final peak = weeklyVolume(work, prescription, kb, includeRamp: true);
     String? muscle;
@@ -105,6 +108,7 @@ List<ChosenSession> trimToCap(
                 excluded,
                 kb,
                 profile.goal,
+                slack: lenient.contains(muscle) ? kb.secondaryWeight : 0.0,
               )) {
             continue;
           }
@@ -123,6 +127,7 @@ List<ChosenSession> trimToCap(
     }
     final at = best;
     if (at == null) {
+      if (lenient.add(muscle)) continue;
       stuck.add(muscle);
       continue;
     }
@@ -187,15 +192,17 @@ bool _keepsOthersInBand(
   Map<String, double> volume,
   Set<String> excluded,
   KnowledgeBase kb,
-  String goal,
-) {
+  String goal, {
+  required double slack,
+}) {
   final removed = kind >= 2 ? sets : 1;
   bool ok(String m, double weight) {
     if (m == muscle || excluded.contains(m)) return true;
     final min = kb.weeklyVolumeMinFor(m, goal);
     final v = volume[m] ?? 0;
     if (min == null || v + 1e-9 < min) return true;
-    return v - removed * weight + 1e-9 >= min;
+    final under = m == ex.primaryMuscle ? 0 : slack;
+    return v - removed * weight + 1e-9 >= min - under;
   }
 
   if (!ok(ex.primaryMuscle, kb.primaryWeight)) return false;

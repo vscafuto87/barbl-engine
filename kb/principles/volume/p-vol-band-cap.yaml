@@ -9,7 +9,8 @@ statement:
     verso 20 serie frazionarie, con rendimenti decrescenti ma senza un tetto netto, e chi è avanzato ha
     bisogno di più stimolo per progredire. I valori 16 e 20 sono una scelta di design di Barbl; 12 viene da
     Helms. Se un muscolo resta oltre il tetto quando i suoi esercizi sono già al minimo di serie, esce un
-    esercizio intero, purché la seduta ne abbia un altro per lo stesso muscolo.'
+    esercizio intero, purché la seduta ne abbia un altro per lo stesso muscolo. Un muscolo che lavora
+    solo di riflesso può scendere sotto il suo minimo di mezza serie, se è l’unico modo di rientrare nel tetto.'
   en: 'The ceiling of the volume band depends on experience. For people training less than six months it is
     12 weekly sets per muscle: beginners need only 10-12 sets, and if the load goes up from session to session
     the volume is enough (Helms). For people training six months to two years it stays at 16 weekly sets per
@@ -18,7 +19,8 @@ statement:
     fractional sets, with diminishing returns but no clear ceiling, and advanced lifters need more stimulus to
     keep progressing. The values 16 and 20 are a Barbl design choice; 12 comes from Helms. If a muscle stays
     above the ceiling when its exercises are already at the minimum number of sets, a whole exercise leaves,
-    as long as the session has another one for the same muscle.'
+    as long as the session has another one for the same muscle. A muscle that only assists may drop half a
+    set below its minimum if that is the only way back under the ceiling.'
 evidence: design
 status: provisional
 reviewedBy: null
