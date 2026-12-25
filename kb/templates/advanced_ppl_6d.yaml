@@ -622,6 +622,16 @@ sessions:
       - stiff_leg_deadlift
       - dumbbell_sumo_romanian_deadlift
       - good_morning
+      byGoal:
+        strength:
+          equivalent: 1
+          candidates:
+          - romanian_deadlift
+          - smith_machine_romanian_deadlift
+          - dumbbell_sumo_romanian_deadlift
+          - dumbbell_romanian_deadlift
+          reason:
+            it: 'Con la forza la seconda cerniera pesante della settimana, tre giorni dopo lo stacco e quattro prima del prossimo (P-STRENGTH-EXPOSURE, P-STRENGTH-HINGE-SPACING).'
   - type: single
     slots:
     - pattern: lunge

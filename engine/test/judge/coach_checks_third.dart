@@ -33,6 +33,9 @@ double? bandMinOf(
 const int strengthLiftSessions = 2;
 const int strengthLiftSetsTwoDays = 4;
 
+/// Fino a questa durata la settimana non ha posto per ogni alzata due volte.
+const int shortSession = 45;
+
 /// Recupero oltre il quale con i manubri si aspetta e basta.
 const int dumbbellRestMax = 180;
 
@@ -230,6 +233,12 @@ List<Finding> judgeAsThirdCoach(
     ]) {
       final n = {for (final p in patterns) ...?sessionsOf[p]}.length;
       final sets = patterns.fold(0, (a, p) => a + (setsOf[p] ?? 0));
+      // In 45 minuti non c'è posto per tutto: con 2 giorni una volta ciascuna, con
+      // 3 giorni due squat e uno stacco.
+      if (profile.sessionDurationMin <= shortSession &&
+          (days == 2 || days == 3 && name == 'cerniera')) {
+        continue;
+      }
       if (days == 2
           ? sets < strengthLiftSetsTwoDays
           : n < strengthLiftSessions) {
