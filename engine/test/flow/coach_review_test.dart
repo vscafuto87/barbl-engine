@@ -274,4 +274,19 @@ void main() {
       expect(pulls.single.min, greaterThanOrEqualTo(6));
     }
   });
+
+  test('un isolamento scambiato in un superset non porta la sua tecnica', () {
+    // Il profilo 4710 del fuzz 72125: l'alzata laterale di un superset
+    // diventava un calf raise con i parziali in allungamento.
+    final p = fuzzCases(kb, seed: 72125, count: 4711).last.profile;
+    final plan = (generatePlan(p, kb) as Generated).plan;
+    for (final s in plan['sessions']! as List) {
+      for (final b in (s as Map)['blocks'] as List) {
+        if ((b as Map)['type'] != 'superset') continue;
+        for (final e in b['exercises'] as List) {
+          expect((e as Map)['lastSet'], anyOf(isNull, 'failure'));
+        }
+      }
+    }
+  });
 }

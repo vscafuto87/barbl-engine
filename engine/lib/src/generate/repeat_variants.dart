@@ -3,6 +3,7 @@ import '../kb/knowledge_base.dart';
 import '../kb/models.dart';
 import 'choose_exercises.dart';
 import 'session_time.dart';
+import 'superset_fill.dart' show lastSetFitsSuperset;
 
 /// Gli isolamenti tornano nella settimana (`repeatFamilyInWeek` di
 /// `parameters/exerciseChoice`, `P-ISOLATION-REPEAT`): se due sedute allenano lo
@@ -49,7 +50,12 @@ List<ChosenSession> repeatVariants(
                 kb.nearby(s.exercise, e, equipment: profile.equipment),
           );
           if (!near) continue;
-          final slots = [...block.slots]..[j] = slot.withExercise(e);
+          final swapped = slot.withExercise(e);
+          if (block.slots.length > 1 &&
+              !lastSetFitsSuperset(swapped, profile)) {
+            continue;
+          }
+          final slots = [...block.slots]..[j] = swapped;
           final next = ChosenSession(
             session.session,
             [...session.blocks]

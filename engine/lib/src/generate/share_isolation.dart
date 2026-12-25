@@ -4,6 +4,7 @@ import '../kb/models.dart';
 import 'assemble_plan.dart';
 import 'choose_exercises.dart';
 import 'session_time.dart';
+import 'superset_fill.dart' show lastSetFitsSuperset;
 import 'weekly_volume.dart';
 
 /// Le regole di `shareIsolation`, una dopo l'altra: vedi [_shared].
@@ -150,7 +151,11 @@ List<ChosenSession> _shared(
                 !s.$2.exercise.secondaryMuscles.contains(to)),
       );
       if (!fits) continue;
-      final slots = [...block.slots]..[o.j] = slot.withExercise(e);
+      final swapped = slot.withExercise(e);
+      if (block.slots.length > 1 && !lastSetFitsSuperset(swapped, profile)) {
+        continue;
+      }
+      final slots = [...block.slots]..[o.j] = swapped;
       final blocks = [...session.blocks]
         ..[o.b] = ChosenBlock(block.type, block.label, slots);
       final next = ChosenSession(session.session, blocks);

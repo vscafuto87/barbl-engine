@@ -344,7 +344,7 @@ const Map<String, Criterion> criteria = {
     'P-BOTH-HEAVY: «massa e forza» con il bilanciere e nessun multiarticolare '
     'sotto le 6 ripetizioni',
   ),
-  // Errori: mai accettabili.
+  // Il secondo parere di un coach (`coach_checks_next.dart`).
   'beginner_reps_low': Criterion(
     Area.structure,
     8,
@@ -440,6 +440,7 @@ const Map<String, Criterion> criteria = {
     5,
     'P-STRENGTH-STRUCTURE: con il bilanciere, nessun military press nella forza',
   ),
+  // Errori: mai accettabili.
   'contract_invalid': Criterion.error('il piano non rispetta lo schema'),
   'duration_over': Criterion.error('la seduta stimata supera il tempo scelto'),
   'duration_mismatch': Criterion.error(

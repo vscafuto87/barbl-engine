@@ -27,7 +27,8 @@ import 'session_time.dart';
   List<ChosenBlock> after = const [],
   List<KbExercise> others = const [],
 }) {
-  if (!extension.exercise.isIsolation || !_lastSetAllowed(extension, profile)) {
+  if (!extension.exercise.isIsolation ||
+      !lastSetFitsSuperset(extension, profile)) {
     return null;
   }
   final cite = kb.rationales.any(
@@ -104,7 +105,7 @@ List<ChosenBlock>? _pairWith(
     var h = host.exercise;
     // Un isolamento o un complementare multiarticolare, mai un
     // multiarticolare pesante (`P-SUPERSET-ANTAGONIST`).
-    if (h.heavyCompound || !_lastSetAllowed(host, profile)) continue;
+    if (h.heavyCompound || !lastSetFitsSuperset(host, profile)) continue;
     if ({h.primaryMuscle, ...h.secondaryMuscles}.any(extMuscles.contains)) {
       continue;
     }
@@ -160,7 +161,7 @@ List<ChosenBlock>? _pairWith(
 
 /// Vero se lo slot può stare in un superset: nessuna tecnica dell'ultima
 /// serie, o il solo cedimento.
-bool _lastSetAllowed(ChosenSlot slot, Profile profile) {
+bool lastSetFitsSuperset(ChosenSlot slot, Profile profile) {
   final lastSet = effectiveLastSet(slot.slot, slot.exercise, profile);
   return lastSet == null || lastSet == lastSetFailure;
 }
