@@ -364,7 +364,7 @@ void main() {
   test('P-DUMBBELL-REST: con i manubri mai più di 150 secondi', () {
     for (final r in rows(goal: 'strength', gym: 'dumbbells', days: 2)) {
       if (r.e['restSeconds'] case final int rest) {
-        expect(rest, lessThanOrEqualTo(180), reason: r.x.id);
+        expect(rest, lessThanOrEqualTo(150), reason: r.x.id);
       }
     }
   });
