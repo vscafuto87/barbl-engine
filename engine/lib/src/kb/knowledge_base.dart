@@ -539,6 +539,14 @@ class KnowledgeBase {
     return (from: list('from'), to: list('to'), then: list('then'));
   }
 
+  /// Muscoli che senza un'enfasi non hanno più serie di tutti gli altri
+  /// (`engineConstraints.neverHighest`, `P-GLUTES-CAP`).
+  List<String> get neverHighestMuscles => [
+    if (parameterGroups[bandGroup]?.engineConstraints['neverHighest']
+        case final List<Object?> muscles)
+      for (final m in muscles) '$m',
+  ];
+
   /// Isolamenti che passano da un muscolo a un altro (`engineConstraints
   /// .shareIsolation`, `P-REAR-DELTS`, `P-CALVES-SPREAD`), in ordine.
   List<

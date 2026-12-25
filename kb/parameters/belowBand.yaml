@@ -83,6 +83,9 @@ engineConstraints:
     from: [side_delts]
     to: [chest, back, quadriceps]
     then: [calves]
+  # I glutei lavorano già in squat, stacchi e affondi: senza l'enfasi non sono il muscolo con più serie
+  # (P-GLUTES-CAP).
+  neverHighest: [glutes]
   # Con due alzate laterali nella settimana e il deltoide posteriore che vive solo dei rematori, una diventa
   # un'apertura posteriore con le stesse serie (P-REAR-DELTS).
   shareIsolation:
@@ -147,6 +150,7 @@ principles:
 - P-SMALL-YIELD
 - P-REAR-DELTS
 - P-CALVES-SPREAD
+- P-GLUTES-CAP
 - P-VOL-SESSION-CAP
 - P-VOL-GENERAL
 - P-FAT-LOSS

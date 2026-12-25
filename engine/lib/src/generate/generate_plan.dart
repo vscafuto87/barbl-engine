@@ -251,6 +251,11 @@ class _Builder {
         ? even
         : restoreAccessorySets(even, p, chosenPrescription, kb);
     // Una delle alzate laterali diventa un'apertura posteriore (P-REAR-DELTS).
-    return shareIsolation(restored, p, chosenPrescription, kb, selected);
+    return trimHighest(
+      shareIsolation(restored, p, chosenPrescription, kb, selected),
+      p,
+      chosenPrescription,
+      kb,
+    );
   }
 }

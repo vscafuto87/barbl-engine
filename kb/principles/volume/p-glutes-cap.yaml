@@ -1,0 +1,19 @@
+id: P-GLUTES-CAP
+topic: volume
+statement:
+  it: 'Senza un’enfasi scelta dalla persona i glutei non sono il muscolo con più serie della settimana:
+    lavorano già in squat, stacchi e affondi. Se arrivano da soli in testa, il loro isolamento cede una
+    serie alla volta finché un altro muscolo li raggiunge, mai sotto il minimo della fascia. Chi li vuole
+    avanti sceglie l’enfasi. È una scelta di design.'
+  en: 'Unless the person picks an emphasis, the glutes are not the muscle with the most sets in the week:
+    they already work in squats, deadlifts and lunges. If they end up alone at the top, their isolation
+    work gives up one set at a time until another muscle draws level, never below the band minimum. Anyone
+    who wants them ahead picks the emphasis. It is a design choice.'
+evidence: design
+status: provisional
+reviewedBy: null
+feeds:
+- parameters/belowBand
+sources:
+- id: barbl-design
+  access: full_text
