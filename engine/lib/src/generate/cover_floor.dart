@@ -284,7 +284,21 @@ List<_Option> _swaps(
                   x.exercise.primaryMuscle == m)
                 x,
         ].isEmpty;
-        if (alone || left + 1e-9 < floor) continue;
+        // Un muscolo fuori dalla fascia può cedere il suo unico isolamento.
+        if (!kb.cedeFirstMuscles.contains(m) &&
+            (alone || left + 1e-9 < floor)) {
+          continue;
+        }
+        final partners = [
+          for (final x in blocks[b].slots)
+            if (!identical(x, old)) x.exercise,
+        ];
+        if (partners.any(
+          (e) =>
+              e.primaryMuscle == muscle || e.secondaryMuscles.contains(muscle),
+        )) {
+          continue;
+        }
         final by = _isolationFor(
           work,
           i,
@@ -293,21 +307,11 @@ List<_Option> _swaps(
           profile,
           prescription,
           kb,
+          suits: (c) => partners.every(
+            (e) => kb.nearby(e, c, equipment: profile.equipment),
+          ),
         );
-        if (by == null ||
-            blocks[b].slots.any(
-              (x) =>
-                  !identical(x, old) &&
-                  (x.exercise.primaryMuscle == muscle ||
-                      x.exercise.secondaryMuscles.contains(muscle) ||
-                      !kb.nearby(
-                        x.exercise,
-                        by.exercise,
-                        equipment: profile.equipment,
-                      )),
-            )) {
-          continue;
-        }
+        if (by == null) continue;
         found.add((
           left,
           (
@@ -348,8 +352,9 @@ List<_Option> _swaps(
   KbTemplate template,
   Profile profile,
   KbPrescription prescription,
-  KnowledgeBase kb,
-) {
+  KnowledgeBase kb, {
+  bool Function(KbExercise)? suits,
+}) {
   final focusOf = {for (final s in template.sessions) s.id: s.focus};
   final slots = <(String, KbSlot)>[
     for (final s in template.sessions)
@@ -384,6 +389,7 @@ List<_Option> _swaps(
       for (final c in extraCandidates(slot, profile, kb))
         if (c.isIsolation &&
             c.primaryMuscle == muscle &&
+            (suits == null || suits(c)) &&
             !here.any((e) => kb.sameFamily(e.id, c.id)) &&
             !(profile.experience == experienceBeginner &&
                 c.technicalDemandHigh))
