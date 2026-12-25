@@ -108,17 +108,30 @@ List<ChosenSession> raiseToBand(
       final slots = work[at.s].blocks[at.b].slots;
       final slot = slots[at.j];
       // Una serie in più non sbilancia un superset: al più una di differenza.
-      if (slots.any(
-        (o) => at.sets - (o.sets ?? prescription.roles[o.slot.role]!.sets) > 0,
+      // Un compagno indietro cresce con lui, se è un isolamento per un muscolo
+      // fuori dalla fascia (le aperture posteriori con i polpacci).
+      final behind = [
+        for (final (k, o) in slots.indexed)
+          if (at.sets - (o.sets ?? prescription.roles[o.slot.role]!.sets) > 0)
+            k,
+      ];
+      if (behind.any(
+        (k) =>
+            !slots[k].exercise.isIsolation ||
+            !excluded.contains(slots[k].exercise.primaryMuscle),
       )) {
         continue;
       }
       final next = Map<String, double>.of(peak);
-      addSets(next, slot.exercise, 1, kb);
-      if ([
-        slot.exercise.primaryMuscle,
-        ...slot.exercise.secondaryMuscles,
-      ].any((m) => (next[m] ?? 0) > cap + 1e-9)) {
+      final growing = [slot, for (final k in behind) slots[k]];
+      for (final g in growing) {
+        addSets(next, g.exercise, 1, kb);
+      }
+      if (growing
+          .expand(
+            (g) => [g.exercise.primaryMuscle, ...g.exercise.secondaryMuscles],
+          )
+          .any((m) => (next[m] ?? 0) > cap + 1e-9)) {
         continue;
       }
       if (overSessionCap(
@@ -133,7 +146,14 @@ List<ChosenSession> raiseToBand(
       if (overAxialCap(work[at.s].blocks, slot.exercise, 1, prescription, kb)) {
         continue;
       }
+      final before = [...slots];
       slots[at.j] = slot.withSets(at.sets + 1);
+      for (final k in behind) {
+        final o = slots[k];
+        slots[k] = o.withSets(
+          (o.sets ?? prescription.roles[o.slot.role]!.sets) + 1,
+        );
+      }
       if (chosenSessionMinutes(work[at.s], profile, prescription, kb) >
           profile.sessionDurationMin) {
         final paired = pairToFit && !spare
@@ -152,7 +172,7 @@ List<ChosenSession> raiseToBand(
                   )
                 : null);
         if (fitted == null) {
-          slots[at.j] = slot;
+          slots.setAll(0, before);
           continue;
         }
         work[at.s] = fitted;
