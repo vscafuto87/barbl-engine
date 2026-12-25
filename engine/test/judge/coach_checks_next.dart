@@ -232,6 +232,9 @@ List<Finding> judgeAsSecondCoach(
           _hipThrustStations.any(can)) {
         add('hip_thrust_dumbbell', where);
       }
+      if (beginner && x.isCompound && lo < dumbbellFloor) {
+        add('beginner_reps_low', '$where $lo-$hi');
+      }
       if (x.isCompound && x.equipment == 'dumbbell') {
         final floor = beginner ? dumbbellFloorBeginner : dumbbellFloor;
         if (lo < floor || hi - lo < dumbbellRepsSpan) {

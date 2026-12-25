@@ -134,6 +134,21 @@ def main() -> int:
     check_schema(r, load_schema("conflicts"), conflicts_doc, "conflicts.yaml")
     conflicts = {c["id"]: c for c in conflicts_doc.get("conflicts", [])}
 
+    for e in proximity.get("crowdedRequires", []):
+        if e not in profile_equipment:
+            r.error("vocab/equipment.yaml", f"'{e}' in supersetProximity.crowdedRequires non è in profileEquipment")
+    for key, need in (("cableStations", "cables"), ("benchPositions", "bench")):
+        seen_ids = set()
+        for group, ids in (proximity.get(key) or {}).items():
+            for e in ids:
+                if e not in exercises:
+                    r.error("vocab/equipment.yaml", f"'{e}' in supersetProximity.{key}.{group} non è un esercizio")
+                elif need not in exercises[e]["requires"]:
+                    r.error("vocab/equipment.yaml", f"'{e}' in supersetProximity.{key}.{group} non richiede '{need}'")
+                if e in seen_ids:
+                    r.error("vocab/equipment.yaml", f"'{e}' è due volte in supersetProximity.{key}")
+                seen_ids.add(e)
+
     # howTo dei principi: stessi passi nelle due lingue e segnaposto solo dai
     # parametri delle tecniche (per gli intervalli nomeMin e nomeMax).
     tech_values = (parameters.get("intensityTechniques") or {}).get("values", {})
@@ -888,6 +903,9 @@ def check_golden(r, principles, exercises, templates, prescriptions, parameters,
             if short and max_minutes <= short["upToDurationMin"]:
                 for pair in short["pairs"]:
                     if pair["session"] != sess["id"]:
+                        continue
+                    have = set(profile["gym"]["equipment"])
+                    if pair.get("ifEquipment") and not have & set(pair["ifEquipment"]) or have & set(pair.get("unlessEquipment", [])):
                         continue
                     def find(pattern):
                         return next((i for i, b in enumerate(blocks) if b["type"] == "single" and len(b["items"]) == 1

@@ -24,6 +24,18 @@ roles:
         dumbbell:
           min: 8
           max: 12
+        barbell:
+          min: 6
+          max: 8
+        cable:
+          min: 6
+          max: 8
+        machine:
+          min: 6
+          max: 8
+        smith_machine:
+          min: 6
+          max: 8
     restSeconds:
       upper: 150
       lower: 180

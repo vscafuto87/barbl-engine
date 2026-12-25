@@ -263,7 +263,7 @@ List<ChosenSession> extendToDuration(
     final width = equivalentWidth(extension.slot, profile, unused.length);
     // Chi comincia ripete l'esercizio che la settimana ha già
     // (`P-BEGINNER-REPEAT`).
-    final exercise =
+    var exercise =
         repeatedExercise(
           pool,
           usedInWeek,
@@ -359,9 +359,17 @@ List<ChosenSession> extendToDuration(
               kb,
             ) <=
             profile.sessionDurationMin,
+        others: [
+          for (final e in pool)
+            if (e.pattern == exercise.pattern &&
+                e.primaryMuscle == exercise.primaryMuscle &&
+                (capSets(e) ?? 0) >= allowed)
+              e,
+        ],
       );
       if (pairedBase == null) continue;
       base = pairedBase.blocks;
+      exercise = pairedBase.exercise;
       sets = pairedBase.sets;
       paired = true;
     }

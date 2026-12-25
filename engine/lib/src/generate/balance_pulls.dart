@@ -246,7 +246,7 @@ ChosenSession? _withPress(
         !rule.push.contains(press.exercise.pattern) ||
         press.exercise.primaryMuscle == rule.pushMuscle ||
         // Attrezzi vicini (`P-SUPERSET-NEARBY`).
-        !kb.nearby(press.exercise, pull) ||
+        !kb.nearby(press.exercise, pull, equipment: profile.equipment) ||
         (_setsOf(press, prescription) - sets).abs() > 1) {
       continue;
     }

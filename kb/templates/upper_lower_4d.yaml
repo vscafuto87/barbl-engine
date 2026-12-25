@@ -40,8 +40,7 @@ sessions:
       - assisted_dip
       - incline_push_up
       - neutral_grip_dumbbell_press
-  - type: superset
-    label: A
+  - type: single
     slots:
     - pattern: horizontal_pull
       role: secondary
@@ -60,6 +59,24 @@ sessions:
       - meadows_row
       - standing_t_bar_row
       - elbows_out_cable_row
+      - elbows_out_dumbbell_row
+  - type: superset
+    label: A
+    slots:
+    - pattern: vertical_pull
+      role: secondary
+      equivalent: 4
+      candidates:
+      - lat_pulldown
+      - neutral_grip_pulldown
+      - single_arm_lat_pulldown
+      - underhand_lat_pulldown
+      - machine_pulldown
+      - pull_up
+      - chin_up
+      - neutral_grip_pull_up
+      - assisted_pull_up
+      - chest_supported_dumbbell_row
       - elbows_out_dumbbell_row
     - pattern: vertical_push
       role: secondary
@@ -86,23 +103,6 @@ sessions:
           repsOverride: null
           reason:
             it: Per la forma generale la military press resta a 8-12 come gli altri complementari (P-GENERAL-FITNESS).
-  - type: single
-    slots:
-    - pattern: vertical_pull
-      role: secondary
-      equivalent: 4
-      candidates:
-      - lat_pulldown
-      - neutral_grip_pulldown
-      - single_arm_lat_pulldown
-      - underhand_lat_pulldown
-      - machine_pulldown
-      - pull_up
-      - chin_up
-      - neutral_grip_pull_up
-      - assisted_pull_up
-      - chest_supported_dumbbell_row
-      - elbows_out_dumbbell_row
   - type: superset
     label: B
     slots:
@@ -503,7 +503,7 @@ shortSupersets:
   upToDurationMin: 45
   pairs:
   - session: upper_a
-    patterns: [horizontal_push, vertical_pull]
+    patterns: [horizontal_push, horizontal_pull]
   - session: upper_b
     patterns: [horizontal_push, horizontal_pull]
 principles:

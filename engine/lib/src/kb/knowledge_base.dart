@@ -5,6 +5,8 @@ import 'reader.dart';
 /// Knowledge base letta dal pacchetto JSON (stessa forma che scrive `bundle`).
 // Valore di `equipment` delle macchine (formato del contratto).
 const String _machine = 'machine';
+// Valore di `requires` della panca (formato del profilo).
+const String _bench = 'bench';
 
 class KnowledgeBase {
   KnowledgeBase._({
@@ -25,6 +27,9 @@ class KnowledgeBase {
     this.supersetPortableRequires = const {},
     this.supersetSharedStation = const {},
     this.supersetSharedMachines = const [],
+    this.supersetCrowdedRequires = const {},
+    this._cableStationOf = const {},
+    this._benchPositionOf = const {},
   });
 
   /// Formato del pacchetto che questa versione del motore sa leggere.
@@ -105,6 +110,13 @@ class KnowledgeBase {
     Set<String> proximityGroup(String key) => proximity[key] == null
         ? const <String>{}
         : stringsAt(proximity, key, 'equipment.supersetProximity').toSet();
+    // Gruppo di ogni esercizio elencato sotto `key`.
+    Map<String, String> proximityOf(String key) => {
+      if (proximity[key] case final Map<Object?, Object?> groups)
+        for (final g in groups.entries)
+          if (g.value case final List<Object?> ids)
+            for (final id in ids) '$id': '${g.key}',
+    };
 
     final kb = KnowledgeBase._(
       rulesVersion: stringAt(json, 'rulesVersion', root),
@@ -128,6 +140,9 @@ class KnowledgeBase {
           for (final g in groups)
             if (g is List) {for (final p in g) '$p'},
       ],
+      supersetCrowdedRequires: proximityGroup('crowdedRequires'),
+      cableStationOf: proximityOf('cableStations'),
+      benchPositionOf: proximityOf('benchPositions'),
     );
     _checkInvariants(kb);
     return kb;
@@ -765,20 +780,48 @@ class KnowledgeBase {
   /// curl).
   final List<Set<String>> supersetSharedMachines;
 
+  /// Attrezzatura del profilo che dice una palestra con altre persone
+  /// (`crowdedRequires`): lì anche una panca è un posto da tenere.
+  final Set<String> supersetCrowdedRequires;
+
+  /// Stazione propria degli esercizi ai cavi che non usano la colonna
+  /// regolabile (lat machine, pulley).
+  final Map<String, String> _cableStationOf;
+
+  /// Inclinazione della panca di ogni esercizio che ne vuole una precisa.
+  final Map<String, String> _benchPositionOf;
+
   /// Vero se [a] e [b] si fanno nello stesso posto della palestra
-  /// (P-SUPERSET-NEARBY): uno dei due è portatile, o hanno lo stesso
-  /// attrezzo e quell'attrezzo è una stazione condivisa.
+  /// (P-SUPERSET-NEARBY) con l'attrezzatura [equipment] del profilo: uno dei
+  /// due è portatile, o hanno lo stesso attrezzo e quell'attrezzo è una
+  /// stazione condivisa. Mai due inclinazioni diverse della panca, e in una
+  /// palestra affollata mai una stazione più una panca accanto.
   /// Senza `supersetProximity` nel pacchetto tutto è vicino: la scelta non
   /// cambia.
-  bool nearby(KbExercise a, KbExercise b) =>
-      (supersetPortableRequires.isEmpty && supersetSharedStation.isEmpty) ||
-      portable(a) ||
-      portable(b) ||
-      (a.equipment == b.equipment &&
-          (supersetSharedStation.contains(a.equipment) ||
-              (a.equipment == _machine &&
-                  a.pattern != b.pattern &&
-                  supersetSharedMachines.any(
-                    (g) => g.contains(a.pattern) && g.contains(b.pattern),
-                  ))));
+  bool nearby(KbExercise a, KbExercise b, {required Set<String> equipment}) {
+    if (supersetPortableRequires.isEmpty && supersetSharedStation.isEmpty) {
+      return true;
+    }
+    final pa = portable(a), pb = portable(b);
+    if (!pa &&
+        !pb &&
+        !(a.equipment == b.equipment &&
+            _cableStationOf[a.id] == _cableStationOf[b.id] &&
+            (supersetSharedStation.contains(a.equipment) ||
+                (a.equipment == _machine &&
+                    a.pattern != b.pattern &&
+                    supersetSharedMachines.any(
+                      (g) => g.contains(a.pattern) && g.contains(b.pattern),
+                    ))))) {
+      return false;
+    }
+    final benchA = a.requires.contains(_bench);
+    final benchB = b.requires.contains(_bench);
+    if (benchA && benchB) {
+      final x = _benchPositionOf[a.id], y = _benchPositionOf[b.id];
+      return x == null || y == null || x == y;
+    }
+    return !(equipment.any(supersetCrowdedRequires.contains) &&
+        (!pa && benchB || !pb && benchA));
+  }
 }

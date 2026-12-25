@@ -649,6 +649,8 @@ class KbTemplate {
                       'patterns',
                       '$spath.pairs[$i]',
                     ),
+                    ifEquipment: _setOf(pairs[i], 'ifEquipment'),
+                    unlessEquipment: _setOf(pairs[i], 'unlessEquipment'),
                   ),
               ],
             ),
@@ -706,7 +708,22 @@ class KbShortSupersets {
   const KbShortSupersets({required this.upToDurationMin, required this.pairs});
 
   final int upToDurationMin;
-  final List<({String session, List<String> patterns})> pairs;
+  final List<ShortPair> pairs;
+}
+
+/// Coppia di pattern di una seduta che nelle sedute corte va in superset, se
+/// il profilo ha una delle attrezzature di `ifEquipment` (vuoto = sempre) e
+/// nessuna di `unlessEquipment`.
+typedef ShortPair = ({
+  String session,
+  List<String> patterns,
+  Set<String> ifEquipment,
+  Set<String> unlessEquipment,
+});
+
+Set<String> _setOf(Object? json, String key) {
+  final v = json is Map ? json[key] : null;
+  return v is List ? {for (final e in v) '$e'} : const {};
 }
 
 /// Pattern di spinta e di tirata, il muscolo che dice chi è indietro e quante
@@ -941,9 +958,7 @@ class KbRole {
     Map<String, ({int min, int max})> rangesOf(
       Map<String, Object?> raw,
       String at,
-    ) => {
-      for (final e in raw.entries) e.key: range(e.value, '$at.${e.key}'),
-    };
+    ) => {for (final e in raw.entries) e.key: range(e.value, '$at.${e.key}')};
     Map<String, ({int min, int max})> ranges(String key) =>
         rangesOf(mapOrEmpty(json, key, path), '$path.$key');
     final rotation = json['repsRotation'] == null
@@ -1280,7 +1295,9 @@ class KbPrescription {
   /// La stessa prescrizione con gli intervalli minimi per attrezzo del livello
   /// [experience] (`repsFloorByExperience` dei ruoli, `P-DUMBBELL-REPS`).
   KbPrescription forExperience(String experience) =>
-      roles.values.every((r) => !r.repsFloorByExperience.containsKey(experience))
+      roles.values.every(
+        (r) => !r.repsFloorByExperience.containsKey(experience),
+      )
       ? this
       : _with({
           for (final e in roles.entries)

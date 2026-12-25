@@ -17,10 +17,18 @@ shortSupersets:
     patterns:
     - horizontal_push
     - horizontal_pull
+  # In palestra la lat machine sta con i manubri in piedi; a casa la panca inclinata serve sia alla spinta
+  # sia al rematore (P-SUPERSET-NEARBY).
+  - session: full_b
+    patterns:
+    - vertical_push
+    - vertical_pull
+    ifEquipment: [machines, cables]
   - session: full_b
     patterns:
     - horizontal_push
     - vertical_pull
+    unlessEquipment: [machines, cables]
 principles:
 - P-CALVES-FLOOR
 - P-WEEK-VARIATION

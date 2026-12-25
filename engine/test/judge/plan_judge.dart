@@ -345,6 +345,11 @@ const Map<String, Criterion> criteria = {
     'sotto le 6 ripetizioni',
   ),
   // Errori: mai accettabili.
+  'beginner_reps_low': Criterion(
+    Area.structure,
+    8,
+    'P-STRENGTH-NOVICE: chi comincia sotto 6 ripetizioni, con qualunque obiettivo',
+  ),
   'goblet_after_two_years': Criterion(
     Area.structure,
     10,
@@ -815,7 +820,9 @@ List<Finding> judgePlan(
             s,
     ];
     // Chi comincia ripete di proposito (`P-BEGINNER-REPEAT`).
-    if (fresh.isNotEmpty && experience != 'under_6_months') {
+    // Un isolamento ripetuto due volte a settimana va bene
+    // (`P-ISOLATION-REPEAT`).
+    if (fresh.isNotEmpty && ex!.isCompound && experience != 'under_6_months') {
       findings.add(
         Finding('duplicate_in_week', '$id in $a e $b (libero: ${fresh.first})'),
       );

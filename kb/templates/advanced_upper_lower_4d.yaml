@@ -41,8 +41,7 @@ sessions:
       - assisted_dip
       - incline_push_up
       - neutral_grip_dumbbell_press
-  - type: superset
-    label: A
+  - type: single
     slots:
     - pattern: horizontal_pull
       role: secondary
@@ -62,16 +61,8 @@ sessions:
       - standing_t_bar_row
       - elbows_out_cable_row
       - elbows_out_dumbbell_row
-    - pattern: vertical_push
-      role: secondary
-      candidates:
-      - military_press
-      - seated_dumbbell_shoulder_press
-      - machine_shoulder_press
-      - standing_dumbbell_shoulder_press
-      - landmine_press
-      - smith_machine_shoulder_press
-  - type: single
+  - type: superset
+    label: A
     slots:
     - pattern: vertical_pull
       role: secondary
@@ -88,6 +79,15 @@ sessions:
       - assisted_pull_up
       - chest_supported_dumbbell_row
       - elbows_out_dumbbell_row
+    - pattern: vertical_push
+      role: secondary
+      candidates:
+      - military_press
+      - seated_dumbbell_shoulder_press
+      - machine_shoulder_press
+      - standing_dumbbell_shoulder_press
+      - landmine_press
+      - smith_machine_shoulder_press
   - type: superset
     label: B
     slots:
@@ -564,7 +564,7 @@ shortSupersets:
   upToDurationMin: 45
   pairs:
   - session: upper_a
-    patterns: [horizontal_push, vertical_pull]
+    patterns: [horizontal_push, horizontal_pull]
   - session: upper_b
     patterns: [horizontal_push, horizontal_pull]
 principles:

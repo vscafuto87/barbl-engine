@@ -479,7 +479,7 @@ void _checkSuperset(
           b.secondaryMuscles.contains(a.primaryMuscle)) {
         add('superset_shared_muscle', where);
       }
-      if (!kb.nearby(a, b)) add('superset_far', where);
+      if (!_sameArea(kb, a, b)) add('superset_far', where);
       if (gripPatterns.contains(a.pattern) &&
           gripPatterns.contains(b.pattern)) {
         add('superset_grip', where);
@@ -757,3 +757,16 @@ void _checkRationales(
     }
   }
 }
+
+/// Vero se due esercizi si fanno nella stessa parte della sala: uno si porta
+/// accanto all'altro, o usano lo stesso attrezzo. I posti da tenere (panca,
+/// lat machine e colonna) li guarda `superset_two_places`.
+bool _sameArea(KnowledgeBase kb, KbExercise a, KbExercise b) =>
+    kb.portable(a) ||
+    kb.portable(b) ||
+    a.equipment == b.equipment &&
+        (kb.supersetSharedStation.contains(a.equipment) ||
+            {
+              a.pattern,
+              b.pattern,
+            }.containsAll({'knee_extension', 'knee_flexion'}));
