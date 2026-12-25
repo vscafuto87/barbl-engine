@@ -218,7 +218,7 @@ List<KbExercise> availableCandidates(
 /// Vero se [exercise] è una riserva (`reserves` di `parameters/exerciseChoice`)
 /// e il profilo può fare uno degli esercizi che ne prendono il posto.
 bool isReplaced(KbExercise exercise, Profile profile, KnowledgeBase kb) =>
-    (kb.reserveExercises[exercise.id] ?? const <String>[]).any((id) {
+    kb.replacementsOf(exercise.id, profile.experience).any((id) {
       final other = kb.exercises[id];
       return other != null &&
           other.requires.every(profile.equipment.contains) &&

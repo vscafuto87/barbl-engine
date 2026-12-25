@@ -142,6 +142,11 @@
                 }
               }
             },
+            "perSideRestSeconds": {
+              "description": "Recupero massimo di un multiarticolare per le gambe a un lato alla volta (P-UNILATERAL-MAIN).",
+              "type": "integer",
+              "minimum": 1
+            },
             "repsFloorByExperience": {
               "description": "Come repsFloorByEquipment, per livello di esperienza (P-DUMBBELL-REPS).",
               "type": "object",
@@ -283,6 +288,11 @@
                   }
                 }
               }
+            },
+            "perSideRestSeconds": {
+              "description": "Recupero massimo di un multiarticolare per le gambe a un lato alla volta (P-UNILATERAL-MAIN).",
+              "type": "integer",
+              "minimum": 1
             },
             "repsFloorByExperience": {
               "description": "Come repsFloorByEquipment, per livello di esperienza (P-DUMBBELL-REPS).",

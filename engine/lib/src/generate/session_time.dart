@@ -10,7 +10,15 @@ import 'choose_exercises.dart';
 /// Un isolamento con un carico da multiarticolare (`loadedIsolation`,
 /// `P-HIP-THRUST-COMPOUND`) recupera almeno i suoi secondi.
 int restFor(String focus, KbRole role, KbExercise exercise, KnowledgeBase kb) {
-  final rest = _roleRest(focus, role, exercise, kb);
+  var rest = _roleRest(focus, role, exercise, kb);
+  final perSide = role.perSideRest;
+  if (perSide != null &&
+      exercise.perSide &&
+      exercise.isCompound &&
+      kb.patternRegions[exercise.pattern] == regionLower &&
+      perSide < rest) {
+    rest = perSide;
+  }
   final least = exercise.loadedIsolation?.restSeconds ?? rest;
   return rest > least ? rest : least;
 }

@@ -683,6 +683,24 @@ class KnowledgeBase {
         '${e.key}': [for (final id in e.value! as List<Object?>) '$id'],
   };
 
+  /// Riserve che valgono solo per un livello di esperienza
+  /// (`reservesByExperience`, `P-GOBLET-LIMIT`).
+  late final Map<String, Map<String, List<String>>> _reservesByExperience = {
+    if (_choice('reservesByExperience') case final Map<Object?, Object?> all)
+      for (final level in all.entries)
+        '${level.key}': {
+          for (final e in (level.value! as Map<Object?, Object?>).entries)
+            '${e.key}': [for (final id in e.value! as List<Object?>) '$id'],
+        },
+  };
+
+  /// Gli esercizi che prendono il posto di [id] per chi ha il livello
+  /// [experience]; vuota se [id] non è una riserva.
+  List<String> replacementsOf(String id, String experience) => [
+    ...?reserveExercises[id],
+    ...?_reservesByExperience[experience]?[id],
+  ];
+
   /// Livelli che ripetono gli stessi esercizi tra le sedute (`repeatInWeek`,
   /// `P-BEGINNER-REPEAT`).
   late final Set<String> repeatInWeek = {

@@ -893,7 +893,13 @@ class KbRole {
     this.repsFloorByEquipment = const {},
     this.repsFloorByExperience = const {},
     this.repsByGoal = const {},
+    this.perSideRest,
   });
+
+  /// Recupero massimo di un multiarticolare a un lato alla volta
+  /// (`P-UNILATERAL-MAIN`): mentre lavora una gamba l'altra riposa. Nullo =
+  /// quello del ruolo.
+  final int? perSideRest;
 
   /// Lo stesso ruolo con altri recuperi.
   KbRole withRest(int upper, int lower) =>
@@ -944,6 +950,7 @@ class KbRole {
     repsFloorByEquipment: floor ?? repsFloorByEquipment,
     repsFloorByExperience: repsFloorByExperience,
     repsByGoal: repsByGoal,
+    perSideRest: perSideRest,
   );
 
   factory KbRole.fromJson(Map<String, Object?> json, String path) {
@@ -994,6 +1001,9 @@ class KbRole {
           ),
       },
       repsByGoal: ranges('repsByGoal'),
+      perSideRest: json['perSideRestSeconds'] == null
+          ? null
+          : intAt(json, 'perSideRestSeconds', path),
     );
   }
 

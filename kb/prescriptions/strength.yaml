@@ -15,6 +15,7 @@ roles:
     restSeconds:
       upper: 180
       lower: 240
+    perSideRestSeconds: 120
     rirFollowsMesocycle: true
     warmup: true
   secondary:
@@ -30,6 +31,7 @@ roles:
     restSeconds:
       upper: 150
       lower: 180
+    perSideRestSeconds: 120
     rirFollowsMesocycle: true
     warmup: firstCompoundOfPattern
   accessory:

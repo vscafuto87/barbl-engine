@@ -160,6 +160,10 @@ sessions:
       - front_squat
       - belt_squat
       - goblet_squat
+      - bulgarian_split_squat
+      - dumbbell_reverse_lunge
+      - dumbbell_walking_lunge
+      - dumbbell_step_up
       - single_leg_press
   - type: single
     slots:
@@ -419,6 +423,10 @@ sessions:
       - pendulum_squat
       - belt_squat
       - goblet_squat
+      - bulgarian_split_squat
+      - dumbbell_reverse_lunge
+      - dumbbell_walking_lunge
+      - dumbbell_step_up
       - smith_machine_squat
       - single_leg_press
       byGoal:
@@ -428,6 +436,10 @@ sessions:
           - front_squat
           - smith_machine_squat
           - goblet_squat
+          - bulgarian_split_squat
+          - dumbbell_reverse_lunge
+          - dumbbell_walking_lunge
+          - dumbbell_step_up
           - leg_press
           equivalent: 1
           repsOverride:
