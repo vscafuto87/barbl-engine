@@ -657,20 +657,6 @@ extensions:
     - donkey_calf_raise
     - seated_calf_raise
     - seated_dumbbell_calf_raise
-- session: upper_b
-  slot:
-    pattern: calf_raise
-    role: accessory
-    equivalent: 6
-    candidates:
-    - standing_calf_raise
-    - dumbbell_calf_raise
-    - leg_press_calf_raise
-    - smith_machine_calf_raise
-    - single_leg_dumbbell_calf_raise
-    - donkey_calf_raise
-    - seated_calf_raise
-    - seated_dumbbell_calf_raise
 - session: lower_a
   slot:
     pattern: hip_abduction

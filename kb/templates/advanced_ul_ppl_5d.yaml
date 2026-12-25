@@ -761,20 +761,6 @@ extensions:
     - bulgarian_split_squat
     - smith_machine_bulgarian_split_squat
     - goblet_squat
-- session: upper
-  slot:
-    pattern: calf_raise
-    role: accessory
-    equivalent: 6
-    candidates:
-    - standing_calf_raise
-    - dumbbell_calf_raise
-    - leg_press_calf_raise
-    - smith_machine_calf_raise
-    - single_leg_dumbbell_calf_raise
-    - donkey_calf_raise
-    - seated_calf_raise
-    - seated_dumbbell_calf_raise
 - session: push
   fillToMinimum:
     fromDurationMin: 60
@@ -903,21 +889,6 @@ extensions:
     - zottman_curl
     - spider_curl
     - dumbbell_preacher_curl
-- session: legs
-  allowRepeatPattern: true
-  slot:
-    pattern: calf_raise
-    role: accessory
-    equivalent: 6
-    candidates:
-    - standing_calf_raise
-    - dumbbell_calf_raise
-    - leg_press_calf_raise
-    - smith_machine_calf_raise
-    - single_leg_dumbbell_calf_raise
-    - donkey_calf_raise
-    - seated_calf_raise
-    - seated_dumbbell_calf_raise
 - session: lower
   allowRepeatPattern: true
   slot:

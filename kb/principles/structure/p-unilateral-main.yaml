@@ -1,0 +1,21 @@
+id: P-UNILATERAL-MAIN
+topic: structure
+statement:
+  it: 'Un multiarticolare a una gamba usato al posto dello squat recupera al massimo 120 secondi: mentre
+    lavora una gamba l’altra riposa già. Tre serie costano così circa il tempo di tre serie di squat,
+    e il volume delle gambe non cala. Uno studio trova una crescita simile tra esercizi a un lato e a
+    due lati; il recupero è una scelta di design.'
+  en: 'A single-leg compound used in place of the squat rests for 120 seconds at most: while one leg works
+    the other is already resting. Three sets then cost about as much time as three sets of squats, and
+    leg volume does not drop. One study finds similar growth between one-sided and two-sided exercises;
+    the rest time is a design choice.'
+evidence: low
+status: provisional
+reviewedBy: null
+feeds:
+- prescriptions
+sources:
+- id: kassiano-2025-unilateral-bilateral
+  access: abstract_only
+- id: barbl-design
+  access: full_text

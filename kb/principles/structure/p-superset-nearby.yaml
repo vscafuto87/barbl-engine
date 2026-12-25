@@ -8,7 +8,10 @@ statement:
     0.69.0 anche il primo esercizio della coppia si sceglie pensando al secondo. Nessuno studio confronta
     attrezzi vicini e lontani: è una scelta di design che segue dal guadagno di tempo dei superset. Dalla
     KB 0.71.0 due esercizi con il bilanciere non sono più una coppia comoda (P-SUPERSET-ONE-BARBELL),
-    mentre lo sono leg extension e leg curl, le cui macchine stanno quasi sempre una accanto all’altra.'
+    mentre lo sono leg extension e leg curl, le cui macchine stanno quasi sempre una accanto all’altra.
+    Dalla KB 0.72.0 un superset occupa una sola postazione affollabile: l’altro esercizio si fa lì con
+    i manubri o a corpo libero, oppure i due usano davvero la stessa stazione. In casa la panca è una
+    sola: niente coppie che la vogliono con due inclinazioni, o insieme al rack.'
   en: 'A superset only saves time if you move straight from one exercise to the next. For this reason
     Barbl picks the exercises of a superset in the same spot of the gym: two exercises on the cable or
     the Smith machine, or one with dumbbells or bodyweight, which you can do next to the other station.
@@ -16,7 +19,10 @@ statement:
     exercise of the pair is also picked with the second in mind. No study compares nearby and distant
     equipment: it is a design choice that follows from the time saved by supersets. From KB 0.71.0 two
     barbell exercises are no longer a convenient pair (P-SUPERSET-ONE-BARBELL), while leg extension and
-    leg curl are, since those machines almost always stand side by side.'
+    leg curl are, since those machines almost always stand side by side. From KB 0.72.0 a superset takes
+    up only one busy station: the other exercise is done there with dumbbells or bodyweight, or both use
+    the very same station. At home there is one bench: no pairs that need it at two inclines, or together
+    with the rack.'
 evidence: design
 status: provisional
 reviewedBy: null

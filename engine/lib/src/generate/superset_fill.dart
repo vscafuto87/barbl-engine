@@ -262,7 +262,16 @@ KbExercise? _portableTwin(
         kb.nearby(e, ext, equipment: profile.equipment) &&
         !blocks
             .followedBy(after)
-            .any((b) => b.slots.any((s) => s.exercise.id == e.id))) {
+            .any(
+              (b) => b.slots.any(
+                (s) =>
+                    s.exercise.id == e.id ||
+                    // Mai quasi uguale a un altro esercizio della seduta
+                    // (`P-VARIANT-FAMILY`).
+                    (!identical(s, host) &&
+                        kb.sameFamily(s.exercise.id, e.id)),
+              ),
+            )) {
       return e;
     }
   }

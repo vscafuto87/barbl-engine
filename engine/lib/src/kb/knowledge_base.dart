@@ -582,6 +582,14 @@ class KnowledgeBase {
     _ => null,
   };
 
+  /// [raiseMaxSets] per gli esercizi di [muscle] (`raiseMaxSetsByMuscle`): i
+  /// polpacci in due sole sedute ne fanno una in più (`P-CALVES-SPREAD`).
+  int? raiseMaxSetsFor(String muscle) {
+    final v = _fill('raiseMaxSetsByMuscle');
+    final own = v is Map ? v[muscle] : null;
+    return own is num ? own.toInt() : raiseMaxSets;
+  }
+
   /// Superset della seduta fino a cui il taglio per la durata accoppia due
   /// esercizi leggeri prima di togliere serie (`P-SUPERSET-TRIM`); nullo = mai.
   int? get trimMaxSupersets => switch (_fill('trimMaxSupersets')) {
@@ -674,6 +682,10 @@ class KnowledgeBase {
   /// Vero se [a] e [b] sono lo stesso esercizio o della stessa famiglia.
   bool sameFamily(String a, String b) =>
       a == b || (_familyOf[a] != null && _familyOf[a] == _familyOf[b]);
+
+  /// Vero se due sedute che allenano un muscolo con varianti della stessa
+  /// famiglia usano lo stesso isolamento (`P-ISOLATION-REPEAT`).
+  bool get repeatFamilyInWeek => _choice('repeatFamilyInWeek') == true;
 
   /// Serie che un isolamento deve avere prima che la seduta ne riceva un altro
   /// per lo stesso movimento (`secondExerciseFromSets`); nullo senza il valore.

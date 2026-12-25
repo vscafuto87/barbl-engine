@@ -17,6 +17,7 @@ import 'prescribe.dart';
 import 'raise_to_band.dart';
 import 'share_isolation.dart';
 import 'spread_isolations.dart';
+import 'repeat_variants.dart';
 import 'result.dart';
 import 'select_template.dart';
 import 'trim_to_cap.dart';
@@ -72,7 +73,13 @@ GenerationResult generatePlanForProfile(Profile profile, KnowledgeBase kb) {
   final prescribed = prescribe(
     // Due isolamenti per lo stesso muscolo non stanno vicini
     // (P-ISOLATION-SPREAD).
-    spreadIsolations(capped, profile, builder.chosenPrescription, kb),
+    // e le varianti quasi uguali tornano nella settimana (P-ISOLATION-REPEAT).
+    spreadIsolations(
+      repeatVariants(capped, profile, builder.chosenPrescription, kb),
+      profile,
+      builder.chosenPrescription,
+      kb,
+    ),
     profile,
     kb,
     short: identical(builder, usual) ? null : short,

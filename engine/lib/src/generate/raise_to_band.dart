@@ -89,7 +89,7 @@ List<ChosenSession> raiseToBand(
             continue;
           }
           final sets = slot.sets ?? role.sets;
-          if (sets + (slot.rampSets ?? 0) < maxSets) {
+          if (sets + (slot.rampSets ?? 0) < kb.raiseMaxSetsFor(muscle)!) {
             options.add((s: i, b: b, j: j, sets: sets));
           }
         }

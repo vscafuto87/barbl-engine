@@ -5,6 +5,8 @@ values:
   # Esercizi che allenano lo stesso muscolo quasi nello stesso modo (P-VARIANT-FAMILY): due della stessa
   # famiglia non stanno nella stessa seduta; se serve più lavoro si aggiungono serie. Un esercizio fuori
   # da ogni famiglia non somiglia a nessun altro.
+  # Due varianti quasi uguali in due sedute diventano lo stesso esercizio (P-ISOLATION-REPEAT).
+  repeatFamilyInWeek: true
   families:
     calf_straight_knee:
     - dumbbell_calf_raise
@@ -231,6 +233,9 @@ values:
   - under_6_months
 provisional: true
 principles:
+- P-ISOLATION-REPEAT
+- P-GOBLET-LIMIT
+- P-TRICEPS-KICKBACK
 - P-VARIANT-FAMILY
 - P-BEGINNER-FAMILIAR
 - P-TIME-BOTH-SIDES

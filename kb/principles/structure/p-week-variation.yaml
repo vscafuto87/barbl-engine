@@ -12,7 +12,8 @@ statement:
     della settimana finché c’è un equivalente: lo slot con più equivalenti lascia l’esercizio a quello
     che ne ha uno solo. Se gli esercizi esclusi lasciano a uno slot solo candidati che la settimana usa
     già, la ricerca si allarga agli altri esercizi dello stesso pattern. Dalla KB 0.71.0 non vale per
-    chi si allena da meno di sei mesi, che ripete gli stessi esercizi (P-BEGINNER-REPEAT).'
+    chi si allena da meno di sei mesi, che ripete gli stessi esercizi (P-BEGINNER-REPEAT). Dalla KB 0.72.0
+    vale tra esercizi davvero diversi: due isolamenti quasi uguali diventano lo stesso (P-ISOLATION-REPEAT).'
   en: 'When the week has several sessions with the same kind of slot (two leg sessions, three full body
     sessions), among a slot’s equivalent exercises the one the week does not use yet is preferred. The
     same muscle is then trained with different angles and equipment on different days, with the same exercises
@@ -23,7 +24,9 @@ statement:
     back in two compound slots of the week while an equivalent is left: the slot with several equivalents
     leaves the exercise to the one with a single one. If excluded exercises leave a slot only candidates
     the week already uses, the search widens to the other exercises of the same pattern. From KB 0.71.0
-    it does not apply to people training for less than six months, who repeat the same exercises (P-BEGINNER-REPEAT).'
+    it does not apply to people training for less than six months, who repeat the same exercises (P-BEGINNER-REPEAT).
+    From KB 0.72.0 it applies between genuinely different exercises: two almost identical isolation exercises
+    become the same one (P-ISOLATION-REPEAT).'
 evidence: low
 status: provisional
 reviewedBy: null

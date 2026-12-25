@@ -1,0 +1,25 @@
+id: P-ISOLATION-REPEAT
+topic: structure
+statement:
+  it: 'Un isolamento torna nella settimana: se due sedute allenano lo stesso muscolo con due varianti
+    quasi uguali (due alzate laterali, due aperture per il petto), usano lo stesso esercizio. Così si
+    ripete, si impara e si vede il carico salire. Due esercizi che allenano il muscolo in modo diverso,
+    come un curl con il braccio dietro il busto e uno alla panca Scott, restano entrambi. Una revisione
+    sistematica trova utile una certa variazione pianificata e avverte che esercizi diversi con lo stesso
+    stimolo, o troppa rotazione, possono frenare i progressi.'
+  en: 'An isolation exercise comes back in the week: if two sessions train the same muscle with two almost
+    identical variants (two lateral raises, two chest flyes), they use the same exercise. It is repeated,
+    learned and you can see the load go up. Two exercises that train the muscle in different ways, such
+    as a curl with the arm behind the body and one on the preacher bench, both stay. A systematic review
+    finds some planned variation useful and warns that different exercises with the same stimulus, or
+    too much rotation, may hold back progress.'
+evidence: low
+status: provisional
+reviewedBy: null
+feeds:
+- parameters/exerciseChoice
+sources:
+- id: kassiano-2022-exercise-variation
+  access: abstract_only
+- id: barbl-design
+  access: full_text
