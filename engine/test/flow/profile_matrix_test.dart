@@ -624,9 +624,15 @@ List<String> _planViolations(
       ...rule.to,
       ...rule.then,
     ].any((m) => (totals[m] ?? 0) + 1e-9 < _kb.weeklyVolumeMinFor(m)!);
+    // Un'alzata laterale può essere diventata un'apertura posteriore o la
+    // seconda seduta dei polpacci (P-REAR-DELTS, P-CALVES-SPREAD): allora il
+    // muscolo che l'ha presa ha più di quanto fa scattare lo scambio.
+    final shared = _kb.shareIsolation.any(
+      (r) => r.from == _sideDelts && (totals[r.to] ?? 0) > r.toAtMost,
+    );
     if (_bandGoals.contains(c.goal) &&
         (totals[_sideDelts] ?? 0) + 1e-9 <
-            (yielding ? _kb.weeklyVolumeFloor! : sideMin)) {
+            (yielding || shared ? _kb.weeklyVolumeFloor! : sideMin)) {
       out.add('deltoide laterale: ${totals[_sideDelts]} sotto $sideMin');
     }
   }
@@ -749,7 +755,9 @@ List<String> _strengthViolations(_Combo c, Map<String, Object?> plan) {
     final max = (e['reps']! as Map<String, Object?>)['max']! as num;
     // I manubri al loro intervallo più basso contano (P-DUMBBELL-REPS).
     final dumbbell = e['equipment'] == 'dumbbell';
-    if (max <= (dumbbell ? 10 : share.repsMax)) heavy += sets;
+    final lowest = c.experience == 'under_6_months' ? 12 : 10;
+    final compound = _kb.exercises[e['exerciseId']]!.isCompound;
+    if (max <= (dumbbell && compound ? lowest : share.repsMax)) heavy += sets;
   }
   if (heavy < _strengthHeavyFloor * total) {
     out.add('forza: $heavy serie pesanti su $total');
@@ -1134,7 +1142,12 @@ List<String> _advancedViolations(_Combo c, Map<String, Object?> plan) {
     // Con due giorni non c'è un template avanzato: vale il full body a 2
     // giorni di tutti i livelli, con i superset brevi fino a 60 minuti
     // (P-SPLIT-FULL-BODY-2D).
-    if (c.duration >= 60 && supersets == 0 && c.days != 2) {
+    // Nella forza una seduta può non averne: niente due stazioni insieme
+    // (P-SUPERSET-NEARBY).
+    if (c.duration >= 60 &&
+        supersets == 0 &&
+        c.days != 2 &&
+        c.goal != 'strength') {
       out.add('seduta ${m['id']}: nessun superset a ${c.duration} minuti');
     }
   }

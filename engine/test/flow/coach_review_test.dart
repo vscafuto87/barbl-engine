@@ -51,30 +51,27 @@ void main() {
     ];
   }
 
-  test(
-    'P-DUMBBELL-REPS e P-STRENGTH-NOVICE: i minimi della forza',
-    () {
-      for (final days in [2, 3, 4, 5]) {
-        for (final gym in ['full', 'home', 'dumbbells']) {
-          for (final (experience, dumbbell, other) in [
-            ('under_6_months', 8, 6),
-            ('6_months_2_years', 6, 3),
-          ]) {
-            for (final r in rows(
-              goal: 'strength',
-              gym: gym,
-              days: days,
-              experience: experience,
-            )) {
-              if (!r.x.isCompound) continue;
-              final floor = r.x.equipment == 'dumbbell' ? dumbbell : other;
-              expect(r.min, greaterThanOrEqualTo(floor), reason: r.x.id);
-            }
+  test('P-DUMBBELL-REPS e P-STRENGTH-NOVICE: i minimi della forza', () {
+    for (final days in [2, 3, 4, 5]) {
+      for (final gym in ['full', 'home', 'dumbbells']) {
+        for (final (experience, dumbbell, other) in [
+          ('under_6_months', 8, 6),
+          ('6_months_2_years', 6, 3),
+        ]) {
+          for (final r in rows(
+            goal: 'strength',
+            gym: gym,
+            days: days,
+            experience: experience,
+          )) {
+            if (!r.x.isCompound) continue;
+            final floor = r.x.equipment == 'dumbbell' ? dumbbell : other;
+            expect(r.min, greaterThanOrEqualTo(floor), reason: r.x.id);
           }
         }
       }
-    },
-  );
+    }
+  });
 
   test('P-STRENGTH-ORDER: squat leggero dopo lo stacco pesante', () {
     final day = [
@@ -140,11 +137,15 @@ void main() {
   });
 
   test('P-SUPERSET-ONE-BARBELL e la vicinanza delle macchine', () {
-    final x = kb.exercises;
-    expect(kb.nearby(x['barbell_row']!, x['military_press']!), isFalse);
-    expect(kb.nearby(x['leg_extension']!, x['leg_curl']!), isTrue);
-    expect(kb.nearby(x['leg_curl']!, x['leg_curl']!), isFalse);
-    expect(kb.nearby(x['leg_press']!, x['leg_curl']!), isFalse);
+    bool near(String a, String b) => kb.nearby(
+      kb.exercises[a]!,
+      kb.exercises[b]!,
+      equipment: wideGyms['full']!.$2.toSet(),
+    );
+    expect(near('barbell_row', 'military_press'), isFalse);
+    expect(near('leg_extension', 'leg_curl'), isTrue);
+    expect(near('leg_curl', 'leg_curl'), isFalse);
+    expect(near('leg_press', 'leg_curl'), isFalse);
   });
 
   test('P-SMALL-YIELD: il deltoide laterale non passa davanti ai grandi né '
@@ -187,4 +188,90 @@ void main() {
       expect(bench, contains((8, 'manual')));
     },
   );
+
+  // Il secondo parere (KB 0.72.0).
+  test('P-GOBLET-LIMIT: oltre i due anni un unilaterale, prima il goblet', () {
+    List<String> legs(String experience) => [
+      for (final r in rows(
+        goal: 'muscle_gain',
+        gym: 'dumbbells',
+        experience: experience,
+      ))
+        if ({'squat', 'lunge'}.contains(r.x.pattern)) r.x.id,
+    ];
+    expect(legs('over_2_years'), isNotEmpty);
+    expect(legs('over_2_years'), isNot(contains('goblet_squat')));
+    expect(legs('6_months_2_years'), contains('goblet_squat'));
+  });
+
+  test('P-UNILATERAL-MAIN: un lato alla volta recupera al più 120 secondi', () {
+    final single = [
+      for (final r in rows(
+        goal: 'muscle_gain',
+        gym: 'dumbbells',
+        days: 4,
+        experience: 'over_2_years',
+      ))
+        if (r.x.isCompound && r.x.perSide && r.e['restSeconds'] != null) r,
+    ];
+    expect(single, isNotEmpty);
+    for (final r in single) {
+      expect(r.e['restSeconds'], lessThanOrEqualTo(120), reason: r.x.id);
+    }
+  });
+
+  test(
+    'P-STRENGTH-HINGE-SPACING: niente rumeno pesante prima dello stacco',
+    () {
+      final all = rows(goal: 'strength', duration: 75);
+      final first = all.first.session;
+      expect(all.map((r) => r.x.id), contains('deadlift'));
+      expect(
+        all.where((r) => r.session == first && r.x.pattern == 'hinge'),
+        everyElement(predicate<Row>((r) => r.min >= 8)),
+      );
+    },
+  );
+
+  test('P-CALVES-SPREAD: a 5 giorni i polpacci in due o tre sedute', () {
+    for (final experience in ['6_months_2_years', 'over_2_years']) {
+      final days = {
+        for (final r in rows(
+          goal: 'muscle_gain',
+          days: 5,
+          experience: experience,
+        ))
+          if (r.x.primaryMuscle == 'calves') r.session,
+      };
+      expect(days.length, inInclusiveRange(2, 3), reason: '$days');
+    }
+  });
+
+  test('P-SWAP-HEAVY: in testa a «Sostituisci» chi regge 3-5 ripetizioni', () {
+    final heavy = [
+      for (final r in rows(goal: 'strength', days: 4, duration: 75))
+        if (r.max <= 5 && r.e['alternatives'] != null) r,
+    ];
+    expect(heavy, isNotEmpty);
+    for (final r in heavy) {
+      final first = ((r.e['alternatives']! as List).first as Map)['exerciseId'];
+      expect(kb.exercises[first]!.equipment, isNot('dumbbell'));
+    }
+  });
+
+  test('P-STRENGTH-NOVICE: lo stacco da terra, 3 serie e non pesante', () {
+    for (final days in [2, 3, 4, 5]) {
+      final pulls = [
+        for (final r in rows(
+          goal: 'strength',
+          days: days,
+          experience: 'under_6_months',
+        ))
+          if (r.x.id == 'deadlift') r,
+      ];
+      expect(pulls, hasLength(1), reason: '$days giorni');
+      expect(pulls.single.sets, lessThanOrEqualTo(3));
+      expect(pulls.single.min, greaterThanOrEqualTo(6));
+    }
+  });
 }

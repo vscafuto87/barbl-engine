@@ -348,13 +348,13 @@ void main() {
       final zero = _kbWith({
         'maxExtraWeeklySets': 0,
       }, withoutPatterns: _smallDistrictPatterns);
-      final quads = _suggest(
-        [_obs(PhotoRegion.quadriceps)],
+      final back = _suggest(
+        [_obs(PhotoRegion.back)],
         minutes: 90,
         withKb: zero,
       );
-      expect(_noChange(quads), 'PHOTO-EMPHASIS-MORE-VOLUME');
-      final ev = (quads as NoChange).skipped.single.evidence;
+      expect(_noChange(back), 'PHOTO-EMPHASIS-MORE-VOLUME');
+      final ev = (back as NoChange).skipped.single.evidence;
       expect(ev.volumeWithinLimit, isFalse);
       expect(ev.extraWeeklySets, greaterThan(0));
     });
@@ -470,13 +470,16 @@ void main() {
         emphasisOf([
           _obs(PhotoRegion.chest, confidence: PhotoConfidence.medium),
           _obs(PhotoRegion.back),
-        ]),
+        ], profile: 'profile-example.json'),
         ['back', 'chest'],
       );
-      expect(emphasisOf([_obs(PhotoRegion.back), _obs(PhotoRegion.chest)]), [
-        'chest',
-        'back',
-      ]);
+      expect(
+        emphasisOf([
+          _obs(PhotoRegion.back),
+          _obs(PhotoRegion.chest),
+        ], profile: 'profile-example.json'),
+        ['chest', 'back'],
+      );
     });
 
     test('l\'ordine delle osservazioni in ingresso non conta', () {
