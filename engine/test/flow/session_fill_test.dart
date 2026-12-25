@@ -83,7 +83,12 @@ void main() {
       if (c.goal == 'strength') continue;
       for (final s in sessions(plan(c, kb))) {
         for (final e in exercises(s)) {
-          expect(e['sets'], lessThanOrEqualTo(kb.raiseMaxSets!), reason: '$c');
+          final muscle = (e['muscles']! as List).first as String;
+          expect(
+            e['sets'],
+            lessThanOrEqualTo(kb.raiseMaxSetsFor(muscle)!),
+            reason: '$c',
+          );
         }
       }
     }

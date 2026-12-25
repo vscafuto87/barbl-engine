@@ -1,0 +1,18 @@
+id: P-SWAP-HEAVY
+topic: structure
+statement:
+  it: 'Le alternative di «Sostituisci» per un’alzata a 3-5 ripetizioni mettono in fondo gli esercizi con
+    i manubri: a quelle ripetizioni il manubrio è scomodo da portare in posizione e spesso non basta.
+    Prima vengono bilanciere, multipower, macchine e cavi. I manubri restano disponibili in coda. È una
+    scelta di design.'
+  en: 'The “Swap” alternatives for a lift at 3-5 reps put dumbbell exercises last: at those reps the dumbbell
+    is awkward to get into position and often not heavy enough. Barbell, Smith machine, machines and cables
+    come first. Dumbbells stay available at the end of the list. It is a design choice.'
+evidence: design
+status: provisional
+reviewedBy: null
+feeds:
+- parameters/sessionFill
+sources:
+- id: barbl-design
+  access: full_text

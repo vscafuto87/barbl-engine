@@ -9,9 +9,15 @@ roles:
     reps:
       min: 6
       max: 8
+    # Con i manubri mai sotto 6 ripetizioni, 8 per chi comincia, e su un intervallo largo (P-DUMBBELL-REPS).
+    repsFloorByEquipment:
+      dumbbell:
+        min: 6
+        max: 10
     restSeconds:
       upper: 150
       lower: 180
+    perSideRestSeconds: 120
     rirFollowsMesocycle: true
     warmup: true
   secondary:
@@ -19,15 +25,21 @@ roles:
     reps:
       min: 8
       max: 12
+    # Con i manubri mai sotto 6 ripetizioni, 8 per chi comincia, e su un intervallo largo (P-DUMBBELL-REPS).
+    repsFloorByEquipment:
+      dumbbell:
+        min: 6
+        max: 10
     restSeconds:
       upper: 120
       lower: 120
+    perSideRestSeconds: 120
     rirFollowsMesocycle: true
     warmup: firstCompoundOfPattern
   accessory:
     sets: 2
     reps:
-      min: 10
+      min: 8
       max: 12
     restSeconds:
       upper: 90
@@ -94,6 +106,8 @@ timeBudget:
     lengthened_partials: 0
 provisional: true
 principles:
+- P-DUMBBELL-REPS
+- P-UNILATERAL-MAIN
 - P-REST-SHORT
 - P-ADV-STRUCTURE
 - P-ADV-FAILURE-LAST-SET

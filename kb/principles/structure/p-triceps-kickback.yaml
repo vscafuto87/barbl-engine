@@ -1,0 +1,17 @@
+id: P-TRICEPS-KICKBACK
+topic: structure
+statement:
+  it: 'Il kickback, con il manubrio o al cavo, non è mai l’unico esercizio per i tricipiti della settimana:
+    il carico è piccolo e sale a passi troppo grandi. Entra solo se non c’è un’estensione sopra la testa,
+    da sdraiati o al cavo. È una scelta pratica, non il risultato di uno studio.'
+  en: 'The kickback, with a dumbbell or on the cable, is never the only triceps exercise of the week:
+    the load is small and goes up in steps that are too large. It enters only when no overhead, lying
+    or cable extension is available. It is a practical choice, not a study result.'
+evidence: design
+status: provisional
+reviewedBy: null
+feeds:
+- parameters/exerciseChoice
+sources:
+- id: barbl-design
+  access: full_text

@@ -160,15 +160,15 @@ void main() {
       expect(mentions(c, 'noRampSets'), isTrue);
     });
 
-    test('supersetsWithout: la coppia rematore e distensione di Upper A', () {
+    test('supersetsWithout: la coppia leg extension e leg curl di Lower A', () {
       final c = run09(
         (t) => replaceOnce(
           t,
           '    - lunge\n',
-          '    - lunge\n    - horizontal_pull\n    - vertical_push\n',
+          '    - lunge\n    - knee_extension\n    - knee_flexion\n',
         ),
       );
-      expect(mentions(c, 'upper_a ha un superset tra'), isTrue);
+      expect(mentions(c, 'lower_a ha un superset tra'), isTrue);
     });
 
     test('supersetsWithout: una chiave sconosciuta fa fallire', () {
@@ -388,13 +388,12 @@ void main() {
 
     test('noPrimaryMuscleOnConsecutiveDays fa fallire un calendario che '
         'ripete un primario il giorno dopo', () {
-      // Nel 5 giorni Pull (venerdì) e Gambe (sabato) allenano entrambe i
-      // polpacci come primario. Fino alla KB 0.40.0 c'erano anche Push e Pull
-      // con le spalle; dalla 0.41.0 alzate laterali e deltoidi posteriori sono
-      // muscoli diversi (P-VOL-DELT-HEADS).
+      // Nel 4 giorni Lower A (mercoledì) e Upper B (giovedì) hanno entrambe
+      // un'alzata laterale. Il 5 giorni dalla KB 0.72.0 non ripete più i
+      // polpacci tra Pull e Gambe (P-CALVES-SPREAD).
       final c = runCase(
-        '05-intermediate-5d-60min-emphasis.yaml',
-        'golden-05',
+        '01-intermediate-4d-muscle.yaml',
+        'golden-01',
         (t) => replaceOnce(
           t,
           '  validAgainst: contract/plan.schema.json',

@@ -127,7 +127,8 @@ void main() {
     expect(emphasisExercises(p), {
       'pull': ['hammer_curl'],
       'legs': ['barbell_hip_thrust'],
-      'upper': ['overhead_cable_triceps_extension'],
+      // La stessa estensione della Push (P-ISOLATION-REPEAT).
+      'upper': ['barbell_overhead_triceps_extension'],
     });
     for (final s in p['sessions']! as List) {
       expect((s as Map)['estimatedDurationMin'] as num, lessThanOrEqualTo(60));
@@ -183,13 +184,13 @@ void main() {
     // restano nel tempo, con quello che ci sta.
     final c = plan(profile(minutes: 90, emphasis: ['arms', 'shoulders']));
     expect(emphasisExercises(c)['upper'], [
-      'overhead_cable_triceps_extension',
+      'barbell_overhead_triceps_extension',
       'dumbbell_rear_delt_fly',
     ]);
     final d = plan(profile(minutes: 90, emphasis: ['shoulders', 'arms']));
     expect(emphasisExercises(d)['upper'], [
       'dumbbell_rear_delt_fly',
-      'overhead_cable_triceps_extension',
+      'barbell_overhead_triceps_extension',
     ]);
     final a = plan(profile(emphasis: ['shoulders', 'arms']));
     for (final (p, limit) in [(a, 60), (c, 90), (d, 90)]) {
@@ -376,7 +377,7 @@ void main() {
     );
     expect(emphasisExercises(p), {
       'upper_a': ['hammer_curl'],
-      'upper_b': ['overhead_cable_triceps_extension'],
+      'upper_b': ['barbell_skull_crusher'],
     });
     final accessory = kb.prescriptions
         .singleWhere((x) => x.id == 'strength')

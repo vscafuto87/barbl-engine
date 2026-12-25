@@ -649,6 +649,8 @@ class KbTemplate {
                       'patterns',
                       '$spath.pairs[$i]',
                     ),
+                    ifEquipment: _setOf(pairs[i], 'ifEquipment'),
+                    unlessEquipment: _setOf(pairs[i], 'unlessEquipment'),
                   ),
               ],
             ),
@@ -706,7 +708,22 @@ class KbShortSupersets {
   const KbShortSupersets({required this.upToDurationMin, required this.pairs});
 
   final int upToDurationMin;
-  final List<({String session, List<String> patterns})> pairs;
+  final List<ShortPair> pairs;
+}
+
+/// Coppia di pattern di una seduta che nelle sedute corte va in superset, se
+/// il profilo ha una delle attrezzature di `ifEquipment` (vuoto = sempre) e
+/// nessuna di `unlessEquipment`.
+typedef ShortPair = ({
+  String session,
+  List<String> patterns,
+  Set<String> ifEquipment,
+  Set<String> unlessEquipment,
+});
+
+Set<String> _setOf(Object? json, String key) {
+  final v = json is Map ? json[key] : null;
+  return v is List ? {for (final e in v) '$e'} : const {};
 }
 
 /// Pattern di spinta e di tirata, il muscolo che dice chi è indietro e quante
@@ -874,8 +891,15 @@ class KbRole {
     this.repsByMuscle = const {},
     this.repsRotation = const [],
     this.repsFloorByEquipment = const {},
+    this.repsFloorByExperience = const {},
     this.repsByGoal = const {},
+    this.perSideRest,
   });
+
+  /// Recupero massimo di un multiarticolare a un lato alla volta
+  /// (`P-UNILATERAL-MAIN`): mentre lavora una gamba l'altra riposa. Nullo =
+  /// quello del ruolo.
+  final int? perSideRest;
 
   /// Lo stesso ruolo con altri recuperi.
   KbRole withRest(int upper, int lower) =>
@@ -889,7 +913,28 @@ class KbRole {
         : _copy(reps.min, reps.max, restUpper, restLower);
   }
 
-  KbRole _copy(int min, int max, int upper, int lower) => KbRole(
+  /// Lo stesso ruolo con gli intervalli minimi per attrezzo del livello
+  /// [experience], se `repsFloorByExperience` li dà.
+  KbRole forExperience(String experience) {
+    final floor = repsFloorByExperience[experience];
+    return floor == null
+        ? this
+        : _copy(
+            repsMin,
+            repsMax,
+            restUpper,
+            restLower,
+            floor: {...repsFloorByEquipment, ...floor},
+          );
+  }
+
+  KbRole _copy(
+    int min,
+    int max,
+    int upper,
+    int lower, {
+    Map<String, ({int min, int max})>? floor,
+  }) => KbRole(
     sets: sets,
     repsMin: min,
     repsMax: max,
@@ -902,8 +947,10 @@ class KbRole {
     ruleIds: ruleIds,
     repsByMuscle: repsByMuscle,
     repsRotation: repsRotation,
-    repsFloorByEquipment: repsFloorByEquipment,
+    repsFloorByEquipment: floor ?? repsFloorByEquipment,
+    repsFloorByExperience: repsFloorByExperience,
     repsByGoal: repsByGoal,
+    perSideRest: perSideRest,
   );
 
   factory KbRole.fromJson(Map<String, Object?> json, String path) {
@@ -915,10 +962,12 @@ class KbRole {
     }
 
     final byMuscle = mapOrEmpty(json, 'repsByMuscle', path);
-    Map<String, ({int min, int max})> ranges(String key) => {
-      for (final e in mapOrEmpty(json, key, path).entries)
-        e.key: range(e.value, '$path.$key.${e.key}'),
-    };
+    Map<String, ({int min, int max})> rangesOf(
+      Map<String, Object?> raw,
+      String at,
+    ) => {for (final e in raw.entries) e.key: range(e.value, '$at.${e.key}')};
+    Map<String, ({int min, int max})> ranges(String key) =>
+        rangesOf(mapOrEmpty(json, key, path), '$path.$key');
     final rotation = json['repsRotation'] == null
         ? const <Object?>[]
         : listAt(json, 'repsRotation', path);
@@ -944,7 +993,17 @@ class KbRole {
           range(rotation[i], '$path.repsRotation[$i]'),
       ],
       repsFloorByEquipment: ranges('repsFloorByEquipment'),
+      repsFloorByExperience: {
+        for (final e in mapOrEmpty(json, 'repsFloorByExperience', path).entries)
+          e.key: rangesOf(
+            asMap(e.value, '$path.repsFloorByExperience.${e.key}'),
+            '$path.repsFloorByExperience.${e.key}',
+          ),
+      },
       repsByGoal: ranges('repsByGoal'),
+      perSideRest: json['perSideRestSeconds'] == null
+          ? null
+          : intAt(json, 'perSideRestSeconds', path),
     );
   }
 
@@ -979,9 +1038,12 @@ class KbRole {
   final List<({int min, int max})> repsRotation;
 
   /// Intervallo che prende il posto di quello del ruolo, o dello slot, quando
-  /// scende sotto il suo minimo, per attrezzo dell'esercizio (i manubri della
-  /// forza, `P-STRENGTH-DUMBBELL-REPS`); vuota = nessun minimo.
+  /// scende sotto il suo minimo o ci sta dentro ma è più stretto, per attrezzo
+  /// dell'esercizio (i manubri, `P-DUMBBELL-REPS`); vuota = nessun minimo.
   final Map<String, ({int min, int max})> repsFloorByEquipment;
+
+  /// Come [repsFloorByEquipment], per livello di esperienza.
+  final Map<String, Map<String, ({int min, int max})>> repsFloorByExperience;
 
   /// Ripetizioni del ruolo per un obiettivo del profilo che condivide la
   /// prescrizione (`repsByGoal`, `P-BOTH-HEAVY`); vuota = le stesse per tutti.
@@ -1239,6 +1301,18 @@ class KbPrescription {
       roles.values.every((r) => !r.repsByGoal.containsKey(goal))
       ? this
       : _with({for (final e in roles.entries) e.key: e.value.forGoal(goal)});
+
+  /// La stessa prescrizione con gli intervalli minimi per attrezzo del livello
+  /// [experience] (`repsFloorByExperience` dei ruoli, `P-DUMBBELL-REPS`).
+  KbPrescription forExperience(String experience) =>
+      roles.values.every(
+        (r) => !r.repsFloorByExperience.containsKey(experience),
+      )
+      ? this
+      : _with({
+          for (final e in roles.entries)
+            e.key: e.value.forExperience(experience),
+        });
 
   KbPrescription _with(Map<String, KbRole> roles, {int? supersetRestShort}) =>
       KbPrescription(

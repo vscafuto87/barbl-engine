@@ -10,7 +10,15 @@ import 'choose_exercises.dart';
 /// Un isolamento con un carico da multiarticolare (`loadedIsolation`,
 /// `P-HIP-THRUST-COMPOUND`) recupera almeno i suoi secondi.
 int restFor(String focus, KbRole role, KbExercise exercise, KnowledgeBase kb) {
-  final rest = _roleRest(focus, role, exercise, kb);
+  var rest = _roleRest(focus, role, exercise, kb);
+  final perSide = role.perSideRest;
+  if (perSide != null &&
+      exercise.perSide &&
+      exercise.isCompound &&
+      kb.patternRegions[exercise.pattern] == regionLower &&
+      perSide < rest) {
+    rest = perSide;
+  }
   final least = exercise.loadedIsolation?.restSeconds ?? rest;
   return rest > least ? rest : least;
 }
@@ -77,7 +85,7 @@ int? slotSets(ChosenSlot slot, KbPrescription prescription) {
 /// risultato è sostituito dall'intervallo dell'esercizio quando il massimo va
 /// oltre `repsCeiling` (`P-HINGE-FLOOR`) o il minimo scende sotto `repsFloor`
 /// (`P-REPS-FLOOR`), e poi da quello dell'attrezzo (`repsFloorByEquipment` del
-/// ruolo, `P-STRENGTH-DUMBBELL-REPS`). Le stesse ripetizioni valgono per il piano e per la stima
+/// ruolo, `P-DUMBBELL-REPS`). Le stesse ripetizioni valgono per il piano e per la stima
 /// della durata.
 ({int min, int max}) slotReps(ChosenSlot slot, KbRole role) {
   final reps = _withinExercise(
@@ -89,13 +97,16 @@ int? slotSets(ChosenSlot slot, KbPrescription prescription) {
             : (min: role.repsMin, max: role.repsMax)),
   );
   final floor = role.repsFloorByEquipment[slot.exercise.equipment];
-  return floor != null && reps.min < floor.min ? floor : reps;
+  if (floor == null) return reps;
+  return reps.min < floor.min || reps.min == floor.min && reps.max < floor.max
+      ? floor
+      : reps;
 }
 
 /// Vero se le serie di [slot] contano come pesanti per la quota della forza
 /// (`heavySetShare`, `P-STRENGTH-REP-ZONE`): il massimo delle ripetizioni entro
 /// [repsMax], o l'intervallo più basso che il suo attrezzo permette
-/// (`P-STRENGTH-DUMBBELL-REPS`).
+/// (`P-DUMBBELL-REPS`).
 bool isHeavySlot(ChosenSlot slot, KbRole role, int repsMax) {
   final max = slotReps(slot, role).max;
   if (max <= repsMax) return true;

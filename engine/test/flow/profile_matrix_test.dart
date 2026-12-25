@@ -624,9 +624,15 @@ List<String> _planViolations(
       ...rule.to,
       ...rule.then,
     ].any((m) => (totals[m] ?? 0) + 1e-9 < _kb.weeklyVolumeMinFor(m)!);
+    // Un'alzata laterale può essere diventata un'apertura posteriore o la
+    // seconda seduta dei polpacci (P-REAR-DELTS, P-CALVES-SPREAD): allora il
+    // muscolo che l'ha presa ha più di quanto fa scattare lo scambio.
+    final shared = _kb.shareIsolation.any(
+      (r) => r.from == _sideDelts && (totals[r.to] ?? 0) > r.toAtMost,
+    );
     if (_bandGoals.contains(c.goal) &&
         (totals[_sideDelts] ?? 0) + 1e-9 <
-            (yielding ? _kb.weeklyVolumeFloor! : sideMin)) {
+            (yielding || shared ? _kb.weeklyVolumeFloor! : sideMin)) {
       out.add('deltoide laterale: ${totals[_sideDelts]} sotto $sideMin');
     }
   }
@@ -747,9 +753,11 @@ List<String> _strengthViolations(_Combo c, Map<String, Object?> plan) {
     final sets = (e['sets']! as num).toInt();
     total += sets;
     final max = (e['reps']! as Map<String, Object?>)['max']! as num;
-    // I manubri al loro intervallo più basso contano (P-STRENGTH-DUMBBELL-REPS).
+    // I manubri al loro intervallo più basso contano (P-DUMBBELL-REPS).
     final dumbbell = e['equipment'] == 'dumbbell';
-    if (max <= (dumbbell ? 10 : share.repsMax)) heavy += sets;
+    final lowest = c.experience == 'under_6_months' ? 12 : 10;
+    final compound = _kb.exercises[e['exerciseId']]!.isCompound;
+    if (max <= (dumbbell && compound ? lowest : share.repsMax)) heavy += sets;
   }
   if (heavy < _strengthHeavyFloor * total) {
     out.add('forza: $heavy serie pesanti su $total');
@@ -960,8 +968,9 @@ List<String> _emphasisViolations(
         !_kb.trimProtectedMuscles.contains(m)) {
       continue;
     }
-    // Il riempimento finale può dare mezza serie indiretta in più al piccolo.
-    if ((withEmphasis[m] ?? 0) + 0.5 + 1e-9 < largestSmall) {
+    // Il riempimento finale può dare una serie in più al piccolo (due esercizi
+    // che lo allenano di riflesso).
+    if ((withEmphasis[m] ?? 0) + 1 + 1e-9 < largestSmall) {
       out.add('$m: ${withEmphasis[m]} sotto i muscoli piccoli ($largestSmall)');
     }
   }
@@ -1134,7 +1143,12 @@ List<String> _advancedViolations(_Combo c, Map<String, Object?> plan) {
     // Con due giorni non c'è un template avanzato: vale il full body a 2
     // giorni di tutti i livelli, con i superset brevi fino a 60 minuti
     // (P-SPLIT-FULL-BODY-2D).
-    if (c.duration >= 60 && supersets == 0 && c.days != 2) {
+    // Nella forza una seduta può non averne: niente due stazioni insieme
+    // (P-SUPERSET-NEARBY).
+    if (c.duration >= 60 &&
+        supersets == 0 &&
+        c.days != 2 &&
+        c.goal != 'strength') {
       out.add('seduta ${m['id']}: nessun superset a ${c.duration} minuti');
     }
   }
@@ -1177,35 +1191,37 @@ const Map<String, (int, int)> _expectedEmphasis = {
   // Dalla KB 0.66.0 gli esercizi a un lato alla volta contano il tempo dei due
   // lati (P-TIME-ESTIMATE): a 2 giorni e 75 minuti il tempo che sembrava libero
   // non c'era e l'enfasi dà serie agli esercizi che ci sono.
+  // Dalla KB 0.72.0 i superset stanno in un solo posto (P-SUPERSET-NEARBY) e
+  // liberano meno tempo: a 2 e 4 giorni entrano meno posti, a 3 di più.
   // Dalla KB 0.69.0 il taglio tiene la seconda seduta dei muscoli grandi e le
   // tirate della forza hanno un secondo multiarticolare (P-TIME-TRIM,
   // P-STRENGTH-TIME): resta meno da cedere, e i posti scendono da 996 a 960.
   // Dalla KB 0.70.0 il leg curl scivolato è una riserva (P-LOAD-REGULATED): a
   // 2 giorni da 45 minuti in casa, con ogni muscolo sotto il minimo, l'enfasi
   // non trova più posto.
-  'advanced_ppl_6d 45': (37, 144),
-  'advanced_ppl_6d 60': (49, 144),
+  'advanced_ppl_6d 45': (33, 144),
+  'advanced_ppl_6d 60': (54, 144),
   'advanced_ppl_6d 75': (52, 144),
-  'advanced_ppl_6d 90': (60, 144),
+  'advanced_ppl_6d 90': (59, 144),
   // Dalla KB 0.58.0 il piano a 2 giorni (full_body_2d): due full body con
   // le estensioni dei muscoli sotto la fascia prima dell'enfasi
   // (C-TWO-DAYS-VOLUME), quindi l'enfasi entra di rado a ogni durata.
   'full_body_2d 45': (0, 144),
   'full_body_2d 60': (0, 144),
-  'full_body_2d 75': (20, 144),
-  'full_body_2d 90': (17, 144),
-  'full_body_3d 45': (0, 144),
-  'full_body_3d 60': (9, 144),
-  'full_body_3d 75': (46, 144),
-  'full_body_3d 90': (108, 144),
-  'upper_lower_4d 45': (6, 126),
-  'upper_lower_4d 60': (56, 126),
-  'upper_lower_4d 75': (78, 126),
-  'upper_lower_4d 90': (96, 126),
-  'ppl_ul_5d 45': (45, 126),
-  'ppl_ul_5d 60': (77, 126),
-  'ppl_ul_5d 75': (85, 126),
-  'ppl_ul_5d 90': (86, 126),
+  'full_body_2d 75': (11, 144),
+  'full_body_2d 90': (0, 144),
+  'full_body_3d 45': (8, 144),
+  'full_body_3d 60': (6, 144),
+  'full_body_3d 75': (40, 144),
+  'full_body_3d 90': (117, 144),
+  'upper_lower_4d 45': (0, 126),
+  'upper_lower_4d 60': (39, 126),
+  'upper_lower_4d 75': (89, 126),
+  'upper_lower_4d 90': (94, 126),
+  'ppl_ul_5d 45': (42, 126),
+  'ppl_ul_5d 60': (70, 126),
+  'ppl_ul_5d 75': (80, 126),
+  'ppl_ul_5d 90': (84, 126),
 };
 
 /// Conteggi dell'enfasi: posti applicati e totali per «template durata», e
@@ -1426,8 +1442,10 @@ void main() {
       stats.all + stats.some + stats.none,
       _emphasisCombos.where((c) => _outcomes[c.key] is Generated).length,
     );
-    // Dalla KB 0.69.0 le enfasi doppie entrano più spesso a metà.
-    expect((stats.all, stats.some, stats.none), (266, 337, 657));
+    // Dalla KB 0.69.0 le enfasi doppie entrano più spesso a metà. Dalla KB
+    // 0.72.0 entrano con un esercizio in meno piani: i superset in un solo
+    // posto liberano meno tempo.
+    expect((stats.all, stats.some, stats.none), (248, 303, 709));
   });
 
   test('nessuno slot main dei template ha una tecnica dell\'ultima serie', () {

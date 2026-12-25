@@ -14,7 +14,7 @@ import 'session_time.dart';
 /// [roleSets] serie e poi con [minSets]; tra gli ospiti prende il primo che
 /// [fits] accetta. Entrambi gli esercizi citano la regola se la KB ne ha la
 /// motivazione. Restituisce i blocchi nuovi e le serie usate, o null.
-({List<ChosenBlock> blocks, int sets})? pairIntoSuperset(
+({List<ChosenBlock> blocks, int sets, KbExercise exercise})? pairIntoSuperset(
   List<ChosenBlock> blocks,
   ChosenSlot extension,
   int roleSets,
@@ -25,9 +25,12 @@ import 'session_time.dart';
   bool Function(List<ChosenBlock>) fits, {
   Set<String>? usedLabels,
   List<ChosenBlock> after = const [],
+  List<KbExercise> others = const [],
 }) {
-  final ext = extension.exercise;
-  if (!ext.isIsolation || !_lastSetAllowed(extension, profile)) return null;
+  if (!extension.exercise.isIsolation ||
+      !lastSetFitsSuperset(extension, profile)) {
+    return null;
+  }
   final cite = kb.rationales.any(
     (r) => r.ruleId == supersetFillRuleId && r.inPlan,
   );
@@ -46,20 +49,33 @@ import 'session_time.dart';
     }
   }
   if (label == null) return null;
-  for (final sets in [roleSets, ?minSets]) {
-    if (sets > roleSets) continue;
-    final paired = _pairWith(
-      blocks,
-      sets == roleSets ? extension : extension.withSets(sets),
-      prescription,
-      kb,
-      profile,
-      label,
-      cite,
-      fits,
-      after,
-    );
-    if (paired != null) return (blocks: paired, sets: sets);
+  // Prima l'esercizio scelto, poi un equivalente di [others]: di solito uno
+  // che si porta accanto all'ospite (`P-SUPERSET-NEARBY`).
+  for (final slot in [
+    extension,
+    for (final e in others)
+      if (e.isIsolation &&
+          e.id != extension.exercise.id &&
+          lastSetFitsSuperset(extension.withExercise(e), profile))
+        extension.withExercise(e),
+  ]) {
+    for (final sets in [roleSets, ?minSets]) {
+      if (sets > roleSets) continue;
+      final paired = _pairWith(
+        blocks,
+        sets == roleSets ? slot : slot.withSets(sets),
+        prescription,
+        kb,
+        profile,
+        label,
+        cite,
+        fits,
+        after,
+      );
+      if (paired != null) {
+        return (blocks: paired, sets: sets, exercise: slot.exercise);
+      }
+    }
   }
   return null;
 }
@@ -88,14 +104,22 @@ List<ChosenBlock>? _pairWith(
         !role.countsTowardDuration) {
       continue;
     }
-    final h = host.exercise;
+    var h = host.exercise;
     // Un isolamento o un complementare multiarticolare, mai un
     // multiarticolare pesante (`P-SUPERSET-ANTAGONIST`).
-    if (h.heavyCompound || !_lastSetAllowed(host, profile)) continue;
+    if (h.heavyCompound || !lastSetFitsSuperset(host, profile)) continue;
     if ({h.primaryMuscle, ...h.secondaryMuscles}.any(extMuscles.contains)) {
       continue;
     }
-    if (!kb.nearby(h, ext)) continue;
+    var placed = host;
+    if (!kb.nearby(h, ext, equipment: profile.equipment)) {
+      // L'ospite passa a un equivalente che si porta accanto (il lento con i
+      // manubri in piedi al posto di quello seduto, `P-SUPERSET-NEARBY`).
+      final other = _portableTwin(host, ext, blocks, after, profile, kb);
+      if (other == null) continue;
+      h = other;
+      placed = host.withExercise(other);
+    }
     // Solo coppie comode da fare in palestra (`P-SUPERSET-PRACTICAL`).
     if (!kb.practicalPair(
       h,
@@ -129,7 +153,7 @@ List<ChosenBlock>? _pairWith(
           );
     final candidate = [...blocks];
     candidate[b] = ChosenBlock('superset', label, [
-      withRule(host),
+      withRule(placed),
       withRule(extension),
     ]);
     if (fits(candidate)) return candidate;
@@ -139,7 +163,7 @@ List<ChosenBlock>? _pairWith(
 
 /// Vero se lo slot può stare in un superset: nessuna tecnica dell'ultima
 /// serie, o il solo cedimento.
-bool _lastSetAllowed(ChosenSlot slot, Profile profile) {
+bool lastSetFitsSuperset(ChosenSlot slot, Profile profile) {
   final lastSet = effectiveLastSet(slot.slot, slot.exercise, profile);
   return lastSet == null || lastSet == lastSetFailure;
 }
@@ -177,7 +201,7 @@ List<ChosenBlock>? pairSingles(
         (candidate) {
           final pair = candidate.lastWhere(
             (b) =>
-                b.type == 'superset' && b.slots.last.exercise == slot.exercise,
+                b.type == 'superset' && identical(b.slots.last.slot, slot.slot),
           );
           final gap = (setsOf(pair.slots.first) - sets).abs();
           return sameSets ? gap == 0 : gap == 1;
@@ -187,9 +211,76 @@ List<ChosenBlock>? pairSingles(
             if (b.label != null) b.label!,
         },
         after: blocks.sublist(k + 1),
+        others: sameSets
+            ? const []
+            : _nearEquivalents(slot, blocks, profile, kb),
       );
       if (paired != null) return [...paired.blocks, ...blocks.sublist(k + 1)];
     }
   }
   return null;
 }
+
+/// Gli equivalenti dell'isolamento di [slot] che la seduta [blocks] non ha, per
+/// lo stesso muscolo e lo stesso schema.
+List<KbExercise> _nearEquivalents(
+  ChosenSlot slot,
+  List<ChosenBlock> blocks,
+  Profile profile,
+  KnowledgeBase kb,
+) {
+  final pool = availableCandidates(slot.slot, profile, kb);
+  return [
+    for (final e in pool.take(equivalentWidth(slot.slot, profile, pool.length)))
+      if (e.pattern == slot.exercise.pattern &&
+          e.primaryMuscle == slot.exercise.primaryMuscle &&
+          !e.loadFallback &&
+          !blocks.any(
+            (b) => b.slots.any(
+              (s) => !identical(s, slot) && kb.sameFamily(s.exercise.id, e.id),
+            ),
+          ))
+        e,
+  ];
+}
+
+/// Un esercizio dello slot di [host] per lo stesso schema, con lo stesso
+/// attrezzo, che si fa vicino a [ext] e che la seduta non ha. Nullo se non c'è.
+KbExercise? _portableTwin(
+  ChosenSlot host,
+  KbExercise ext,
+  List<ChosenBlock> blocks,
+  List<ChosenBlock> after,
+  Profile profile,
+  KnowledgeBase kb,
+) {
+  final h = host.exercise;
+  if (!h.isCompound || h.equipment != _dumbbell) return null;
+  // Un esercizio tenuto dal ciclo prima resta quello (`P-NEXT-CYCLE-KEEP`).
+  if (profile.previousCycle?.keep.contains(h.id) ?? false) return null;
+  for (final e in availableCandidates(host.slot, profile, kb)) {
+    if (e.id != h.id &&
+        e.pattern == h.pattern &&
+        e.equipment == h.equipment &&
+        !e.loadFallback &&
+        !(profile.previousCycle?.avoid.contains(e.id) ?? false) &&
+        kb.nearby(e, ext, equipment: profile.equipment) &&
+        !blocks
+            .followedBy(after)
+            .any(
+              (b) => b.slots.any(
+                (s) =>
+                    s.exercise.id == e.id ||
+                    // Mai quasi uguale a un altro esercizio della seduta
+                    // (`P-VARIANT-FAMILY`).
+                    (!identical(s, host) && kb.sameFamily(s.exercise.id, e.id)),
+              ),
+            )) {
+      return e;
+    }
+  }
+  return null;
+}
+
+// Valore di `equipment` dei manubri (formato del contratto).
+const String _dumbbell = 'dumbbell';

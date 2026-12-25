@@ -52,15 +52,7 @@ final Set<String> _onlyWhenCited = {
   ..._goalRuleIds.values,
   ..._lastSetRuleIds.values,
 };
-const List<String> _weekDays = [
-  'mon',
-  'tue',
-  'wed',
-  'thu',
-  'fri',
-  'sat',
-  'sun',
-];
+const List<String> weekDays = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 
 /// Il calendario del piano. Senza `weekdays` nel profilo vale quello
 /// predefinito del template. Con i giorni scelti le sedute del template, nel
@@ -69,7 +61,7 @@ const List<String> _weekDays = [
 /// cambiano quali sedute ci sono né la loro prescrizione.
 List<Map<String, Object?>> _schedule(KbTemplate template, Profile profile) {
   final sessionIds = [
-    for (final day in _weekDays)
+    for (final day in weekDays)
       if (template.defaultSchedule.containsKey(day))
         template.defaultSchedule[day]!,
   ];
@@ -78,7 +70,7 @@ List<Map<String, Object?>> _schedule(KbTemplate template, Profile profile) {
           profile.weekdays.length == sessionIds.length
       ? profile.weekdays
       : [
-          for (final day in _weekDays)
+          for (final day in weekDays)
             if (template.defaultSchedule.containsKey(day)) day,
         ];
   return [
@@ -151,9 +143,11 @@ List<Map<String, Object?>> _alternatives(
   ];
   final offered = gentle.isNotEmpty ? gentle : usable;
   return [
-    // Le riserve senza carico regolabile restano, ma in fondo.
+    // Le riserve senza carico regolabile restano, ma in fondo; per un'alzata
+    // a poche ripetizioni prima di loro i manubri (`P-SWAP-HEAVY`).
     for (final alt in [
-      ...offered.where((a) => !a.loadFallback),
+      ...offered.where((a) => !a.loadFallback && !_tooLight(a, repsMax, kb)),
+      ...offered.where((a) => !a.loadFallback && _tooLight(a, repsMax, kb)),
       ...offered.where((a) => a.loadFallback),
     ])
       {
@@ -168,6 +162,12 @@ List<Map<String, Object?>> _alternatives(
       },
   ];
 }
+
+/// Vero se [alt] si fa con i manubri e lo slot ha al più `swapHeavyRepsMax`
+/// ripetizioni (`parameters/sessionFill`, `P-SWAP-HEAVY`): il manubrio non regge
+/// un intervallo così basso.
+bool _tooLight(KbExercise alt, int repsMax, KnowledgeBase kb) =>
+    alt.equipment == 'dumbbell' && repsMax <= (kb.swapHeavyRepsMax ?? 0);
 
 /// Quando nessun sostituto dichiarato si può fare (pochi attrezzi, molti
 /// esclusi), gli esercizi della KB per lo stesso muscolo primario:

@@ -30,7 +30,9 @@
             "required": ["session", "patterns"],
             "properties": {
               "session": {"type": "string"},
-              "patterns": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "string"}}
+              "patterns": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "string"}},
+              "ifEquipment": {"type": "array", "minItems": 1, "items": {"type": "string"}, "description": "La coppia vale solo se il profilo ha almeno una di queste attrezzature."},
+              "unlessEquipment": {"type": "array", "minItems": 1, "items": {"type": "string"}, "description": "La coppia non vale se il profilo ha una di queste attrezzature."}
             }
           }
         }

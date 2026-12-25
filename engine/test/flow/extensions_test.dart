@@ -351,12 +351,22 @@ void main() {
               ),
             );
             final where = '$days giorni $minutes min $gym';
-            expect(sideDelts(plan), greaterThanOrEqualTo(min), reason: where);
+            // Dalla KB 0.72.0 un'alzata laterale può diventare un'apertura
+            // posteriore o la seconda seduta dei polpacci (P-REAR-DELTS).
+            final shared = kb.shareIsolation
+                .where((r) => r.from == 'side_delts')
+                .map((r) => r.keepFrom)
+                .reduce((a, b) => a < b ? a : b);
             expect(
-              lateralRaises(plan, minSets: 3),
-              greaterThanOrEqualTo(2),
+              sideDelts(plan),
+              greaterThanOrEqualTo(shared),
               reason: where,
             );
+            if (sideDelts(plan) >= min) {
+              expect(lateralRaises(plan), greaterThanOrEqualTo(2));
+            } else {
+              expect(lateralRaises(plan), greaterThanOrEqualTo(1));
+            }
           }
         }
       }
@@ -635,7 +645,9 @@ void main() {
               );
               final high = [
                 for (final e in _exercises(plan))
-                  if (kb.exercises[e['exerciseId']]!.technicalDemandHigh)
+                  // Con la forza lo stacco da terra si impara subito,
+                  // leggero (P-STRENGTH-NOVICE).
+                  if (!kb.suitsBeginner(kb.exercises[e['exerciseId']]!, goal))
                     e['exerciseId'],
               ];
               expect(

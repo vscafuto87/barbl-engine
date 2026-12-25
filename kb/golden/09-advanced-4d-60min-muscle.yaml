@@ -41,9 +41,9 @@ expect:
     counting: fractional
     values:
       chest: 8
-      back: 9
+      back: 8
       quadriceps: 10
-      biceps: 8.5
+      biceps: 8
       triceps: 8.5
       shoulders: 3
       side_delts: 8
@@ -62,4 +62,5 @@ origin:
     superset taglia la croce e tiene la trazione dall''alto), quindi il minimo resta 8. Dalla KB 0.65.0 i minuti
     vanno prima ai muscoli sotto il minimo: resta almeno 1 esercizio con la rampa e i femorali ne hanno 10. Dalla KB 0.66.0
     affondi, rematori con manubrio e alzate a un braccio contano il tempo dei due lati (P-TIME-ESTIMATE):
-    la simulazione statica scende a 8,5 per i bicipiti e a 9 per i glutei, il motore ne dà 10,5 a entrambi.'
+    la simulazione statica scende a 8,5 per i bicipiti e a 9 per i glutei, il motore ne dà 10,5 a entrambi.
+    Dalla KB 0.72.0 la simulazione statica, che non mette in superset, dà 8 serie a dorso e bicipiti.'

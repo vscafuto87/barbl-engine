@@ -46,6 +46,19 @@ class ChosenSlot {
     rotation: rotation,
   );
 
+  /// Lo stesso slot con un altro esercizio.
+  ChosenSlot withExercise(KbExercise exercise) => ChosenSlot(
+    slot,
+    exercise,
+    fromEmphasis: fromEmphasis,
+    fromExtension: fromExtension,
+    guaranteed: guaranteed,
+    sets: sets,
+    rampSets: rampSets,
+    rules: rules,
+    rotation: rotation,
+  );
+
   /// Lo stesso slot con [rampSets] serie in più.
   ChosenSlot withRampSets(int rampSets) => ChosenSlot(
     slot,
@@ -184,7 +197,7 @@ List<KbExercise> availableCandidates(
   if (profile.experience != experienceBeginner) return fresh(ownPattern(all));
   final simple = [
     for (final e in all)
-      if (!e.technicalDemandHigh) e,
+      if (kb.suitsBeginner(e, profile.goal)) e,
   ];
   final pool = ownPattern(simple.isNotEmpty ? simple : all);
   // E le varianti poco comuni quando c'è quella comune con lo stesso schema
@@ -205,7 +218,7 @@ List<KbExercise> availableCandidates(
 /// Vero se [exercise] è una riserva (`reserves` di `parameters/exerciseChoice`)
 /// e il profilo può fare uno degli esercizi che ne prendono il posto.
 bool isReplaced(KbExercise exercise, Profile profile, KnowledgeBase kb) =>
-    (kb.reserveExercises[exercise.id] ?? const <String>[]).any((id) {
+    kb.replacementsOf(exercise.id, profile.experience).any((id) {
       final other = kb.exercises[id];
       return other != null &&
           other.requires.every(profile.equipment.contains) &&
@@ -573,7 +586,7 @@ Result<List<ChosenSession>> chooseExercises(
           }
         } else if (profile.hasLimitations &&
             profile.experience == experienceBeginner &&
-            pool.every((e) => e.technicalDemandHigh)) {
+            pool.every((e) => !kb.suitsBeginner(e, profile.goal))) {
           // Per chi comincia una riserva semplice vale più dell'unico
           // candidato rimasto, se è impegnativo (`P-BEGINNER-SIMPLER`).
           final simple = [
@@ -685,7 +698,11 @@ Result<List<ChosenSession>> chooseExercises(
                 e,
           ];
           if (kept.isNotEmpty && kept.length < window.length) {
-            pool = [...kept, ...pool.skip(width)];
+            pool = [
+              ...kept,
+              for (final e in pool)
+                if (!kept.contains(e)) e,
+            ];
             width = kept.length;
           }
         }
@@ -698,7 +715,11 @@ Result<List<ChosenSession>> chooseExercises(
           ];
           final both = preferBothSides(fresh, profile, kb);
           if (both.length < fresh.length) {
-            pool = [...both, ...pool.skip(width)];
+            pool = [
+              ...both,
+              for (final e in pool)
+                if (!both.contains(e)) e,
+            ];
             width = both.length;
           }
         }
@@ -713,7 +734,7 @@ Result<List<ChosenSession>> chooseExercises(
           final others = availableCandidates(partner, profile, kb);
           return others
               .take(equivalentWidth(partner, profile, others.length))
-              .any((o) => kb.nearby(e, o));
+              .any((o) => kb.nearby(e, o, equipment: profile.equipment));
         }
 
         // Chi comincia ripete gli esercizi della settimana (`P-BEGINNER-REPEAT`).
@@ -728,7 +749,17 @@ Result<List<ChosenSession>> chooseExercises(
             profile,
             kb,
             suits: (e) =>
-                slots.every((s) => kb.nearby(s.exercise, e)) && partnerNear(e),
+                // Con la forza la distensione con il bilanciere che si
+                // impara resta (`P-STRENGTH-STRUCTURE`): i manubri di un
+                // superset della settimana non prendono il suo posto.
+                !(prescribesHeavyFirst &&
+                    slot.askLoad &&
+                    pool.first.equipment != e.equipment &&
+                    e.equipment == _dumbbell) &&
+                slots.every(
+                  (s) => kb.nearby(s.exercise, e, equipment: profile.equipment),
+                ) &&
+                partnerNear(e),
           );
           if (again != null) {
             pool = [
@@ -744,15 +775,36 @@ Result<List<ChosenSession>> chooseExercises(
         // al lento avanti, non il cavo dall'altra parte della sala.
         if (block.type == _supersetBlock &&
             slots.isEmpty &&
-            width > 1 &&
-            block.slots.length > 1) {
-          final open = [
+            block.slots.length > 1 &&
+            !pool
+                .take(width)
+                .every((e) => partnerNear(e) && !chosenInWeek.contains(e.id))) {
+          final near = [
             for (final e in pool.take(width))
-              if (!chosenInWeek.contains(e.id) && partnerNear(e)) e,
+              if (partnerNear(e)) e,
           ];
-          if (open.isNotEmpty && open.length < width) {
-            pool = [...open, ...pool.skip(width)];
-            width = open.length;
+          final open = [
+            for (final e in near)
+              if (!chosenInWeek.contains(e.id)) e,
+          ];
+          final chosen = open.isNotEmpty
+              ? open
+              : near.isNotEmpty
+              ? near
+              : [
+                  for (final e in pool.skip(width))
+                    if (e.pattern == pool.first.pattern &&
+                        !e.loadFallback &&
+                        partnerNear(e))
+                      e,
+                ].take(1).toList();
+          if (chosen.isNotEmpty) {
+            pool = [
+              ...chosen,
+              for (final e in pool)
+                if (!chosen.contains(e)) e,
+            ];
+            width = chosen.length;
           }
         }
         // Mai due bilancieri nello stesso superset, se lo slot offre altro anche
@@ -772,12 +824,30 @@ Result<List<ChosenSession>> chooseExercises(
         // In un superset, tra i candidati equivalenti si preferiscono quelli
         // vicini agli esercizi già scelti del blocco (P-SUPERSET-NEARBY); se
         // nessuno lo è, la scelta resta quella di sempre.
-        final closest = block.type == 'superset' && slots.isNotEmpty
-            ? [
-                for (final e in pool.take(width))
-                  if (slots.every((s) => kb.nearby(s.exercise, e))) e,
-              ]
+        // Se tra gli equivalenti nessuno è vicino, vale una riserva dello stesso
+        // schema: il lento con i manubri in piedi accanto alla lat machine.
+        List<KbExercise> besides(Iterable<KbExercise> candidates) => [
+          for (final e in candidates)
+            if (slots.every(
+              (s) => kb.nearby(s.exercise, e, equipment: profile.equipment),
+            ))
+              e,
+        ];
+        final inSuperset = block.type == _supersetBlock && slots.isNotEmpty;
+        var closest = inSuperset
+            ? besides(pool.take(width))
             : const <KbExercise>[];
+        if (inSuperset && closest.isEmpty) {
+          final reserves = besides([
+            for (final e in pool.skip(width))
+              if (e.pattern == pool.first.pattern && !e.loadFallback) e,
+          ]);
+          // Prima una riserva che la settimana non usa (`P-WEEK-VARIATION`).
+          closest = [
+            ...reserves.where((e) => !chosenInWeek.contains(e.id)),
+            ...reserves,
+          ].take(1).toList();
+        }
         // Tra i vicini, prima quelli che non allenano un muscolo del compagno
         // (`P-SUPERSET-ANTAGONIST`).
         final apart = [
@@ -811,7 +881,14 @@ Result<List<ChosenSession>> chooseExercises(
                   final nearby = block.type == 'superset' && slots.isNotEmpty
                       ? [
                           for (final e in candidates.take(w))
-                            if (slots.every((s) => kb.nearby(s.exercise, e))) e,
+                            if (slots.every(
+                              (s) => kb.nearby(
+                                s.exercise,
+                                e,
+                                equipment: profile.equipment,
+                              ),
+                            ))
+                              e,
                         ]
                       : const <KbExercise>[];
                   return nearby.isNotEmpty
@@ -1200,6 +1277,11 @@ List<LayoutBlock> sessionLayout(
   var merged = false;
   for (final pair in short.pairs) {
     if (pair.session != session.id || pair.patterns.length != 2) continue;
+    if (pair.ifEquipment.isNotEmpty &&
+            !profile.equipment.any(pair.ifEquipment.contains) ||
+        profile.equipment.any(pair.unlessEquipment.contains)) {
+      continue;
+    }
     int? find(String pattern) {
       for (var i = 0; i < blocks.length; i++) {
         final b = blocks[i];
@@ -1316,3 +1398,6 @@ int optionalTailSets(List<ChosenBlock> blocks, KbPrescription prescription) {
   }
   return total;
 }
+
+// Valore di `equipment` dei manubri (formato del contratto).
+const String _dumbbell = 'dumbbell';

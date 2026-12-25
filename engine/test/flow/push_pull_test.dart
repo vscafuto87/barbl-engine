@@ -69,7 +69,7 @@ void main() {
           expect(pull * 1.6, greaterThanOrEqualTo(push), reason: where);
           // Le alzate principali non cedono serie: 3-5 ripetizioni, 6-8 per chi
           // comincia e con i manubri, che non scendono sotto (P-STRENGTH-NOVICE,
-          // P-STRENGTH-DUMBBELL-REPS).
+          // P-DUMBBELL-REPS).
           final main = experience == 'under_6_months' || gym == 'dumbbells'
               ? [for (final s in sessions) s.first]
               : sessions.expand((s) => s).where((e) => e.repsMax <= 5).toList();

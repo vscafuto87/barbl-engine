@@ -22,7 +22,7 @@ expect:
       chest: 10
       back: 10
       quadriceps: 10
-      biceps: 9.5
+      biceps: 8
       triceps: 9.5
       side_delts: 8
   noRampSets: true
@@ -30,3 +30,4 @@ expect:
 origin:
   it: Caso di Barbl (KB 0.25.0, P-RIR-BEGINNER). Chi ha meno di sei mesi di esperienza ha il RIR 2 anche
     nella quarta settimana di carico, dove gli altri hanno RIR 1.
+    Dalla KB 0.72.0 la simulazione statica dà 8 serie ai bicipiti.

@@ -36,3 +36,23 @@ supersetProximity:
   # leg curl.
   sharedMachines:
   - [knee_extension, knee_flexion]
+  # Esercizi ai cavi con una stazione propria: la lat machine e il pulley basso non sono la colonna
+  # regolabile, quindi con un esercizio alla colonna sono due posti.
+  cableStations:
+    pulldown: [lat_pulldown, neutral_grip_pulldown, underhand_lat_pulldown, single_arm_lat_pulldown]
+    low_row: [seated_cable_row, elbows_out_cable_row]
+  # Inclinazione della panca: due esercizi con inclinazioni diverse vogliono due panche, o di regolarla a ogni
+  # giro. Chi non è elencato si fa su qualunque inclinazione (seduti sul bordo, un piede sopra).
+  benchPositions:
+    flat: [barbell_bench_press, close_grip_bench_press, larsen_press, smith_machine_bench_press,
+      dumbbell_bench_press, neutral_grip_dumbbell_press, dumbbell_fly, dumbbell_row, elbows_out_dumbbell_row,
+      dumbbell_pullover, dumbbell_leg_curl, dumbbell_hip_thrust, barbell_hip_thrust, smith_machine_hip_thrust,
+      barbell_skull_crusher, jm_press, lying_dumbbell_triceps_extension]
+    incline: [incline_barbell_bench_press, smith_machine_incline_press, incline_dumbbell_press,
+      incline_dumbbell_fly, incline_dumbbell_curl, spider_curl, dumbbell_preacher_curl,
+      chest_supported_dumbbell_row, incline_bench_barbell_row, incline_bench_rear_delt_fly,
+      lying_incline_lateral_raise]
+    upright: [seated_dumbbell_shoulder_press, smith_machine_shoulder_press, dumbbell_arnold_press]
+  # Con una di queste cose nel profilo la palestra ha altre persone: una panca accanto a una stazione è un
+  # secondo posto da tenere.
+  crowdedRequires: [machines, cables]

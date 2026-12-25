@@ -83,6 +83,39 @@ engineConstraints:
     from: [side_delts]
     to: [chest, back, quadriceps]
     then: [calves]
+  # I glutei lavorano già in squat, stacchi e affondi: senza l'enfasi non sono il muscolo con più serie
+  # (P-GLUTES-CAP).
+  neverHighest: [glutes]
+  # Con due alzate laterali nella settimana e il deltoide posteriore che vive solo dei rematori, una diventa
+  # un'apertura posteriore con le stesse serie (P-REAR-DELTS).
+  shareIsolation:
+  - from: side_delts
+    to: rear_delts
+    fromAtLeast: 7
+    toAtMost: 3.5
+    keepFrom: 4
+    candidates:
+    - reverse_pec_deck
+    - cable_rear_delt_fly
+    - dumbbell_rear_delt_fly
+    - incline_bench_rear_delt_fly
+    - face_pull
+  # Con i polpacci in una sola seduta e i deltoidi laterali molto avanti, un'altra alzata laterale diventa
+  # la loro seconda seduta (P-CALVES-SPREAD).
+  - from: side_delts
+    to: calves
+    fromAtLeast: 7
+    toAtMost: 6
+    keepFrom: 5
+    leadAtLeast: 2
+    toMaxSessions: 1
+    candidates:
+    - standing_calf_raise
+    - smith_machine_calf_raise
+    - dumbbell_calf_raise
+    - donkey_calf_raise
+    - leg_press_calf_raise
+    - single_leg_dumbbell_calf_raise
   emphasisTrade:
     donorFloorShare: 0
   # Muscoli grandi che il taglio per la durata protegge (P-TIME-TRIM): una loro serie
@@ -115,6 +148,9 @@ principles:
 - P-VOL-FRONT-DELTS
 - P-SIDE-DELTS-FLOOR
 - P-SMALL-YIELD
+- P-REAR-DELTS
+- P-CALVES-SPREAD
+- P-GLUTES-CAP
 - P-VOL-SESSION-CAP
 - P-VOL-GENERAL
 - P-FAT-LOSS

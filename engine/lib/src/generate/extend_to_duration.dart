@@ -5,6 +5,7 @@ import '../kb/knowledge_base.dart';
 import '../kb/models.dart';
 import 'choose_exercises.dart';
 import 'balance_heavy_share.dart';
+import 'balance_pulls.dart';
 import 'session_time.dart';
 import 'superset_fill.dart';
 import 'fill_to_minimum.dart';
@@ -263,7 +264,7 @@ List<ChosenSession> extendToDuration(
     final width = equivalentWidth(extension.slot, profile, unused.length);
     // Chi comincia ripete l'esercizio che la settimana ha già
     // (`P-BEGINNER-REPEAT`).
-    final exercise =
+    var exercise =
         repeatedExercise(
           pool,
           usedInWeek,
@@ -359,9 +360,17 @@ List<ChosenSession> extendToDuration(
               kb,
             ) <=
             profile.sessionDurationMin,
+        others: [
+          for (final e in pool)
+            if (e.pattern == exercise.pattern &&
+                e.primaryMuscle == exercise.primaryMuscle &&
+                (capSets(e) ?? 0) >= allowed)
+              e,
+        ],
       );
       if (pairedBase == null) continue;
       base = pairedBase.blocks;
+      exercise = pairedBase.exercise;
       sets = pairedBase.sets;
       paired = true;
     }
@@ -400,31 +409,31 @@ List<ChosenSession> extendToDuration(
       if (traded0 == null) continue;
       base = traded0;
     }
+    List<ChosenSession> withExtension() => [
+      for (var k = 0; k < sessions.length; k++)
+        ChosenSession(
+          sessions[k].session,
+          k == i
+              ? (paired
+                    ? arranged(k, base: base)
+                    : arranged(k, block: block, compound: compound, base: base))
+              : arranged(k),
+        ),
+    ];
+    // Una spinta in più non entra se le tirate restano indietro
+    // (`P-PUSH-PULL`).
+    final pushPull = kb.pushPull;
+    if (pushPull != null &&
+        pushPull.push.contains(exercise.pattern) &&
+        pushesLead(withExtension(), pushPull, prescription, kb)) {
+      continue;
+    }
     // Con una quota di serie pesanti (la forza, P-STRENGTH-REP-ZONE) un
     // esercizio a ripetizioni moderate entra solo se la quota resta.
     final share = prescription.heavySetShare;
     if (share != null &&
         !isHeavySlot(block.slots.single, role, share.repsMax)) {
-      final counts = heavySets(
-        [
-          for (var k = 0; k < sessions.length; k++)
-            ChosenSession(
-              sessions[k].session,
-              k == i
-                  ? (paired
-                        ? arranged(k, base: base)
-                        : arranged(
-                            k,
-                            block: block,
-                            compound: compound,
-                            base: base,
-                          ))
-                  : arranged(k),
-            ),
-        ],
-        prescription,
-        share.repsMax,
-      );
+      final counts = heavySets(withExtension(), prescription, share.repsMax);
       if (counts.heavy < share.minShare * counts.total) continue;
     }
     final next = Map<String, double>.of(vol);
