@@ -17,7 +17,7 @@ expect:
     upper_a:
     - barbell_bench_press
     - barbell_row
-    - military_press
+    - seated_dumbbell_shoulder_press
     - underhand_lat_pulldown
     - overhead_cable_triceps_extension
     - cable_curl
@@ -35,3 +35,4 @@ origin:
     con una seduta da 60 minuti, le scelte solite preferiscono gli isolamenti a due lati insieme
     (P-TIME-BOTH-SIDES) e non cadono più su curl Zottman e leg extension, quindi solo la lat machine di
     Upper A cita lo scambio; gli esercizi fermi restano fuori dal piano.
+    Dalla KB 0.71.0 niente due bilancieri in superset (P-SUPERSET-ONE-BARBELL).

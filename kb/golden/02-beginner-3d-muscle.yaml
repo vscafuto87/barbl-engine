@@ -41,3 +41,4 @@ origin:
     askLoad che ammettono la serie di prova (panca e squat) la ricevono, gli altri hanno il carico
     da digitare a mano. Dalla KB 0.66.0 affondi e rematori con manubrio contano il tempo dei due
     lati (P-TIME-ESTIMATE), quindi per i quadricipiti la simulazione statica dà 9 serie; il motore 10.
+    Dalla KB 0.71.0 chi comincia ripete il rematore con manubrio (P-BEGINNER-REPEAT).

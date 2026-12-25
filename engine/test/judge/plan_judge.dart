@@ -316,13 +316,13 @@ const Map<String, Criterion> criteria = {
   'side_delts_first': Criterion(
     Area.volume,
     15,
-    'P-SIDE-DELTS-FLOOR: più serie ai deltoidi laterali che al più indietro '
+    'P-SMALL-YIELD: più serie ai deltoidi laterali che al più indietro '
     'tra petto, dorso e quadricipiti, quando questo è sotto la fascia',
   ),
   'calves_behind_delts': Criterion(
     Area.volume,
     5,
-    'P-SIDE-DELTS-FLOOR: polpacci sotto la fascia e almeno 3 serie dietro ai '
+    'P-SMALL-YIELD: polpacci sotto la fascia e almeno 3 serie dietro ai '
     'deltoidi laterali',
   ),
   'beginner_not_repeated': Criterion(

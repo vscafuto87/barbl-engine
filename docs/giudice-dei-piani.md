@@ -8,6 +8,7 @@ Tutto in `engine/test/judge/`, tranne lo strumento. Non è codice del motore e n
 
 - `plan_judge.dart`: i criteri e `judgePlan`, che restituisce i difetti (`Finding`: criterio, dettaglio, costo).
 - `plan_details.dart`: i controlli riga per riga (ripetizioni, serie, tecniche, riscaldamento, carichi, calendario, motivazioni).
+- `coach_checks.dart`: i controlli nati dal parere cieco sui 118 piani (KB 0.71.0).
 - `judge_matrix.dart`: la matrice dell'onboarding (7680 piani: 2-6 giorni, 45-90 minuti, cinque obiettivi, tre palestre, tre livelli, senza seme e con i semi 1-9).
 - `wide_profiles.dart` e `covering.dart`: i profili larghi (sotto).
 - `scorecard.dart`: il voto da 0 a 100.
@@ -83,8 +84,21 @@ Tutto in `engine/test/judge/`, tranne lo strumento. Non è codice del motore e n
 | `session_underused` | tempo | `P-TIME-EXTEND` | meno di tre quarti del tempo scelto, con un muscolo sotto il minimo o con l'obiettivo forza |
 | `too_many_exercises` | tempo | `P-SESSION-MAX-EXERCISES` | più di 10 esercizi non facoltativi (9 per chi comincia) |
 | `too_few_exercises` | tempo | `P-TIME-TRIM` | meno di 4 esercizi non facoltativi |
-| `duplicate_in_week` | varietà | `P-WEEK-VARIATION` | lo stesso esercizio in due sedute della settimana (fuori dagli slot di forza) con un equivalente libero |
+| `duplicate_in_week` | varietà | `P-WEEK-VARIATION` | lo stesso esercizio in due sedute della settimana (fuori dagli slot di forza) con un equivalente libero; non per chi comincia, che ripete di proposito |
 | `beginner_uncommon` | varietà | `P-BEGINNER-FAMILIAR` | variante poco comune per chi comincia quando la palestra offre quella comune |
+| `strength_reps_too_low` | struttura | `P-STRENGTH-DUMBBELL-REPS` | con la forza, un multiarticolare con i manubri sotto le 6 ripetizioni (8 per chi comincia, 6 con ogni altro attrezzo) |
+| `heavy_not_first` | struttura | `P-STRENGTH-ORDER` | con la forza, la seduta non si apre con la sua alzata a 3-5 ripetizioni |
+| `heavy_after_deadlift` | struttura | `P-STRENGTH-ORDER` | squat o stacco a 3-5 ripetizioni, 3 serie o più, dopo lo stacco pesante |
+| `dumbbell_leg_curl` | struttura | `P-LEG-CURL-MACHINE` | leg curl con il manubrio dove c’è una macchina, o con una tecnica sull’ultima serie |
+| `hip_thrust_filler` | struttura | `P-HIP-THRUST-COMPOUND` | hip thrust o ponte con il bilanciere senza riscaldamento, con meno di 90 secondi o dopo polpacci e alzate laterali |
+| `superset_two_barbells` | struttura | `P-SUPERSET-ONE-BARBELL` | due esercizi con il bilanciere nello stesso superset |
+| `good_morning_after_squat` | struttura | `P-AXIAL-SESSION-CAP` | good morning subito dopo lo squat pesante |
+| `calves_session` | volume | `P-VOL-SESSION-CAP` | più di 6 serie di polpacci in un giorno |
+| `side_delts_first` | volume | `P-SMALL-YIELD` | più serie ai deltoidi laterali che al più basso tra petto, dorso e quadricipiti, se questo è sotto la fascia |
+| `calves_behind_delts` | volume | `P-SMALL-YIELD` | polpacci sotto la fascia con almeno 3 serie meno dei deltoidi laterali |
+| `beginner_not_repeated` | varietà | `P-BEGINNER-REPEAT` | chi comincia fa uno schema multiarticolare in più sedute, sempre con un esercizio diverso |
+| `beginner_too_many_different` | varietà | `P-BEGINNER-REPEAT` | chi comincia ha più di 18 esercizi diversi a settimana (14 con 2 giorni) |
+| `both_without_heavy` | equilibrio | `P-BOTH-HEAVY` | «massa e forza» dai sei mesi in su, con il bilanciere, senza un multiarticolare sotto le 6 ripetizioni |
 | `no_alternatives` | varietà | scelta di valutazione | «Sostituisci» senza alternative per un esercizio non facoltativo |
 | `alternative_off_target` | varietà | scelta di valutazione | un'alternativa allena un altro muscolo primario |
 
@@ -116,6 +130,64 @@ dart run tool/plan_judge.dart --update-baseline        # dopo una correzione, ne
 ```
 
 Dopo una modifica del motore o della KB si guardano, in ordine: gli errori (zero), i criteri che peggiorano, i peggiori 20, e una ventina di piani diversi con `--show`. I numeri non vedono tutto.
+
+## Stato (KB 0.71.0)
+
+Terzo parere cieco: 118 piani letti come un coach, media 6,8 su 10 contro 96 su 100 del giudice. I difetti trovati sono diventati 13 criteri (`coach_checks.dart`), ognuno con la sua prova di mutazione. Piani / difetti sui 7680 piani della matrice con lo stesso giudice (quello della 0.71.0) sulla KB 0.70.0 e sulla 0.71.0; i criteri che mancano non cambiano, gli errori sono a zero.
+
+| Criterio | 0.70.0 | 0.71.0 |
+| --- | --- | --- |
+| `volume_below_band` | 2589 / 13904 | 2539 / 14415 |
+| `muscle_neglected` | 1154 / 2621 | 1076 / 2420 |
+| `muscle_absent` | 33 / 33 | 46 / 46 |
+| `priority_inversion` | 0 / 0 | 6 / 11 |
+| `push_pull_imbalance` | 29 / 29 | 57 / 57 |
+| `quad_ham_imbalance` | 75 / 75 | 32 / 32 |
+| `frequency_below_2` | 194 / 244 | 210 / 262 |
+| `strength_frequency` | 0 / 0 | 35 / 35 |
+| `main_lift_behind` | 100 / 105 | 67 / 67 |
+| `strength_heavy_share` | 150 / 150 | 211 / 211 |
+| `axial_back_to_back` | 86 / 86 | 75 / 75 |
+| `superset_far` | 1177 / 1336 | 232 / 232 |
+| `superset_uneven` | 90 / 90 | 81 / 81 |
+| `session_underused` | 360 / 714 | 346 / 703 |
+| `too_few_exercises` | 215 / 232 | 147 / 156 |
+| `duplicate_in_week` | 41 / 41 | 92 / 92 |
+| `strength_reps_too_low` | 1560 / 10504 | 0 / 0 |
+| `heavy_not_first` | 480 / 480 | 0 / 0 |
+| `heavy_after_deadlift` | 240 / 240 | 0 / 0 |
+| `dumbbell_leg_curl` | 2291 / 4108 | 0 / 0 |
+| `hip_thrust_filler` | 1810 / 1883 | 79 / 79 |
+| `superset_two_barbells` | 971 / 1104 | 0 / 0 |
+| `good_morning_after_squat` | 431 / 431 | 0 / 0 |
+| `calves_session` | 149 / 149 | 0 / 0 |
+| `side_delts_first` | 905 / 905 | 475 / 475 |
+| `calves_behind_delts` | 710 / 710 | 428 / 428 |
+| `beginner_not_repeated` | 2200 / 5910 | 120 / 120 |
+| `beginner_too_many_different` | 1538 / 1538 | 177 / 177 |
+| `both_without_heavy` | 586 / 586 | 0 / 0 |
+| voto medio | 90,4 | 95,5 |
+| quinto percentile | 70,4 | 78,7 |
+| minimo | 62,0 | 58,0 |
+
+Sui profili larghi (`--wide --fuzz 6000 --seed 71125`, 6125 piani) nessun errore, voto medio 91,2 → 95,4 e quinto percentile 72,9 → 78,3; restano 36 superset con due bilancieri (erano 779) e 52 good morning dopo lo squat (332), con esclusi o zone protette o palestre con pochi attrezzi.
+
+Tre criteri vecchi leggono in modo diverso, su entrambe le versioni: `strength_frequency` conta anche il giorno leggero (fino a 8 ripetizioni) se la settimana ne ha uno pesante; `strength_heavy_share` conta come pesanti i manubri al loro intervallo più basso; `superset_far` non considera più vicini due bilancieri e considera vicine leg extension e leg curl.
+
+Peggiorano, e perché:
+
+- `volume_below_band`: meno piani ma più difetti, quasi tutti deltoidi laterali che cedono serie ai muscoli grandi e scendono sotto il loro minimo di 8.
+- `strength_heavy_share`: il secondo squat della settimana è a 5-8 ripetizioni e non conta come pesante.
+- `strength_frequency`: forza a 3 giorni da 45 minuti, dove lo squat leggero di Full C esce per il tempo. Tenerlo da principale non fa stare la seduta in 45 minuti; mettere il rematore da complementare raddoppia i piani con spinta e tirata squilibrate.
+- `push_pull_imbalance`: forza a 2 giorni e a 4 giorni da 45 minuti (38 piani su 57), il resto quasi tutto a 2 giorni da 45 minuti.
+- `duplicate_in_week`: il rematore con manubrio torna in due sedute, soprattutto a 4 giorni in casa, perché quello con il bilanciere non sta più in superset con la panca.
+- `muscle_absent`, `priority_inversion`, `frequency_below_2`: pochi piani a 2 giorni o da 45 minuti (e 6 a 6 giorni in casa).
+- Enfasi: 927 posti applicati nella matrice dell’enfasi invece di 937.
+- Voto minimo: «massa e forza» a 2 giorni da 45 minuti.
+
+Restano: deltoidi laterali davanti a un muscolo grande (in tre piani su quattro di una serie o meno, mai oltre 3), dove una serie di squat costa due alzate laterali e la settimana ci perderebbe; esercizi diversi per chi comincia a 4 e 5 giorni con palestra completa (19-21); hip thrust dopo un superset di stacco e polpacci a 5 giorni da 45 minuti, un ordine accettabile; una panca diversa a 2 giorni, perché nel superset con la lat machine il bilanciere sarebbe lontano.
+
+Provati e scartati: affondo bulgaro al posto del goblet squat con i soli manubri (a un lato alla volta la serie dura il doppio: muscoli a meno di metà del minimo 2420 → 2480, quinto percentile del voto 78,7 → 76,5); unire due isolamenti da 2 serie (nella matrice quasi tutte le coppie sono un superset e un singolo con una tecnica diversa: nessun piano cambiava).
 
 ## Stato (KB 0.70.0)
 

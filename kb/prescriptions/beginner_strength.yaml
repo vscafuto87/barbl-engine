@@ -1,3 +1,5 @@
+# Forza per chi si allena da meno di sei mesi (P-STRENGTH-NOVICE, KB 0.71.0): come strength.yaml, ma i
+# multiarticolari sono a 6-8 ripetizioni (8-10 con i manubri).
 id: beginner_strength
 appliesTo:
 - strength
