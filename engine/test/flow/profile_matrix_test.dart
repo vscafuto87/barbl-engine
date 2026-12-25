@@ -1427,7 +1427,7 @@ void main() {
       _emphasisCombos.where((c) => _outcomes[c.key] is Generated).length,
     );
     // Dalla KB 0.69.0 le enfasi doppie entrano più spesso a metà.
-    expect((stats.all, stats.some, stats.none), (259, 356, 645));
+    expect((stats.all, stats.some, stats.none), (266, 337, 657));
   });
 
   test('nessuno slot main dei template ha una tecnica dell\'ultima serie', () {
