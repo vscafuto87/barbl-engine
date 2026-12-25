@@ -203,7 +203,7 @@ Un altro parere cieco: 48 piani della 0.71.0, media 9,26 su 10, nessun difetto g
 | quinto percentile | 73,6 | 77,4 |
 | minimo | 55,2 | 62,0 |
 
-WIDELINE
+Sui profili larghi (`--wide --fuzz 6000 --seed 72125`, 6125 piani) nessun errore, voto medio 90,9 → 95,1 e quinto percentile 74,6 → 78,2. Con attrezzature parziali, esclusi o zone protette restano 332 piani con un superset in due posti (erano 3489), 451 con i polpacci in giorni vicini (2020) e 201 con il solo kickback per i tricipiti (468); 88 piani superano il tetto della fascia (36).
 
 Tre criteri vecchi leggono in modo diverso, su entrambe le versioni: `duplicate_in_week` conta solo i multiarticolari, perché gli isolamenti ora si ripetono di proposito; `beginner_too_technical` e `beginner_not_repeated` non contano lo stacco da terra leggero della forza (`P-STRENGTH-NOVICE`).
 

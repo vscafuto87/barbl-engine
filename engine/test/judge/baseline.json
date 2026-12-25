@@ -2,7 +2,7 @@
   "matrix": {
     "plans": 7680,
     "score": {
-      "mean": 95.5,
+      "mean": 95.4,
       "p5": 77.4,
       "min": 62.0
     },
@@ -192,8 +192,8 @@
         "findings": 314
       },
       "beginner_not_repeated": {
-        "plans": 238,
-        "findings": 281
+        "plans": 278,
+        "findings": 321
       },
       "beginner_too_many_different": {
         "plans": 256,
@@ -276,8 +276,8 @@
         "findings": 0
       },
       "strength_press_light": {
-        "plans": 163,
-        "findings": 163
+        "plans": 123,
+        "findings": 123
       },
       "contract_invalid": {
         "plans": 0,
@@ -507,7 +507,7 @@
       },
       "duplicate_in_week": {
         "plans": 31,
-        "findings": 34
+        "findings": 33
       },
       "beginner_uncommon": {
         "plans": 6,
