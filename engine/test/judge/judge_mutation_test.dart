@@ -62,6 +62,19 @@ void main() {
       ..['equipment'] = x.equipment;
   }
 
+  List<Json> all(Json plan) => [
+    for (final s in sessions(plan)) ...exercises(s),
+  ];
+  void reps(Json e, int min, int max) => e['reps'] = {'min': min, 'max': max};
+  bool isolated(Json e) =>
+      e['optional'] != true && run.kb.exercises[e['exerciseId']]!.isIsolation;
+  List<Json> superset(Json plan) => [
+    for (final s in sessions(plan))
+      for (final b in s['blocks']! as List)
+        if ((b as Map)['type'] == 'superset')
+          [for (final e in b['exercises'] as List) e as Json],
+  ].first;
+
   final mutations = <String, (Json, void Function(Json))>{
     'duration_over': (
       profile(),
@@ -404,6 +417,175 @@ void main() {
             if ((e['reps']! as Map)['min'] as int < 6) {
               e['reps'] = {'min': 6, 'max': 8};
             }
+          }
+        }
+      },
+    ),
+
+    // Secondo parere di un coach (KB 0.72.0).
+    'beginner_reps_low': (
+      profile(experience: 'under_6_months'),
+      (p) => reps(all(p).first, 5, 8),
+    ),
+    'goblet_after_two_years': (
+      profile(),
+      (p) => become(find(p, (e) => e['exerciseId'] == 'squat'), 'goblet_squat'),
+    ),
+    'superset_two_places': (
+      profile(),
+      (p) {
+        final pair = superset(p);
+        become(pair[0], 'lat_pulldown');
+        become(pair[1], 'low_to_high_cable_fly');
+      },
+    ),
+    'rear_delts_forgotten': (
+      profile(),
+      (p) {
+        // Le aperture posteriori diventano alzate laterali.
+        for (final e in all(p)) {
+          final muscles = (e['muscles']! as List).cast<String>();
+          if (muscles.first == 'rear_delts') {
+            become(e, 'dumbbell_lateral_raise');
+          } else {
+            e['muscles'] = [
+              for (final m in muscles)
+                if (m != 'rear_delts') m,
+            ];
+          }
+        }
+      },
+    ),
+    'hinge_before_deadlift': (
+      profile(days: 3, goal: 'strength', experience: '6_months_2_years'),
+      (p) {
+        // Il rumeno pesante il lunedì, lo stacco il mercoledì.
+        final e = exercises(sessions(p).first).last;
+        final work = exercises(sessions(p).first)[1];
+        become(e['optional'] == true ? work : e, 'romanian_deadlift');
+        reps(work, 4, 6);
+        work['sets'] = 4;
+      },
+    ),
+    'deadlift_after_squat': (
+      profile(),
+      (p) => become(
+        find(p, (e) => '${e['exerciseId']}'.contains('romanian_deadlift')),
+        'deadlift',
+      ),
+    ),
+    'hip_thrust_station': (
+      profile(),
+      (p) {
+        final e = all(p).last;
+        become(e, 'machine_hip_thrust');
+        e
+          ..remove('optional')
+          ..['restSeconds'] = 60;
+      },
+    ),
+    'hip_thrust_dumbbell': (
+      profile(),
+      (p) => become(all(p).first, 'dumbbell_hip_thrust'),
+    ),
+    'dumbbell_reps': (
+      profile(goal: 'both'),
+      (p) {
+        become(all(p).first, 'dumbbell_bench_press');
+        reps(all(p).first, 4, 6);
+      },
+    ),
+    'swap_light_first': (
+      profile(goal: 'strength'),
+      (p) {
+        final bench = find(p, (e) => (e['reps']! as Map)['max'] == 5);
+        final list = bench['alternatives']! as List;
+        (list.first as Map)['exerciseId'] = 'dumbbell_bench_press';
+      },
+    ),
+    'calves_spread': (
+      profile(days: 5),
+      (p) {
+        for (final s in sessions(p)) {
+          become(exercises(s).firstWhere(isolated), 'standing_calf_raise');
+        }
+      },
+    ),
+    'calves_once': (
+      profile(),
+      (p) {
+        for (final e in all(p)) {
+          if ('${e['exerciseId']}'.contains('calf_raise')) {
+            become(e, 'leg_extension');
+          }
+        }
+      },
+    ),
+    'variants_not_repeated': (
+      profile(),
+      (p) {
+        // Tre famiglie con due varianti ciascuna.
+        const ids = [
+          'dumbbell_lateral_raise',
+          'cable_lateral_raise',
+          'cable_fly',
+          'dumbbell_fly',
+          'cable_curl',
+          'dumbbell_curl',
+        ];
+        final free = all(p).where(isolated).toList();
+        for (final (i, id) in ids.indexed) {
+          become(free[i], id);
+        }
+      },
+    ),
+    'kickback_only': (
+      profile(),
+      (p) {
+        for (final e in all(p)) {
+          if (run.kb.exercises[e['exerciseId']]!.pattern == 'elbow_extension') {
+            become(e, 'cable_triceps_kickback');
+          }
+        }
+      },
+    ),
+    'glutes_highest': (
+      profile(),
+      (p) => find(p, (e) => (e['muscles']! as List).contains('glutes'))
+        ..['muscles'] = ['glutes']
+        ..['sets'] = 30,
+    ),
+    'strength_no_deadlift': (
+      profile(goal: 'strength', experience: 'under_6_months'),
+      (p) => become(
+        find(p, (e) => e['exerciseId'] == 'deadlift'),
+        'romanian_deadlift',
+      ),
+    ),
+    'bench_behind_press': (
+      profile(goal: 'strength'),
+      (p) => find(
+        p,
+        (e) => run.kb.exercises[e['exerciseId']]!.pattern == 'vertical_push',
+      )['sets'] = 30,
+    ),
+    'strength_time_unused': (
+      profile(goal: 'strength'),
+      (p) {
+        for (final s in sessions(p)) {
+          s['estimatedDurationMin'] = 40;
+        }
+        for (final e in all(p)) {
+          if ((e['muscles']! as List).first == 'chest') e['sets'] = 1;
+        }
+      },
+    ),
+    'strength_press_light': (
+      profile(goal: 'strength'),
+      (p) {
+        for (final e in all(p)) {
+          if (run.kb.exercises[e['exerciseId']]!.pattern == 'vertical_push') {
+            become(e, 'machine_shoulder_press');
           }
         }
       },

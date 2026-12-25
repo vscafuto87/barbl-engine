@@ -23,9 +23,6 @@ expect:
     dumbbell_row:
       kg: 30
       source: estimate
-    military_press:
-      kg: 45
-      source: estimate
     squat:
       kg: null
       source: trial_set
@@ -35,7 +32,7 @@ expect:
       back: 10
       chest: 10
       quadriceps: 10
-      biceps: 9.5
+      biceps: 8
       triceps: 9.5
       side_delts: 8
   noRampSets: true
@@ -43,3 +40,4 @@ expect:
 origin:
   it: Caso d'oro 01 di docs/contratto/README.md dell'app. «Braccia» è letto come bicipiti e tricipiti,
     10 serie frazionarie a testa.
+    Dalla KB 0.72.0 la distensione sopra la testa di Upper A è con i manubri, accanto alla lat machine (P-SUPERSET-NEARBY), e la military press non c’è più; la simulazione statica dà 8 serie ai bicipiti, il motore 9 o più.

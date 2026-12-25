@@ -391,6 +391,7 @@ sessions:
         strength:
           pattern: vertical_push
           role: secondary
+          askLoad: true
           candidates:
           - military_press
           - seated_dumbbell_shoulder_press

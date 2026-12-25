@@ -306,8 +306,9 @@ List<Finding> judgeAsSecondCoach(
       if (barbell && floorPull.isEmpty) add('strength_no_deadlift', 'mai');
       final press = patternSets['vertical_push'] ?? 0;
       final bench = patternSets['horizontal_push'] ?? 0;
-      if (bench < press)
+      if (bench < press) {
         add('bench_behind_press', 'panca $bench, sopra $press');
+      }
       final idle = profile.sessionDurationMin * sessions.length - time;
       final low = [
         for (final m in ['chest', 'back', 'quadriceps', 'hamstrings'])

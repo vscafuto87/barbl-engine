@@ -418,12 +418,12 @@ const Map<String, Criterion> criteria = {
   'glutes_highest': Criterion(
     Area.balance,
     10,
-    'P-VOL-BAND: senza enfasi, i glutei sono il muscolo con più serie',
+    'P-GLUTES-CAP: senza enfasi, i glutei sono il muscolo con più serie',
   ),
   'strength_no_deadlift': Criterion(
     Area.balance,
     20,
-    'P-FREQ-STR: forza con il bilanciere senza stacco da terra',
+    'P-STRENGTH-NOVICE: forza con il bilanciere senza stacco da terra',
   ),
   'bench_behind_press': Criterion(
     Area.balance,

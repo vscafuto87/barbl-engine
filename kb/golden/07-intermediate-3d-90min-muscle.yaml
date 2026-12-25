@@ -24,7 +24,7 @@ expect:
       biceps: 10
       triceps: 10
       shoulders: 3
-      side_delts: 8
+      side_delts: 7.5
       hamstrings: 9
       calves: 6
   noRampSets: true
@@ -34,3 +34,4 @@ origin:
     femorali; con 90 minuti le estensioni li portano alla fascia, senza superare il tetto di 16 serie. Dalla
     KB 0.41.0 i capi del deltoide si contano a parte (P-VOL-DELT-HEADS) e le due alzate laterali danno al
     deltoide laterale 7,5 serie, sotto la fascia (C-SIDE-DELTS-BAND).
+    Dalla KB 0.72.0 i deltoidi laterali hanno 7,5 serie.

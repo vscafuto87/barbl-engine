@@ -53,11 +53,12 @@ expect:
       biceps: 10
       triceps: 10
       shoulders: 6
-      side_delts: 8
+      side_delts: 7
       hamstrings: 10
       glutes: 10
   validAgainst: contract/plan.schema.json
 origin:
   it: 'Piano a 6 giorni del livello avanzato (KB 0.33.0, P-SPLIT-PPL-6D): Push, Pull e Gambe due volte da
     lunedì a sabato, nessun muscolo primario in due giorni di fila, tecniche dell''ultima serie dalla
-    settimana 3 e mai su un multiarticolare pesante; volume settimanale nella fascia di P-VOL-MIN-10.'
+    settimana 3 e mai su un multiarticolare pesante; volume settimanale nella fascia di P-VOL-MIN-10.
+    Dalla KB 0.72.0 un''alzata laterale può diventare un''apertura posteriore (P-REAR-DELTS): 7 serie nella simulazione statica.'
