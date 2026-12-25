@@ -279,10 +279,7 @@ List<_Option> _swaps(
         final alone = [
           for (final s in work)
             for (final x in s.blocks.expand((b) => b.slots))
-              if (!identical(x, old) &&
-                  x.exercise.isIsolation &&
-                  x.exercise.primaryMuscle == m)
-                x,
+              if (!identical(x, old) && x.exercise.primaryMuscle == m) x,
         ].isEmpty;
         // Un muscolo fuori dalla fascia può cedere il suo unico isolamento.
         if (!kb.cedeFirstMuscles.contains(m) &&

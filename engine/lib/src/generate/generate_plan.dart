@@ -79,14 +79,8 @@ GenerationResult generatePlanForProfile(Profile profile, KnowledgeBase kb) {
     // e le varianti quasi uguali tornano nella settimana (P-ISOLATION-REPEAT).
     spreadIsolations(
       repeatVariants(
-        // Un pullover senza tirate dall'alto (P-LAT-WITHOUT-PULLDOWN).
-        // e una spinta inclinata quando ce ne sono due o più (P-CHEST-ANGLES).
-        addPressAngle(
-          addLatWork(capped, profile, builder.chosenPrescription, kb),
-          profile,
-          builder.chosenPrescription,
-          kb,
-        ),
+        // Una spinta inclinata quando ce ne sono due o più (P-CHEST-ANGLES).
+        addPressAngle(capped, profile, builder.chosenPrescription, kb),
         profile,
         builder.chosenPrescription,
         kb,
@@ -288,6 +282,13 @@ class _Builder {
       chosenPrescription,
       kb,
     );
-    return trimSessions(highest, p, chosenPrescription, kb);
+    // Un pullover senza tirate dall'alto (P-LAT-WITHOUT-PULLDOWN): qui, così vale
+    // con e senza enfasi e il confronto tra i due piani lo vede.
+    return addLatWork(
+      trimSessions(highest, p, chosenPrescription, kb),
+      p,
+      chosenPrescription,
+      kb,
+    );
   }
 }
