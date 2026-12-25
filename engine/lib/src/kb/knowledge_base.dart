@@ -825,6 +825,35 @@ class KnowledgeBase {
     return band is Map ? band : null;
   }
 
+  /// Vero se [exercise] è un riempitivo che deve ancora aspettare
+  /// (`engineConstraints.fillLast` di `parameters/belowBand`, `P-FILL-LAST`):
+  /// con le serie [volume] della settimana un muscolo che viene prima è sotto il
+  /// suo minimo.
+  bool fillerMustWait(
+    KbExercise exercise,
+    Map<String, double> volume, [
+    String? goal,
+    String? experience,
+  ]) {
+    final v = parameterGroups[bandGroup]?.engineConstraints['fillLast'];
+    if (v is! Map) return false;
+    bool lists(String key, String value) =>
+        v[key] is List && (v[key] as List).contains(value);
+    if (!lists('muscles', exercise.primaryMuscle) &&
+        !lists('patterns', exercise.pattern)) {
+      return false;
+    }
+    final sets = v['afterSets'];
+    return [
+      if (v['after'] is List)
+        for (final m in v['after'] as List)
+          ('$m', weeklyVolumeMinFor('$m', goal, experience) ?? 0),
+      if (sets is Map)
+        for (final e in sets.entries)
+          if (e.value case final num n) ('${e.key}', n.toDouble()),
+    ].any((m) => (volume[m.$1] ?? 0) + 1e-9 < m.$2);
+  }
+
   /// Muscoli che ogni settimana hanno almeno un isolamento
   /// (`engineConstraints.directMuscles` di `parameters/belowBand`,
   /// `P-ARMS-DIRECT`).

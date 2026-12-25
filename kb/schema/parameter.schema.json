@@ -100,6 +100,18 @@
           "type": "number",
           "minimum": 0
         },
+        "fillLast": {
+          "description": "Solo per belowBand: riempitivi (P-FILL-LAST). Un'estensione per uno dei muscles o con uno dei patterns entra solo se ogni muscolo di after ha già il suo minimo della fascia e quelli di afterSets almeno quelle serie.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["muscles", "patterns", "after", "afterSets"],
+          "properties": {
+            "muscles": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+            "patterns": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+            "after": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+            "afterSets": {"type": "object", "additionalProperties": {"type": "number", "minimum": 0}}
+          }
+        },
         "directMuscles": {
           "description": "Solo per belowBand: muscoli che fuori dalla forza hanno almeno un isolamento a settimana (P-ARMS-DIRECT).",
           "type": "array",

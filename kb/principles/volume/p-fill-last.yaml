@@ -1,0 +1,20 @@
+id: P-FILL-LAST
+topic: volume
+statement:
+  it: 'Trapezi, avambracci, adduttori e abduzioni dell’anca entrano solo quando petto, dorso, braccia,
+    polpacci, femorali e deltoidi laterali sono già nella loro fascia e il deltoide posteriore ha almeno
+    5 serie: quei muscoli lavorano già in rematori, stacchi e squat. Se manca lavoro altrove le serie
+    vanno lì; se non manca niente la seduta può finire prima. È una scelta di design, dal parere di un
+    coach.'
+  en: 'Traps, forearms, adductors and hip abduction come in only once chest, back, arms, calves, hamstrings
+    and side delts are already in their range and the rear delt has at least 5 sets: those muscles already
+    work in rows, deadlifts and squats. If work is missing elsewhere the sets go there; if nothing is
+    missing the session may finish early. It is a design choice, from a coach’s review.'
+evidence: design
+status: provisional
+reviewedBy: null
+feeds:
+- parameters/belowBand
+sources:
+- id: barbl-design
+  access: full_text

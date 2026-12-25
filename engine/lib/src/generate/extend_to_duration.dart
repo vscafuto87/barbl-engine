@@ -285,6 +285,11 @@ List<ChosenSession> extendToDuration(
     // Un muscolo piccolo già nella fascia non supera i muscoli grandi solo
     // perché c'è tempo (`P-TIME-TRIM`).
     final own = exercise.primaryMuscle;
+    // Trapezi, avambracci, adduttori e abduzioni solo quando gli altri sono nella
+    // fascia (`P-FILL-LAST`).
+    if (kb.fillerMustWait(exercise, volume, profile.goal, profile.experience)) {
+      continue;
+    }
     // I muscoli fuori dalla fascia aspettano: prima il tempo va alle serie dei
     // muscoli della fascia ancora sotto il minimo (`P-VOL-RAISE`).
     // Entrano nel passo a parte ([minorOnly]) o in superset.
