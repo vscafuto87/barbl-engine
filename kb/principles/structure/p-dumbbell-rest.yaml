@@ -1,0 +1,22 @@
+id: P-DUMBBELL-REST
+topic: structure
+statement:
+  it: 'Con l’obiettivo forza un multiarticolare con i manubri recupera al massimo 150 secondi, non i 180-240
+    delle alzate con il bilanciere: a 6-12 ripetizioni con un manubrio il carico è più leggero e tutto
+    il corpo lavora meno. Il tempo risparmiato va a un’altra serie o a un altro esercizio. Le revisioni
+    trovano utile per la forza recuperare più di un minuto, due o più per chi è allenato; 150 secondi
+    è una scelta di design sopra quel minimo.'
+  en: 'With a strength goal, a dumbbell compound rests for 150 seconds at most, not the 180-240 of barbell
+    lifts: at 6-12 reps with a dumbbell the load is lighter and the whole body works less. The time saved
+    goes to another set or another exercise. Reviews find that resting more than a minute helps strength,
+    two or more for trained people; 150 seconds is a design choice above that minimum.'
+evidence: low
+status: provisional
+reviewedBy: null
+feeds:
+- prescriptions
+sources:
+- id: grgic-2018-rest-strength
+  access: abstract_only
+- id: barbl-design
+  access: full_text

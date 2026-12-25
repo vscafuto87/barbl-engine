@@ -68,7 +68,7 @@ List<ChosenSession> applyEmphasis(
   };
   final floorShare = kb.emphasisDonorFloorShare;
   final minSets = prescription.minSetsPerExercise;
-  final bandMin = kb.weeklyVolumeMinOf(profile.goal);
+  final bandMin = kb.weeklyVolumeMinOf(profile.goal, profile.experience);
   final cap = kb.weeklyVolumeCapFor(profile.experience, profile.goal);
   final excluded = kb.volumeExcludedMuscles;
   final cedeFirst = kb.cedeFirstMuscles;
@@ -116,7 +116,8 @@ List<ChosenSession> applyEmphasis(
     // Soglia di chi cede: il minimo della fascia del muscolo
     // (`bandMinByMuscle`) più la quota fino al tetto.
     double floorOf(String m) {
-      final min = kb.weeklyVolumeMinFor(m, profile.goal) ?? bandMin;
+      final min =
+          kb.weeklyVolumeMinFor(m, profile.goal, profile.experience) ?? bandMin;
       return min + floorShare * (cap - min);
     }
 
@@ -160,7 +161,8 @@ List<ChosenSession> applyEmphasis(
               ? (base[m] ?? 0)
               : m == exercise.primaryMuscle
               ? floorOf(m)
-              : (kb.weeklyVolumeMinFor(m, profile.goal) ?? bandMin);
+              : (kb.weeklyVolumeMinFor(m, profile.goal, profile.experience) ??
+                    bandMin);
           if ((after[m] ?? 0) + 1e-9 < limit) ok = false;
         }
         // Un muscolo grande (`trimProtectedMuscles`) non cede se scenderebbe
@@ -594,7 +596,11 @@ List<ChosenSession> emphasiseWithoutLoss({
     final now = weeklyVolume(plan, prescription, kb);
     final before = weeklyVolume(base, prescription, kb);
     return before.entries.where((e) {
-      final floor = kb.weeklyVolumeMinFor(e.key, profile.goal);
+      final floor = kb.weeklyVolumeMinFor(
+        e.key,
+        profile.goal,
+        profile.experience,
+      );
       return floor != null &&
           !kb.volumeExcludedMuscles.contains(e.key) &&
           e.value + 1e-9 >= floor &&

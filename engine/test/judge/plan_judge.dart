@@ -809,7 +809,7 @@ List<Finding> judgePlan(
     final bandCount = bandMuscles.where((m) => !excluded.contains(m)).length;
     for (final m in bandMuscles) {
       if (excluded.contains(m)) continue;
-      final min = kb.weeklyVolumeMinFor(m, goal);
+      final min = bandMinOf(kb, m, goal, profile?['experience']);
       final v = week1[m] ?? 0;
       if (min != null && v + 1e-9 < min) {
         final share = (min - v) / min;

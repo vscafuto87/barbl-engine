@@ -58,7 +58,7 @@ List<ChosenSession> raiseToBand(
           if (stuck.contains(m) || excluded.contains(m)) continue;
           final num? target = spare
               ? (large.contains(m) ? cap : null)
-              : kb.weeklyVolumeMinFor(m, profile.goal);
+              : kb.weeklyVolumeMinFor(m, profile.goal, profile.experience);
           if (target == null) continue;
           final gap = (target - (volume[m] ?? 0)) / target;
           if (gap > worst + 1e-9) {
@@ -240,7 +240,8 @@ ChosenSession? _withDonatedSets(
   int setsOf(ChosenSlot s) => s.sets ?? prescription.roles[s.slot.role]!.sets;
   bool keeps(String m, double less) {
     if (excluded.contains(m)) return true;
-    final floor = kb.weeklyVolumeMinFor(m, profile.goal) ?? 0;
+    final floor =
+        kb.weeklyVolumeMinFor(m, profile.goal, profile.experience) ?? 0;
     final now = vol[m] ?? 0;
     return now < floor ? false : now - less + 1e-9 >= floor;
   }

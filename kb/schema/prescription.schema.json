@@ -196,6 +196,15 @@
                   }
                 }
               }
+            },
+            "maxRestByEquipment": {
+              "description": "Recupero massimo di un multiarticolare per attrezzo dell'esercizio (P-DUMBBELL-REST).",
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 1
+              }
             }
           }
         },
@@ -342,6 +351,15 @@
                     "minimum": 1
                   }
                 }
+              }
+            },
+            "maxRestByEquipment": {
+              "description": "Recupero massimo di un multiarticolare per attrezzo dell'esercizio (P-DUMBBELL-REST).",
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 1
               }
             }
           }

@@ -236,7 +236,9 @@ List<Finding> judgeAsSecondCoach(
         add('beginner_reps_low', '$where $lo-$hi');
       }
       if (x.isCompound && x.equipment == 'dumbbell') {
-        final floor = beginner ? dumbbellFloorBeginner : dumbbellFloor;
+        final floor = beginner && !strength
+            ? dumbbellFloorBeginner
+            : dumbbellFloor;
         if (lo < floor || hi - lo < dumbbellRepsSpan) {
           add('dumbbell_reps', '$where $lo-$hi');
         }

@@ -5,6 +5,7 @@ library;
 
 import 'package:barbl_engine/barbl_engine.dart';
 
+import 'coach_checks_third.dart';
 import 'plan_judge.dart';
 
 /// Ripetizioni minime di un multiarticolare con manubri nella forza, e per chi
@@ -118,7 +119,7 @@ List<Finding> judgeAsCoach(
       if (e['askLoad'] == true && min(e) < dumbbellRepsMin) askLoadLow = true;
       if (strength && x.isCompound) {
         final floor = x.equipment == 'dumbbell'
-            ? (beginner ? dumbbellRepsMinBeginner : dumbbellRepsMin)
+            ? dumbbellRepsMin
             : (beginner ? beginnerRepsMin : 1);
         if (min(e) < floor) {
           add('strength_reps_too_low', '$where ${min(e)}-${max(e)}');
@@ -217,7 +218,7 @@ List<Finding> judgeAsCoach(
     }
     double of(String m) => week[m] ?? 0;
     double lack(String m) =>
-        (kb.weeklyVolumeMinFor(m, profile.goal) ?? 0) - of(m);
+        (bandMinOf(kb, m, profile.goal, profile.experience) ?? 0) - of(m);
     final delts = of('side_delts');
     final big = ['chest', 'back', 'quadriceps']
       ..sort((a, b) => of(a).compareTo(of(b)));

@@ -77,7 +77,11 @@ Map<String, Object?> buildParameters(
   if (band is Map<String, Object?> && cap != null && band[bandMaxKey] is num) {
     band[bandMaxKey] = cap.toInt();
   }
-  final goalMin = profile == null ? null : kb.goalBandMin(profile.goal);
+  // Così anche per il livello (`bandMinByExperience`, `P-VOL-NOVICE`).
+  final goalMin = profile == null
+      ? null
+      : kb.goalBandMin(profile.goal) ??
+            kb.experienceBandMin(profile.experience);
   if (band is Map<String, Object?> &&
       goalMin != null &&
       band[bandMinKey] is num) {

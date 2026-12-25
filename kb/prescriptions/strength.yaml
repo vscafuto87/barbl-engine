@@ -16,6 +16,9 @@ roles:
       upper: 180
       lower: 240
     perSideRestSeconds: 120
+    # Con i manubri il carico è più leggero: si recupera meno (P-DUMBBELL-REST).
+    maxRestByEquipment:
+      dumbbell: 150
     rirFollowsMesocycle: true
     warmup: true
   secondary:
@@ -32,6 +35,9 @@ roles:
       upper: 150
       lower: 180
     perSideRestSeconds: 120
+    # Con i manubri il carico è più leggero: si recupera meno (P-DUMBBELL-REST).
+    maxRestByEquipment:
+      dumbbell: 150
     rirFollowsMesocycle: true
     warmup: firstCompoundOfPattern
   accessory:
@@ -116,6 +122,7 @@ principles:
 - P-STRENGTH-REP-ZONE
 - P-STRENGTH-ORDER
 - P-DUMBBELL-REPS
+- P-DUMBBELL-REST
 - P-UNILATERAL-MAIN
 - P-STRENGTH-STRUCTURE
 - P-REPS-FLOOR

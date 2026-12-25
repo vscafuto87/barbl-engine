@@ -42,7 +42,8 @@ List<ChosenSession> yieldSets(
       final volume = weeklyVolume(work, prescription, kb);
       double of(String m) => volume[m] ?? 0;
       bool below(String m) =>
-          of(m) + 1e-9 < (kb.weeklyVolumeMinFor(m, profile.goal) ?? 0);
+          of(m) + 1e-9 <
+          (kb.weeklyVolumeMinFor(m, profile.goal, profile.experience) ?? 0);
       final large = [
         for (final m in rule.to)
           if (below(m) && of(from) > of(m) + 1e-9) m,

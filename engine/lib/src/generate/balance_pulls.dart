@@ -444,7 +444,9 @@ ChosenSession? _donate(
     }
     // Con la forza conta il minimo di fondo; altrimenti chi è sotto il minimo
     // della fascia non cede.
-    final min = strength ? floor : kb.weeklyVolumeMinFor(m, profile.goal);
+    final min = strength
+        ? floor
+        : kb.weeklyVolumeMinFor(m, profile.goal, profile.experience);
     return left >= (min ?? floor);
   }
 

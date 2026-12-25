@@ -27,7 +27,7 @@ double bandShortfall(
   final volume = weeklyVolume(sessions, prescription, kb);
   var missing = 0.0;
   for (final m in bandMuscles(kb)) {
-    final floor = kb.weeklyVolumeMinFor(m, profile.goal);
+    final floor = kb.weeklyVolumeMinFor(m, profile.goal, profile.experience);
     final gap = (floor ?? 0) - (volume[m] ?? 0);
     if (gap > 1e-9) missing += gap;
   }

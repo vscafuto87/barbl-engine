@@ -117,7 +117,11 @@ List<ChosenSession> fillToMinimum(
         }
       }
     }
-    final floor = kb.weeklyVolumeMinFor(exercise.primaryMuscle, profile.goal);
+    final floor = kb.weeklyVolumeMinFor(
+      exercise.primaryMuscle,
+      profile.goal,
+      profile.experience,
+    );
     final current = volume[exercise.primaryMuscle] ?? 0;
     final below = floor != null && current + 1e-9 < floor;
     final fewSessions = full < fill.minSessions;

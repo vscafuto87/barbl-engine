@@ -10,6 +10,7 @@ import 'package:barbl_engine/src/generate/prescribe.dart'
     show selectPrescription;
 import 'package:barbl_engine/src/generate/result.dart' show Ok;
 
+import 'coach_checks_third.dart';
 import 'plan_judge.dart';
 
 /// Rapporto massimo tra serie di spinta e di tirata dei multiarticolari.
@@ -385,6 +386,8 @@ List<Finding> judgeDetails(
     // Una seduta corta va bene se i suoi muscoli sono già al tetto.
     final cap = kb.weeklyVolumeCapFor(profile.experience, profile.goal);
     for (final u in underused) {
+      // Il tempo di chi comincia non diventa volume (`P-NOVICE-SESSION`).
+      if (profile.experience == 'under_6_months') continue;
       final sid = u.split(' ').first;
       final muscles = directBySession[sid]!.keys.where(
         (m) => !kb.volumeExcludedMuscles.contains(m),
@@ -399,10 +402,11 @@ List<Finding> judgeDetails(
     final below = [
       for (final m in {for (final x in kb.exercises.values) x.primaryMuscle})
         if (!excluded.contains(m))
-          if (kb.weeklyVolumeMinFor(m, profile.goal) case final min?)
+          if (bandMinOf(kb, m, profile.goal, profile.experience)
+              case final min?)
             if ((week[m] ?? 0) < min - 1e-9) (m, min - (week[m] ?? 0)),
     ];
-    if (below.isNotEmpty) {
+    if (below.isNotEmpty && profile.experience != 'under_6_months') {
       for (final u in underused) {
         add(
           'session_underused',
@@ -422,7 +426,7 @@ List<Finding> judgeDetails(
         }
       }
       for (final m in smallMuscles) {
-        final min = kb.weeklyVolumeMinFor(m, profile.goal);
+        final min = bandMinOf(kb, m, profile.goal, profile.experience);
         if (min != null &&
             (week[m] ?? 0) > min + 2 &&
             (directSets[m] ?? 0) > 0) {

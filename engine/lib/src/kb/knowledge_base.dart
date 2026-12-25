@@ -436,9 +436,31 @@ class KnowledgeBase {
   /// bandMinByMuscle` di `parameters/belowBand` se ne dà uno, altrimenti
   /// [weeklyVolumeMin] (`P-SIDE-DELTS-FLOOR`). Solo il motore lo usa: il piano
   /// ha un solo `bandMin`.
-  double? weeklyVolumeMinFor(String muscle, [String? goal]) {
+  ///
+  /// Con [experience] vale al più il minimo del livello
+  /// (`bandMinByExperience`, `P-VOL-NOVICE`).
+  double? weeklyVolumeMinFor(
+    String muscle, [
+    String? goal,
+    String? experience,
+  ]) {
     final forGoal = goalBandMin(goal);
     if (forGoal != null) return forGoal;
+    final least = experienceBandMin(experience);
+    final min = _bandMinOf(muscle);
+    return least != null && min != null && least < min ? least : min;
+  }
+
+  /// Minimo della fascia del livello [experience] (`engineConstraints.
+  /// bandMinByExperience` di `parameters/belowBand`, `P-VOL-NOVICE`), o null.
+  double? experienceBandMin(String? experience) {
+    final by =
+        parameterGroups[bandGroup]?.engineConstraints['bandMinByExperience'];
+    final v = by is Map ? by[experience] : null;
+    return v is num ? v.toDouble() : null;
+  }
+
+  double? _bandMinOf(String muscle) {
     final byMuscle =
         parameterGroups[bandGroup]?.engineConstraints['bandMinByMuscle'];
     if (byMuscle is Map) {
@@ -812,8 +834,8 @@ class KnowledgeBase {
 
   /// Minimo della fascia per l'obiettivo [goal]: [goalBandMin] se c'è,
   /// altrimenti [weeklyVolumeMin].
-  double? weeklyVolumeMinOf(String? goal) =>
-      goalBandMin(goal) ?? weeklyVolumeMin;
+  double? weeklyVolumeMinOf(String? goal, [String? experience]) =>
+      goalBandMin(goal) ?? experienceBandMin(experience) ?? weeklyVolumeMin;
 
   /// Tetto di volume per il livello di esperienza [experience]: la fascia
   /// dell'obiettivo [goal] se ne ha una (`bandByGoal`), poi

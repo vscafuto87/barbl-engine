@@ -894,7 +894,12 @@ class KbRole {
     this.repsFloorByExperience = const {},
     this.repsByGoal = const {},
     this.perSideRest,
+    this.maxRestByEquipment = const {},
   });
+
+  /// Recupero massimo di un multiarticolare per attrezzo (`P-DUMBBELL-REST`):
+  /// i manubri pesano meno del bilanciere. Vuota = quello del ruolo.
+  final Map<String, int> maxRestByEquipment;
 
   /// Recupero massimo di un multiarticolare a un lato alla volta
   /// (`P-UNILATERAL-MAIN`): mentre lavora una gamba l'altra riposa. Nullo =
@@ -951,6 +956,7 @@ class KbRole {
     repsFloorByExperience: repsFloorByExperience,
     repsByGoal: repsByGoal,
     perSideRest: perSideRest,
+    maxRestByEquipment: maxRestByEquipment,
   );
 
   factory KbRole.fromJson(Map<String, Object?> json, String path) {
@@ -1004,6 +1010,14 @@ class KbRole {
       perSideRest: json['perSideRestSeconds'] == null
           ? null
           : intAt(json, 'perSideRestSeconds', path),
+      maxRestByEquipment: {
+        for (final e in mapOrEmpty(json, 'maxRestByEquipment', path).keys)
+          e: intAt(
+            mapOrEmpty(json, 'maxRestByEquipment', path),
+            e,
+            '$path.maxRestByEquipment',
+          ),
+      },
     );
   }
 

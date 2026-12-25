@@ -19,6 +19,8 @@ int restFor(String focus, KbRole role, KbExercise exercise, KnowledgeBase kb) {
       perSide < rest) {
     rest = perSide;
   }
+  final most = role.maxRestByEquipment[exercise.equipment];
+  if (most != null && exercise.isCompound && most < rest) rest = most;
   final least = exercise.loadedIsolation?.restSeconds ?? rest;
   return rest > least ? rest : least;
 }
