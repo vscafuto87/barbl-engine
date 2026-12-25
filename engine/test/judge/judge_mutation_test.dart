@@ -68,6 +68,8 @@ void main() {
   void reps(Json e, int min, int max) => e['reps'] = {'min': min, 'max': max};
   bool isolated(Json e) =>
       e['optional'] != true && run.kb.exercises[e['exerciseId']]!.isIsolation;
+  String pattern(Json e) => run.kb.exercises[e['exerciseId']]!.pattern;
+  bool quads(Json e) => {'squat', 'lunge'}.contains(pattern(e));
   List<Json> superset(Json plan) => [
     for (final s in sessions(plan))
       for (final b in s['blocks']! as List)
@@ -402,9 +404,7 @@ void main() {
         var n = 0;
         for (final s in sessions(p)) {
           for (final e in exercises(s)) {
-            if (run.kb.exercises[e['exerciseId']]!.isIsolation) {
-              become(e, ids[n++]);
-            }
+            become(e, ids[n++]);
           }
         }
       },
@@ -588,6 +588,121 @@ void main() {
             become(e, 'machine_shoulder_press');
           }
         }
+      },
+    ),
+    'goblet_only': (
+      profile(gym: 'dumbbells', experience: '6_months_2_years'),
+      (p) {
+        for (final e in all(p)) {
+          if (quads(e)) become(e, 'goblet_squat');
+        }
+      },
+    ),
+    'goblet_with_barbell': (
+      profile(experience: '6_months_2_years'),
+      (p) => become(find(p, quads), 'goblet_squat'),
+    ),
+    'novice_strength_light': (
+      profile(goal: 'strength', gym: 'dumbbells', experience: 'under_6_months'),
+      (p) {
+        for (final e in all(p)) {
+          reps(e, 8, 12);
+        }
+      },
+    ),
+    'dumbbell_long_rest': (
+      profile(goal: 'strength', gym: 'dumbbells'),
+      (p) => first(p)['restSeconds'] = 240,
+    ),
+    'strength_lift_once': (
+      profile(goal: 'strength'),
+      (p) {
+        // Resta un solo stacco nella settimana.
+        for (final e in all(p).where((e) => pattern(e) == 'hinge').skip(1)) {
+          become(e, 'leg_curl');
+        }
+      },
+    ),
+    'no_direct_arms': (
+      profile(),
+      (p) {
+        for (final e in all(p)) {
+          if (pattern(e) == 'elbow_flexion') become(e, 'cable_lateral_raise');
+        }
+      },
+    ),
+    'minor_filler': (
+      profile(),
+      (p) {
+        for (final e in all(p)) {
+          if (pattern(e) == 'calf_raise') become(e, 'cable_shrug_in');
+        }
+      },
+    ),
+    'novice_volume': (
+      profile(experience: 'under_6_months'),
+      (p) => first(p)['sets'] = 15,
+    ),
+    'no_lat_work': (
+      profile(gym: 'dumbbells', days: 5),
+      (p) {
+        for (final e in all(p)) {
+          if (pattern(e) == 'shoulder_extension') become(e, 'dumbbell_row');
+        }
+        for (final s in sessions(p)) {
+          final compound = exercises(s).firstWhere((e) => !isolated(e));
+          become(compound, 'dumbbell_row');
+        }
+      },
+    ),
+    'vertical_pull_once': (
+      profile(),
+      (p) {
+        for (final e in all(p)) {
+          if (pattern(e) == 'vertical_pull' ||
+              pattern(e) == 'shoulder_extension') {
+            become(e, 'seated_cable_row');
+          }
+        }
+      },
+    ),
+    'no_incline': (
+      profile(),
+      (p) {
+        for (final e in all(p)) {
+          if ((e['muscles']! as List).first == 'chest') {
+            become(e, isolated(e) ? 'cable_fly' : 'machine_chest_press');
+          }
+        }
+        final free = all(p).where((e) => pattern(e) == 'horizontal_pull');
+        become(free.first, 'barbell_bench_press');
+      },
+    ),
+    'lateral_before_press': (
+      profile(),
+      (p) {
+        final list = [
+          for (final e in exercises(sessions(p).first))
+            if (e['optional'] != true) e,
+        ];
+        become(list.first, 'cable_lateral_raise');
+        become(list.last, 'seated_dumbbell_shoulder_press');
+      },
+    ),
+    'superset_walking': (
+      profile(duration: 45),
+      (p) {
+        final pair = superset(p);
+        become(pair[0], 'dumbbell_walking_lunge');
+        become(pair[1], 'leg_curl');
+      },
+    ),
+    'superset_reload': (
+      profile(duration: 45),
+      (p) {
+        final pair = superset(p);
+        become(pair[0], 'smith_machine_romanian_deadlift');
+        become(pair[1], 'smith_machine_calf_raise');
       },
     ),
   };

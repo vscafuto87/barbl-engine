@@ -2,18 +2,20 @@ id: P-DUMBBELL-REPS
 topic: structure
 statement:
   it: 'Un esercizio multiarticolare con i manubri si fa da 6 a 10 ripetizioni, da 8 a 12 per chi si allena
-    da meno di sei mesi, con ogni obiettivo. A 3-6 ripetizioni il manubrio pesa tanto che portarlo in
-    posizione diventa la parte più difficile, e molte palestre finiscono prima. I salti sono grandi: 2
-    kg in più per mano su 12 sono circa il 17%, quindi serve un intervallo di almeno 4 ripetizioni per
-    guadagnarsi il manubrio dopo. Le poche ripetizioni restano al bilanciere, alle macchine e ai cavi.
-    È una scelta pratica, non il risultato di uno studio. Nella quota della forza le serie con i manubri
-    al loro intervallo più basso contano come pesanti, perché con quell’attrezzo di più non si può.'
+    da meno di sei mesi, con ogni obiettivo tranne la forza (P-STRENGTH-NOVICE). A 3-6 ripetizioni il
+    manubrio pesa tanto che portarlo in posizione diventa la parte più difficile, e molte palestre finiscono
+    prima. I salti sono grandi: 2 kg in più per mano su 12 sono circa il 17%, quindi serve un intervallo
+    di almeno 4 ripetizioni per guadagnarsi il manubrio dopo. Le poche ripetizioni restano al bilanciere,
+    alle macchine e ai cavi. È una scelta pratica, non il risultato di uno studio. Nella quota della forza
+    le serie con i manubri al loro intervallo più basso contano come pesanti, perché con quell’attrezzo
+    di più non si può.'
   en: 'A dumbbell compound exercise is done for 6 to 10 reps, 8 to 12 for people training for less than
-    six months, with every goal. At 3-6 reps the dumbbell is so heavy that getting it into position becomes
-    the hardest part, and many gyms run out first. The jumps are large: 2 kg more per hand on 12 is about
-    17%, so a range of at least 4 reps is needed to earn the next dumbbell. Low reps stay with the barbell,
-    machines and cables. It is a practical choice, not a study result. In the strength quota, dumbbell
-    sets at their lowest range count as heavy, because that tool allows no more.'
+    six months, with every goal except strength (P-STRENGTH-NOVICE). At 3-6 reps the dumbbell is so heavy
+    that getting it into position becomes the hardest part, and many gyms run out first. The jumps are
+    large: 2 kg more per hand on 12 is about 17%, so a range of at least 4 reps is needed to earn the
+    next dumbbell. Low reps stay with the barbell, machines and cables. It is a practical choice, not
+    a study result. In the strength quota, dumbbell sets at their lowest range count as heavy, because
+    that tool allows no more.'
 evidence: design
 status: provisional
 reviewedBy: null

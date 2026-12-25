@@ -11,7 +11,6 @@ import 'plan_judge.dart';
 /// Ripetizioni minime di un multiarticolare con manubri nella forza, e per chi
 /// si allena da meno di sei mesi (anche con il bilanciere restano almeno 6).
 const int dumbbellRepsMin = 6;
-const int dumbbellRepsMinBeginner = 8;
 const int beginnerRepsMin = 6;
 
 /// Ripetizioni massime di un'alzata pesante.

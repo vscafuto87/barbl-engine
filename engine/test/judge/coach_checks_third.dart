@@ -199,13 +199,21 @@ List<Finding> judgeAsThirdCoach(
   }
   if (free) {
     final rows = sessionsOf['horizontal_pull']?.length ?? 0;
-    if (!can('lat_pulldown') &&
+    // Tre rematori tutti diversi allenano punti diversi del dorso; chi comincia
+    // li ripete apposta (P-BEGINNER-REPEAT).
+    final rowIds = [
+      for (final i in ids)
+        if (kb.exercises[i]!.pattern == 'horizontal_pull') i,
+    ];
+    if (!beginner &&
+        rowIds.toSet().length < rowIds.length &&
+        !can('lat_pulldown') &&
         !can('pull_up') &&
         can('dumbbell_pullover') &&
         rows >= 3 &&
         !sessionsOf.containsKey('vertical_pull') &&
         !sessionsOf.containsKey('shoulder_extension')) {
-      add('no_lat_work', '$rows sedute di soli rematori');
+      add('no_lat_work', '$rows sedute di soli rematori, uno ripetuto');
     }
     if (can('lat_pulldown') &&
         days >= 4 &&
