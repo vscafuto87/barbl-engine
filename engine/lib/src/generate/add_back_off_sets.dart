@@ -16,8 +16,7 @@ bool isBackOffLift(ChosenSlot slot, KbPrescription prescription) {
   final backOff = prescription.backOffSets;
   return backOff != null &&
       (backOff.patterns.contains(slot.slot.pattern) ||
-          (slot.exercise.isCompound &&
-              backOff.roles.contains(slot.slot.role)));
+          (slot.exercise.isCompound && backOff.roles.contains(slot.slot.role)));
 }
 
 /// Passo 2b-quater, solo per una prescrizione con `backOffSets` (la forza,

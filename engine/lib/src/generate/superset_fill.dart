@@ -268,8 +268,7 @@ KbExercise? _portableTwin(
                     s.exercise.id == e.id ||
                     // Mai quasi uguale a un altro esercizio della seduta
                     // (`P-VARIANT-FAMILY`).
-                    (!identical(s, host) &&
-                        kb.sameFamily(s.exercise.id, e.id)),
+                    (!identical(s, host) && kb.sameFamily(s.exercise.id, e.id)),
               ),
             )) {
       return e;

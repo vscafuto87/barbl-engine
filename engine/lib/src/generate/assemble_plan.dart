@@ -52,15 +52,7 @@ final Set<String> _onlyWhenCited = {
   ..._goalRuleIds.values,
   ..._lastSetRuleIds.values,
 };
-const List<String> _weekDays = [
-  'mon',
-  'tue',
-  'wed',
-  'thu',
-  'fri',
-  'sat',
-  'sun',
-];
+const List<String> weekDays = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 
 /// Il calendario del piano. Senza `weekdays` nel profilo vale quello
 /// predefinito del template. Con i giorni scelti le sedute del template, nel
@@ -69,7 +61,7 @@ const List<String> _weekDays = [
 /// cambiano quali sedute ci sono né la loro prescrizione.
 List<Map<String, Object?>> _schedule(KbTemplate template, Profile profile) {
   final sessionIds = [
-    for (final day in _weekDays)
+    for (final day in weekDays)
       if (template.defaultSchedule.containsKey(day))
         template.defaultSchedule[day]!,
   ];
@@ -78,7 +70,7 @@ List<Map<String, Object?>> _schedule(KbTemplate template, Profile profile) {
           profile.weekdays.length == sessionIds.length
       ? profile.weekdays
       : [
-          for (final day in _weekDays)
+          for (final day in weekDays)
             if (template.defaultSchedule.containsKey(day)) day,
         ];
   return [
