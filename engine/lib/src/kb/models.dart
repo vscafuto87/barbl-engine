@@ -1169,6 +1169,7 @@ class KbPrescription {
               roles: stringsAt(backOff, 'roles', bpath),
               patterns: stringsOrEmpty(backOff, 'patterns', bpath),
               extraPatterns: stringsOrEmpty(backOff, 'extraPatterns', bpath),
+              twicePatterns: stringsOrEmpty(backOff, 'twicePatterns', bpath),
             ),
       rampRoles: stringsOrEmpty(json, 'rampRoles', path).toSet(),
       rampSets: json['rampSets'] == null ? null : intAt(json, 'rampSets', path),
@@ -1369,6 +1370,7 @@ class KbBackOffSets {
     required this.roles,
     this.patterns = const [],
     this.extraPatterns = const [],
+    this.twicePatterns = const [],
     this.secondaryMaxSets,
     this.secondaryPatterns = const [],
   });
@@ -1380,6 +1382,10 @@ class KbBackOffSets {
   /// Pattern che ricevono le serie in più senza essere alzate principali (i
   /// rematori): il taglio per la durata li può togliere.
   final List<String> extraPatterns;
+
+  /// Pattern che restano in due sedute a settimana finché c'è altro da togliere
+  /// per la durata, dal più importante (`P-STRENGTH-EXPOSURE`).
+  final List<String> twicePatterns;
 
   /// Serie a cui arrivano anche gli altri multiarticolari pesanti e, per i
   /// complementari, il ritorno alle serie del ruolo, quando dopo tutto il resto

@@ -118,6 +118,11 @@ backOffSets:
   - vertical_push
   # I rematori crescono con le spinte, per l'equilibrio della settimana (P-PATTERNS), ma non sono
   # alzate principali: il taglio per la durata li toglie solo se non resta altro.
+  # Squat e cerniera restano in due sedute finché c'è altro da togliere: prima i rematori e le spinte in più
+  # (P-STRENGTH-EXPOSURE).
+  twicePatterns:
+  - squat
+  - hinge
   extraPatterns:
   - horizontal_pull
   # Se dopo tutto il resto c'è ancora tempo, anche gli altri multiarticolari pesanti arrivano a 4 serie e
@@ -145,6 +150,7 @@ timeBudget:
 provisional: true
 principles:
 - P-STRENGTH-BACKOFF
+- P-STRENGTH-EXPOSURE
 - P-STRENGTH-TIME
 - P-CORE-FINISHER
 - P-STRENGTH-PRESCRIPTION

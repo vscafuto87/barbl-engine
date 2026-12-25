@@ -626,6 +626,13 @@
             "type": "string"
           }
         },
+        "twicePatterns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Pattern che restano in due sedute a settimana finché c'è altro da togliere per la durata, dal più importante (P-STRENGTH-EXPOSURE)."
+        },
         "extraPatterns": {
           "type": "array",
           "items": {
