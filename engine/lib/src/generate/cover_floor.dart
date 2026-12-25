@@ -87,6 +87,9 @@ List<ChosenSession> coverFloor(
       if (!bare) ..._oneMoreSet(work, muscle, prescription, kb),
       ..._newExercises(work, muscle, template, profile, prescription, kb),
     ];
+    final swaps = bare
+        ? _swaps(work, muscle, floor, template, profile, prescription, kb)
+        : const <_Option>[];
     // Prima ogni seduta in cui nessuno resta sotto il suo opposto, poi quelle
     // in cui ci resta al più delle serie di un isolamento e, per un muscolo senza nessuna serie,
     // anche le altre.
@@ -95,7 +98,8 @@ List<ChosenSession> coverFloor(
       _Balance.close,
       if (bare || of(muscle) == 0) _Balance.any,
     ]) {
-      for (final option in options) {
+      for (final option
+          in balance == _Balance.even ? options : [...swaps, ...options]) {
         final fitted = _madeToFit(
           option.session,
           muscle,
@@ -202,6 +206,150 @@ List<_Option> _newExercises(
   KbPrescription prescription,
   KnowledgeBase kb,
 ) {
+  final minSets = prescription.minSetsPerExercise!;
+  final fresh = <_Option>[];
+  final again = <_Option>[];
+  for (var i = 0; i < work.length; i++) {
+    final session = work[i];
+    if (sessionIsFull(session.blocks, profile, prescription, kb)) continue;
+    final found = _isolationFor(
+      work,
+      i,
+      muscle,
+      template,
+      profile,
+      prescription,
+      kb,
+    );
+    if (found == null) continue;
+    final sets = prescription.roles[found.slot.role]!.sets;
+    final added = ChosenSession(
+      session.session,
+      insertExtensions(session.blocks, const [], [
+        ChosenBlock('single', null, [
+          ChosenSlot(
+            found.slot,
+            found.exercise,
+            sets: minSets < sets ? minSets : sets,
+          ),
+        ]),
+      ], prescription),
+    );
+    (_trains(session, muscle) > 0 ? again : fresh).add((
+      index: i,
+      session: added,
+    ));
+  }
+  return [...fresh, ...again];
+}
+
+/// Un isolamento per [muscle] al posto, e con le serie, di uno per un muscolo
+/// che nella settimana ne ha un altro e resta almeno a [floor] serie
+/// (`P-ARMS-DIRECT`): una delle due alzate laterali diventa un curl. Prima chi
+/// resta con più serie.
+List<_Option> _swaps(
+  List<ChosenSession> work,
+  String muscle,
+  double floor,
+  KbTemplate template,
+  Profile profile,
+  KbPrescription prescription,
+  KnowledgeBase kb,
+) {
+  final volume = weeklyVolume(work, prescription, kb);
+  final spared = {
+    ...kb.directMuscles,
+    for (final id in profile.emphasis) ...?kb.emphases[id]?.muscles,
+  };
+  final found = <(double, _Option)>[];
+  for (var i = 0; i < work.length; i++) {
+    final blocks = work[i].blocks;
+    for (var b = 0; b < blocks.length; b++) {
+      for (var j = 0; j < blocks[b].slots.length; j++) {
+        final old = blocks[b].slots[j];
+        final m = old.exercise.primaryMuscle;
+        if (!old.exercise.isIsolation ||
+            old.slot.role == _roleMain ||
+            spared.contains(m) ||
+            !_counts(old, prescription)) {
+          continue;
+        }
+        final sets = _setsOf(old, prescription);
+        final left = (volume[m] ?? 0) - sets * kb.primaryWeight;
+        final alone = [
+          for (final s in work)
+            for (final x in s.blocks.expand((b) => b.slots))
+              if (!identical(x, old) &&
+                  x.exercise.isIsolation &&
+                  x.exercise.primaryMuscle == m)
+                x,
+        ].isEmpty;
+        if (alone || left + 1e-9 < floor) continue;
+        final by = _isolationFor(
+          work,
+          i,
+          muscle,
+          template,
+          profile,
+          prescription,
+          kb,
+        );
+        if (by == null ||
+            blocks[b].slots.any(
+              (x) =>
+                  !identical(x, old) &&
+                  (x.exercise.primaryMuscle == muscle ||
+                      x.exercise.secondaryMuscles.contains(muscle) ||
+                      !kb.nearby(
+                        x.exercise,
+                        by.exercise,
+                        equipment: profile.equipment,
+                      )),
+            )) {
+          continue;
+        }
+        found.add((
+          left,
+          (
+            index: i,
+            session: ChosenSession(work[i].session, [
+              for (var k = 0; k < blocks.length; k++)
+                if (k != b)
+                  blocks[k]
+                else
+                  ChosenBlock(blocks[k].type, blocks[k].label, [
+                    for (final x in blocks[k].slots)
+                      identical(x, old)
+                          ? ChosenSlot(by.slot, by.exercise, sets: sets)
+                          : x,
+                  ]),
+            ]),
+          ),
+        ));
+      }
+    }
+  }
+  // Ordinamento stabile: a parità, l'ordine della settimana.
+  final order = [for (var n = 0; n < found.length; n++) n]
+    ..sort((a, b) {
+      final by = found[b].$1.compareTo(found[a].$1);
+      return by != 0 ? by : a.compareTo(b);
+    });
+  return [for (final n in order) found[n].$2];
+}
+
+/// Un isolamento per [muscle] adatto alla seduta [i], preso dagli slot del
+/// template (prima quelli della seduta, poi quelli di sedute uguali); null se
+/// non ce n'è.
+({KbSlot slot, KbExercise exercise})? _isolationFor(
+  List<ChosenSession> work,
+  int i,
+  String muscle,
+  KbTemplate template,
+  Profile profile,
+  KbPrescription prescription,
+  KnowledgeBase kb,
+) {
   final focusOf = {for (final s in template.sessions) s.id: s.focus};
   final slots = <(String, KbSlot)>[
     for (final s in template.sessions)
@@ -214,75 +362,54 @@ List<_Option> _newExercises(
       for (final b in s.blocks)
         for (final x in b.slots) x.exercise.id,
   };
-  final minSets = prescription.minSetsPerExercise!;
-  final fresh = <_Option>[];
-  final again = <_Option>[];
-  for (var i = 0; i < work.length; i++) {
-    final session = work[i];
-    if (sessionIsFull(session.blocks, profile, prescription, kb)) continue;
-    final here = [
-      for (final b in session.blocks)
-        for (final x in b.slots) x.exercise,
+  final session = work[i];
+  final here = [
+    for (final b in session.blocks)
+      for (final x in b.slots) x.exercise,
+  ];
+  // Prima gli slot della seduta stessa, poi quelli di sedute uguali.
+  final own = [
+    for (final s in slots)
+      if (s.$1 == session.session.id) s.$2,
+    for (final s in slots)
+      if (s.$1 != session.session.id && focusOf[s.$1] == session.session.focus)
+        s.$2,
+  ];
+  for (final slot in own) {
+    final role = prescription.roles[slot.role];
+    if (role == null || role.optional || compoundRoles.contains(slot.role)) {
+      continue;
+    }
+    final pool = withoutAvoided([
+      for (final c in extraCandidates(slot, profile, kb))
+        if (c.isIsolation &&
+            c.primaryMuscle == muscle &&
+            !here.any((e) => kb.sameFamily(e.id, c.id)) &&
+            !(profile.experience == experienceBeginner &&
+                c.technicalDemandHigh))
+          c,
+    ], profile);
+    if (pool.isEmpty) continue;
+    final unused = [
+      for (final c in pool)
+        if (!usedInWeek.contains(c.id)) c,
     ];
-    // Prima gli slot della seduta stessa, poi quelli di sedute uguali.
-    final own = [
-      for (final s in slots)
-        if (s.$1 == session.session.id) s.$2,
-      for (final s in slots)
-        if (s.$1 != session.session.id &&
-            focusOf[s.$1] == session.session.focus)
-          s.$2,
-    ];
-    for (final slot in own) {
-      final role = prescription.roles[slot.role];
-      if (role == null || role.optional || compoundRoles.contains(slot.role)) {
-        continue;
-      }
-      final pool = withoutAvoided([
-        for (final c in extraCandidates(slot, profile, kb))
-          if (c.isIsolation &&
-              c.primaryMuscle == muscle &&
-              !here.any((e) => kb.sameFamily(e.id, c.id)) &&
-              !(profile.experience == experienceBeginner &&
-                  c.technicalDemandHigh))
-            c,
-      ], profile);
-      if (pool.isEmpty) continue;
-      final unused = [
-        for (final c in pool)
-          if (!usedInWeek.contains(c.id)) c,
-      ];
-      final from = preferBothSides(
-        unused.isNotEmpty ? unused : pool,
-        profile,
-        kb,
-      );
-      final exercise = pickFromPool(
+    final from = preferBothSides(
+      unused.isNotEmpty ? unused : pool,
+      profile,
+      kb,
+    );
+    return (
+      slot: slot,
+      exercise: pickFromPool(
         from,
         equivalentWidth(slot, profile, from.length),
         '${variantKey(profile, withDuration: false)}|floor|'
         '${session.session.id}|$muscle',
-      );
-      final added = ChosenSession(
-        session.session,
-        insertExtensions(session.blocks, const [], [
-          ChosenBlock('single', null, [
-            ChosenSlot(
-              slot,
-              exercise,
-              sets: minSets < role.sets ? minSets : role.sets,
-            ),
-          ]),
-        ], prescription),
-      );
-      (here.any((e) => e.primaryMuscle == muscle) ? again : fresh).add((
-        index: i,
-        session: added,
-      ));
-      break;
-    }
+      ),
+    );
   }
-  return [...fresh, ...again];
+  return null;
 }
 
 /// [session], una seduta di [week] con più lavoro per [muscle], riportata nel
@@ -344,8 +471,10 @@ ChosenSession? _madeToFit(
             slot.slot.role != _roleMain &&
             // Le braccia tengono la loro serie diretta (`P-ARMS-DIRECT`).
             !(bare && kb.directMuscles.contains(e.primaryMuscle)) &&
-            // Un muscolo grande resta nelle sedute che ha (`P-FREQ-MIN-2`).
-            (!kb.trimProtectedMuscles.contains(e.primaryMuscle) ||
+            // Un muscolo grande resta nelle sedute che ha (`P-FREQ-MIN-2`),
+            // salvo per dare alle braccia la loro serie diretta.
+            (bare && balance == _Balance.any ||
+                !kb.trimProtectedMuscles.contains(e.primaryMuscle) ||
                 _trains(now, e.primaryMuscle) > 1)) {
           after = 0;
         } else {
