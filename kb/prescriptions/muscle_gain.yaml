@@ -27,6 +27,9 @@ roles:
         barbell:
           min: 6
           max: 8
+        bodyweight:
+          min: 6
+          max: 8
         cable:
           min: 6
           max: 8

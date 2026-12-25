@@ -54,7 +54,9 @@ import 'session_time.dart';
   for (final slot in [
     extension,
     for (final e in others)
-      if (e.isIsolation && e.id != extension.exercise.id)
+      if (e.isIsolation &&
+          e.id != extension.exercise.id &&
+          lastSetFitsSuperset(extension.withExercise(e), profile))
         extension.withExercise(e),
   ]) {
     for (final sets in [roleSets, ?minSets]) {

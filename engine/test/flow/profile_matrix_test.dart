@@ -1442,8 +1442,10 @@ void main() {
       stats.all + stats.some + stats.none,
       _emphasisCombos.where((c) => _outcomes[c.key] is Generated).length,
     );
-    // Dalla KB 0.69.0 le enfasi doppie entrano più spesso a metà.
-    expect((stats.all, stats.some, stats.none), (266, 337, 657));
+    // Dalla KB 0.69.0 le enfasi doppie entrano più spesso a metà. Dalla KB
+    // 0.72.0 entrano con un esercizio in meno piani: i superset in un solo
+    // posto liberano meno tempo.
+    expect((stats.all, stats.some, stats.none), (248, 303, 709));
   });
 
   test('nessuno slot main dei template ha una tecnica dell\'ultima serie', () {
