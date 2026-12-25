@@ -84,27 +84,30 @@ sessions:
     slots:
     - pattern: hinge
       role: secondary
-      equivalent: 6
+      equivalent: 4
       candidates:
       - romanian_deadlift
       - dumbbell_romanian_deadlift
       - smith_machine_romanian_deadlift
       - stiff_leg_deadlift
-      - deadlift
-      - sumo_deadlift
       - dumbbell_sumo_romanian_deadlift
       - good_morning
+      - deadlift
+      - sumo_deadlift
       byGoal:
         strength:
+          pattern: knee_flexion
+          role: accessory
+          equivalent: 4
           candidates:
-          - romanian_deadlift
-          - dumbbell_romanian_deadlift
-          - smith_machine_romanian_deadlift
-          - stiff_leg_deadlift
-          - dumbbell_sumo_romanian_deadlift
-          - good_morning
+          - seated_leg_curl
+          - standing_leg_curl
+          - leg_curl
+          - single_leg_curl
+          - dumbbell_leg_curl
+          - sliding_leg_curl
           reason:
-            it: Con la forza lo stacco da terra è il principale di Full B (P-STRENGTH-STRUCTURE), qui resta lo stacco rumeno.
+            it: 'Lo stacco pesante è due giorni dopo: qui i femorali senza carico sulla zona lombare (P-STRENGTH-HINGE-SPACING).'
   - type: single
     slots:
     - pattern: elbow_extension
@@ -374,6 +377,19 @@ sessions:
       - jm_press
       - close_grip_push_up
       - seated_machine_dip
+      byGoal:
+        strength:
+          pattern: hinge
+          role: secondary
+          equivalent: 1
+          candidates:
+          - romanian_deadlift
+          - dumbbell_romanian_deadlift
+          - smith_machine_romanian_deadlift
+          - stiff_leg_deadlift
+          - dumbbell_sumo_romanian_deadlift
+          reason:
+            it: 'Lo stacco rumeno pesante lontano dallo stacco: cinque giorni prima (P-STRENGTH-HINGE-SPACING).'
   - type: single
     slots:
     - pattern: elbow_flexion
