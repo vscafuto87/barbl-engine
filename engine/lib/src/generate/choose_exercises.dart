@@ -749,6 +749,13 @@ Result<List<ChosenSession>> chooseExercises(
             profile,
             kb,
             suits: (e) =>
+                // Con la forza la distensione con il bilanciere che si
+                // impara resta (`P-STRENGTH-STRUCTURE`): i manubri di un
+                // superset della settimana non prendono il suo posto.
+                !(prescribesHeavyFirst &&
+                    slot.askLoad &&
+                    pool.first.equipment != e.equipment &&
+                    e.equipment == _dumbbell) &&
                 slots.every(
                   (s) => kb.nearby(s.exercise, e, equipment: profile.equipment),
                 ) &&

@@ -253,6 +253,8 @@ KbExercise? _portableTwin(
 ) {
   final h = host.exercise;
   if (!h.isCompound || h.equipment != _dumbbell) return null;
+  // Un esercizio tenuto dal ciclo prima resta quello (`P-NEXT-CYCLE-KEEP`).
+  if (profile.previousCycle?.keep.contains(h.id) ?? false) return null;
   for (final e in availableCandidates(host.slot, profile, kb)) {
     if (e.id != h.id &&
         e.pattern == h.pattern &&

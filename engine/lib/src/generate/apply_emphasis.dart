@@ -602,11 +602,16 @@ List<ChosenSession> emphasiseWithoutLoss({
     }).length;
   }
 
-  // Enfasi con più serie che senza.
+  // Enfasi con più serie che senza, e un esercizio che lo dice: serie in più
+  // arrivate per caso dagli ultimi riempimenti non sono l'enfasi.
   int gained(List<ChosenSession> plan) {
     final now = weeklyVolume(plan, prescription, kb);
     final before = weeklyVolume(base, prescription, kb);
+    final told = _emphasised(plan);
     return profile.emphasis.where((id) {
+      if (!(kb.emphases[id]?.muscles ?? const <String>[]).any(told.contains)) {
+        return false;
+      }
       var gain = 0.0;
       for (final m in kb.emphases[id]?.muscles ?? const <String>[]) {
         gain += (now[m] ?? 0) - (before[m] ?? 0);
@@ -708,6 +713,15 @@ List<ChosenSession> emphasiseWithoutLoss({
   return applyEmphasis(base, template, profile, prescription, kb, place: false);
 }
 
+/// Muscoli primari degli esercizi che l'enfasi ha aggiunto o fatto crescere.
+Set<String> _emphasised(List<ChosenSession> plan) => {
+  for (final s in plan)
+    for (final b in s.blocks)
+      for (final slot in b.slots)
+        if (slot.fromEmphasis || slot.rules.contains(emphasisSetsRuleId))
+          slot.exercise.primaryMuscle,
+};
+
 /// Vero se in [plan] ogni muscolo dei distretti scelti ha almeno le serie di
 /// [base], ogni distretto con un esercizio dell'enfasi ne ha di più, e nella
 /// settimana più carica (con la rampa) il distretto non ne ha meno. In quella
@@ -722,13 +736,7 @@ bool _keepsAreas(
   KnowledgeBase kb, {
   required bool everyMuscleAtPeak,
 }) {
-  final added = {
-    for (final s in plan)
-      for (final b in s.blocks)
-        for (final slot in b.slots)
-          if (slot.fromEmphasis || slot.rules.contains(emphasisSetsRuleId))
-            slot.exercise.primaryMuscle,
-  };
+  final added = _emphasised(plan);
   for (final ramp in [false, true]) {
     final now = weeklyVolume(plan, prescription, kb, includeRamp: ramp);
     final before = weeklyVolume(base, prescription, kb, includeRamp: ramp);
