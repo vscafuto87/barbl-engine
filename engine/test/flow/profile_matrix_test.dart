@@ -1210,11 +1210,11 @@ const Map<String, (int, int)> _expectedEmphasis = {
   // (C-TWO-DAYS-VOLUME), quindi l'enfasi entra di rado a ogni durata.
   'full_body_2d 45': (0, 144),
   'full_body_2d 60': (0, 144),
-  'full_body_2d 75': (8, 144),
+  'full_body_2d 75': (12, 144),
   'full_body_2d 90': (9, 144),
   'full_body_3d 45': (9, 144),
   'full_body_3d 60': (0, 144),
-  'full_body_3d 75': (41, 144),
+  'full_body_3d 75': (42, 144),
   'full_body_3d 90': (119, 144),
   'upper_lower_4d 45': (3, 126),
   'upper_lower_4d 60': (43, 126),
@@ -1451,8 +1451,9 @@ void main() {
     );
     // Dalla KB 0.69.0 le enfasi doppie entrano più spesso a metà. Dalla KB
     // 0.72.0 entrano con un esercizio in meno piani: i superset in un solo
-    // posto liberano meno tempo.
-    expect((stats.all, stats.some, stats.none), (248, 303, 709));
+    // posto liberano meno tempo. Dalla KB 0.73.0 in qualcuno di più: i
+    // riempitivi aspettano (P-FILL-LAST).
+    expect((stats.all, stats.some, stats.none), (255, 321, 684));
   });
 
   test('nessuno slot main dei template ha una tecnica dell\'ultima serie', () {
