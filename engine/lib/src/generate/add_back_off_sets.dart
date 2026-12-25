@@ -10,12 +10,13 @@ import 'weekly_volume.dart';
 /// Vero se [slot] è un'alzata principale per le serie di back-off di
 /// [prescription] (`backOffSets`): uno slot con un pattern di `patterns`
 /// (la distensione sopra la testa, con il bilanciere o i manubri), o con un
-/// ruolo di `roles` e un esercizio multiarticolare pesante (`heavyCompound`).
+/// ruolo di `roles` e un multiarticolare: anche la panca con i manubri, dove il
+/// bilanciere non c'è (`P-DUMBBELL-REPS`).
 bool isBackOffLift(ChosenSlot slot, KbPrescription prescription) {
   final backOff = prescription.backOffSets;
   return backOff != null &&
       (backOff.patterns.contains(slot.slot.pattern) ||
-          (slot.exercise.heavyCompound &&
+          (slot.exercise.isCompound &&
               backOff.roles.contains(slot.slot.role)));
 }
 
@@ -46,6 +47,12 @@ List<ChosenSession> addBackOffSets(
   final share = prescription.heavySetShare;
   // Le serie a cui può arrivare [slot]; nullo se non cresce in questo passo.
   int? limit(ChosenSlot slot) {
+    // Chi comincia impara lo stacco da terra con le serie del ruolo
+    // (`P-STRENGTH-NOVICE`).
+    if (profile.experience == experienceBeginner &&
+        slot.exercise.technicalDemandHigh) {
+      return null;
+    }
     if (isBackOffLift(slot, prescription) ||
         backOff.extraPatterns.contains(slot.slot.pattern)) {
       return backOff.maxSets;
@@ -94,7 +101,7 @@ List<ChosenSession> addBackOffSets(
   ChosenSlot slotAt((int, int, int) at) =>
       work[at.$1].blocks[at.$2].slots[at.$3];
   bool isMain(ChosenSlot s) =>
-      s.exercise.heavyCompound && backOff.roles.contains(s.slot.role);
+      s.exercise.isCompound && backOff.roles.contains(s.slot.role);
   int setsAt((int, int, int) at) =>
       slotAt(at).sets ?? prescription.roles[slotAt(at).slot.role]!.sets;
 

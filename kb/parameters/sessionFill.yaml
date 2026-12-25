@@ -45,6 +45,8 @@ values:
   # «Sostituisci»: quando nessun sostituto dichiarato si può fare, al più tanti esercizi della KB per lo
   # stesso muscolo (P-SWAP-FALLBACK).
   swapFallbackMax: 4
+  # Per un'alzata fino a queste ripetizioni i manubri vanno in fondo alle alternative (P-SWAP-HEAVY).
+  swapHeavyRepsMax: 6
 provisional: true
 principles:
 - P-VOL-RAISE

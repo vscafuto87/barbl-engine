@@ -197,7 +197,7 @@ List<KbExercise> availableCandidates(
   if (profile.experience != experienceBeginner) return fresh(ownPattern(all));
   final simple = [
     for (final e in all)
-      if (!e.technicalDemandHigh) e,
+      if (kb.suitsBeginner(e, profile.goal)) e,
   ];
   final pool = ownPattern(simple.isNotEmpty ? simple : all);
   // E le varianti poco comuni quando c'è quella comune con lo stesso schema
@@ -586,7 +586,7 @@ Result<List<ChosenSession>> chooseExercises(
           }
         } else if (profile.hasLimitations &&
             profile.experience == experienceBeginner &&
-            pool.every((e) => e.technicalDemandHigh)) {
+            pool.every((e) => !kb.suitsBeginner(e, profile.goal))) {
           // Per chi comincia una riserva semplice vale più dell'unico
           // candidato rimasto, se è impegnativo (`P-BEGINNER-SIMPLER`).
           final simple = [

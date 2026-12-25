@@ -213,6 +213,30 @@ values:
     - barbell_hip_thrust
     - machine_hip_thrust
     - smith_machine_hip_thrust
+    # Il kickback solo senza un'altra estensione per i tricipiti (P-TRICEPS-KICKBACK).
+    dumbbell_triceps_kickback:
+    - dumbbell_overhead_triceps_extension
+    - lying_dumbbell_triceps_extension
+    - cable_triceps_pushdown
+    - overhead_cable_triceps_extension
+    - cross_body_cable_triceps_extension
+    - machine_triceps_extension
+    - barbell_overhead_triceps_extension
+    - barbell_skull_crusher
+    cable_triceps_kickback:
+    - dumbbell_overhead_triceps_extension
+    - lying_dumbbell_triceps_extension
+    - cable_triceps_pushdown
+    - overhead_cable_triceps_extension
+    - cross_body_cable_triceps_extension
+    - machine_triceps_extension
+    - barbell_overhead_triceps_extension
+    - barbell_skull_crusher
+  # Alzate impegnative che anche chi comincia impara subito con un obiettivo, senza serie di back-off
+  # (P-STRENGTH-NOVICE).
+  learnedByGoal:
+    strength:
+    - deadlift
   # Riserve di un livello (P-GOBLET-LIMIT): oltre i due anni il goblet squat pesa troppo poco per le gambe.
   reservesByExperience:
     over_2_years:
@@ -235,6 +259,7 @@ provisional: true
 principles:
 - P-ISOLATION-REPEAT
 - P-GOBLET-LIMIT
+- P-STRENGTH-NOVICE
 - P-TRICEPS-KICKBACK
 - P-VARIANT-FAMILY
 - P-BEGINNER-FAMILIAR

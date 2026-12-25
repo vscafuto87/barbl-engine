@@ -151,9 +151,11 @@ List<Map<String, Object?>> _alternatives(
   ];
   final offered = gentle.isNotEmpty ? gentle : usable;
   return [
-    // Le riserve senza carico regolabile restano, ma in fondo.
+    // Le riserve senza carico regolabile restano, ma in fondo; per un'alzata
+    // a poche ripetizioni prima di loro i manubri (`P-SWAP-HEAVY`).
     for (final alt in [
-      ...offered.where((a) => !a.loadFallback),
+      ...offered.where((a) => !a.loadFallback && !_tooLight(a, repsMax, kb)),
+      ...offered.where((a) => !a.loadFallback && _tooLight(a, repsMax, kb)),
       ...offered.where((a) => a.loadFallback),
     ])
       {
@@ -168,6 +170,12 @@ List<Map<String, Object?>> _alternatives(
       },
   ];
 }
+
+/// Vero se [alt] si fa con i manubri e lo slot ha al più `swapHeavyRepsMax`
+/// ripetizioni (`parameters/sessionFill`, `P-SWAP-HEAVY`): il manubrio non regge
+/// un intervallo così basso.
+bool _tooLight(KbExercise alt, int repsMax, KnowledgeBase kb) =>
+    alt.equipment == 'dumbbell' && repsMax <= (kb.swapHeavyRepsMax ?? 0);
 
 /// Quando nessun sostituto dichiarato si può fare (pochi attrezzi, molti
 /// esclusi), gli esercizi della KB per lo stesso muscolo primario:

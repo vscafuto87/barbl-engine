@@ -108,7 +108,11 @@ List<Finding> judgeAsCoach(
       final where = '$sid: ${x.id}';
       distinct.add(x.id);
       if (x.isCompound) {
-        ((byPattern[x.pattern] ??= {})[sid] ??= {}).add(x.id);
+        // Lo stacco da terra della forza è un'altra alzata, non una variante
+        // del rumeno (`P-STRENGTH-NOVICE`).
+        if (!(strength && x.id == 'deadlift')) {
+          ((byPattern[x.pattern] ??= {})[sid] ??= {}).add(x.id);
+        }
       }
       if (x.isCompound && min(e) < dumbbellRepsMin) lowReps = true;
       if (e['askLoad'] == true && min(e) < dumbbellRepsMin) askLoadLow = true;

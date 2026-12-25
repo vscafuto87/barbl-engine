@@ -737,11 +737,30 @@ class KnowledgeBase {
     ...?_reservesByExperience[experience]?[id],
   ];
 
+  /// Vero se chi comincia può fare [e] con l'obiettivo [goal]: non è
+  /// impegnativo (`P-BEGINNER-SIMPLER`), o è un'alzata che quell'obiettivo
+  /// insegna subito (`learnedByGoal`, `P-STRENGTH-NOVICE`).
+  bool suitsBeginner(KbExercise e, String goal) =>
+      !e.technicalDemandHigh || (_learnedByGoal[goal]?.contains(e.id) ?? false);
+
+  late final Map<String, Set<String>> _learnedByGoal = {
+    if (_choice('learnedByGoal') case final Map<Object?, Object?> all)
+      for (final e in all.entries)
+        '${e.key}': {for (final id in e.value! as List<Object?>) '$id'},
+  };
+
   /// Livelli che ripetono gli stessi esercizi tra le sedute (`repeatInWeek`,
   /// `P-BEGINNER-REPEAT`).
   late final Set<String> repeatInWeek = {
     if (_choice('repeatInWeek') case final List<Object?> levels)
       for (final l in levels) '$l',
+  };
+
+  /// Ripetizioni massime di un'alzata per cui i manubri vanno in fondo alle
+  /// alternative (`P-SWAP-HEAVY`); nullo = nessun ordine.
+  int? get swapHeavyRepsMax => switch (_fill('swapHeavyRepsMax')) {
+    final num v => v.toInt(),
+    _ => null,
   };
 
   /// Zona (`jointStress`) di [axialMaxSets].

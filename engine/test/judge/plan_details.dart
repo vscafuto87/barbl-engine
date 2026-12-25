@@ -184,7 +184,10 @@ List<Finding> judgeDetails(
                 !o.jointStress.any(profile.protectedAreas.contains) &&
                 o.requires.every(profile.equipment.contains),
           );
-          if (simple.isNotEmpty && !optional) {
+          // Con la forza lo stacco da terra si impara subito
+          // (`P-STRENGTH-NOVICE`).
+          final learned = profile.goal == 'strength' && x.id == 'deadlift';
+          if (simple.isNotEmpty && !optional && !learned) {
             add('beginner_too_technical', '$where (c\'è ${simple.first.id})');
           }
         }
