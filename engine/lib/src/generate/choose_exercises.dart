@@ -278,7 +278,8 @@ List<KbExercise> withoutFamily(
 
 /// [pool] senza gli isolamenti a un lato alla volta, se la seduta è breve e ne
 /// resta un altro (`P-TIME-BOTH-SIDES`): a un lato alla volta la serie dura il
-/// doppio.
+/// doppio. Lo stesso per un isolamento con un carico da multiarticolare, che
+/// vuole riscaldamento e recupero lungo (`P-HIP-THRUST-COMPOUND`).
 List<KbExercise> preferBothSides(
   List<KbExercise> pool,
   Profile profile,
@@ -288,7 +289,7 @@ List<KbExercise> preferBothSides(
   if (upTo == null || profile.sessionDurationMin > upTo) return pool;
   final both = [
     for (final e in pool)
-      if (!e.perSide || !e.isIsolation) e,
+      if ((!e.perSide || !e.isIsolation) && e.loadedIsolation == null) e,
   ];
   return both.isEmpty ? pool : both;
 }
@@ -498,6 +499,8 @@ Result<List<ChosenSession>> chooseExercises(
   final uniqueCompounds =
       prescription is Ok<KbPrescription> &&
       prescription.value.uniqueCompoundsInWeek;
+  final prescribesHeavyFirst =
+      prescription is Ok<KbPrescription> && prescription.value.heavyFirst;
   final reserved = uniqueCompounds
       ? _reservedCompounds(template, profile, kb)
       : const <String, Set<String>>{};
@@ -712,7 +715,10 @@ Result<List<ChosenSession>> chooseExercises(
         }
 
         // Chi comincia ripete i multiarticolari (`P-BEGINNER-REPEAT`).
-        if (compound && slot.role != _roleMain) {
+        // Un principale lo ripete solo se è tra i suoi candidati, e mai con
+        // l'obiettivo forza, dove l'alzata è quella del giorno.
+        final main = slot.role == _roleMain;
+        if (compound && !(main && prescribesHeavyFirst)) {
           final again = repeatedCompound(
             pool,
             chosenInWeek,
