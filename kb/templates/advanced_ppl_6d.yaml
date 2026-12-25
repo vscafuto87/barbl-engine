@@ -453,18 +453,6 @@ sessions:
           lastSet: null
           reason:
             it: Con la forza un multiarticolare pesante al posto di un isolamento (P-STRENGTH-STRUCTURE, P-STRENGTH-REP-ZONE).
-  - type: single
-    slots:
-    - pattern: rear_delt_fly
-      role: accessory
-      equivalent: 4
-      lastSet: drop_set
-      candidates:
-      - reverse_pec_deck
-      - cable_rear_delt_fly
-      - dumbbell_rear_delt_fly
-      - incline_bench_rear_delt_fly
-      - face_pull
 - id: pull_b
   name:
     it: Pull B
@@ -526,16 +514,17 @@ sessions:
       - cable_rope_hammer_curl
       - barbell_curl
       - zottman_curl
-    # Fino alla KB 0.72.0 le scrollate: i deltoidi laterali vengono prima (P-FILL-LAST).
-    - pattern: lateral_raise
+    # Fino alla KB 0.72.0 le scrollate, che aspettano gli altri muscoli (P-FILL-LAST). Le aperture posteriori
+    # stavano in Push B, il giorno prima (P-RECOVERY-48H).
+    - pattern: rear_delt_fly
       role: accessory
       equivalent: 3
       lastSet: failure
       candidates:
-      - cable_lateral_raise
-      - dumbbell_lateral_raise
-      - cable_y_raise
-      - lean_in_lateral_raise
+      - cable_rear_delt_fly
+      - dumbbell_rear_delt_fly
+      - incline_bench_rear_delt_fly
+      - reverse_pec_deck
   - type: single
     slots:
     - pattern: elbow_flexion

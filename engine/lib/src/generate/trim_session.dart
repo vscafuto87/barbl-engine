@@ -73,6 +73,10 @@ List<ChosenSession> trimSessions(
                                 left + 1,
                       )
                       ? _unevenSuperset
+                      : 0) -
+                  // E un muscolo dell'enfasi tiene anche il lavoro indiretto.
+                  (e.secondaryMuscles.any(spared.contains)
+                      ? _helpsEmphasis
                       : 0);
         // A parità l'ultimo della seduta.
         if (after >= most) {
@@ -105,5 +109,6 @@ bool _onlyDirect(List<ChosenSession> week, ChosenSlot slot, KnowledgeBase kb) =>
 // Ordina dopo gli altri chi lascerebbe un superset sbilanciato (non è un valore
 // di dominio: più grande di qualsiasi volume settimanale).
 const double _unevenSuperset = 1000;
+const double _helpsEmphasis = 2000;
 // Ruolo dell'esercizio principale (formato della KB).
 const String _roleMain = 'main';

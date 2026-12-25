@@ -978,6 +978,12 @@ void _checkSupersetsWithout(
           if (!roles.contains(s.$1.forGoal(profile.goal).role))
             ...s.$1.forGoal(profile.goal).candidates,
     };
+    final extra = {
+      for (final x in template.extensions)
+        if (x.session == session.id)
+          for (final id in x.slot.forGoal(profile.goal).candidates)
+            if (kb.exercises[id]?.isIsolation ?? false) id,
+    };
     final fromLayout = [
       for (final b in layout)
         {for (final s in b.slots) ...s.$1.forGoal(profile.goal).candidates},
@@ -1036,7 +1042,9 @@ void _checkSupersetsWithout(
       }
       for (final e in planSupersets[i]['exercises'] as List) {
         final id = (e as Map)['exerciseId'] as String;
-        if (!candidates.contains(id)) {
+        // Un isolamento della seduta può passare in un superset della
+        // struttura al posto di uno che ha già le sue serie (P-VOL-FLOOR).
+        if (!candidates.contains(id) && !extra.contains(id)) {
           failures.add(
             'supersetsWithout: ${session.id}, superset ${i + 1}: $id non è '
             'tra i candidati della struttura',

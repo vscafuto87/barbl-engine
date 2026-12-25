@@ -17,7 +17,7 @@ import 'weekly_volume.dart';
 /// settimana ripete (lo stesso esercizio o la stessa famiglia); a parità
 /// l'ultimo. Le serie restano le sue, al più `maxSets`; la seduta tiene il suo
 /// tempo, le serie che mancano ai muscoli non crescono più di `maxShortfall`,
-/// nessun muscolo supera il tetto, le tirate non finiscono dietro alle spinte e
+/// nessun muscolo supera il tetto né quelli dell'enfasi perdono serie, le tirate non finiscono dietro alle spinte e
 /// chi comincia ha ancora un rematore che si ripete (`P-BEGINNER-REPEAT`).
 List<ChosenSession> addLatWork(
   List<ChosenSession> sessions,
@@ -67,7 +67,6 @@ List<ChosenSession> addLatWork(
           r.slot.slot.role != _roleMain &&
           r.slot.slot.repsOverride == null &&
           !r.slot.fromEmphasis &&
-          !spared.contains(r.slot.exercise.primaryMuscle) &&
           rows.any(
             (o) =>
                 !identical(o.slot, r.slot) &&
@@ -83,6 +82,8 @@ List<ChosenSession> addLatWork(
   });
   final volume = weeklyVolume(sessions, prescription, kb, includeRamp: true);
   final before = missing(volume);
+  // Con un'enfasi gli altri muscoli hanno già ceduto quel che potevano.
+  final maxShortfall = spared.isEmpty ? rule.maxShortfall : 0.0;
   final cap =
       kb.weeklyVolumeCapFor(profile.experience, profile.goal) ??
       double.infinity;
@@ -134,7 +135,8 @@ List<ChosenSession> addLatWork(
       final after = weeklyVolume(next, prescription, kb, includeRamp: true);
       if (chosenSessionMinutes(next[r.i], profile, prescription, kb) >
               profile.sessionDurationMin ||
-          missing(after) - before > rule.maxShortfall + 1e-9 ||
+          missing(after) - before > maxShortfall + 1e-9 ||
+          spared.any((m) => (after[m] ?? 0) < (volume[m] ?? 0)) ||
           after.entries.any(
             (e) => e.value > cap + 1e-9 && e.value > (volume[e.key] ?? 0),
           ) ||

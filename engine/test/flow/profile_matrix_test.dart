@@ -260,6 +260,7 @@ final List<_Combo> _emphasisCombos = [
 late KnowledgeBase _kb;
 late Map<String, List<String>> _equipmentByGym;
 late num _bandMin;
+late num _bandMinNovice;
 late num _trialLimit;
 final File _planSchema = File('../kb/contract/plan.schema.json');
 
@@ -620,10 +621,11 @@ List<String> _planViolations(
     // Può scendere fino al minimo di fondo quando cede serie ai muscoli grandi o
     // ai polpacci rimasti sotto la fascia (P-SMALL-YIELD).
     final rule = _kb.yieldSets!;
-    final yielding = [
-      ...rule.to,
-      ...rule.then,
-    ].any((m) => (totals[m] ?? 0) + 1e-9 < _kb.weeklyVolumeMinFor(m)!);
+    final yielding = [...rule.to, ...rule.then].any(
+      (m) =>
+          (totals[m] ?? 0) + 1e-9 <
+          _kb.weeklyVolumeMinFor(m, c.goal, c.experience)!,
+    );
     // Un'alzata laterale può essere diventata un'apertura posteriore o la
     // seconda seduta dei polpacci (P-REAR-DELTS, P-CALVES-SPREAD): allora il
     // muscolo che l'ha presa ha più di quanto fa scattare lo scambio.
@@ -676,10 +678,10 @@ List<String> _planViolations(
     ...?_extraVolumeMusclesByDays[c.days],
   ]) {
     final sets = totals[muscle] ?? 0;
-    if (sets + slack + 1e-9 < _bandMin) {
-      out.add(
-        'volume $muscle: $sets serie frazionarie sotto la soglia $_bandMin',
-      );
+    // Il minimo dipende dal livello (P-VOL-NOVICE).
+    final min = c.experience == 'under_6_months' ? _bandMinNovice : _bandMin;
+    if (sets + slack + 1e-9 < min) {
+      out.add('volume $muscle: $sets serie frazionarie sotto la soglia $min');
     }
   }
   return out;
@@ -1199,27 +1201,27 @@ const Map<String, (int, int)> _expectedEmphasis = {
   // Dalla KB 0.70.0 il leg curl scivolato è una riserva (P-LOAD-REGULATED): a
   // 2 giorni da 45 minuti in casa, con ogni muscolo sotto il minimo, l'enfasi
   // non trova più posto.
-  'advanced_ppl_6d 45': (33, 144),
+  'advanced_ppl_6d 45': (39, 144),
   'advanced_ppl_6d 60': (54, 144),
-  'advanced_ppl_6d 75': (52, 144),
-  'advanced_ppl_6d 90': (59, 144),
+  'advanced_ppl_6d 75': (51, 144),
+  'advanced_ppl_6d 90': (62, 144),
   // Dalla KB 0.58.0 il piano a 2 giorni (full_body_2d): due full body con
   // le estensioni dei muscoli sotto la fascia prima dell'enfasi
   // (C-TWO-DAYS-VOLUME), quindi l'enfasi entra di rado a ogni durata.
   'full_body_2d 45': (0, 144),
   'full_body_2d 60': (0, 144),
-  'full_body_2d 75': (11, 144),
-  'full_body_2d 90': (0, 144),
-  'full_body_3d 45': (8, 144),
-  'full_body_3d 60': (6, 144),
-  'full_body_3d 75': (40, 144),
-  'full_body_3d 90': (117, 144),
-  'upper_lower_4d 45': (0, 126),
-  'upper_lower_4d 60': (39, 126),
-  'upper_lower_4d 75': (89, 126),
+  'full_body_2d 75': (8, 144),
+  'full_body_2d 90': (9, 144),
+  'full_body_3d 45': (9, 144),
+  'full_body_3d 60': (0, 144),
+  'full_body_3d 75': (41, 144),
+  'full_body_3d 90': (119, 144),
+  'upper_lower_4d 45': (3, 126),
+  'upper_lower_4d 60': (43, 126),
+  'upper_lower_4d 75': (91, 126),
   'upper_lower_4d 90': (94, 126),
-  'ppl_ul_5d 45': (42, 126),
-  'ppl_ul_5d 60': (70, 126),
+  'ppl_ul_5d 45': (40, 126),
+  'ppl_ul_5d 60': (77, 126),
   'ppl_ul_5d 75': (80, 126),
   'ppl_ul_5d 90': (84, 126),
 };
@@ -1309,6 +1311,11 @@ void main() {
     final band = _kb.parameterGroups['belowBand']!;
     expect(band.principles, contains('P-VOL-MIN-10'));
     _bandMin = band.values['bandMin']! as num;
+    _bandMinNovice = _kb.weeklyVolumeMinFor(
+      'chest',
+      'muscle_gain',
+      'under_6_months',
+    )!;
     _trialLimit =
         _kb.parameterGroups['trialLoad']!.engineConstraints['maxRepsPlusRir']!
             as num;

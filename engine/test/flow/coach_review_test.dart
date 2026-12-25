@@ -55,7 +55,7 @@ void main() {
     for (final days in [2, 3, 4, 5]) {
       for (final gym in ['full', 'home', 'dumbbells']) {
         for (final (experience, dumbbell, other) in [
-          ('under_6_months', 8, 6),
+          ('under_6_months', 6, 6),
           ('6_months_2_years', 6, 3),
         ]) {
           for (final r in rows(
@@ -65,7 +65,12 @@ void main() {
             experience: experience,
           )) {
             if (!r.x.isCompound) continue;
-            final floor = r.x.equipment == 'dumbbell' ? dumbbell : other;
+            // Il goblet squat resta a 8-12 (P-STRENGTH-NOVICE).
+            final floor = r.x.id == 'goblet_squat'
+                ? 8
+                : r.x.equipment == 'dumbbell'
+                ? dumbbell
+                : other;
             expect(r.min, greaterThanOrEqualTo(floor), reason: r.x.id);
           }
         }
@@ -119,7 +124,10 @@ void main() {
             if (r.x.loadedIsolation == null) continue;
             seen++;
             expect(r.e['warmup'], isTrue);
-            expect(r.e['restSeconds'], greaterThanOrEqualTo(90));
+            // In un superset il recupero è del blocco.
+            if (r.e['restSeconds'] case final int rest) {
+              expect(rest, greaterThanOrEqualTo(90), reason: '$days $gym');
+            }
           }
         }
       }
@@ -190,7 +198,7 @@ void main() {
   );
 
   // Il secondo parere (KB 0.72.0).
-  test('P-GOBLET-LIMIT: oltre i due anni un unilaterale, prima il goblet', () {
+  test('P-GOBLET-LIMIT: il goblet è di chi comincia, poi un unilaterale', () {
     List<String> legs(String experience) => [
       for (final r in rows(
         goal: 'muscle_gain',
@@ -201,7 +209,8 @@ void main() {
     ];
     expect(legs('over_2_years'), isNotEmpty);
     expect(legs('over_2_years'), isNot(contains('goblet_squat')));
-    expect(legs('6_months_2_years'), contains('goblet_squat'));
+    expect(legs('6_months_2_years'), isNot(contains('goblet_squat')));
+    expect(legs('under_6_months'), contains('goblet_squat'));
   });
 
   test('P-UNILATERAL-MAIN: un lato alla volta recupera al più 120 secondi', () {

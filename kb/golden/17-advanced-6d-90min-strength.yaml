@@ -18,7 +18,7 @@ expect:
   durationWithinProfile: true
   durationWithRampWithinProfile: true
   rampWithinBandMax: true
-  rampSetsAtLeast: 13
+  rampSetsAtLeast: 12
   supersetsWithout:
     roles:
     - main
@@ -37,4 +37,4 @@ expect:
 origin:
   it: 'Piano a 6 giorni del livello avanzato con la forza (KB 0.33.0): restano solo il cedimento sugli
     isolamenti e la soglia di volume non si controlla (P-VOL-DOSE-STR).
-    Dalla KB 0.71.0 almeno 13 esercizi con la rampa.'
+    Dalla KB 0.71.0 almeno 13 esercizi con la rampa, 12 dalla 0.73.0 (P-FILL-LAST).'

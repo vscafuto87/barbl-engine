@@ -771,8 +771,10 @@ void main() {
           expect(
             _planSets(plan),
             // Cedere serie (P-EMPHASIS-TRADE) può costarne qualcuna in tutto:
-            // l'esercizio nuovo chiede anche il cambio di attrezzo.
-            greaterThanOrEqualTo(_planSets(plain) - 3),
+            // l'esercizio nuovo chiede anche il cambio di attrezzo e, con l'hip
+            // thrust, il riscaldamento e un recupero più lungo
+            // (P-HIP-THRUST-COMPOUND).
+            greaterThanOrEqualTo(_planSets(plain) - 5),
             reason: '$name $e',
           );
           for (final s in plan['sessions']! as List) {

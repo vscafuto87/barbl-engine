@@ -35,11 +35,13 @@ void main() {
   bool isShort(Map<String, Object?> e) =>
       (e['rules']! as List).contains('REST-SHORT');
 
-  bool belowBand(String key, Map<String, Object?> plan) {
+  // Il minimo della fascia dipende dal livello (P-VOL-NOVICE).
+  double minOf(String m, Combo c) =>
+      kb.weeklyVolumeMinFor(m, 'muscle_gain', c.experience)!;
+
+  bool belowBand(Combo c, Map<String, Object?> plan) {
     final sets = weekSets(plan, kb);
-    return muscles.any(
-      (m) => (sets[m] ?? 0) + 1e-9 < kb.weeklyVolumeMinFor(m, 'muscle_gain')!,
-    );
+    return muscles.any((m) => (sets[m] ?? 0) + 1e-9 < minOf(m, c));
   }
 
   test('da tre giorni in su nessun muscolo resta sotto il minimo di fondo', () {
@@ -62,7 +64,7 @@ void main() {
     final wide = combos.where((c) => c.days >= 4 && c.duration >= 60).toList();
     final short = [
       for (final c in wide)
-        if (belowBand(c.key, plans[c.key]!)) c.key,
+        if (belowBand(c, plans[c.key]!)) c.key,
     ];
     expect(short.length, lessThan(wide.length ~/ 10), reason: '$short');
   });
@@ -126,8 +128,7 @@ void main() {
         {for (final f in found) f.muscle: f.sets},
         {
           for (final m in muscles)
-            if (kb.weeklyVolumeMinFor(m, 'muscle_gain')! - (sets[m] ?? 0) >= 1)
-              m: sets[m] ?? 0,
+            if (minOf(m, c) - (sets[m] ?? 0) >= 1) m: sets[m] ?? 0,
         },
         reason: c.key,
       );
