@@ -233,7 +233,7 @@ List<Finding> judgeDetails(
             (heavySessions[x.pattern] ??= {}).add(sid);
           }
           // Con i manubri l'intervallo più basso del ruolo è già il pesante
-          // (`P-STRENGTH-DUMBBELL-REPS`).
+          // (`P-DUMBBELL-REPS`).
           final lowest = [
             for (final r in prescription.roles.values)
               ?r.repsFloorByEquipment[x.equipment]?.max,

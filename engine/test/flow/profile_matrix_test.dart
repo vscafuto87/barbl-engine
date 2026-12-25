@@ -747,7 +747,7 @@ List<String> _strengthViolations(_Combo c, Map<String, Object?> plan) {
     final sets = (e['sets']! as num).toInt();
     total += sets;
     final max = (e['reps']! as Map<String, Object?>)['max']! as num;
-    // I manubri al loro intervallo più basso contano (P-STRENGTH-DUMBBELL-REPS).
+    // I manubri al loro intervallo più basso contano (P-DUMBBELL-REPS).
     final dumbbell = e['equipment'] == 'dumbbell';
     if (max <= (dumbbell ? 10 : share.repsMax)) heavy += sets;
   }

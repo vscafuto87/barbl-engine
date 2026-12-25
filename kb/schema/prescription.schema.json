@@ -120,7 +120,7 @@
               ]
             },
             "repsFloorByEquipment": {
-              "description": "Intervallo che sostituisce quello del ruolo o dello slot quando scende sotto il suo minimo, per attrezzo dell'esercizio (P-STRENGTH-DUMBBELL-REPS).",
+              "description": "Intervallo che sostituisce quello del ruolo o dello slot quando scende sotto il suo minimo, per attrezzo dell'esercizio (P-DUMBBELL-REPS).",
               "type": "object",
               "minProperties": 1,
               "additionalProperties": {
@@ -138,6 +138,33 @@
                   "max": {
                     "type": "integer",
                     "minimum": 1
+                  }
+                }
+              }
+            },
+            "repsFloorByExperience": {
+              "description": "Come repsFloorByEquipment, per livello di esperienza (P-DUMBBELL-REPS).",
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "min",
+                    "max"
+                  ],
+                  "properties": {
+                    "min": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "max": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
                   }
                 }
               }
@@ -235,7 +262,7 @@
               ]
             },
             "repsFloorByEquipment": {
-              "description": "Intervallo che sostituisce quello del ruolo o dello slot quando scende sotto il suo minimo, per attrezzo dell'esercizio (P-STRENGTH-DUMBBELL-REPS).",
+              "description": "Intervallo che sostituisce quello del ruolo o dello slot quando scende sotto il suo minimo, per attrezzo dell'esercizio (P-DUMBBELL-REPS).",
               "type": "object",
               "minProperties": 1,
               "additionalProperties": {
@@ -253,6 +280,33 @@
                   "max": {
                     "type": "integer",
                     "minimum": 1
+                  }
+                }
+              }
+            },
+            "repsFloorByExperience": {
+              "description": "Come repsFloorByEquipment, per livello di esperienza (P-DUMBBELL-REPS).",
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "min",
+                    "max"
+                  ],
+                  "properties": {
+                    "min": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "max": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
                   }
                 }
               }

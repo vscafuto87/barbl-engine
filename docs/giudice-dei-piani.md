@@ -86,7 +86,7 @@ Tutto in `engine/test/judge/`, tranne lo strumento. Non è codice del motore e n
 | `too_few_exercises` | tempo | `P-TIME-TRIM` | meno di 4 esercizi non facoltativi |
 | `duplicate_in_week` | varietà | `P-WEEK-VARIATION` | lo stesso esercizio in due sedute della settimana (fuori dagli slot di forza) con un equivalente libero; non per chi comincia, che ripete di proposito |
 | `beginner_uncommon` | varietà | `P-BEGINNER-FAMILIAR` | variante poco comune per chi comincia quando la palestra offre quella comune |
-| `strength_reps_too_low` | struttura | `P-STRENGTH-DUMBBELL-REPS` | con la forza, un multiarticolare con i manubri sotto le 6 ripetizioni (8 per chi comincia, 6 con ogni altro attrezzo) |
+| `strength_reps_too_low` | struttura | `P-DUMBBELL-REPS` | con la forza, un multiarticolare con i manubri sotto le 6 ripetizioni (8 per chi comincia, 6 con ogni altro attrezzo) |
 | `heavy_not_first` | struttura | `P-STRENGTH-ORDER` | con la forza, la seduta non si apre con la sua alzata a 3-5 ripetizioni |
 | `heavy_after_deadlift` | struttura | `P-STRENGTH-ORDER` | squat o stacco a 3-5 ripetizioni, 3 serie o più, dopo lo stacco pesante |
 | `dumbbell_leg_curl` | struttura | `P-LEG-CURL-MACHINE` | leg curl con il manubrio dove c’è una macchina, o con una tecnica sull’ultima serie |

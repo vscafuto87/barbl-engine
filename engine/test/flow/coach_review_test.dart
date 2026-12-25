@@ -52,7 +52,7 @@ void main() {
   }
 
   test(
-    'P-STRENGTH-DUMBBELL-REPS e P-STRENGTH-NOVICE: i minimi della forza',
+    'P-DUMBBELL-REPS e P-STRENGTH-NOVICE: i minimi della forza',
     () {
       for (final days in [2, 3, 4, 5]) {
         for (final gym in ['full', 'home', 'dumbbells']) {

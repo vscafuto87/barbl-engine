@@ -14,6 +14,16 @@ roles:
       both:
         min: 4
         max: 6
+    # Con i manubri mai sotto 6 ripetizioni, 8 per chi comincia, e su un intervallo largo (P-DUMBBELL-REPS).
+    repsFloorByEquipment:
+      dumbbell:
+        min: 6
+        max: 10
+    repsFloorByExperience:
+      under_6_months:
+        dumbbell:
+          min: 8
+          max: 12
     restSeconds:
       upper: 150
       lower: 180
@@ -24,6 +34,16 @@ roles:
     reps:
       min: 8
       max: 12
+    # Con i manubri mai sotto 6 ripetizioni, 8 per chi comincia, e su un intervallo largo (P-DUMBBELL-REPS).
+    repsFloorByEquipment:
+      dumbbell:
+        min: 6
+        max: 10
+    repsFloorByExperience:
+      under_6_months:
+        dumbbell:
+          min: 8
+          max: 12
     restSeconds:
       upper: 120
       lower: 120
@@ -32,7 +52,7 @@ roles:
   accessory:
     sets: 3
     reps:
-      min: 10
+      min: 8
       max: 12
     restSeconds:
       upper: 90
@@ -95,6 +115,7 @@ timeBudget:
     changeoverSeconds: 30
 provisional: true
 principles:
+- P-DUMBBELL-REPS
 - P-BOTH-HEAVY
 - P-REST-SHORT
 - P-CORE-FINISHER

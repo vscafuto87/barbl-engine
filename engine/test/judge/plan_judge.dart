@@ -271,7 +271,7 @@ const Map<String, Criterion> criteria = {
   'strength_reps_too_low': Criterion(
     Area.structure,
     10,
-    'P-STRENGTH-DUMBBELL-REPS, P-STRENGTH-NOVICE: con la forza, un '
+    'P-DUMBBELL-REPS, P-STRENGTH-NOVICE: con la forza, un '
     'multiarticolare con manubri sotto le 6 ripetizioni (8 per chi comincia) '
     'o, per chi comincia, un\'alzata con carico sotto le 6',
   ),

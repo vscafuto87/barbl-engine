@@ -1,5 +1,5 @@
 # Forza per chi si allena da meno di sei mesi (P-STRENGTH-NOVICE, KB 0.71.0): come strength.yaml, ma i
-# multiarticolari sono a 6-8 ripetizioni (8-10 con i manubri).
+# multiarticolari sono a 6-8 ripetizioni (8-12 con i manubri).
 id: beginner_strength
 appliesTo:
 - strength
@@ -27,7 +27,7 @@ roles:
         max: 8
       dumbbell:
         min: 8
-        max: 10
+        max: 12
     restSeconds:
       upper: 180
       lower: 240
@@ -54,7 +54,7 @@ roles:
         max: 8
       dumbbell:
         min: 8
-        max: 10
+        max: 12
     restSeconds:
       upper: 150
       lower: 180
@@ -141,7 +141,7 @@ principles:
 - P-STRENGTH-PRESCRIPTION
 - P-STRENGTH-REP-ZONE
 - P-STRENGTH-ORDER
-- P-STRENGTH-DUMBBELL-REPS
+- P-DUMBBELL-REPS
 - P-STRENGTH-NOVICE
 - P-STRENGTH-STRUCTURE
 - P-REPS-FLOOR
