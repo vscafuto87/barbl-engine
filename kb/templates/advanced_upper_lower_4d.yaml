@@ -480,6 +480,7 @@ sessions:
       - single_leg_press
       byGoal:
         strength:
+          role: main
           candidates:
           - pause_squat
           - squat

@@ -22,7 +22,7 @@ expect:
     squat:
       kg: null
       source: trial_set
-    barbell_row:
+    dumbbell_row:
       kg: null
       source: manual
   weeklySetsAtLeast:

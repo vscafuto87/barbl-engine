@@ -211,7 +211,9 @@ void _checkInitialLoad(
       failures.add('initialLoad.$id: esercizio assente dal piano');
       continue;
     }
-    for (final actual in occurrences) {
+    // La prima della settimana: le altre possono avere ripetizioni diverse, che
+    // non reggono la serie di prova.
+    for (final actual in occurrences.take(1)) {
       if (_num(actual['kg']) != _num(want['kg']) ||
           (actual['kg'] == null) != (want['kg'] == null)) {
         failures.add(

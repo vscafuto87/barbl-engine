@@ -176,22 +176,25 @@ LoadAssignment assignLoads(
           result.putIfAbsent(id, () => load);
           continue;
         }
-        final existing = result[id];
-        if (existing != null) {
-          // Un'occorrenza precedente può aver già deciso la prova: la
-          // prima assegnazione vale, salvo che questa sia una prova e la
-          // precedente un carico manuale.
-          if (existing.source != LoadSource.manual) continue;
-        }
+        // La prova decisa da un'occorrenza vale per le altre che la reggono con
+        // le loro ripetizioni: la panca a 6-8 fa la prova, quella a 8-12 di
+        // un'altra seduta si digita.
         final trial =
-            pe.askLoad &&
+            (pe.askLoad || result[id]?.source == LoadSource.trialSet) &&
             pe.exercise.whenLoadUnknown == 'trial_set' &&
             limit != null &&
             maxRir != null &&
             pe.repsMin + maxRir <= limit;
-        result[id] = trial
-            ? InitialLoad(null, LoadSource.trialSet)
-            : InitialLoad(null, LoadSource.manual);
+        final load = InitialLoad(
+          null,
+          trial ? LoadSource.trialSet : LoadSource.manual,
+        );
+        byOccurrence[pe] = load;
+        if (trial) {
+          result[id] = load;
+        } else {
+          result.putIfAbsent(id, () => load);
+        }
       }
     }
   }

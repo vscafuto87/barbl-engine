@@ -199,7 +199,11 @@ void main() {
               expect(kbEx.noFailure, isFalse, reason: kbEx.id);
               if (goal == 'strength') expect(lastSet, 'failure');
             }
-            if (duration >= 60) {
+            // Senza macchine i femorali non hanno un isolamento da portare a
+            // cedimento (P-LEG-CURL-MACHINE).
+            final legs = '${s['id']}'.startsWith('legs');
+            if (duration >= 60 &&
+                !(legs && gym != 'full' && goal == 'strength')) {
               expect(
                 exercises.where((e) => e['lastSet'] != null),
                 isNotEmpty,

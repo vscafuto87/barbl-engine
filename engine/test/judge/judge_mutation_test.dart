@@ -243,12 +243,16 @@ void main() {
     ),
     'main_lift_behind': (
       profile(goal: 'strength'),
-      (p) => find(
-        p,
-        (e) =>
-            (e['muscles']! as List).first == 'back' &&
-            '${e['reps']}'.contains('6'),
-      )['sets'] = 6,
+      (p) {
+        for (final s in sessions(p)) {
+          for (final e in exercises(s)) {
+            if ((e['muscles']! as List).first == 'back' &&
+                '${e['reps']}'.contains('6')) {
+              e['sets'] = 6;
+            }
+          }
+        }
+      },
     ),
     'strength_muscle_low': (
       profile(goal: 'strength'),
@@ -266,6 +270,143 @@ void main() {
     'axial_session': (
       profile(goal: 'strength'),
       (p) => find(p, (e) => e['exerciseId'] == 'deadlift')['sets'] = 10,
+    ),
+    // Il parere del coach (KB 0.71.0, `coach_checks.dart`).
+    'strength_reps_too_low': (
+      profile(goal: 'strength', gym: 'dumbbells'),
+      (p) => find(p, (e) => '${e['exerciseId']}'.contains('press'))['reps'] = {
+        'min': 3,
+        'max': 5,
+      },
+    ),
+    'heavy_not_first': (
+      profile(goal: 'strength'),
+      (p) {
+        final blocks = sessions(p).first['blocks']! as List;
+        blocks.add(blocks.removeAt(0));
+      },
+    ),
+    'heavy_after_deadlift': (
+      profile(goal: 'strength'),
+      (p) {
+        final day = sessions(p).firstWhere(
+          (s) => exercises(s).any((e) => e['exerciseId'] == 'deadlift'),
+        );
+        final all = exercises(day);
+        final at = all.indexWhere((e) => e['exerciseId'] == 'deadlift') + 1;
+        become(all[at], 'squat');
+        all[at]
+          ..['sets'] = 4
+          ..['reps'] = {'min': 3, 'max': 5};
+      },
+    ),
+    'dumbbell_leg_curl': (
+      profile(),
+      (p) => become(
+        find(p, (e) => '${e['exerciseId']}'.contains('leg_curl')),
+        'dumbbell_leg_curl',
+      ),
+    ),
+    'hip_thrust_filler': (
+      profile(),
+      (p) {
+        final e = find(p, (e) => '${e['exerciseId']}'.contains('leg_curl'));
+        become(e, 'barbell_hip_thrust');
+        e
+          ..['restSeconds'] = 60
+          ..['warmup'] = false;
+      },
+    ),
+    'superset_two_barbells': (
+      profile(duration: 45),
+      (p) {
+        final pair = [
+          for (final s in sessions(p))
+            for (final b in s['blocks']! as List)
+              if ((b as Map)['type'] == 'superset') b['exercises'] as List,
+        ].first;
+        become(pair[0] as Map, 'barbell_row');
+        become(pair[1] as Map, 'military_press');
+      },
+    ),
+    'good_morning_after_squat': (
+      profile(),
+      (p) {
+        final all = exercises(
+          sessions(p)
+              .firstWhere((s) => exercises(s).first['exerciseId'] == 'squat'),
+        );
+        become(all[1], 'good_morning');
+      },
+    ),
+    'calves_session': (
+      profile(),
+      (p) =>
+          find(p, (e) => '${e['exerciseId']}'.contains('calf_raise'))['sets'] =
+              7,
+    ),
+    'side_delts_first': (
+      profile(),
+      (p) {
+        for (final s in sessions(p)) {
+          for (final e in exercises(s)) {
+            final m = (e['muscles']! as List).first;
+            if (m == 'chest') e['sets'] = 1;
+          }
+        }
+      },
+    ),
+    'calves_behind_delts': (
+      profile(days: 2, duration: 60),
+      (p) => find(
+        p,
+        (e) => (e['muscles']! as List).first == 'side_delts',
+      )['sets'] = 12,
+    ),
+    'beginner_not_repeated': (
+      profile(days: 3, experience: 'under_6_months'),
+      (p) {
+        // Un rematore diverso in ogni seduta.
+        const rows = ['barbell_row', 'dumbbell_row', 'seated_cable_row'];
+        var n = 0;
+        for (final s in sessions(p)) {
+          for (final e in exercises(s)) {
+            if (run.kb.exercises[e['exerciseId']]!.pattern ==
+                'horizontal_pull') {
+              become(e, rows[n++ % rows.length]);
+            }
+          }
+        }
+      },
+    ),
+    'beginner_too_many_different': (
+      profile(days: 3, experience: 'under_6_months'),
+      (p) {
+        final ids = [
+          for (final x in run.kb.exercises.values)
+            if (x.isIsolation) x.id,
+        ];
+        var n = 0;
+        for (final s in sessions(p)) {
+          for (final e in exercises(s)) {
+            if (run.kb.exercises[e['exerciseId']]!.isIsolation) {
+              become(e, ids[n++]);
+            }
+          }
+        }
+      },
+    ),
+    'both_without_heavy': (
+      profile(goal: 'both'),
+      (p) {
+        for (final s in sessions(p)) {
+          for (final e in exercises(s)) {
+            if ((e['reps']! as Map)['min'] as int < 6) {
+              e['reps'] = {'min': 6, 'max': 8};
+            }
+          }
+        }
+      },
     ),
   };
 

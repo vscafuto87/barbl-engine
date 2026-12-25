@@ -11,8 +11,7 @@ expect:
     - dumbbell_row
     - military_press
     - lat_pulldown
-    - barbell_overhead_triceps_extension
-    - dumbbell_curl
+    - incline_dumbbell_curl
     upper_b:
     - barbell_bench_press
     - seated_cable_row

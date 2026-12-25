@@ -362,12 +362,20 @@ void main() {
     expect(benchRepsMin(strength), lessThan(benchRepsMin(muscle)));
   });
 
-  test('both resta sulla prescrizione della massa', () {
+  test('both è la massa con le alzate principali a 4-6 (P-BOTH-HEAVY)', () {
     for (final days in [3, 4]) {
-      final both = plan(profile(daysPerWeek: days, goal: 'both'));
-      final muscle = plan(profile(daysPerWeek: days, goal: 'muscle_gain'));
-      both['goal'] = muscle['goal'];
-      expect(jsonEncode(both), jsonEncode(muscle));
+      List<int> low(String goal) => [
+        for (final s
+            in plan(profile(daysPerWeek: days, goal: goal))['sessions']!
+                as List)
+          for (final b in (s as Map)['blocks'] as List)
+            for (final e in (b as Map)['exercises'] as List)
+              if ((((e as Map)['reps'] as Map)['min'] as int) < 6)
+                (e['reps'] as Map)['max'] as int,
+      ];
+      expect(low('muscle_gain'), isEmpty);
+      expect(low('both'), isNotEmpty);
+      expect(low('both'), everyElement(6));
     }
   });
 
