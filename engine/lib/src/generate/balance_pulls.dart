@@ -39,7 +39,126 @@ List<ChosenSession> balancePulls(
     if (next == null) break;
     work = next;
   }
+  // Se non basta, una distensione che non è un'alzata principale lascia il
+  // posto a una tirata con le stesse serie.
+  while (pushesLead(work, rule, prescription, kb)) {
+    final next = _pullForPress(work, rule, profile, prescription, kb);
+    if (next == null) break;
+    work = next;
+  }
   return work;
+}
+
+/// [work] con una distensione non principale al posto della quale c'è una
+/// tirata del template, nella seduta con meno tirate; null se nessuna può
+/// lasciare il posto: il pattern della spinta deve restare in un'altra seduta,
+/// il petto deve restare almeno pari al dorso e la seduta nel tempo.
+List<ChosenSession>? _pullForPress(
+  List<ChosenSession> work,
+  KbPushPull rule,
+  Profile profile,
+  KbPrescription prescription,
+  KnowledgeBase kb,
+) {
+  final spared = {
+    for (final id in profile.emphasis) ...?kb.emphases[id]?.muscles,
+  };
+  final slots = [
+    for (final s in work)
+      for (final b in s.session.blocks)
+        for (final slot in b.slots) slot.forGoal(profile.goal),
+  ];
+  int pullsOf(ChosenSession s) => s.blocks
+      .expand((b) => b.slots)
+      .where((x) => rule.pull.contains(x.exercise.pattern))
+      .length;
+  int days(String pattern) => work
+      .where(
+        (s) => s.blocks
+            .expand((b) => b.slots)
+            .any((x) => x.exercise.pattern == pattern),
+      )
+      .length;
+  final order = [for (var i = 0; i < work.length; i++) i]
+    ..sort((a, b) {
+      final byPulls = pullsOf(work[a]) - pullsOf(work[b]);
+      return byPulls != 0 ? byPulls : a - b;
+    });
+  for (final i in order) {
+    final session = work[i];
+    final here = [
+      for (final x in session.blocks.expand((b) => b.slots)) x.exercise.id,
+    ];
+    for (final (b, block) in session.blocks.indexed.toList().reversed) {
+      for (final (j, press) in block.slots.indexed) {
+        if (!_counts(press, prescription) ||
+            press.slot.role == _roleMain ||
+            !press.exercise.isCompound ||
+            !rule.push.contains(press.exercise.pattern) ||
+            press.fromEmphasis ||
+            spared.contains(press.exercise.primaryMuscle) ||
+            days(press.exercise.pattern) < 2) {
+          continue;
+        }
+        for (final slot in slots) {
+          if (!rule.pull.contains(slot.pattern) ||
+              slot.role != press.slot.role) {
+            continue;
+          }
+          final pool = withoutAvoided(
+            withoutFamily(
+              availableCandidates(slot, profile, kb),
+              here,
+              kb,
+            ).toList(),
+            profile,
+          );
+          for (final e in pool) {
+            if (!e.isCompound ||
+                !rule.pull.contains(e.pattern) ||
+                e.loadFallback ||
+                !block.slots.indexed.every(
+                  (o) =>
+                      o.$1 == j ||
+                      (kb.nearby(
+                            o.$2.exercise,
+                            e,
+                            equipment: profile.equipment,
+                          ) &&
+                          !rule.pull.contains(o.$2.exercise.pattern)),
+                )) {
+              continue;
+            }
+            final next = ChosenSession(
+              session.session,
+              [...session.blocks]
+                ..[b] = ChosenBlock(
+                  block.type,
+                  block.label,
+                  [...block.slots]
+                    ..[j] = ChosenSlot(
+                      slot,
+                      e,
+                      sets: press.sets,
+                      rampSets: press.rampSets,
+                    ),
+                ),
+            );
+            final plan = [...work]..[i] = next;
+            final volume = weeklyVolume(plan, prescription, kb);
+            if (chosenSessionMinutes(next, profile, prescription, kb) >
+                    profile.sessionDurationMin ||
+                (volume[rule.pushMuscle] ?? 0) + 1e-9 <
+                    (volume[rule.pullMuscle] ?? 0)) {
+              continue;
+            }
+            return plan;
+          }
+        }
+      }
+    }
+  }
+  return null;
 }
 
 int _setsOf(ChosenSlot slot, KbPrescription prescription) =>
