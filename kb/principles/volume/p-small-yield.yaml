@@ -1,0 +1,23 @@
+id: P-SMALL-YIELD
+topic: volume
+statement:
+  it: 'Quando il tempo non basta per tutti, i deltoidi laterali non ricevono più serie del più basso tra
+    petto, dorso e quadricipiti: cedono serie a quel muscolo nella stessa seduta e, quando i grandi non
+    possono riceverne altre, ai polpacci. Lo scambio si fa solo se nel complesso alla settimana mancano
+    meno serie, o le stesse, per arrivare ai minimi. Può portare il deltoide laterale sotto il suo minimo
+    di 8 serie. Chi ha scelto l’enfasi sulle spalle non cede. È una scelta di design nata dal parere di
+    un coach.'
+  en: 'When there is not enough time for everything, the side delts do not get more sets than the lowest
+    of chest, back and quads: they give sets to that muscle in the same session and, when the large muscles
+    can take no more, to the calves. The exchange happens only if the week as a whole ends up missing
+    fewer sets, or the same, to reach the minimums. It can take the side delt below its own minimum of
+    8 sets. A shoulder emphasis chosen by the person is never cut. This is a design choice that came from
+    a coach’s review.'
+evidence: design
+status: provisional
+reviewedBy: null
+feeds:
+- parameters/belowBand
+sources:
+- id: barbl-design
+  access: full_text

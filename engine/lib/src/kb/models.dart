@@ -126,6 +126,7 @@ class KbExercise {
     this.repsCeiling,
     this.repsFloor,
     this.jointStress = const [],
+    this.loadedIsolation,
   });
 
   factory KbExercise.fromJson(Map<String, Object?> json, String path) {
@@ -155,6 +156,15 @@ class KbExercise {
       perSide: boolOr(json, 'perSide', path, false),
       loadFallback: boolOr(json, 'loadFallback', path, false),
       jointStress: stringsOrEmpty(json, 'jointStress', path),
+      loadedIsolation: json['loadedIsolation'] == null
+          ? null
+          : (
+              restSeconds: intAt(
+                mapAt(json, 'loadedIsolation', path),
+                'restSeconds',
+                '$path.loadedIsolation',
+              ),
+            ),
       repsCeiling: json['repsCeiling'] == null
           ? null
           : (
@@ -191,6 +201,11 @@ class KbExercise {
             ),
     );
   }
+
+  /// Isolamento con un carico da multiarticolare (l'hip thrust con il
+  /// bilanciere, `P-HIP-THRUST-COMPOUND`): fa il riscaldamento, recupera almeno
+  /// `restSeconds` e viene prima degli altri isolamenti; nullo per gli altri.
+  final ({int restSeconds})? loadedIsolation;
 
   /// Scheda tecnica (setup, cue, errori comuni); nulla se la KB non la ha.
   final KbTechnique? technique;
@@ -858,13 +873,26 @@ class KbRole {
     this.ruleIds = const [],
     this.repsByMuscle = const {},
     this.repsRotation = const [],
+    this.repsFloorByEquipment = const {},
+    this.repsByGoal = const {},
   });
 
   /// Lo stesso ruolo con altri recuperi.
-  KbRole withRest(int upper, int lower) => KbRole(
+  KbRole withRest(int upper, int lower) =>
+      _copy(repsMin, repsMax, upper, lower);
+
+  /// Lo stesso ruolo con le ripetizioni di [goal], se `repsByGoal` le dà.
+  KbRole forGoal(String goal) {
+    final reps = repsByGoal[goal];
+    return reps == null
+        ? this
+        : _copy(reps.min, reps.max, restUpper, restLower);
+  }
+
+  KbRole _copy(int min, int max, int upper, int lower) => KbRole(
     sets: sets,
-    repsMin: repsMin,
-    repsMax: repsMax,
+    repsMin: min,
+    repsMax: max,
     restUpper: upper,
     restLower: lower,
     rirFollowsMesocycle: rirFollowsMesocycle,
@@ -874,6 +902,8 @@ class KbRole {
     ruleIds: ruleIds,
     repsByMuscle: repsByMuscle,
     repsRotation: repsRotation,
+    repsFloorByEquipment: repsFloorByEquipment,
+    repsByGoal: repsByGoal,
   );
 
   factory KbRole.fromJson(Map<String, Object?> json, String path) {
@@ -885,6 +915,10 @@ class KbRole {
     }
 
     final byMuscle = mapOrEmpty(json, 'repsByMuscle', path);
+    Map<String, ({int min, int max})> ranges(String key) => {
+      for (final e in mapOrEmpty(json, key, path).entries)
+        e.key: range(e.value, '$path.$key.${e.key}'),
+    };
     final rotation = json['repsRotation'] == null
         ? const <Object?>[]
         : listAt(json, 'repsRotation', path);
@@ -909,6 +943,8 @@ class KbRole {
         for (var i = 0; i < rotation.length; i++)
           range(rotation[i], '$path.repsRotation[$i]'),
       ],
+      repsFloorByEquipment: ranges('repsFloorByEquipment'),
+      repsByGoal: ranges('repsByGoal'),
     );
   }
 
@@ -941,6 +977,15 @@ class KbRole {
   /// Fasce che gli isolamenti senza [repsByMuscle] alternano nella settimana
   /// (`P-REPS-ROTATION`); vuota = quelle del ruolo.
   final List<({int min, int max})> repsRotation;
+
+  /// Intervallo che prende il posto di quello del ruolo, o dello slot, quando
+  /// scende sotto il suo minimo, per attrezzo dell'esercizio (i manubri della
+  /// forza, `P-STRENGTH-DUMBBELL-REPS`); vuota = nessun minimo.
+  final Map<String, ({int min, int max})> repsFloorByEquipment;
+
+  /// Ripetizioni del ruolo per un obiettivo del profilo che condivide la
+  /// prescrizione (`repsByGoal`, `P-BOTH-HEAVY`); vuota = le stesse per tutti.
+  final Map<String, ({int min, int max})> repsByGoal;
 }
 
 /// Tempi della stima per esercizio della durata (`timeBudget.perExercise`).
@@ -1008,6 +1053,7 @@ class KbPrescription {
     this.uniqueCompoundsInWeek = false,
     this.shortRest,
     this.supersetRestShort,
+    this.heavyFirst = false,
   });
 
   factory KbPrescription.fromJson(Map<String, Object?> json, String path) {
@@ -1051,6 +1097,7 @@ class KbPrescription {
       rampRoles: stringsOrEmpty(json, 'rampRoles', path).toSet(),
       rampSets: json['rampSets'] == null ? null : intAt(json, 'rampSets', path),
       uniqueCompoundsInWeek: boolOr(json, 'uniqueCompoundsInWeek', path, false),
+      heavyFirst: boolOr(json, 'heavyFirst', path, false),
       compoundSupersetRestSeconds: json['compoundSupersetRestSeconds'] == null
           ? null
           : intAt(json, 'compoundSupersetRestSeconds', path),
@@ -1175,39 +1222,55 @@ class KbPrescription {
     final short = shortRest;
     if (short == null) return null;
     int least(int a, int b) => a < b ? a : b;
-    return KbPrescription(
-      id: id,
-      appliesTo: appliesTo,
-      experience: experience,
-      roles: {
-        for (final e in roles.entries)
-          e.key: e.key == _roleAccessory
-              ? e.value.withRest(
-                  least(e.value.restUpper, short.accessory),
-                  least(e.value.restLower, short.accessory),
-                )
-              : e.value,
-      },
-      supersetRestSeconds: supersetRestSeconds,
-      minutesPerSet: minutesPerSet,
-      perExercise: perExercise,
-      minSetsPerExercise: minSetsPerExercise,
-      minSetsMain: minSetsMain,
-      heavySetShare: heavySetShare,
-      techniqueMinutes: techniqueMinutes,
-      backOffSets: backOffSets,
-      rampRoles: rampRoles,
-      rampSets: rampSets,
-      compoundSupersetRestSeconds: compoundSupersetRestSeconds,
-      uniqueCompoundsInWeek: uniqueCompoundsInWeek,
-      supersetRestShort: least(supersetRestSeconds, short.superset),
-    );
+    return _with({
+      for (final e in roles.entries)
+        e.key: e.key == _roleAccessory
+            ? e.value.withRest(
+                least(e.value.restUpper, short.accessory),
+                least(e.value.restLower, short.accessory),
+              )
+            : e.value,
+    }, supersetRestShort: least(supersetRestSeconds, short.superset));
   }
+
+  /// La stessa prescrizione con le ripetizioni di [goal] (`repsByGoal` dei
+  /// ruoli, `P-BOTH-HEAVY`).
+  KbPrescription forGoal(String goal) =>
+      roles.values.every((r) => !r.repsByGoal.containsKey(goal))
+      ? this
+      : _with({for (final e in roles.entries) e.key: e.value.forGoal(goal)});
+
+  KbPrescription _with(Map<String, KbRole> roles, {int? supersetRestShort}) =>
+      KbPrescription(
+        id: id,
+        appliesTo: appliesTo,
+        experience: experience,
+        roles: roles,
+        supersetRestSeconds: supersetRestSeconds,
+        minutesPerSet: minutesPerSet,
+        perExercise: perExercise,
+        minSetsPerExercise: minSetsPerExercise,
+        minSetsMain: minSetsMain,
+        heavySetShare: heavySetShare,
+        techniqueMinutes: techniqueMinutes,
+        backOffSets: backOffSets,
+        rampRoles: rampRoles,
+        rampSets: rampSets,
+        compoundSupersetRestSeconds: compoundSupersetRestSeconds,
+        uniqueCompoundsInWeek: uniqueCompoundsInWeek,
+        shortRest: shortRest,
+        heavyFirst: heavyFirst,
+        supersetRestShort: supersetRestShort,
+      );
 
   /// Vero se un multiarticolare non torna in due slot multiarticolari della
   /// settimana finché c'è un equivalente (`uniqueCompoundsInWeek`,
   /// `P-WEEK-VARIATION`); falso se assente.
   final bool uniqueCompoundsInWeek;
+
+  /// Vero se la seduta si apre con la sua alzata pesante (`heavyFirst`,
+  /// `P-STRENGTH-ORDER`); falso se assente.
+  final bool heavyFirst;
 }
 
 /// Serie in più alle alzate principali quando la seduta ha tempo

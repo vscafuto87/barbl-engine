@@ -465,8 +465,12 @@ List<String> _planViolations(
     final kg = load['kg'] as num?;
     final source = load['source'];
     // Le occorrenze hanno la stessa origine; il carico convertito
-    // (`estimate`) può cambiare con le ripetizioni minime dell'occorrenza.
-    final loadKey = source == 'estimate' ? '$source' : '$kg/$source';
+    // (`estimate`) può cambiare con le ripetizioni minime dell'occorrenza, e
+    // la serie di prova vale solo dove le ripetizioni la reggono: altrove il
+    // carico si digita.
+    final loadKey = source == 'estimate'
+        ? '$source'
+        : '$kg/${source == 'trial_set' ? 'manual' : source}';
     loadsById.putIfAbsent(id, () => loadKey);
     if (loadsById[id] != loadKey) {
       out.add('$id: carichi iniziali diversi tra le occorrenze');
@@ -613,8 +617,16 @@ List<String> _planViolations(
     // Il deltoide laterale al suo minimo con massa o entrambi
     // (P-SIDE-DELTS-FLOOR).
     final sideMin = _kb.weeklyVolumeMinFor(_sideDelts)!;
+    // Può scendere fino al minimo di fondo quando cede serie ai muscoli grandi o
+    // ai polpacci rimasti sotto la fascia (P-SMALL-YIELD).
+    final rule = _kb.yieldSets!;
+    final yielding = [
+      ...rule.to,
+      ...rule.then,
+    ].any((m) => (totals[m] ?? 0) + 1e-9 < _kb.weeklyVolumeMinFor(m)!);
     if (_bandGoals.contains(c.goal) &&
-        (totals[_sideDelts] ?? 0) + 1e-9 < sideMin) {
+        (totals[_sideDelts] ?? 0) + 1e-9 <
+            (yielding ? _kb.weeklyVolumeFloor! : sideMin)) {
       out.add('deltoide laterale: ${totals[_sideDelts]} sotto $sideMin');
     }
   }
@@ -698,7 +710,9 @@ List<String> _strengthViolations(_Combo c, Map<String, Object?> plan) {
           final id = ex['exerciseId']! as String;
           ids.add(id);
           final max = (ex['reps']! as Map<String, Object?>)['max']! as num;
-          if (_kb.exercises[id]!.pattern == 'hinge' && max <= 5) {
+          // Chi comincia ha le alzate a 6-8 (P-STRENGTH-NOVICE).
+          final heavyMax = c.experience == 'under_6_months' ? 8 : 5;
+          if (_kb.exercises[id]!.pattern == 'hinge' && max <= heavyMax) {
             heavyHinge = true;
           }
         }
@@ -710,7 +724,9 @@ List<String> _strengthViolations(_Combo c, Map<String, Object?> plan) {
     // Con due giorni il secondo squat è un complementare di Full B, che il
     // taglio per la durata può togliere (C-TWO-DAYS-VOLUME): resta almeno lo
     // squat principale di Full A.
-    final squatMin = c.days == 2 ? 1 : 2;
+    // A 3 giorni da 45 minuti anche lo squat leggero di Full C
+    // (P-STRENGTH-ORDER) può cadere.
+    final squatMin = c.days == 2 || (c.days == 3 && c.duration == 45) ? 1 : 2;
     if (squat < squatMin) out.add('forza: squat $squat volte a settimana');
     if (bench < 2) out.add('forza: panca $bench volte a settimana');
     // Lo stacco da terra (per chi comincia lo stacco rumeno,
@@ -731,7 +747,9 @@ List<String> _strengthViolations(_Combo c, Map<String, Object?> plan) {
     final sets = (e['sets']! as num).toInt();
     total += sets;
     final max = (e['reps']! as Map<String, Object?>)['max']! as num;
-    if (max <= share.repsMax) heavy += sets;
+    // I manubri al loro intervallo più basso contano (P-STRENGTH-DUMBBELL-REPS).
+    final dumbbell = e['equipment'] == 'dumbbell';
+    if (max <= (dumbbell ? 10 : share.repsMax)) heavy += sets;
   }
   if (heavy < _strengthHeavyFloor * total) {
     out.add('forza: $heavy serie pesanti su $total');
@@ -907,7 +925,10 @@ List<String> _emphasisViolations(
     final min = _kb.weeklyVolumeMinFor(m)!;
     // Con la forza la fascia non è un obiettivo (P-STRENGTH-REP-ZONE): una
     // serie frazionaria può mancare quando l'esercizio dell'enfasi ne sposta.
-    final slack = c.goal == 'strength' ? 1 : 0;
+    // Anche tra il deltoide laterale e i muscoli grandi a cui cede serie
+    // (P-SMALL-YIELD): con l'enfasi lo scambio può non trovare posto.
+    final yields = {_sideDelts, ..._kb.yieldSets!.to};
+    final slack = c.goal == 'strength' || yields.contains(m) ? 1 : 0;
     if (entry.value + 1e-9 >= min &&
         (withEmphasis[m] ?? 0) + slack + 1e-9 < min) {
       out.add('$m: ${withEmphasis[m]} sotto la soglia $min per l\'enfasi');
@@ -1162,28 +1183,28 @@ const Map<String, (int, int)> _expectedEmphasis = {
   // Dalla KB 0.70.0 il leg curl scivolato è una riserva (P-LOAD-REGULATED): a
   // 2 giorni da 45 minuti in casa, con ogni muscolo sotto il minimo, l'enfasi
   // non trova più posto.
-  'advanced_ppl_6d 45': (36, 144),
-  'advanced_ppl_6d 60': (47, 144),
-  'advanced_ppl_6d 75': (54, 144),
-  'advanced_ppl_6d 90': (62, 144),
+  'advanced_ppl_6d 45': (37, 144),
+  'advanced_ppl_6d 60': (49, 144),
+  'advanced_ppl_6d 75': (52, 144),
+  'advanced_ppl_6d 90': (60, 144),
   // Dalla KB 0.58.0 il piano a 2 giorni (full_body_2d): due full body con
   // le estensioni dei muscoli sotto la fascia prima dell'enfasi
   // (C-TWO-DAYS-VOLUME), quindi l'enfasi entra di rado a ogni durata.
   'full_body_2d 45': (0, 144),
-  'full_body_2d 60': (4, 144),
-  'full_body_2d 75': (19, 144),
-  'full_body_2d 90': (23, 144),
+  'full_body_2d 60': (0, 144),
+  'full_body_2d 75': (20, 144),
+  'full_body_2d 90': (17, 144),
   'full_body_3d 45': (0, 144),
-  'full_body_3d 60': (1, 144),
-  'full_body_3d 75': (64, 144),
-  'full_body_3d 90': (103, 144),
-  'upper_lower_4d 45': (13, 126),
-  'upper_lower_4d 60': (53, 126),
-  'upper_lower_4d 75': (72, 126),
-  'upper_lower_4d 90': (93, 126),
-  'ppl_ul_5d 45': (40, 126),
-  'ppl_ul_5d 60': (81, 126),
-  'ppl_ul_5d 75': (86, 126),
+  'full_body_3d 60': (9, 144),
+  'full_body_3d 75': (46, 144),
+  'full_body_3d 90': (108, 144),
+  'upper_lower_4d 45': (6, 126),
+  'upper_lower_4d 60': (56, 126),
+  'upper_lower_4d 75': (78, 126),
+  'upper_lower_4d 90': (96, 126),
+  'ppl_ul_5d 45': (45, 126),
+  'ppl_ul_5d 60': (77, 126),
+  'ppl_ul_5d 75': (85, 126),
   'ppl_ul_5d 90': (86, 126),
 };
 
@@ -1406,7 +1427,7 @@ void main() {
       _emphasisCombos.where((c) => _outcomes[c.key] is Generated).length,
     );
     // Dalla KB 0.69.0 le enfasi doppie entrano più spesso a metà.
-    expect((stats.all, stats.some, stats.none), (259, 356, 645));
+    expect((stats.all, stats.some, stats.none), (266, 337, 657));
   });
 
   test('nessuno slot main dei template ha una tecnica dell\'ultima serie', () {

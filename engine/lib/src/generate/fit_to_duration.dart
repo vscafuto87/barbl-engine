@@ -186,8 +186,7 @@ List<ChosenSession> fitToDuration(
               (minSets != null && sets > minSets);
           // Con una quota di serie pesanti (la forza) il lavoro moderato cede
           // prima di quello pesante (P-STRENGTH-REP-ZONE).
-          final heavy =
-              share != null && slotReps(slot, role).max <= share.repsMax;
+          final heavy = share != null && isHeavySlot(slot, role, share.repsMax);
           // A parità di queste regole, l'ultimo multiarticolare di un pattern
           // della settimana resta finché c'è altro da togliere (P-PATTERNS).
           final lastOfPattern =

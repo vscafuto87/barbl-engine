@@ -67,8 +67,12 @@ void main() {
           final push = setsOf(sessions, rule.push);
           final pull = setsOf(sessions, rule.pull);
           expect(pull * 1.6, greaterThanOrEqualTo(push), reason: where);
-          // Le alzate principali (3-5 ripetizioni) non cedono serie.
-          final main = sessions.expand((s) => s).where((e) => e.repsMax <= 5);
+          // Le alzate principali non cedono serie: 3-5 ripetizioni, 6-8 per chi
+          // comincia e con i manubri, che non scendono sotto (P-STRENGTH-NOVICE,
+          // P-STRENGTH-DUMBBELL-REPS).
+          final main = experience == 'under_6_months' || gym == 'dumbbells'
+              ? [for (final s in sessions) s.first]
+              : sessions.expand((s) => s).where((e) => e.repsMax <= 5).toList();
           expect(main, isNotEmpty, reason: where);
           expect(main.every((e) => e.sets >= 3), isTrue, reason: where);
         }

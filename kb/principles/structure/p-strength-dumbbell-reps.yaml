@@ -1,0 +1,30 @@
+id: P-STRENGTH-DUMBBELL-REPS
+topic: structure
+statement:
+  it: Con l’obiettivo forza un esercizio multiarticolare con i manubri non scende sotto 6-8 ripetizioni.
+    A 3-5 ripetizioni il manubrio pesa tanto che portarlo in posizione diventa la parte più difficile,
+    i salti tra un manubrio e l’altro sono grandi e molte palestre finiscono prima; le poche ripetizioni
+    restano al bilanciere, alle macchine e ai cavi. Vale per i principali e i complementari. È una scelta
+    pratica, non il risultato di uno studio. Le serie con i manubri al loro intervallo più basso contano
+    come pesanti nella quota della forza, perché con quell’attrezzo di più non si può.
+  en: With a strength goal, a dumbbell compound exercise does not go below 6-8 reps. At 3-5 reps the dumbbell
+    is so heavy that getting it into position becomes the hardest part, the jumps between dumbbells are
+    large and many gyms run out first; low reps stay with the barbell, machines and cables. It applies
+    to main and secondary lifts. This is a practical choice, not a study result. Dumbbell sets at their
+    lowest range count as heavy in the strength quota, because that tool allows no more.
+evidence: design
+status: provisional
+reviewedBy: null
+feeds:
+- prescriptions/strength
+- prescriptions/advanced_strength
+- prescriptions/beginner_strength
+sources:
+- id: barbl-design
+  access: full_text
+- id: acsm-2026-resistance-training
+  pages:
+  - 855
+  access: full_text
+  note: 'carichi da almeno l’80% del massimale per la forza: con il bilanciere restano, con i manubri
+    si rinuncia a una parte'

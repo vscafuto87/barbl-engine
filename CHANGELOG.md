@@ -2,6 +2,23 @@
 
 Versioni della knowledge base (`kb/VERSION`, semver). Ogni modifica che cambia un piano generato alza la versione. Il tag di rilascio ha la forma `vX.Y.Z` e coincide con `kb/VERSION`. Si crea con il workflow «Crea tag» (Actions, Run workflow), che controlla `kb/VERSION` e questa pagina; il workflow «Tag di rilascio» lo ricontrolla a tag creato.
 
+## 0.71.0 — 2026-12-25
+
+Terzo parere sui piani: 118 piani letti alla cieca come un coach (media 6,8 su 10). Contratto invariato (3.11). Cambiano quasi tutti i piani di forza e di chi comincia, e molti altri. Numeri sui 7680 piani della matrice, prima e dopo, con lo stesso giudice (tabella completa in `docs/giudice-dei-piani.md`). Voto medio 90,4 → 95,5.
+
+- Forza con i manubri (`P-STRENGTH-DUMBBELL-REPS`, scelta di design): multiarticolari mai sotto 6-8 ripetizioni (`repsFloorByEquipment` delle prescrizioni). Chi comincia (`P-STRENGTH-NOVICE`, prescrizione nuova `beginner_strength`): 6-8, 8-10 con i manubri. 1560 → 0 piani.
+- Forza, ordine (`P-STRENGTH-ORDER`): l’alzata a 3-5 apre la seduta (`heavyFirst`); un giorno pesante e uno leggero per panca (4-6) e squat (5-8), e lo squat dopo lo stacco è sempre quello leggero. A 3 giorni la panca pesante apre Full C e in Full B c’è una variante inclinata.
+- Leg curl con manubrio (`P-LEG-CURL-MACHINE`): solo senza una macchina (`reserves` di `parameters/exerciseChoice`), mai a cedimento. 2291 → 0 piani.
+- Hip thrust e ponte con il bilanciere (`P-HIP-THRUST-COMPOUND`, `loadedIsolation` dell’esercizio): riscaldamento, almeno 90 secondi, prima degli altri isolamenti; fino a 60 minuti si preferisce un altro esercizio per i glutei. 1810 → 79 piani.
+- Deltoidi laterali (`P-SMALL-YIELD`, `yieldSets` di `parameters/belowBand`): cedono serie al più basso tra petto, dorso e quadricipiti sotto la fascia, poi ai polpacci, se alla settimana non mancano più serie di prima; mai sotto 4. 905 → 475 piani. Corregge in parte il minimo di 8 serie del 29 novembre: da confermare (`C-SMALL-YIELD`).
+- Chi comincia ripete gli stessi esercizi nella settimana (`P-BEGINNER-REPEAT`, `repeatInWeek`); `P-WEEK-VARIATION` vale dai sei mesi in su. Più di 18 esercizi diversi (14 a 2 giorni) 1538 → 177 piani.
+- Superset (`P-SUPERSET-ONE-BARBELL`): mai due bilancieri, 971 → 0 piani. Leg extension e leg curl valgono come vicine (`sharedMachines`).
+- «Massa e forza» (`P-BOTH-HEAVY`, `repsByGoal`): alzate principali a 4-6 ripetizioni dai sei mesi in su.
+- Polpacci: al più 6 serie in una seduta (`sessionMaxByMuscle`). Good morning in coda ai candidati dello stacco.
+- Carichi iniziali: uno stesso esercizio con ripetizioni diverse nella settimana fa la serie di prova solo dove le ripetizioni la reggono; altrove il carico si digita. I casi d’oro controllano la prima occorrenza.
+- Peggiorano: spinta e tirata nella forza a 2 giorni (29 → 57 piani), quota pesante (150 → 211), squat due volte a settimana nella forza a 3 giorni da 45 minuti (0 → 35), rematore ripetuto (41 → 92), polpacci assenti a 2 giorni da 45 minuti (33 → 46), deltoidi laterali sotto 8 serie.
+- Giudice: 13 criteri nuovi con la prova di mutazione. Fonti nuove: Rhea 2003, Zourdos 2016, Costa 2021 (solo abstract). Conflitti aperti nuovi: `C-STRENGTH-NOVICE`, `C-SMALL-YIELD`, `C-BEGINNER-REPEAT`. Test nuovo `engine/test/flow/coach_review_test.dart`.
+
 ## 0.70.0 — 2026-12-24
 
 Secondo parere sui piani: 45 piani letti alla cieca come un coach, poi confrontati con il giudice. Contratto invariato (3.11). Cambiano molti piani in casa e con i soli manubri, e quasi tutti quelli di forza. Numeri sui 7680 piani della matrice, prima e dopo, con lo stesso giudice (tabella completa in `docs/giudice-dei-piani.md`).

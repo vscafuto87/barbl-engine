@@ -431,3 +431,45 @@ conflicts:
       da rivedere con un coach: parziali solo dopo il cedimento con l''escursione completa, solo per gli
       avanzati, solo sugli isolamenti con lengthenedPartials, nelle settimane delle tecniche e mai nello
       scarico; contano nel tetto di due tecniche per seduta e non si registrano.'
+- id: C-STRENGTH-NOVICE
+  status: open
+  date: '2026-12-25'
+  between:
+  - P-STRENGTH-PRESCRIPTION
+  - P-STRENGTH-NOVICE
+  summary:
+    it: La posizione dell'ACSM del 2026 indica almeno l'80% del massimale per la forza senza distinguere il
+      livello; quella del 2009 dà ai principianti carichi da 8-12 ripetizioni massime e Rhea 2003 trova che chi
+      non è allenato guadagna di più intorno al 60%.
+  resolution:
+    it: 'Proposta del 25 dicembre 2026 (KB 0.71.0), da confermare con Vincenzo e un coach: per chi si allena
+      da meno di sei mesi 6-8 ripetizioni con 2-3 di margine, circa un carico da 8-12 ripetizioni massime
+      (prescrizione beginner_strength); con i manubri 8-10. Gli altri livelli restano a 3-5.'
+- id: C-SMALL-YIELD
+  status: open
+  date: '2026-12-25'
+  between:
+  - P-SIDE-DELTS-FLOOR
+  - P-SMALL-YIELD
+  summary:
+    it: Il minimo di 8 serie del deltoide laterale (decisione di Vincenzo del 29 novembre 2026) gli dava più
+      serie di petto, dorso o quadricipiti nei piani in cui quei muscoli restavano sotto la fascia.
+  resolution:
+    it: 'Proposta del 25 dicembre 2026 (KB 0.71.0), dal parere cieco di un coach e da confermare con Vincenzo:
+      il minimo resta, ma il deltoide laterale cede serie ai grandi rimasti sotto di lui nella stessa seduta,
+      poi ai polpacci, solo se alla settimana non mancano più serie di prima (yieldSets di
+      parameters/belowBand).'
+- id: C-BEGINNER-REPEAT
+  status: open
+  date: '2026-12-25'
+  between:
+  - P-WEEK-VARIATION
+  - P-BEGINNER-REPEAT
+  summary:
+    it: Esercizi diversi nella settimana danno una crescita un po' più uniforme del muscolo (Fonseca 2014,
+      Kassiano 2022, Costa 2021); chi comincia però impara meglio e aumenta il carico più in fretta su pochi
+      esercizi che tornano, cosa che nessuno di quegli studi misura.
+  resolution:
+    it: 'Proposta del 25 dicembre 2026 (KB 0.71.0), da rivedere con un coach: sotto i sei mesi gli esercizi si
+      ripetono tra le sedute (repeatInWeek di parameters/exerciseChoice), dai sei mesi in su resta la varietà
+      della settimana.'

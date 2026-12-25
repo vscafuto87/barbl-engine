@@ -198,8 +198,22 @@ values:
   - spider_curl
   - stiff_leg_deadlift
   - zottman_curl
+  # Riserve (P-LEG-CURL-MACHINE): il motore le propone solo se nessuno degli esercizi elencati si può fare.
+  # Restano tra le alternative di «Sostituisci».
+  reserves:
+    dumbbell_leg_curl:
+    - seated_leg_curl
+    - leg_curl
+    - standing_leg_curl
+    - single_leg_curl
+  # Livelli che ripetono gli stessi esercizi tra le sedute della settimana (P-BEGINNER-REPEAT): la varietà di
+  # P-WEEK-VARIATION per loro non vale.
+  repeatInWeek:
+  - under_6_months
 provisional: true
 principles:
 - P-VARIANT-FAMILY
 - P-BEGINNER-FAMILIAR
 - P-TIME-BOTH-SIDES
+- P-LEG-CURL-MACHINE
+- P-BEGINNER-REPEAT

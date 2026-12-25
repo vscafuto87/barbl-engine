@@ -199,14 +199,18 @@ class JudgeRun {
   }
 
   /// Piani giudicati: chiave del profilo → difetti; i profili non coperti
-  /// non compaiono.
-  Map<String, List<Finding>> judgeAll([List<Combo>? combos]) {
+  /// non compaiono e vanno in [notCovered].
+  Map<String, List<Finding>> judgeAll([
+    List<Combo>? combos,
+    List<String>? notCovered,
+  ]) {
     final out = <String, List<Finding>>{};
     for (final c in combos ?? allCombos()) {
       final r = generatePlan(profile(c), kb);
       if (r is Generated) {
         out[c.key] = judge(r.plan, profile(c));
       }
+      if (r is NotCovered) notCovered?.add('${c.key}: ${r.detail}');
       if (r is InvalidProfile) {
         throw StateError('${c.key}: profilo non valido ${r.errors}');
       }

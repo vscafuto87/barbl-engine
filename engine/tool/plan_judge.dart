@@ -78,7 +78,7 @@ void main(List<String> args) {
     for (final c in combos) {
       profiles[c.key] = run.profile(c);
     }
-    judged = run.judgeAll(combos);
+    judged = run.judgeAll(combos, notCovered);
   }
 
   if (show != null) {

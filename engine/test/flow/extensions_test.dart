@@ -509,7 +509,10 @@ void main() {
                     rules.contains(extensionRuleId) ||
                     rules.contains(emphasisRuleId);
                 final where = '$goal $days giorni ${s['id']} ${ex.id}';
-                if (!ex.isCompound) {
+                if (ex.loadedIsolation != null) {
+                  // L'hip thrust con il bilanciere (P-HIP-THRUST-COMPOUND).
+                  expect(e['warmup'], isTrue, reason: where);
+                } else if (!ex.isCompound) {
                   expect(e['warmup'], isFalse, reason: where);
                 } else if (!added) {
                   // Multiarticolare del template: il primo del pattern ha il

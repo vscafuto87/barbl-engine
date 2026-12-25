@@ -1,0 +1,21 @@
+id: P-HIP-THRUST-COMPOUND
+topic: structure
+statement:
+  it: 'L’hip thrust e il ponte con il bilanciere si trattano come un multiarticolare: i carichi arrivano
+    a quelli di squat e stacco, quindi fanno il riscaldamento, recuperano almeno 90 secondi e vengono
+    prima degli altri isolamenti della seduta (polpacci, alzate laterali, braccia).'
+  en: 'The barbell hip thrust and glute bridge are treated like a compound lift: the loads reach those
+    of squats and deadlifts, so they get a warm-up, at least 90 seconds of rest and a place before the
+    session’s other isolation work (calves, lateral raises, arms).'
+evidence: design
+status: provisional
+reviewedBy: null
+feeds:
+- exercises
+sources:
+- id: plotkin-2023-hip-thrust-squat
+  access: abstract_only
+  note: hip thrust con il bilanciere allenato come esercizio principale della seduta, a confronto con
+    lo squat
+- id: barbl-design
+  access: full_text

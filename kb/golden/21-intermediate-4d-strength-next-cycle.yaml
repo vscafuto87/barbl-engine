@@ -11,8 +11,7 @@ expect:
     - dumbbell_row
     - military_press
     - lat_pulldown
-    - barbell_overhead_triceps_extension
-    - dumbbell_curl
+    - incline_dumbbell_curl
     upper_b:
     - barbell_bench_press
     - seated_cable_row
@@ -27,3 +26,4 @@ origin:
     l'obiettivo forza le alzate principali e i complementari non si scambiano (P-STRENGTH-SPECIFICITY),
     quindi panca e squat restano, senza NEXT-CYCLE-SWAP; il carico più leggero della ripartenza lo decide
     l'app (P-NEXT-CYCLE-LOAD).
+    Dalla KB 0.71.0 la panca leggera a 4-6 e i manubri a 6-8 (P-STRENGTH-ORDER, P-STRENGTH-DUMBBELL-REPS).

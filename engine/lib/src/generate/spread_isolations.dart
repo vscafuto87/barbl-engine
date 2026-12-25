@@ -91,7 +91,14 @@ List<ChosenBlock>? _spread(
     while (i < blocks.length && movable(blocks[i])) {
       run.add(blocks[i++]);
     }
-    final next = _alternate(run, muscleOf);
+    // Un isolamento con un carico da multiarticolare (l'hip thrust con il
+    // bilanciere) viene prima degli altri (`P-HIP-THRUST-COMPOUND`).
+    bool loaded(ChosenBlock b) =>
+        b.slots.any((s) => s.exercise.loadedIsolation != null);
+    final next = [
+      ...run.where(loaded),
+      ..._alternate(run.where((b) => !loaded(b)).toList(), muscleOf),
+    ];
     for (var k = 0; k < run.length; k++) {
       changed |= !identical(next[k], run[k]);
     }

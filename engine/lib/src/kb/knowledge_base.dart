@@ -3,6 +3,9 @@ import 'models.dart';
 import 'reader.dart';
 
 /// Knowledge base letta dal pacchetto JSON (stessa forma che scrive `bundle`).
+// Valore di `equipment` delle macchine (formato del contratto).
+const String _machine = 'machine';
+
 class KnowledgeBase {
   KnowledgeBase._({
     required this.rulesVersion,
@@ -21,6 +24,7 @@ class KnowledgeBase {
     required this.gymTypes,
     this.supersetPortableRequires = const {},
     this.supersetSharedStation = const {},
+    this.supersetSharedMachines = const [],
   });
 
   /// Formato del pacchetto che questa versione del motore sa leggere.
@@ -119,6 +123,11 @@ class KnowledgeBase {
       gymTypes: gymTypes,
       supersetPortableRequires: proximityGroup('portableRequires'),
       supersetSharedStation: proximityGroup('sharedStation'),
+      supersetSharedMachines: [
+        if (proximity['sharedMachines'] case final List<Object?> groups)
+          for (final g in groups)
+            if (g is List) {for (final p in g) '$p'},
+      ],
     );
     _checkInvariants(kb);
     return kb;
@@ -502,6 +511,28 @@ class KnowledgeBase {
     return v is num ? v.toDouble() : null;
   }
 
+  /// Muscoli piccoli che cedono serie ai grandi (`engineConstraints.yieldSets`,
+  /// `P-SMALL-YIELD`): chi cede, i grandi e chi viene dopo di loro; nullo se la
+  /// KB non lo dice.
+  ({List<String> from, List<String> to, List<String> then})? get yieldSets {
+    final v = parameterGroups[bandGroup]?.engineConstraints['yieldSets'];
+    if (v is! Map) return null;
+    List<String> list(String k) => [
+      if (v[k] case final List<Object?> l)
+        for (final m in l) '$m',
+    ];
+    return (from: list('from'), to: list('to'), then: list('then'));
+  }
+
+  /// Tetto per seduta di [muscle]: quello proprio
+  /// (`engineConstraints.sessionMaxByMuscle`), se c'è, o [sessionMaxPerMuscle].
+  double? sessionMaxFor(String muscle) {
+    final v =
+        parameterGroups[bandGroup]?.engineConstraints['sessionMaxByMuscle'];
+    final own = v is Map ? v[muscle] : null;
+    return own is num ? own.toDouble() : sessionMaxPerMuscle;
+  }
+
   Object? _fill(String key) => parameterGroups['sessionFill']?.values[key];
 
   /// Serie fino a cui un esercizio già nel piano cresce per un muscolo sotto
@@ -628,6 +659,22 @@ class KnowledgeBase {
       for (final id in ids) '$id',
   };
 
+  /// Esercizi di riserva e quelli che ne prendono il posto (`reserves`,
+  /// `P-LEG-CURL-MACHINE`): la riserva si propone solo se nessuno degli altri si
+  /// può fare.
+  late final Map<String, List<String>> reserveExercises = {
+    if (_choice('reserves') case final Map<Object?, Object?> all)
+      for (final e in all.entries)
+        '${e.key}': [for (final id in e.value! as List<Object?>) '$id'],
+  };
+
+  /// Livelli che ripetono gli stessi esercizi tra le sedute (`repeatInWeek`,
+  /// `P-BEGINNER-REPEAT`).
+  late final Set<String> repeatInWeek = {
+    if (_choice('repeatInWeek') case final List<Object?> levels)
+      for (final l in levels) '$l',
+  };
+
   /// Zona (`jointStress`) di [axialMaxSets].
   String? get axialArea => _fill('axialArea') as String?;
 
@@ -714,6 +761,10 @@ class KnowledgeBase {
   /// stazione (`equipment.supersetProximity.sharedStation`).
   final Set<String> supersetSharedStation;
 
+  /// Schemi le cui macchine stanno una accanto all'altra (leg extension e leg
+  /// curl).
+  final List<Set<String>> supersetSharedMachines;
+
   /// Vero se [a] e [b] si fanno nello stesso posto della palestra
   /// (P-SUPERSET-NEARBY): uno dei due è portatile, o hanno lo stesso
   /// attrezzo e quell'attrezzo è una stazione condivisa.
@@ -724,5 +775,10 @@ class KnowledgeBase {
       portable(a) ||
       portable(b) ||
       (a.equipment == b.equipment &&
-          supersetSharedStation.contains(a.equipment));
+          (supersetSharedStation.contains(a.equipment) ||
+              (a.equipment == _machine &&
+                  a.pattern != b.pattern &&
+                  supersetSharedMachines.any(
+                    (g) => g.contains(a.pattern) && g.contains(b.pattern),
+                  ))));
 }

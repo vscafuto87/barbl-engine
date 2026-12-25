@@ -27,7 +27,7 @@ const String _roleMain = 'main';
         }
         final sets = slot.sets ?? role.sets;
         total += sets;
-        if (slotReps(slot, role).max <= repsMax) heavy += sets;
+        if (isHeavySlot(slot, role, repsMax)) heavy += sets;
       }
     }
   }
@@ -68,7 +68,7 @@ List<ChosenSession> balanceHeavyShare(
   }
 
   bool isModerate(ChosenSlot slot, KbRole role) =>
-      slotReps(slot, role).max > share.repsMax;
+      !isHeavySlot(slot, role, share.repsMax);
 
   while (below()) {
     final volume = weeklyVolume(work, prescription, kb);

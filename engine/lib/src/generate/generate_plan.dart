@@ -19,6 +19,7 @@ import 'spread_isolations.dart';
 import 'result.dart';
 import 'select_template.dart';
 import 'trim_to_cap.dart';
+import 'yield_sets.dart';
 
 /// Genera il piano per un profilo (JSON del contratto) con la KB data.
 /// Pura e deterministica; non lancia per un profilo.
@@ -215,7 +216,14 @@ class _Builder {
     final floored = coverFloor(full, selected, p, chosenPrescription, kb);
     // Il tempo che avanza dopo il minimo di fondo torna ai muscoli sotto la
     // fascia, prima dei muscoli piccoli che non ne hanno una (P-TIME-TRIM).
-    final covered = raiseToBand(floored, p, chosenPrescription, kb);
+    // Poi i deltoidi laterali cedono ai muscoli grandi rimasti sotto di loro
+    // (P-SMALL-YIELD).
+    final covered = yieldSets(
+      raiseToBand(floored, p, chosenPrescription, kb),
+      p,
+      chosenPrescription,
+      kb,
+    );
     // I muscoli fuori dalla fascia che aspettavano i muscoli grandi.
     final rest = extendToDuration(
       covered,

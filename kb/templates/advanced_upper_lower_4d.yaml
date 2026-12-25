@@ -196,9 +196,9 @@ sessions:
       - romanian_deadlift
       - dumbbell_romanian_deadlift
       - smith_machine_romanian_deadlift
-      - good_morning
       - stiff_leg_deadlift
       - dumbbell_sumo_romanian_deadlift
+      - good_morning
   - type: single
     slots:
     - pattern: lunge
@@ -446,11 +446,11 @@ sessions:
       - romanian_deadlift
       - dumbbell_romanian_deadlift
       - smith_machine_romanian_deadlift
-      - good_morning
       - stiff_leg_deadlift
       - deadlift
       - sumo_deadlift
       - dumbbell_sumo_romanian_deadlift
+      - good_morning
       byGoal:
         strength:
           role: main
@@ -489,8 +489,11 @@ sessions:
           - goblet_squat
           - leg_press
           equivalent: 1
+          repsOverride:
+            min: 5
+            max: 8
           reason:
-            it: Secondo squat della settimana per la forza (P-STRENGTH-STRUCTURE, P-FREQ-STR, P-STRENGTH-VARIATION).
+            it: 'Dopo lo stacco pesante lo squat è l’alzata leggera della settimana (P-STRENGTH-ORDER).'
   - type: superset
     label: A
     slots:
