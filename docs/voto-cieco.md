@@ -27,3 +27,4 @@ Risultato: media, mediana, minimo, quota di piani >= 9, difetti per frequenza.
 | Data | KB | Seme | Media | Mediana | Minimo | Piani ≥ 9 | GRAVI |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 25/12/2026 | 0.71.0 | campione a parte | 9,26 | 9,25 | 8,25 | 79 % | 0 |
+| 25/12/2026 | 0.72.0 | 72401 | 9,32 | 9,5 | 8,0 | 85 % | 0 |
