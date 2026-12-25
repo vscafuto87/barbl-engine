@@ -1,6 +1,8 @@
 import '../contract/profile.dart';
 import '../kb/knowledge_base.dart';
 import '../kb/models.dart';
+import 'balance_heavy_share.dart';
+import 'balance_pulls.dart';
 import 'choose_exercises.dart';
 import 'weekly_volume.dart';
 
@@ -11,6 +13,8 @@ import 'weekly_volume.dart';
 ///   (`P-FREQ-MIN-2`), o i polpacci passano da due sedute a una
 ///   (`P-CALVES-SPREAD`);
 /// - il deltoide posteriore scende tra quelli scoperti (`P-REAR-DELTS`);
+/// - le spinte staccano le tirate, un muscolo di `neverHighest` diventa il
+///   primo o, con la forza, le serie pesanti scendono sotto la loro quota;
 /// - un muscolo sotto il suo minimo, quello della fascia o
 ///   con la forza quello di fondo (`P-VOL-FLOOR`), perde ancora serie. Con
 ///   [volume] falso questo punto non si guarda: serve a chi toglie serie
@@ -54,6 +58,32 @@ bool losesGround(
         return true;
       }
     } else if (onceOnly(m, _tiny)) {
+      return true;
+    }
+  }
+  // Le spinte non staccano le tirate (`P-PUSH-PULL`) e un muscolo che lavora
+  // già di riflesso non diventa quello con più serie (`P-GLUTES-CAP`).
+  final pulls = kb.pushPull;
+  if (pulls != null &&
+      pushesLead(after, pulls, prescription, kb) &&
+      !pushesLead(before, pulls, prescription, kb)) {
+    return true;
+  }
+  if (profile.goal != _goalStrength) {
+    for (final m in kb.neverHighestMuscles) {
+      bool highest(Map<String, double> v) =>
+          v.entries.every((e) => e.key == m || e.value < (v[m] ?? 0));
+      if (highest(now) && !highest(was)) return true;
+    }
+  }
+  // Con la forza le serie pesanti non scendono sotto la loro quota
+  // (`P-STRENGTH-REP-ZONE`).
+  final share = prescription.heavySetShare;
+  if (share != null) {
+    final x = heavySets(before, prescription, share.repsMax);
+    final y = heavySets(after, prescription, share.repsMax);
+    if (y.heavy < share.minShare * y.total &&
+        y.heavy * x.total < x.heavy * y.total) {
       return true;
     }
   }

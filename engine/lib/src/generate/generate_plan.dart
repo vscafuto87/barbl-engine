@@ -12,6 +12,7 @@ import 'balance_heavy_share.dart';
 import 'balance_pulls.dart';
 import 'choose_exercises.dart';
 import 'cover_floor.dart';
+import 'even_supersets.dart';
 import 'extend_to_duration.dart';
 import 'fill_to_minimum.dart';
 import 'fit_to_duration.dart';
@@ -24,6 +25,7 @@ import 'result.dart';
 import 'select_template.dart';
 import 'trim_session.dart';
 import 'trim_to_cap.dart';
+import 'vary_compounds.dart';
 import 'yield_sets.dart';
 
 /// Genera il piano per un profilo (JSON del contratto) con la KB data.
@@ -79,8 +81,16 @@ GenerationResult generatePlanForProfile(Profile profile, KnowledgeBase kb) {
     // e le varianti quasi uguali tornano nella settimana (P-ISOLATION-REPEAT).
     spreadIsolations(
       repeatVariants(
-        // Una spinta inclinata quando ce ne sono due o più (P-CHEST-ANGLES).
-        addPressAngle(capped, profile, builder.chosenPrescription, kb),
+        // Nessun multiarticolare due volte se ce n'è uno libero
+        // (P-WEEK-VARIATION), dopo la spinta inclinata quando ce ne sono due o
+        // più (P-CHEST-ANGLES).
+        varyCompounds(
+          addPressAngle(capped, profile, builder.chosenPrescription, kb),
+          selected,
+          profile,
+          builder.chosenPrescription,
+          kb,
+        ),
         profile,
         builder.chosenPrescription,
         kb,
@@ -284,8 +294,14 @@ class _Builder {
     );
     // Un pullover senza tirate dall'alto (P-LAT-WITHOUT-PULLDOWN): qui, così vale
     // con e senza enfasi e il confronto tra i due piani lo vede.
-    return addLatWork(
-      trimSessions(highest, p, chosenPrescription, kb),
+    // Nessun superset con due serie di differenza (P-SUPERSET-TRIM).
+    return evenSupersets(
+      addLatWork(
+        trimSessions(highest, p, chosenPrescription, kb),
+        p,
+        chosenPrescription,
+        kb,
+      ),
       p,
       chosenPrescription,
       kb,

@@ -106,6 +106,8 @@ heavyFirst: true
 heavySetShare:
   repsMax: 8
   minShare: 0.6
+  # Con i soli manubri squat e affondi restano a 8-12: quasi metà delle serie (P-STRENGTH-REP-ZONE).
+  minShareWithoutBarbell: 0.45
 # Serie di back-off (P-STRENGTH-BACKOFF): se la seduta ha ancora tempo, le alzate principali pesanti
 # (squat, panca, stacco) e la distensione sopra la testa ricevono una serie alla volta, fino a 5 in
 # tutto, prima degli accessori delle estensioni. Le serie in più hanno lo stesso intervallo di

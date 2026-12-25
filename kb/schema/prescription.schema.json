@@ -581,6 +581,11 @@
           "type": "number",
           "exclusiveMinimum": 0,
           "maximum": 1
+        },
+        "minShareWithoutBarbell": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
         }
       }
     },

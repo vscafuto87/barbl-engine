@@ -235,8 +235,6 @@ List<ChosenSession>? _oneMorePull(
     if (x.i != y.i) return x.i - y.i;
     return x.b != y.b ? x.b - y.b : x.j - y.j;
   });
-  ({int heavy, int total}) heavyOf(List<ChosenSession> plan) =>
-      heavySets(plan, prescription, share!.repsMax);
   for (final o in options) {
     final pull = work[o.i].blocks[o.b].slots[o.j];
     if (overAxialCap(work[o.i].blocks, pull.exercise, 1, prescription, kb) ||
@@ -260,7 +258,24 @@ List<ChosenSession>? _oneMorePull(
       kb,
     );
     if (fitted == null) continue;
-    final next = [...work]..[o.i] = fitted;
+    var next = [...work]..[o.i] = fitted;
+    if (share != null && _lighter(work, next, prescription, share)) {
+      // La quota pesante resta se una serie moderata lascia il posto.
+      final less = _donate(
+        work,
+        o.i,
+        fitted,
+        pull.exercise,
+        rule,
+        profile,
+        prescription,
+        kb,
+        whole: false,
+      );
+      if (less == null || !_even(less, prescription)) continue;
+      next = [...work]..[o.i] = less;
+      if (_lighter(work, next, prescription, share)) continue;
+    }
     if (cap != null) {
       final peak = weeklyVolume(next, prescription, kb, includeRamp: true);
       if ([
@@ -270,18 +285,23 @@ List<ChosenSession>? _oneMorePull(
         continue;
       }
     }
-    if (share != null) {
-      final before = heavyOf(work);
-      final after = heavyOf(next);
-      // Mai sotto la quota; se era già sotto, mai più in basso.
-      if (after.heavy < share.minShare * after.total &&
-          after.heavy * before.total < before.heavy * after.total) {
-        continue;
-      }
-    }
     return next;
   }
   return null;
+}
+
+/// Vero se [after] ha meno serie pesanti della quota [share] e meno di
+/// [before]: mai sotto la quota e, se era già sotto, mai più in basso.
+bool _lighter(
+  List<ChosenSession> before,
+  List<ChosenSession> after,
+  KbPrescription prescription,
+  ({int repsMax, double minShare}) share,
+) {
+  final x = heavySets(before, prescription, share.repsMax);
+  final y = heavySets(after, prescription, share.repsMax);
+  return y.heavy < share.minShare * y.total &&
+      y.heavy * x.total < x.heavy * y.total;
 }
 
 /// [session], la seduta [index] di [work] con una serie di [pull] in più,
@@ -434,7 +454,9 @@ ChosenSession? _donate(
     short = c.heavy < share.minShare * c.total;
   }
   final large = kb.oppositeMuscles.keys.toSet();
-  bool keeps(String m, double less) {
+  bool keeps(String m, double less, {bool stays = false}) {
+    // Con la forza un muscolo piccolo cede serie, se l'esercizio resta.
+    if (strength && stays && !large.contains(m)) return true;
     if (kb.volumeExcludedMuscles.contains(m)) return true;
     final now = volume[m] ?? 0;
     final left = now - less + 1e-9;
@@ -488,7 +510,7 @@ ChosenSession? _donate(
         continue;
       }
       final given = (sets - after).toDouble();
-      if (!keeps(m, given * kb.primaryWeight) ||
+      if (!keeps(m, given * kb.primaryWeight, stays: after > 0) ||
           !e.secondaryMuscles
               // Con la forza il lavoro indiretto conta per i muscoli grandi.
               .where(

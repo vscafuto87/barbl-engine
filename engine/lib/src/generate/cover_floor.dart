@@ -1,7 +1,6 @@
 import '../contract/profile.dart';
 import '../kb/knowledge_base.dart';
 import '../kb/models.dart';
-import 'balance_heavy_share.dart';
 import 'choose_exercises.dart';
 import 'raise_to_band.dart';
 import 'session_time.dart';
@@ -66,7 +65,6 @@ List<ChosenSession> coverFloor(
   if (floor == null || minSets == null || strength && bare) {
     return sessions;
   }
-  final share = prescription.heavySetShare;
   final muscles =
       (bare
               ? kb.directMuscles
@@ -134,16 +132,9 @@ List<ChosenSession> coverFloor(
         if (fitted == null) continue;
         final week = _with(work, option.index, fitted);
         if (strength) {
-          // Le serie pesanti restano nella loro quota e un muscolo che stava in
-          // una seduta sola ne guadagna una.
-          final before = heavySets(work, prescription, share?.repsMax ?? 0);
-          final after = heavySets(week, prescription, share?.repsMax ?? 0);
-          if (share != null &&
-                  after.heavy < share.minShare * after.total &&
-                  after.heavy * before.total < before.heavy * after.total ||
-              of(muscle) + 1e-9 >= floor &&
-                  sessionsTraining(week, muscle, trained, prescription, kb) <
-                      2) {
+          // Un muscolo che stava in una seduta sola ne guadagna una.
+          if (of(muscle) + 1e-9 >= floor &&
+              sessionsTraining(week, muscle, trained, prescription, kb) < 2) {
             continue;
           }
         }

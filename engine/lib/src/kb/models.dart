@@ -1193,6 +1193,7 @@ class KbPrescription {
     this.minSetsPerExercise,
     this.minSetsMain,
     this.heavySetShare,
+    this.minShareWithoutBarbell,
     this.experience = const [],
     this.techniqueMinutes = const {},
     this.backOffSets,
@@ -1283,6 +1284,13 @@ class KbPrescription {
                 '$path.heavySetShare',
               )!,
             ),
+      minShareWithoutBarbell: json['heavySetShare'] == null
+          ? null
+          : doubleOrNull(
+              mapAt(json, 'heavySetShare', path),
+              'minShareWithoutBarbell',
+              '$path.heavySetShare',
+            ),
       minSetsPerExercise: budget['minSetsPerExercise'] == null
           ? null
           : intAt(budget, 'minSetsPerExercise', '$path.timeBudget'),
@@ -1336,6 +1344,9 @@ class KbPrescription {
   /// `P-STRENGTH-REP-ZONE`): una serie è pesante se il massimo delle sue
   /// ripetizioni non supera `repsMax`. Nulla = nessuna quota.
   final ({int repsMax, double minShare})? heavySetShare;
+
+  /// `heavySetShare.minShareWithoutBarbell`; nullo = la stessa quota.
+  final double? minShareWithoutBarbell;
 
   /// Minuti in più per la tecnica dell'ultima serie di un esercizio, per
   /// valore di `lastSet` (`timeBudget.techniqueMinutes`); vuota se assente.
@@ -1402,28 +1413,43 @@ class KbPrescription {
             e.key: e.value.forExperience(experience),
         });
 
-  KbPrescription _with(Map<String, KbRole> roles, {int? supersetRestShort}) =>
-      KbPrescription(
-        id: id,
-        appliesTo: appliesTo,
-        experience: experience,
-        roles: roles,
-        supersetRestSeconds: supersetRestSeconds,
-        minutesPerSet: minutesPerSet,
-        perExercise: perExercise,
-        minSetsPerExercise: minSetsPerExercise,
-        minSetsMain: minSetsMain,
-        heavySetShare: heavySetShare,
-        techniqueMinutes: techniqueMinutes,
-        backOffSets: backOffSets,
-        rampRoles: rampRoles,
-        rampSets: rampSets,
-        compoundSupersetRestSeconds: compoundSupersetRestSeconds,
-        uniqueCompoundsInWeek: uniqueCompoundsInWeek,
-        shortRest: shortRest,
-        heavyFirst: heavyFirst,
-        supersetRestShort: supersetRestShort,
-      );
+  /// La stessa con la quota di serie pesanti di chi non ha un bilanciere
+  /// (`heavySetShare.minShareWithoutBarbell`, `P-STRENGTH-REP-ZONE`): lo squat
+  /// con i manubri resta a 8-12 ripetizioni.
+  KbPrescription forEquipment(Set<String> equipment) {
+    final own = minShareWithoutBarbell;
+    final share = heavySetShare;
+    return own == null || share == null || equipment.contains('barbell')
+        ? this
+        : _with(roles, share: (repsMax: share.repsMax, minShare: own));
+  }
+
+  KbPrescription _with(
+    Map<String, KbRole> roles, {
+    int? supersetRestShort,
+    ({int repsMax, double minShare})? share,
+  }) => KbPrescription(
+    id: id,
+    appliesTo: appliesTo,
+    experience: experience,
+    roles: roles,
+    supersetRestSeconds: supersetRestSeconds,
+    minutesPerSet: minutesPerSet,
+    perExercise: perExercise,
+    minSetsPerExercise: minSetsPerExercise,
+    minSetsMain: minSetsMain,
+    heavySetShare: share ?? heavySetShare,
+    minShareWithoutBarbell: minShareWithoutBarbell,
+    techniqueMinutes: techniqueMinutes,
+    backOffSets: backOffSets,
+    rampRoles: rampRoles,
+    rampSets: rampSets,
+    compoundSupersetRestSeconds: compoundSupersetRestSeconds,
+    uniqueCompoundsInWeek: uniqueCompoundsInWeek,
+    shortRest: shortRest,
+    heavyFirst: heavyFirst,
+    supersetRestShort: supersetRestShort,
+  );
 
   /// Vero se un multiarticolare non torna in due slot multiarticolari della
   /// settimana finché c'è un equivalente (`uniqueCompoundsInWeek`,
