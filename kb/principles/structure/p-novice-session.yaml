@@ -2,12 +2,12 @@ id: P-NOVICE-SESSION
 topic: structure
 statement:
   it: 'Per chi si allena da meno di sei mesi il tempo disponibile non diventa volume: la seduta si ferma
-    a circa 21 serie e 7 esercizi e può finire prima, il finisher facoltativo non conta. Più volume porta
-    più fastidio e meno piacere, che possono far smettere di allenarsi (revisione sulla dose minima),
-    e all’inizio una serie rende quasi quanto tre. I due numeri sono una scelta di design.'
+    a 22 serie e 7 esercizi e può finire prima, il finisher facoltativo non conta. Più volume porta più
+    fastidio e meno piacere, che possono far smettere di allenarsi (revisione sulla dose minima), e all’inizio
+    una serie rende quasi quanto tre. I due numeri sono una scelta di design.'
   en: 'For people training for less than six months, available time does not turn into volume: the session
-    stops at about 21 sets and 7 exercises and may finish early; the optional finisher does not count.
-    More volume brings more discomfort and less enjoyment, which can make people stop training (minimal-dose
+    stops at 22 sets and 7 exercises and may finish early; the optional finisher does not count. More
+    volume brings more discomfort and less enjoyment, which can make people stop training (minimal-dose
     review), and at the start one set works almost as well as three. The two numbers are a design choice.'
 evidence: low
 status: provisional

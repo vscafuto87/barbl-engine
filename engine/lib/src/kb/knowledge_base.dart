@@ -653,6 +653,14 @@ class KnowledgeBase {
     return n is num ? n.toInt() : null;
   }
 
+  /// Serie di una seduta oltre le quali il motore ne toglie, per livello di
+  /// esperienza (`maxSets`, `P-NOVICE-SESSION`); nullo = nessun limite.
+  int? maxSetsFor(String experience) {
+    final v = _fill('maxSets');
+    final n = v is Map ? v[experience] : null;
+    return n is num ? n.toInt() : null;
+  }
+
   /// Alternative di riserva di «Sostituisci» quando nessun sostituto
   /// dichiarato si può fare (`P-SWAP-FALLBACK`); 0 = nessuna.
   int get swapFallbackMax => switch (_fill('swapFallbackMax')) {
@@ -835,14 +843,8 @@ class KnowledgeBase {
     String? goal,
     String? experience,
   ]) {
-    final v = parameterGroups[bandGroup]?.engineConstraints['fillLast'];
-    if (v is! Map) return false;
-    bool lists(String key, String value) =>
-        v[key] is List && (v[key] as List).contains(value);
-    if (!lists('muscles', exercise.primaryMuscle) &&
-        !lists('patterns', exercise.pattern)) {
-      return false;
-    }
+    final v = _fillLast;
+    if (v == null || !isFiller(exercise)) return false;
     final sets = v['afterSets'];
     return [
       if (v['after'] is List)
@@ -852,6 +854,33 @@ class KnowledgeBase {
         for (final e in sets.entries)
           if (e.value case final num n) ('${e.key}', n.toDouble()),
     ].any((m) => (volume[m.$1] ?? 0) + 1e-9 < m.$2);
+  }
+
+  Map<Object?, Object?>? get _fillLast {
+    final v = parameterGroups[bandGroup]?.engineConstraints['fillLast'];
+    return v is Map ? v : null;
+  }
+
+  /// Vero se [exercise] è un riempitivo (`fillLast`, `P-FILL-LAST`).
+  bool isFiller(KbExercise exercise) {
+    bool lists(String key, String value) => switch (_fillLast?[key]) {
+      final List<Object?> all => all.contains(value),
+      _ => false,
+    };
+    return lists('muscles', exercise.primaryMuscle) ||
+        lists('patterns', exercise.pattern);
+  }
+
+  /// Serie a settimana sotto le quali [muscle] manca di lavoro: il minimo della
+  /// fascia o, per un muscolo che non ne ha uno, quello di `fillLast`
+  /// (`afterSets`); 0 se nessuno dei due.
+  double weeklyTargetFor(String muscle, [String? goal, String? experience]) {
+    if (_fillLast?['afterSets'] case final Map<Object?, Object?> own) {
+      if (own[muscle] case final num n) return n.toDouble();
+    }
+    return volumeExcludedMuscles.contains(muscle)
+        ? 0
+        : weeklyVolumeMinFor(muscle, goal, experience) ?? 0;
   }
 
   /// Muscoli che ogni settimana hanno almeno un isolamento

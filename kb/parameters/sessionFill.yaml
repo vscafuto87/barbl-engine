@@ -38,6 +38,10 @@ values:
   maxExercises:
     default: 10
     under_6_months: 7
+  # Serie di una seduta oltre le quali il motore ne toglie: per chi comincia il tempo non diventa volume
+  # (P-NOVICE-SESSION).
+  maxSets:
+    under_6_months: 22
   # Forza: serie della seduta che caricano la zona lombare oltre le quali le serie di back-off non ne
   # aggiungono altre (P-AXIAL-SESSION-CAP).
   axialMaxSets: 9

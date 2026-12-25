@@ -9,7 +9,7 @@ import 'plan_judge.dart';
 
 /// Chi comincia: serie ed esercizi di una seduta oltre i quali il tempo in più
 /// è diventato solo volume.
-const int noviceSessionSets = 21;
+const int noviceSessionSets = 22;
 const int noviceSessionExercises = 7;
 
 /// Minimo della fascia di chi comincia (P-VOL-NOVICE).

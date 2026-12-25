@@ -20,6 +20,7 @@ import 'spread_isolations.dart';
 import 'repeat_variants.dart';
 import 'result.dart';
 import 'select_template.dart';
+import 'trim_session.dart';
 import 'trim_to_cap.dart';
 import 'yield_sets.dart';
 
@@ -251,7 +252,14 @@ class _Builder {
       kb,
       bare: true,
     );
-    final capped = trimToCap(armed, p, chosenPrescription, kb);
+    // Chi comincia si ferma prima del tempo che ha (P-NOVICE-SESSION), qui e
+    // alla fine.
+    final capped = trimSessions(
+      trimToCap(armed, p, chosenPrescription, kb),
+      p,
+      chosenPrescription,
+      kb,
+    );
     // Senza tempo per la rampa, la rampa viene dalle serie che ci sono.
     final deferred = deferToRamp(capped, p, chosenPrescription, kb);
     // Le tirate stanno dietro alle spinte (P-PUSH-PULL).
@@ -260,11 +268,12 @@ class _Builder {
         ? even
         : restoreAccessorySets(even, p, chosenPrescription, kb);
     // Una delle alzate laterali diventa un'apertura posteriore (P-REAR-DELTS).
-    return trimHighest(
+    final highest = trimHighest(
       shareIsolation(restored, p, chosenPrescription, kb, selected),
       p,
       chosenPrescription,
       kb,
     );
+    return trimSessions(highest, p, chosenPrescription, kb);
   }
 }

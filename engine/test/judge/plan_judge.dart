@@ -480,7 +480,7 @@ const Map<String, Criterion> criteria = {
   'novice_volume': Criterion(
     Area.volume,
     5,
-    'P-NOVICE-SESSION: chi comincia con più di 21 serie o di 7 esercizi in una seduta',
+    'P-NOVICE-SESSION: chi comincia con più di 22 serie o di 7 esercizi in una seduta',
   ),
   'no_lat_work': Criterion(
     Area.balance,
