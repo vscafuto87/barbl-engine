@@ -526,15 +526,16 @@ sessions:
       - cable_rope_hammer_curl
       - barbell_curl
       - zottman_curl
-    - pattern: scapular_elevation
+    # Fino alla KB 0.72.0 le scrollate: i deltoidi laterali vengono prima (P-FILL-LAST).
+    - pattern: lateral_raise
       role: accessory
-      equivalent: 4
+      equivalent: 3
       lastSet: failure
       candidates:
-      - dumbbell_shrug
-      - cable_shrug_in
-      - barbell_shrug
-      - machine_shrug
+      - cable_lateral_raise
+      - dumbbell_lateral_raise
+      - cable_y_raise
+      - lean_in_lateral_raise
   - type: single
     slots:
     - pattern: elbow_flexion
