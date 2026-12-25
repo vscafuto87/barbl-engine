@@ -1398,3 +1398,6 @@ int optionalTailSets(List<ChosenBlock> blocks, KbPrescription prescription) {
   }
   return total;
 }
+
+// Valore di `equipment` dei manubri (formato del contratto).
+const String _dumbbell = 'dumbbell';
