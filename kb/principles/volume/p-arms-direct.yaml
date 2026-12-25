@@ -1,0 +1,19 @@
+id: P-ARMS-DIRECT
+topic: volume
+statement:
+  it: 'Fuori dall’obiettivo forza ogni settimana ha almeno un esercizio di isolamento per i bicipiti e
+    uno per i tricipiti, anche nelle sedute corte: distensioni e tirate allenano le braccia solo in parte,
+    e chi si allena per la massa si aspetta di lavorarle. Il tempo viene da un superset o da una serie
+    degli altri esercizi, che restano tutti almeno a 4 serie a settimana. È una scelta di design.'
+  en: 'Outside strength goals every week has at least one isolation exercise for the biceps and one for
+    the triceps, even in short sessions: presses and pulls train the arms only in part, and people training
+    for muscle expect to work them. The time comes from a superset or from a set of the other exercises,
+    which all keep at least 4 sets a week. It is a design choice.'
+evidence: design
+status: provisional
+reviewedBy: null
+feeds:
+- parameters/belowBand
+sources:
+- id: barbl-design
+  access: full_text

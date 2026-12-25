@@ -242,7 +242,16 @@ class _Builder {
       minorOnly: true,
       leftover: true,
     );
-    final capped = trimToCap(rest, p, chosenPrescription, kb);
+    // Almeno una serie diretta per le braccia (P-ARMS-DIRECT).
+    final armed = coverFloor(
+      rest,
+      selected,
+      p,
+      chosenPrescription,
+      kb,
+      bare: true,
+    );
+    final capped = trimToCap(armed, p, chosenPrescription, kb);
     // Senza tempo per la rampa, la rampa viene dalle serie che ci sono.
     final deferred = deferToRamp(capped, p, chosenPrescription, kb);
     // Le tirate stanno dietro alle spinte (P-PUSH-PULL).

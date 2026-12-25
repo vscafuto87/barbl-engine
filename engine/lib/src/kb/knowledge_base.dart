@@ -825,6 +825,17 @@ class KnowledgeBase {
     return band is Map ? band : null;
   }
 
+  /// Muscoli che ogni settimana hanno almeno un isolamento
+  /// (`engineConstraints.directMuscles` di `parameters/belowBand`,
+  /// `P-ARMS-DIRECT`).
+  Set<String> get directMuscles {
+    final v = parameterGroups[bandGroup]?.engineConstraints['directMuscles'];
+    return {
+      if (v is List)
+        for (final m in v) '$m',
+    };
+  }
+
   /// Minimo della fascia propria dell'obiettivo [goal], per ogni muscolo e
   /// ogni livello; nullo se l'obiettivo non ha una fascia sua.
   double? goalBandMin(String? goal) {

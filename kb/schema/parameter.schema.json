@@ -100,6 +100,12 @@
           "type": "number",
           "minimum": 0
         },
+        "directMuscles": {
+          "description": "Solo per belowBand: muscoli che fuori dalla forza hanno almeno un isolamento a settimana (P-ARMS-DIRECT).",
+          "type": "array",
+          "items": {"type": "string"},
+          "uniqueItems": true
+        },
         "bandMinByExperience": {
           "description": "Solo per belowBand: minimo della fascia per livello di esperienza (P-VOL-NOVICE), al posto di bandMin e di un bandMinByMuscle più alto. Il motore lo scrive come bandMin del piano.",
           "type": "object",

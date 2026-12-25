@@ -70,6 +70,8 @@ engineConstraints:
   # Quando il tempo non basta per portare tutti al minimo, nessun muscolo della fascia resta sotto
   # queste serie frazionarie a settimana, se c'è un modo (P-VOL-FLOOR).
   weeklyFloor: 4
+  # Fuori dalla forza almeno un isolamento a settimana, anche con poco tempo (P-ARMS-DIRECT).
+  directMuscles: [biceps, triceps]
   # Le tirate dietro alle spinte (P-PUSH-PULL): sopra questo rapporto tra le serie, con il dorso sotto
   # il petto, le tirate prendono serie alle distensioni non principali, alle croci e agli isolamenti.
   pushPull:
@@ -140,6 +142,7 @@ engineConstraints:
 provisional: true
 principles:
 - P-VOL-FLOOR
+- P-ARMS-DIRECT
 - P-SPARE-SETS
 - P-PUSH-PULL
 - P-VOL-MIN-10

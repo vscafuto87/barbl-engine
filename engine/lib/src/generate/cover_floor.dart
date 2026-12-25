@@ -45,34 +45,46 @@ double bandShortfall(
 /// pari con chi riceve, chi resta sotto il suo opposto cede per ultimo, nessun
 /// multiarticolare esce e un esercizio principale non scende sotto
 /// `minSetsMain`. Se non c'è modo, il muscolo resta com'è.
+/// Con [bare] lo stesso, ma per le braccia senza nessuna serie diretta
+/// (`P-ARMS-DIRECT`).
 /// Con l'obiettivo forza, o senza il valore nella KB, restituisce [sessions].
 List<ChosenSession> coverFloor(
   List<ChosenSession> sessions,
   KbTemplate template,
   Profile profile,
   KbPrescription prescription,
-  KnowledgeBase kb,
-) {
+  KnowledgeBase kb, {
+  bool bare = false,
+}) {
   final floor = kb.weeklyVolumeFloor;
   final minSets = prescription.minSetsPerExercise;
   if (floor == null || minSets == null || profile.goal == _goalStrength) {
     return sessions;
   }
-  final muscles = bandMuscles(kb).toList()..sort();
+  final muscles = (bare ? kb.directMuscles : bandMuscles(kb)).toList()..sort();
   final stuck = <String>{};
   var work = sessions;
   while (true) {
     final volume = weeklyVolume(work, prescription, kb);
     double of(String m) => volume[m] ?? 0;
+    final isolated = {
+      for (final s in work)
+        for (final b in s.blocks)
+          for (final x in b.slots)
+            if (x.exercise.isIsolation) x.exercise.primaryMuscle,
+    };
     String? muscle;
     for (final m in muscles) {
-      if (stuck.contains(m) || of(m) + 1e-9 >= floor) continue;
+      if (stuck.contains(m) ||
+          (bare ? isolated.contains(m) : of(m) + 1e-9 >= floor)) {
+        continue;
+      }
       if (muscle == null || of(m) < of(muscle)) muscle = m;
     }
     if (muscle == null) return work;
     List<ChosenSession>? next;
     final options = [
-      ..._oneMoreSet(work, muscle, prescription, kb),
+      if (!bare) ..._oneMoreSet(work, muscle, prescription, kb),
       ..._newExercises(work, muscle, template, profile, prescription, kb),
     ];
     // Prima ogni seduta in cui nessuno resta sotto il suo opposto, poi quelle
@@ -81,7 +93,7 @@ List<ChosenSession> coverFloor(
     for (final balance in [
       _Balance.even,
       _Balance.close,
-      if (of(muscle) == 0) _Balance.any,
+      if (bare || of(muscle) == 0) _Balance.any,
     ]) {
       for (final option in options) {
         final fitted = _madeToFit(
@@ -93,6 +105,7 @@ List<ChosenSession> coverFloor(
           prescription,
           kb,
           balance: balance,
+          bare: bare,
         );
         if (fitted == null) continue;
         next = _with(work, option.index, fitted);
@@ -283,6 +296,7 @@ ChosenSession? _madeToFit(
   KbPrescription prescription,
   KnowledgeBase kb, {
   required _Balance balance,
+  bool bare = false,
 }) {
   final volume = weeklyVolume(week, prescription, kb);
   final mains = prescription.minSetsMain;
@@ -328,6 +342,8 @@ ChosenSession? _madeToFit(
           after = sets - 1;
         } else if (e.isIsolation &&
             slot.slot.role != _roleMain &&
+            // Le braccia tengono la loro serie diretta (`P-ARMS-DIRECT`).
+            !(bare && kb.directMuscles.contains(e.primaryMuscle)) &&
             // Un muscolo grande resta nelle sedute che ha (`P-FREQ-MIN-2`).
             (!kb.trimProtectedMuscles.contains(e.primaryMuscle) ||
                 _trains(now, e.primaryMuscle) > 1)) {
