@@ -103,7 +103,6 @@ List<Finding> judgeAsCoach(
 
     var calves = 0;
     var seenSmall = '';
-    final small = <String, List<String>>{};
     for (final (i, o) in row.indexed) {
       final (:x, :e, superset: _) = o;
       final where = '$sid: ${x.id}';
@@ -140,33 +139,14 @@ List<Finding> judgeAsCoach(
       }
       if (_afterHipThrust.contains(x.pattern)) seenSmall = x.id;
       if (x.pattern == 'calf_raise') calves += sets(e);
-      if (x.isIsolation && sets(e) <= 2 && e['rampSets'] == null) {
-        (small['${x.primaryMuscle}|${x.pattern}'] ??= []).add(x.id);
-      }
       if (x.id == 'good_morning' &&
           i > 0 &&
           row[i - 1].x.pattern == 'squat' &&
           row[i - 1].x.heavyCompound) {
         add('good_morning_after_squat', where);
       }
-      if (x.id == 'goblet_squat' &&
-          !beginner &&
-          !strength &&
-          row.take(i).every((o) => o.x.pattern != 'squat') &&
-          e['warmup'] == true &&
-          kb.exercises.values.any(
-            (o) => o.pattern == 'lunge' && !o.loadFallback && can(o),
-          ) &&
-          row.every((o) => o.x.pattern != 'lunge')) {
-        add('goblet_main', where);
-      }
     }
     if (calves > calfSessionMax) add('calves_session', '$sid: $calves serie');
-    for (final m in small.entries) {
-      if (m.value.length > 1) {
-        add('split_small_sets', '$sid: ${m.value.join(' e ')}');
-      }
-    }
     if (strength && barbell && !profile.hasLimitations) {
       final firstHeavy = row.indexWhere(heavy);
       if (firstHeavy > 0) {

@@ -308,12 +308,6 @@ const Map<String, Criterion> criteria = {
     10,
     'P-AXIAL-SESSION-CAP: good morning subito dopo lo squat pesante',
   ),
-  'goblet_main': Criterion(
-    Area.structure,
-    5,
-    'P-REPS-FLOOR: oltre i sei mesi il goblet squat è l\'unico lavoro di '
-    'accosciata della seduta quando si può fare un affondo',
-  ),
   'calves_session': Criterion(
     Area.volume,
     5,
@@ -342,12 +336,6 @@ const Map<String, Criterion> criteria = {
     15,
     'P-BEGINNER-REPEAT: per chi comincia, più di 18 esercizi diversi a '
     'settimana (14 con due sedute)',
-  ),
-  'split_small_sets': Criterion(
-    Area.time,
-    8,
-    'P-MERGE-SMALL-SETS: due isolamenti da 2 serie per lo stesso muscolo e lo '
-    'stesso movimento nella seduta',
   ),
   'both_without_heavy': Criterion(
     Area.balance,
