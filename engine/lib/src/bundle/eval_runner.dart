@@ -14,6 +14,7 @@ import '../kb/knowledge_base.dart';
 import '../kb/models.dart'
     show
         KbPrescription,
+        KbSlot,
         KbTemplate,
         emphasisRuleId,
         lastSetFailure,
@@ -978,10 +979,19 @@ void _checkSupersetsWithout(
           if (!roles.contains(s.$1.forGoal(profile.goal).role))
             ...s.$1.forGoal(profile.goal).candidates,
     };
+    // Gli isolamenti che la struttura prevede in una seduta con lo stesso
+    // focus: il motore li può spostare qui (P-VOL-FLOOR).
     final extra = {
-      for (final x in template.extensions)
-        if (x.session == session.id)
-          for (final id in x.slot.forGoal(profile.goal).candidates)
+      for (final x in <(String, KbSlot)>[
+        for (final s in template.sessions)
+          for (final b in s.blocks)
+            for (final slot in b.slots) (s.id, slot),
+        for (final e in template.extensions) (e.session, e.slot),
+      ])
+        if (template.sessions.any(
+          (s) => s.id == x.$1 && s.focus == session.focus,
+        ))
+          for (final id in x.$2.forGoal(profile.goal).candidates)
             if (kb.exercises[id]?.isIsolation ?? false) id,
     };
     final fromLayout = [
