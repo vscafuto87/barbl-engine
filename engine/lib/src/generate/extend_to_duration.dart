@@ -134,7 +134,9 @@ List<ChosenSession> extendToDuration(
     if (role == null) continue;
     // Una seduta con già molti esercizi non ne riceve altri: il tempo che
     // resta va in serie agli esercizi che ha (`P-SESSION-MAX-EXERCISES`).
-    if (sessionIsFull(arranged(i), profile, prescription, kb)) continue;
+    if (sessionIsFull(arranged(i), profile, prescription, kb, needed: true)) {
+      continue;
+    }
     // Il secondo passo non ripete un'estensione già entrata.
     if (supersetFill &&
         sessions[i].blocks.any(
@@ -285,6 +287,11 @@ List<ChosenSession> extendToDuration(
     // Un muscolo piccolo già nella fascia non supera i muscoli grandi solo
     // perché c'è tempo (`P-TIME-TRIM`).
     final own = exercise.primaryMuscle;
+    if (sessionIsFull(arranged(i), profile, prescription, kb) &&
+        (volume[own] ?? 0) + 1e-9 >=
+            kb.weeklyTargetFor(own, profile.goal, profile.experience)) {
+      continue;
+    }
     // Trapezi, avambracci, adduttori e abduzioni solo quando gli altri sono nella
     // fascia (`P-FILL-LAST`).
     if (kb.fillerMustWait(exercise, volume, profile.goal, profile.experience)) {

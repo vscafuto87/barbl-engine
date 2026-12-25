@@ -312,9 +312,12 @@ bool sessionIsFull(
   Iterable<ChosenBlock> blocks,
   Profile profile,
   KbPrescription prescription,
-  KnowledgeBase kb,
-) {
-  final most = kb.maxExercisesFor(profile.experience);
+  KnowledgeBase kb, {
+  bool needed = false,
+}) {
+  final most = needed
+      ? kb.maxExercisesNeededFor(profile.experience)
+      : kb.maxExercisesFor(profile.experience);
   if (most == null) return false;
   var n = 0;
   for (final b in blocks) {

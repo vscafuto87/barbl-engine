@@ -674,6 +674,14 @@ class KnowledgeBase {
     return n is num ? n.toInt() : null;
   }
 
+  /// Come [maxExercisesFor], per un esercizio di un muscolo ancora sotto il
+  /// minimo della fascia (`maxExercisesNeeded`, `P-NOVICE-SESSION`).
+  int? maxExercisesNeededFor(String experience) {
+    final v = _fill('maxExercisesNeeded');
+    final n = v is Map ? v[experience] : null;
+    return n is num ? n.toInt() : maxExercisesFor(experience);
+  }
+
   /// Serie di una seduta oltre le quali il motore ne toglie, per livello di
   /// esperienza (`maxSets`, `P-NOVICE-SESSION`); nullo = nessun limite.
   int? maxSetsFor(String experience) {

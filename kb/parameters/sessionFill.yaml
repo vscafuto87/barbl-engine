@@ -38,6 +38,9 @@ values:
   maxExercises:
     default: 10
     under_6_months: 7
+  # Per un muscolo ancora sotto il minimo della fascia la seduta di chi comincia arriva a 9 (P-NOVICE-SESSION).
+  maxExercisesNeeded:
+    under_6_months: 9
   # Serie di una seduta oltre le quali il motore ne toglie: per chi comincia il tempo non diventa volume
   # (P-NOVICE-SESSION).
   maxSets:

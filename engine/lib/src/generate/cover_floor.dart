@@ -1,10 +1,12 @@
 import '../contract/profile.dart';
 import '../kb/knowledge_base.dart';
 import '../kb/models.dart';
+import 'balance_heavy_share.dart';
 import 'choose_exercises.dart';
 import 'raise_to_band.dart';
 import 'session_time.dart';
 import 'superset_fill.dart';
+import 'week_guard.dart';
 import 'weekly_volume.dart';
 
 // Valore dell'obiettivo del profilo (formato del contratto).
@@ -47,7 +49,9 @@ double bandShortfall(
 /// `minSetsMain`. Se non c'è modo, il muscolo resta com'è.
 /// Con [bare] lo stesso, ma per le braccia senza nessuna serie diretta
 /// (`P-ARMS-DIRECT`).
-/// Con l'obiettivo forza, o senza il valore nella KB, restituisce [sessions].
+/// Con l'obiettivo forza vale per i soli muscoli grandi, anche quando la
+/// settimana li allena in una seduta sola: le serie pesanti cedono per ultime.
+/// Senza il valore nella KB restituisce [sessions].
 List<ChosenSession> coverFloor(
   List<ChosenSession> sessions,
   KbTemplate template,
@@ -58,10 +62,20 @@ List<ChosenSession> coverFloor(
 }) {
   final floor = kb.weeklyVolumeFloor;
   final minSets = prescription.minSetsPerExercise;
-  if (floor == null || minSets == null || profile.goal == _goalStrength) {
+  final strength = profile.goal == _goalStrength;
+  if (floor == null || minSets == null || strength && bare) {
     return sessions;
   }
-  final muscles = (bare ? kb.directMuscles : bandMuscles(kb)).toList()..sort();
+  final share = prescription.heavySetShare;
+  final muscles =
+      (bare
+              ? kb.directMuscles
+              : strength
+              ? largeMuscles(kb)
+              : bandMuscles(kb))
+          .toList()
+        ..sort();
+  final trained = trainedFrom(prescription, kb);
   final stuck = <String>{};
   var work = sessions;
   while (true) {
@@ -73,10 +87,16 @@ List<ChosenSession> coverFloor(
           for (final x in b.slots)
             if (x.exercise.isIsolation) x.exercise.primaryMuscle,
     };
+    // Con la forza un muscolo grande sta anche in almeno due sedute
+    // (`P-FREQ-MIN-2`).
+    bool once(String m) =>
+        sessionsTraining(work, m, trained, prescription, kb) < 2;
     String? muscle;
     for (final m in muscles) {
       if (stuck.contains(m) ||
-          (bare ? isolated.contains(m) : of(m) + 1e-9 >= floor)) {
+          (bare
+              ? isolated.contains(m)
+              : of(m) + 1e-9 >= floor && !(strength && once(m)))) {
         continue;
       }
       if (muscle == null || of(m) < of(muscle)) muscle = m;
@@ -112,7 +132,26 @@ List<ChosenSession> coverFloor(
           bare: bare,
         );
         if (fitted == null) continue;
-        next = _with(work, option.index, fitted);
+        final week = _with(work, option.index, fitted);
+        if (strength) {
+          // Le serie pesanti restano nella loro quota e un muscolo che stava in
+          // una seduta sola ne guadagna una.
+          final before = heavySets(work, prescription, share?.repsMax ?? 0);
+          final after = heavySets(week, prescription, share?.repsMax ?? 0);
+          if (share != null &&
+                  after.heavy < share.minShare * after.total &&
+                  after.heavy * before.total < before.heavy * after.total ||
+              of(muscle) + 1e-9 >= floor &&
+                  sessionsTraining(week, muscle, trained, prescription, kb) <
+                      2) {
+            continue;
+          }
+        }
+        if ((bare || strength) &&
+            losesGround(work, week, profile, prescription, kb, volume: !bare)) {
+          continue;
+        }
+        next = week;
         break;
       }
       if (next != null) break;
@@ -211,7 +250,15 @@ List<_Option> _newExercises(
   final again = <_Option>[];
   for (var i = 0; i < work.length; i++) {
     final session = work[i];
-    if (sessionIsFull(session.blocks, profile, prescription, kb)) continue;
+    if (sessionIsFull(
+      session.blocks,
+      profile,
+      prescription,
+      kb,
+      needed: true,
+    )) {
+      continue;
+    }
     final found = _isolationFor(
       work,
       i,
@@ -441,6 +488,10 @@ ChosenSession? _madeToFit(
   final spared = {
     for (final id in profile.emphasis) ...?kb.emphases[id]?.muscles,
   };
+  final heavy = prescription.heavySetShare;
+  final lifts = prescription.backOffSets?.twicePatterns ?? const <String>[];
+  // Un rematore non è un'alzata della forza, anche quando apre una seduta.
+  final pulls = kb.pushPull?.pull ?? const <String>[];
   var now = session;
   while (chosenSessionMinutes(now, profile, prescription, kb) >
       profile.sessionDurationMin) {
@@ -465,7 +516,24 @@ ChosenSession? _madeToFit(
           continue;
         }
         final sets = _setsOf(slot, prescription);
-        final least = slot.slot.role == _roleMain ? (mains ?? sets) : minSets;
+        // Con la forza le serie pesanti cedono per ultime, e mai quelle delle
+        // alzate della settimana.
+        final weighty =
+            heavy != null &&
+            isHeavySlot(
+              slot,
+              prescription.roles[slot.slot.role]!,
+              heavy.repsMax,
+            );
+        if (weighty &&
+            (slot.slot.role == _roleMain && !pulls.contains(e.pattern) ||
+                sets <= minSets ||
+                lifts.contains(e.pattern))) {
+          continue;
+        }
+        final least = slot.slot.role == _roleMain && !weighty
+            ? (mains ?? sets)
+            : minSets;
         // Sotto il minimo esce solo un isolamento intero.
         final int after;
         if (sets > least) {
@@ -528,7 +596,9 @@ ChosenSession? _madeToFit(
         }
         // Prima una serie in meno, poi un esercizio in meno.
         final score =
-            own - (below ? _lastChoice : 0) - (after == 0 ? _wholeExercise : 0);
+            own -
+            (below || weighty ? _lastChoice : 0) -
+            (after == 0 ? _wholeExercise : 0);
         if (score > most) {
           most = score;
           best = (b: b, j: j, sets: after);
