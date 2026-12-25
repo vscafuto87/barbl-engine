@@ -32,3 +32,7 @@ planEquipment: [barbell, dumbbell, machine, cable, smith_machine, bodyweight, ot
 supersetProximity:
   portableRequires: [dumbbells, bench]
   sharedStation: [cable, smith_machine]
+  # Schemi di movimento le cui macchine stanno una accanto all’altra in quasi ogni palestra: leg extension e
+  # leg curl.
+  sharedMachines:
+  - [knee_extension, knee_flexion]

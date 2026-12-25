@@ -89,15 +89,14 @@ bool overSessionCap(
   String goal,
   KnowledgeBase kb,
 ) {
-  final cap = kb.sessionMaxPerMuscle;
-  if (cap == null || goal == _goalStrength) return false;
+  if (kb.sessionMaxPerMuscle == null || goal == _goalStrength) return false;
   final next = Map<String, double>.of(session);
   addSets(next, exercise, sets, kb);
   final excluded = kb.volumeExcludedMuscles;
-  return [
-    exercise.primaryMuscle,
-    ...exercise.secondaryMuscles,
-  ].any((m) => !excluded.contains(m) && (next[m] ?? 0) > cap + 1e-9);
+  return [exercise.primaryMuscle, ...exercise.secondaryMuscles].any(
+    (m) =>
+        !excluded.contains(m) && (next[m] ?? 0) > kb.sessionMaxFor(m)! + 1e-9,
+  );
 }
 
 /// Vero se [exercise] è un multiarticolare che carica la zona di

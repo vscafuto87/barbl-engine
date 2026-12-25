@@ -261,14 +261,25 @@ List<ChosenSession> extendToDuration(
       kb,
     );
     final width = equivalentWidth(extension.slot, profile, unused.length);
-    final exercise = pickFromPool(
-      unused,
-      width,
-      // Senza la durata: con più tempo lo stesso profilo riceve le stesse
-      // scelte e in più le estensioni che prima non entravano.
-      '${variantKey(profile, withDuration: false)}|ext|'
-      '${sessions[i].session.id}|$n',
-    );
+    // Chi comincia ripete il multiarticolare che la settimana ha già
+    // (`P-BEGINNER-REPEAT`).
+    final exercise =
+        repeatedCompound(
+          pool,
+          usedInWeek,
+          inSession[i]!,
+          profile,
+          kb,
+          suits: (e) => capSets(e) != null,
+        ) ??
+        pickFromPool(
+          unused,
+          width,
+          // Senza la durata: con più tempo lo stesso profilo riceve le stesse
+          // scelte e in più le estensioni che prima non entravano.
+          '${variantKey(profile, withDuration: false)}|ext|'
+          '${sessions[i].session.id}|$n',
+        );
     final allowed = capSets(exercise)!;
     // Un muscolo piccolo già nella fascia non supera i muscoli grandi solo
     // perché c'è tempo (`P-TIME-TRIM`).

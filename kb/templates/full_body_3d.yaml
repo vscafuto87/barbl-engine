@@ -84,25 +84,25 @@ sessions:
     slots:
     - pattern: hinge
       role: secondary
-      equivalent: 7
+      equivalent: 6
       candidates:
       - romanian_deadlift
       - dumbbell_romanian_deadlift
       - smith_machine_romanian_deadlift
-      - good_morning
       - stiff_leg_deadlift
       - deadlift
       - sumo_deadlift
       - dumbbell_sumo_romanian_deadlift
+      - good_morning
       byGoal:
         strength:
           candidates:
           - romanian_deadlift
           - dumbbell_romanian_deadlift
           - smith_machine_romanian_deadlift
-          - good_morning
           - stiff_leg_deadlift
           - dumbbell_sumo_romanian_deadlift
+          - good_morning
           reason:
             it: Con la forza lo stacco da terra è il principale di Full B (P-STRENGTH-STRUCTURE), qui resta lo stacco rumeno.
   - type: single

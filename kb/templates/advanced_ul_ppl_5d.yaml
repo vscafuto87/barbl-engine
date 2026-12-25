@@ -259,16 +259,16 @@ sessions:
     slots:
     - pattern: hinge
       role: secondary
-      equivalent: 7
+      equivalent: 6
       candidates:
       - romanian_deadlift
       - dumbbell_romanian_deadlift
       - smith_machine_romanian_deadlift
-      - good_morning
       - stiff_leg_deadlift
       - deadlift
       - sumo_deadlift
       - dumbbell_sumo_romanian_deadlift
+      - good_morning
       byGoal:
         strength:
           role: main
@@ -527,14 +527,14 @@ sessions:
     slots:
     - pattern: hinge
       role: secondary
-      equivalent: 7
+      equivalent: 4
       candidates:
       - dumbbell_romanian_deadlift
       - smith_machine_romanian_deadlift
       - romanian_deadlift
-      - good_morning
       - stiff_leg_deadlift
       - dumbbell_sumo_romanian_deadlift
+      - good_morning
   - type: single
     slots:
     - pattern: hip_extension

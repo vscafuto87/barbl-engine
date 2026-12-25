@@ -232,6 +232,17 @@ List<Finding> judgeDetails(
           if (share != null && max <= lightLiftRepsMax) {
             (heavySessions[x.pattern] ??= {}).add(sid);
           }
+          // Con i manubri l'intervallo più basso del ruolo è già il pesante
+          // (`P-STRENGTH-DUMBBELL-REPS`).
+          final lowest = [
+            for (final r in prescription.roles.values)
+              ?r.repsFloorByEquipment[x.equipment]?.max,
+          ];
+          if (share != null &&
+              max > share.repsMax &&
+              lowest.any((m) => max <= m)) {
+            heavy += sets;
+          }
           if (share != null && max <= share.repsMax) {
             heavy += sets;
             heavyPatterns.add(x.pattern);

@@ -697,6 +697,20 @@ Result<List<ChosenSession>> chooseExercises(
             width = both.length;
           }
         }
+        // Il compagno di un superset ha tra gli equivalenti un attrezzo vicino.
+        bool partnerNear(KbExercise e) {
+          if (block.type != _supersetBlock ||
+              slots.isNotEmpty ||
+              block.slots.length < 2) {
+            return true;
+          }
+          final partner = block.slots[1].$1.forGoal(profile.goal);
+          final others = availableCandidates(partner, profile, kb);
+          return others
+              .take(equivalentWidth(partner, profile, others.length))
+              .any((o) => kb.nearby(e, o));
+        }
+
         // Chi comincia ripete i multiarticolari (`P-BEGINNER-REPEAT`).
         if (compound && slot.role != _roleMain) {
           final again = repeatedCompound(
@@ -705,7 +719,8 @@ Result<List<ChosenSession>> chooseExercises(
             chosenInSession,
             profile,
             kb,
-            suits: (e) => slots.every((s) => kb.nearby(s.exercise, e)),
+            suits: (e) =>
+                slots.every((s) => kb.nearby(s.exercise, e)) && partnerNear(e),
           );
           if (again != null) {
             pool = [
@@ -723,16 +738,9 @@ Result<List<ChosenSession>> chooseExercises(
             slots.isEmpty &&
             width > 1 &&
             block.slots.length > 1) {
-          final partner = block.slots[1].$1.forGoal(profile.goal);
-          final others = availableCandidates(partner, profile, kb);
-          final window = others
-              .take(equivalentWidth(partner, profile, others.length))
-              .toList();
           final open = [
             for (final e in pool.take(width))
-              if (!chosenInWeek.contains(e.id) &&
-                  window.any((o) => kb.nearby(e, o)))
-                e,
+              if (!chosenInWeek.contains(e.id) && partnerNear(e)) e,
           ];
           if (open.isNotEmpty && open.length < width) {
             pool = [...open, ...pool.skip(width)];

@@ -58,6 +58,10 @@ engineConstraints:
   # portano un muscolo della fascia oltre questo valore; l'enfasi, scelta della persona, ne
   # è esclusa, e con l'obiettivo forza non vale.
   sessionMaxPerMuscle: 11
+  # Per i polpacci il tetto di una seduta è più basso: oltre 6 serie nello stesso giorno le altre rendono di
+  # più in un altro giorno (scelta di design, parere di coach, KB 0.71.0).
+  sessionMaxByMuscle:
+    calves: 6
   # Quando il tempo non basta per portare tutti al minimo, nessun muscolo della fascia resta sotto
   # queste serie frazionarie a settimana, se c'è un modo (P-VOL-FLOOR).
   weeklyFloor: 4
