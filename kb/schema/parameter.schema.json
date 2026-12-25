@@ -90,6 +90,22 @@
             "pullMuscle": {"type": "string"}
           }
         },
+        "latWork": {
+          "description": "Solo per belowBand: senza esercizi con un pattern di without, un esercizio ripetuto con il pattern from, in almeno minSessions sedute, lascia il posto a uno dei candidates (P-LAT-WITHOUT-PULLDOWN).",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["from", "without", "minSessions", "pattern", "role", "maxSets", "maxShortfall", "candidates"],
+          "properties": {
+            "from": {"type": "string"},
+            "without": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+            "minSessions": {"type": "integer", "minimum": 2},
+            "pattern": {"type": "string"},
+            "role": {"type": "string"},
+            "maxSets": {"type": "integer", "minimum": 1},
+            "maxShortfall": {"type": "number", "minimum": 0},
+            "candidates": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+          }
+        },
         "balancedMuscles": {
           "description": "Solo per belowBand: coppie di muscoli opposti; chi cede serie a un altro muscolo non scende sotto il suo opposto (P-VOL-FLOOR).",
           "type": "array",

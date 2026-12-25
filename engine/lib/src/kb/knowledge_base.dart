@@ -523,6 +523,25 @@ class KnowledgeBase {
     );
   }
 
+  /// Il pullover al posto di un rematore di troppo, senza tirate dall'alto
+  /// (`engineConstraints.latWork`, `P-LAT-WITHOUT-PULLDOWN`); nullo se manca.
+  KbLatWork? get latWork {
+    final v = parameterGroups[bandGroup]?.engineConstraints['latWork'];
+    if (v is! Map) return null;
+    const path = 'parameters.belowBand.engineConstraints.latWork';
+    final map = asMap(v, path);
+    return KbLatWork(
+      from: stringAt(map, 'from', path),
+      without: stringsAt(map, 'without', path).toSet(),
+      minSessions: intAt(map, 'minSessions', path),
+      pattern: stringAt(map, 'pattern', path),
+      role: stringAt(map, 'role', path),
+      maxSets: intAt(map, 'maxSets', path),
+      maxShortfall: (map['maxShortfall']! as num).toDouble(),
+      candidates: stringsAt(map, 'candidates', path),
+    );
+  }
+
   /// Muscoli opposti da tenere in equilibrio (`parameters/belowBand`,
   /// `engineConstraints.balancedMuscles`, `P-VOL-FLOOR`): per ogni muscolo, il
   /// suo opposto; vuoto se manca.

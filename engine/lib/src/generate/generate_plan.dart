@@ -2,6 +2,7 @@ import '../contract/profile.dart';
 import '../kb/knowledge_base.dart';
 import '../kb/models.dart';
 import 'add_back_off_sets.dart';
+import 'add_lat_work.dart';
 import 'add_volume_ramp.dart';
 import 'apply_emphasis.dart';
 import 'assemble_plan.dart';
@@ -76,7 +77,13 @@ GenerationResult generatePlanForProfile(Profile profile, KnowledgeBase kb) {
     // (P-ISOLATION-SPREAD).
     // e le varianti quasi uguali tornano nella settimana (P-ISOLATION-REPEAT).
     spreadIsolations(
-      repeatVariants(capped, profile, builder.chosenPrescription, kb),
+      repeatVariants(
+        // Un pullover senza tirate dall'alto (P-LAT-WITHOUT-PULLDOWN).
+        addLatWork(capped, profile, builder.chosenPrescription, kb),
+        profile,
+        builder.chosenPrescription,
+        kb,
+      ),
       profile,
       builder.chosenPrescription,
       kb,

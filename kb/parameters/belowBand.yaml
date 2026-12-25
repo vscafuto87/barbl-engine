@@ -88,6 +88,18 @@ engineConstraints:
     pull: [horizontal_pull, vertical_pull, shoulder_extension]
     pushMuscle: chest
     pullMuscle: back
+  # Senza tirate dall'alto uno dei rematori ripetuti diventa un pullover, con 3 sedute di rematori o più: ne
+  # restano almeno due (P-LAT-WITHOUT-PULLDOWN).
+  latWork:
+    from: horizontal_pull
+    without: [vertical_pull, shoulder_extension]
+    minSessions: 3
+    pattern: shoulder_extension
+    role: accessory
+    maxSets: 3
+    maxShortfall: 2
+    candidates:
+    - dumbbell_pullover
   # Muscoli opposti: chi cede serie a un altro muscolo non scende sotto il suo opposto (P-VOL-FLOOR).
   balancedMuscles:
   - [chest, back]
@@ -152,6 +164,7 @@ principles:
 - P-VOL-FLOOR
 - P-ARMS-DIRECT
 - P-FILL-LAST
+- P-LAT-WITHOUT-PULLDOWN
 - P-SPARE-SETS
 - P-PUSH-PULL
 - P-VOL-MIN-10

@@ -202,7 +202,7 @@ List<Finding> judgeAsThirdCoach(
     if (!can('lat_pulldown') &&
         !can('pull_up') &&
         can('dumbbell_pullover') &&
-        rows >= 2 &&
+        rows >= 3 &&
         !sessionsOf.containsKey('vertical_pull') &&
         !sessionsOf.containsKey('shoulder_extension')) {
       add('no_lat_work', '$rows sedute di soli rematori');

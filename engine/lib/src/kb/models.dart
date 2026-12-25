@@ -529,6 +529,16 @@ class KbSlot {
     lastSet: lastSet,
   );
 
+  /// Lo stesso slot con un altro ruolo e un altro movimento, senza ripetizioni
+  /// né tecnica proprie.
+  KbSlot withRole(String role, String pattern) => KbSlot(
+    pattern: pattern,
+    role: role,
+    candidates: candidates,
+    askLoad: false,
+    repsOverride: null,
+  );
+
   /// Varianti dello slot per obiettivo (`byGoal` del template), già unite con
   /// i campi dello slot.
   final Map<String, KbSlot> byGoal;
@@ -724,6 +734,41 @@ typedef ShortPair = ({
 Set<String> _setOf(Object? json, String key) {
   final v = json is Map ? json[key] : null;
   return v is List ? {for (final e in v) '$e'} : const {};
+}
+
+/// Un rematore di troppo diventa un pullover quando non c'è una tirata
+/// dall'alto (`latWork` di `parameters/belowBand`, `P-LAT-WITHOUT-PULLDOWN`).
+class KbLatWork {
+  const KbLatWork({
+    required this.from,
+    required this.without,
+    required this.minSessions,
+    required this.pattern,
+    required this.role,
+    required this.maxSets,
+    required this.maxShortfall,
+    required this.candidates,
+  });
+
+  /// Pattern dell'esercizio che lascia il posto.
+  final String from;
+
+  /// Pattern che rendono inutile lo scambio.
+  final Set<String> without;
+
+  /// Sedute con [from] da cui vale lo scambio.
+  final int minSessions;
+
+  /// Pattern, ruolo e serie massime dell'esercizio che entra.
+  final String pattern;
+  final String role;
+  final int maxSets;
+
+  /// Serie in più che possono mancare alla fascia, in tutto, dopo lo scambio.
+  final double maxShortfall;
+
+  /// Esercizi che entrano, in ordine.
+  final List<String> candidates;
 }
 
 /// Pattern di spinta e di tirata, il muscolo che dice chi è indietro e quante
