@@ -214,11 +214,11 @@ bool isReplaced(KbExercise exercise, Profile profile, KnowledgeBase kb) =>
     });
 
 /// L'esercizio che la settimana usa già per lo schema di [pool], per chi ripete
-/// i multiarticolari tra le sedute (`repeatCompounds`, `P-BEGINNER-REPEAT`): il
+/// gli esercizi tra le sedute (`repeatInWeek`, `P-BEGINNER-REPEAT`): il
 /// primo di [usedInWeek] con lo stesso schema e lo stesso muscolo, che la seduta
 /// non ha, che [suits] accetta e che le limitazioni permettono. Nullo se non
 /// c'è: vale la scelta di sempre.
-KbExercise? repeatedCompound(
+KbExercise? repeatedExercise(
   List<KbExercise> pool,
   Iterable<String> usedInWeek,
   Set<String> inSession,
@@ -226,16 +226,18 @@ KbExercise? repeatedCompound(
   KnowledgeBase kb, {
   bool Function(KbExercise)? suits,
 }) {
-  if (pool.isEmpty || !kb.repeatCompounds.contains(profile.experience)) {
+  if (pool.isEmpty || !kb.repeatInWeek.contains(profile.experience)) {
     return null;
   }
   final first = pool.first;
   for (final id in usedInWeek) {
     final e = kb.exercises[id];
     if (e != null &&
-        e.isCompound &&
         e.pattern == first.pattern &&
         e.primaryMuscle == first.primaryMuscle &&
+        !(e.loadFallback && !first.loadFallback) &&
+        !(stressesProtectedArea(e, profile) &&
+            !stressesProtectedArea(first, profile)) &&
         !inSession.any((o) => kb.sameFamily(o, id)) &&
         !(profile.previousCycle?.avoid.contains(id) ?? false) &&
         (suits == null || suits(e))) {
@@ -714,12 +716,12 @@ Result<List<ChosenSession>> chooseExercises(
               .any((o) => kb.nearby(e, o));
         }
 
-        // Chi comincia ripete i multiarticolari (`P-BEGINNER-REPEAT`).
+        // Chi comincia ripete gli esercizi della settimana (`P-BEGINNER-REPEAT`).
         // Un principale lo ripete solo se è tra i suoi candidati, e mai con
         // l'obiettivo forza, dove l'alzata è quella del giorno.
         final main = slot.role == _roleMain;
-        if (compound && !(main && prescribesHeavyFirst)) {
-          final again = repeatedCompound(
+        if (!(main && prescribesHeavyFirst)) {
+          final again = repeatedExercise(
             pool,
             chosenInWeek,
             chosenInSession,

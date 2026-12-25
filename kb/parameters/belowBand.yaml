@@ -77,6 +77,12 @@ engineConstraints:
   balancedMuscles:
   - [chest, back]
   - [quadriceps, hamstrings]
+  # Chi cede serie quando il tempo non basta (P-SMALL-YIELD): i deltoidi laterali non ne hanno più del più
+  # basso tra petto, dorso e quadricipiti sotto la fascia; poi tocca ai polpacci.
+  yieldSets:
+    from: [side_delts]
+    to: [chest, back, quadriceps]
+    then: [calves]
   emphasisTrade:
     donorFloorShare: 0
   # Muscoli grandi che il taglio per la durata protegge (P-TIME-TRIM): una loro serie
@@ -108,6 +114,7 @@ principles:
 - P-VOL-DELT-HEADS
 - P-VOL-FRONT-DELTS
 - P-SIDE-DELTS-FLOOR
+- P-SMALL-YIELD
 - P-VOL-SESSION-CAP
 - P-VOL-GENERAL
 - P-FAT-LOSS

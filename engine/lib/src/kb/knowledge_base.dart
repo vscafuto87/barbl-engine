@@ -511,6 +511,19 @@ class KnowledgeBase {
     return v is num ? v.toDouble() : null;
   }
 
+  /// Muscoli piccoli che cedono serie ai grandi (`engineConstraints.yieldSets`,
+  /// `P-SMALL-YIELD`): chi cede, i grandi e chi viene dopo di loro; nullo se la
+  /// KB non lo dice.
+  ({List<String> from, List<String> to, List<String> then})? get yieldSets {
+    final v = parameterGroups[bandGroup]?.engineConstraints['yieldSets'];
+    if (v is! Map) return null;
+    List<String> list(String k) => [
+      if (v[k] case final List<Object?> l)
+        for (final m in l) '$m',
+    ];
+    return (from: list('from'), to: list('to'), then: list('then'));
+  }
+
   /// Tetto per seduta di [muscle]: quello proprio
   /// (`engineConstraints.sessionMaxByMuscle`), se c'è, o [sessionMaxPerMuscle].
   double? sessionMaxFor(String muscle) {
@@ -655,10 +668,10 @@ class KnowledgeBase {
         '${e.key}': [for (final id in e.value! as List<Object?>) '$id'],
   };
 
-  /// Livelli che ripetono i multiarticolari tra le sedute (`repeatCompounds`,
+  /// Livelli che ripetono gli stessi esercizi tra le sedute (`repeatInWeek`,
   /// `P-BEGINNER-REPEAT`).
-  late final Set<String> repeatCompounds = {
-    if (_choice('repeatCompounds') case final List<Object?> levels)
+  late final Set<String> repeatInWeek = {
+    if (_choice('repeatInWeek') case final List<Object?> levels)
       for (final l in levels) '$l',
   };
 

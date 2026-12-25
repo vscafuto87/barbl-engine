@@ -261,10 +261,10 @@ List<ChosenSession> extendToDuration(
       kb,
     );
     final width = equivalentWidth(extension.slot, profile, unused.length);
-    // Chi comincia ripete il multiarticolare che la settimana ha già
+    // Chi comincia ripete l'esercizio che la settimana ha già
     // (`P-BEGINNER-REPEAT`).
     final exercise =
-        repeatedCompound(
+        repeatedExercise(
           pool,
           usedInWeek,
           inSession[i]!,

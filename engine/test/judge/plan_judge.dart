@@ -734,7 +734,8 @@ List<Finding> judgePlan(
               x.primaryMuscle == ex.primaryMuscle)
             s,
     ];
-    if (fresh.isNotEmpty) {
+    // Chi comincia ripete di proposito (`P-BEGINNER-REPEAT`).
+    if (fresh.isNotEmpty && experience != 'under_6_months') {
       findings.add(
         Finding('duplicate_in_week', '$id in $a e $b (libero: ${fresh.first})'),
       );

@@ -206,9 +206,9 @@ values:
     - leg_curl
     - standing_leg_curl
     - single_leg_curl
-  # Livelli che ripetono i multiarticolari tra le sedute della settimana (P-BEGINNER-REPEAT): la varietà di
-  # P-WEEK-VARIATION per loro vale solo sugli isolamenti.
-  repeatCompounds:
+  # Livelli che ripetono gli stessi esercizi tra le sedute della settimana (P-BEGINNER-REPEAT): la varietà di
+  # P-WEEK-VARIATION per loro non vale.
+  repeatInWeek:
   - under_6_months
 provisional: true
 principles:
