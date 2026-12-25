@@ -2,6 +2,7 @@ import '../contract/profile.dart';
 import '../kb/knowledge_base.dart';
 import '../kb/models.dart';
 import 'balance_heavy_share.dart';
+import 'balance_pulls.dart';
 import 'choose_exercises.dart';
 import 'session_time.dart';
 import 'weekly_volume.dart';
@@ -26,7 +27,9 @@ bool isBackOffLift(ChosenSlot slot, KbPrescription prescription) {
 /// A ogni passo, tra le alzate della settimana che possono ancora crescere,
 /// riceve la serie quella del muscolo primario con meno serie frazionarie
 /// nella settimana (a parità, la prima del piano): così squat e stacco
-/// crescono insieme. Una serie entra solo se la seduta resta entro
+/// crescono insieme. Un rematore o una variante cede però il posto all'alzata
+/// principale della stessa seduta, o dello stesso schema, che non ne ha di più:
+/// la panca non resta dietro al rematore della sua seduta. Una serie entra solo se la seduta resta entro
 /// `sessionDurationMin` secondo [sessionMinutes] e nessun muscolo
 /// dell'esercizio supera il tetto del livello. Le sedute non toccate restano
 /// le stesse. Con [secondary] crescono anche gli altri multiarticolari pesanti,
@@ -88,12 +91,20 @@ List<ChosenSession> addBackOffSets(
     return counted.length < least;
   }
 
+  ChosenSlot slotAt((int, int, int) at) =>
+      work[at.$1].blocks[at.$2].slots[at.$3];
+  bool isMain(ChosenSlot s) =>
+      s.exercise.heavyCompound && backOff.roles.contains(s.slot.role);
+  int setsAt((int, int, int) at) =>
+      slotAt(at).sets ?? prescription.roles[slotAt(at).slot.role]!.sets;
+
   final touched = <int>{};
   final blocked = <(int, int, int)>{};
   while (true) {
     final volume = weeklyVolume(work, prescription, kb);
     (int, int, int)? best;
     var bestVolume = double.infinity;
+    final mains = <(int, int, int)>[];
     for (var i = 0; i < work.length; i++) {
       if (skip.contains(i) || waits(work[i])) continue;
       final blocks = work[i].blocks;
@@ -117,6 +128,7 @@ List<ChosenSession> addBackOffSets(
               axialSets(blocks, prescription, kb) >= axialMax) {
             continue;
           }
+          if (isMain(slot)) mains.add((i, b, j));
           final v = volume[slot.exercise.primaryMuscle] ?? 0;
           if (v < bestVolume) {
             bestVolume = v;
@@ -125,8 +137,35 @@ List<ChosenSession> addBackOffSets(
         }
       }
     }
-    final at = best;
+    var at = best;
     if (at == null) break;
+    final pick = at;
+    // Con le spinte già molto avanti la tirata può superare un'alzata ferma
+    // (`P-PUSH-PULL`).
+    final rule = kb.pushPull;
+    final pullNeeded =
+        rule != null &&
+        rule.pull.contains(slotAt(pick).slot.pattern) &&
+        pushesLead(work, rule, prescription, kb);
+    final pickIsMain = isMain(slotAt(pick));
+    // Tra due alzate principali dello stesso schema (panca e Larsen press)
+    // viene prima quella che apre la settimana, l'alzata di gara.
+    bool behind((int, int, int) m) =>
+        slotAt(m).exercise.id != slotAt(pick).exercise.id &&
+        setsAt(m) <= setsAt(pick) &&
+        (slotAt(m).slot.pattern == slotAt(pick).slot.pattern
+            ? !pickIsMain || m.$1 < pick.$1
+            : !pickIsMain && m.$1 == pick.$1);
+    final first = mains.where(behind).firstOrNull;
+    // L'alzata principale è ferma (tetto, tempo o zona lombare): neanche il
+    // rematore o la variante la superano.
+    if (first == null &&
+        !pullNeeded &&
+        _mainsOf(work, isMain).any((m) => blocked.contains(m) && behind(m))) {
+      blocked.add(pick);
+      continue;
+    }
+    at = first ?? pick;
     final (i, b, j) = at;
     final blocks = work[i].blocks;
     final slot = blocks[b].slots[j];
@@ -158,6 +197,21 @@ List<ChosenSession> addBackOffSets(
     for (var i = 0; i < work.length; i++)
       touched.contains(i) ? work[i] : sessions[i],
   ];
+}
+
+/// Dove stanno le alzate principali di [sessions].
+Iterable<(int, int, int)> _mainsOf(
+  List<ChosenSession> sessions,
+  bool Function(ChosenSlot) isMain,
+) sync* {
+  for (var i = 0; i < sessions.length; i++) {
+    for (var b = 0; b < sessions[i].blocks.length; b++) {
+      final slots = sessions[i].blocks[b].slots;
+      for (var j = 0; j < slots.length; j++) {
+        if (isMain(slots[j])) yield (i, b, j);
+      }
+    }
+  }
 }
 
 /// Ultimo passo della forza (`P-STRENGTH-TIME`): nel tempo che resta gli

@@ -8,6 +8,12 @@ requires:
 - rack
 pattern: horizontal_pull
 mechanics: compound
+# Senza carico da aggiungere, mai a poche ripetizioni (P-REPS-FLOOR).
+repsFloor:
+  min: 8
+  max: 12
+# Riserva: solo se lo slot non offre un esercizio con carico regolabile (P-LOAD-REGULATED).
+loadFallback: true
 muscles:
   primary: back
   secondary:

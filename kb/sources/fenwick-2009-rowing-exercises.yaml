@@ -1,0 +1,16 @@
+id: fenwick-2009-rowing-exercises
+type: validation_study
+tier: 3
+title: 'Comparison of different rowing exercises: trunk muscle activation and lumbar spine motion, load, and stiffness'
+authors:
+- Fenwick CM
+- Brown SH
+- McGill SM
+year: 2009
+reference: J Strength Cond Res 23(2):350-358
+doi: 10.1519/JSC.0b013e3181942019
+url: https://pubmed.ncbi.nlm.nih.gov/19197209/
+use: public
+readNote: 'Solo riassunto letto il 24 dicembre 2026 (Europe PMC). 7 uomini sani: tra rematore inverso, rematore
+  a busto flesso e cavo a un braccio, quello a busto flesso dà il carico più alto sulla zona lombare e quello
+  inverso il più basso. Non dice quante ripetizioni usare.'

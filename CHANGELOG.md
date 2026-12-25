@@ -2,6 +2,20 @@
 
 Versioni della knowledge base (`kb/VERSION`, semver). Ogni modifica che cambia un piano generato alza la versione. Il tag di rilascio ha la forma `vX.Y.Z` e coincide con `kb/VERSION`. Si crea con il workflow «Crea tag» (Actions, Run workflow), che controlla `kb/VERSION` e questa pagina; il workflow «Tag di rilascio» lo ricontrolla a tag creato.
 
+## 0.70.0 — 2026-12-24
+
+Secondo parere sui piani: 45 piani letti alla cieca come un coach, poi confrontati con il giudice. Contratto invariato (3.11). Cambiano molti piani in casa e con i soli manubri, e quasi tutti quelli di forza. Numeri sui 7680 piani della matrice, prima e dopo, con lo stesso giudice (tabella completa in `docs/giudice-dei-piani.md`).
+
+- Carico regolabile (`P-LOAD-REGULATED`): anche leg curl scivolato, hip thrust a una gamba, rematore inverso, abduzione su un fianco e Copenhagen sono riserve (`loadFallback`). Il leg curl scivolato era in 3698 posti della matrice, ora in nessuno: al suo posto il leg curl con manubrio. Non sono riserve trazioni e dip (cintura o macchina assistita) né gli addominali del finisher. La regola vale nel ciclo dopo (un leg curl fermo non lascia il posto a una riserva), con gli esercizi esclusi e per ogni esercizio aggiunto dopo la scelta (estensioni, enfasi, minimo di serie).
+- «Sostituisci»: le riserve restano, ma dopo gli esercizi con il carico; se tra i sostituti dichiarati ci sono solo riserve si aggiungono quelli con il carico presi dalla KB, e il contrario se non resta altro.
+- Forza (`P-STRENGTH-BACKOFF`): le serie di back-off vanno prima all’alzata di gara, poi ai rematori della sua seduta e alle varianti dello stesso schema (squat con fermo, Larsen press). Piani con l’alzata principale dietro 240 → 100.
+- Rematori (`P-REPS-FLOOR`, scelta di design): mai sotto le 4-6 ripetizioni. Erano a 3-5 in 560 piani di forza. Le riserve multiarticolari senza carico (rematore inverso, hip thrust a una gamba) restano a 8-12.
+- Durata: se le serie pesanti fanno uscire un isolamento da un superset, l’altro esercizio riprende il recupero intero; una seduta che così supera la durata si accorcia di nuovo, invece di far rifiutare il piano.
+- Slot principale dello squat: con squat e leg press esclusi vengono prima hack squat, pendulum, front e belt squat, poi il goblet, che si ferma presto per il peso da tenere in mano.
+- Peggiorano: spinta e tirata oltre 1,6 a 1 (17 → 29 piani, forza a 2 giorni e 4 giorni da 45 minuti: la serie che andava al rematore ora è della panca), glutei nelle sedute corte in casa (il leg curl con manubrio non li allena come quello scivolato) e zona lombare due giorni di fila (82 → 86: il rematore inverso non la caricava).
+- Enfasi: i posti applicati nella matrice dell’enfasi scendono da 960 a 937, soprattutto a 2 giorni da 45 minuti in casa (10 → 0), dove ogni muscolo è già sotto il minimo.
+- Giudice: criterio nuovo `main_lift_behind` con la sua prova di mutazione; prove di mutazione di `unregulated_load` per ognuna delle cinque riserve nuove. Fonti nuove: Tsaklis 2015, Fenwick 2009.
+
 ## 0.69.0 — 2026-12-24
 
 Quarto giro della revisione dei piani, letti uno a uno come farebbe un coach. Contratto invariato (3.11). Cambiano molti piani generati. Numeri sui 7680 piani della matrice, prima e dopo, con lo stesso giudice (tabella completa in `docs/giudice-dei-piani.md`).

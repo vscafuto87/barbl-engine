@@ -226,7 +226,7 @@ List<_Option> _newExercises(
         continue;
       }
       final pool = withoutAvoided([
-        for (final c in availableCandidates(slot, profile, kb))
+        for (final c in extraCandidates(slot, profile, kb))
           if (c.isIsolation &&
               c.primaryMuscle == muscle &&
               !here.any((e) => kb.sameFamily(e.id, c.id)) &&

@@ -2,21 +2,34 @@ id: P-LOAD-REGULATED
 topic: structure
 statement:
   it: 'Un esercizio si programma con ripetizioni e RIR solo se il carico si può regolare. Nordic, glute-ham
-    raise, reverse nordic, sissy squat e piegamenti a mani strette chiedono tutto il peso del corpo o quasi:
-    per qualcuno sono impossibili a 8-15 ripetizioni, per altri troppo facili, e l’app può solo aggiungere
-    ripetizioni. Nel nordic su un piano orizzontale 15 uomini hanno perso il controllo della discesa in media
-    a circa 58° di flessione del ginocchio, quindi una buona parte dell’escursione non era allenata. Per
-    questo il motore li sceglie solo se la palestra non offre un esercizio dello stesso schema con il carico
-    regolabile, come leg curl, leg extension o un’estensione dei tricipiti (loadFallback); restano tra le
-    alternative di «Sostituisci». Quali esercizi segnare è una scelta di design di Barbl.'
+    raise, leg curl scivolato, reverse nordic, sissy squat, Copenhagen e piegamenti a mani strette chiedono
+    tutto il peso del corpo o quasi: per qualcuno sono impossibili a 8-15 ripetizioni, per altri troppo
+    facili, e l’app può solo aggiungere ripetizioni. Nel nordic su un piano orizzontale 15 uomini hanno
+    perso il controllo della discesa in media a circa 58° di flessione del ginocchio, quindi una buona parte
+    dell’escursione non era allenata; il leg curl scivolato è tra gli esercizi più intensi per i femorali
+    anche in atlete di livello alto. Hip thrust a una gamba e abduzione su un fianco hanno il problema
+    opposto: presto sono troppo leggeri. Nel rematore inverso il carico cambia solo con l’inclinazione del
+    corpo, che l’app non registra. Per questo il motore li sceglie solo se la palestra non offre un
+    esercizio dello stesso schema con il carico regolabile, come leg curl, leg extension, hip thrust con
+    carico o un rematore con i pesi (loadFallback). Vale anche nel ciclo dopo e con gli esercizi esclusi.
+    Restano tra le alternative di «Sostituisci», dopo quelle con il carico. Non sono riserve trazioni e dip,
+    a cui si aggiunge peso con una cintura e se ne toglie con la macchina assistita (P-PULL-UP-CAPACITY per
+    chi comincia), né gli addominali del finisher, facoltativi e a 10-20 ripetizioni. Quali esercizi segnare
+    è una scelta di design di Barbl.'
   en: 'An exercise can be programmed with reps and RIR only if its load can be adjusted. Nordic curls,
-    glute-ham raises, reverse nordics, sissy squats and close-grip push-ups ask for all or most of your body
-    weight: for some people 8-15 reps are impossible, for others too easy, and the app can only add reps. In
-    the nordic on a flat surface 15 men lost control of the descent at about 58° of knee flexion on average,
-    so a good part of the range was not trained. So the engine picks them only if the gym offers no exercise
-    of the same pattern with an adjustable load, such as a leg curl, a leg extension or a triceps extension
-    (loadFallback); they stay among the swap alternatives. Which exercises are marked is a Barbl design
-    choice.'
+    glute-ham raises, sliding leg curls, reverse nordics, sissy squats, Copenhagens and close-grip push-ups
+    ask for all or most of your body weight: for some people 8-15 reps are impossible, for others too easy,
+    and the app can only add reps. In the nordic on a flat surface 15 men lost control of the descent at
+    about 58° of knee flexion on average, so a good part of the range was not trained; the sliding leg curl
+    is among the most intense hamstring exercises even in elite athletes. Single-leg hip thrusts and
+    side-lying hip abductions have the opposite problem: they soon get too light. In the inverted row the
+    load changes only with the body angle, which the app does not record. So the engine picks them only if
+    the gym offers no exercise of the same pattern with an adjustable load, such as a leg curl, a leg
+    extension, a loaded hip thrust or a row with weights (loadFallback). This also holds in the next cycle
+    and with excluded exercises. They stay among the swap alternatives, after the loaded ones. Pull-ups and
+    dips are not reserves, because a belt adds weight and the assisted machine takes it off
+    (P-PULL-UP-CAPACITY for beginners), nor are the ab finishers, which are optional and done for 10-20
+    reps. Which exercises are marked is a Barbl design choice.'
 evidence: design
 status: provisional
 reviewedBy: null
@@ -25,5 +38,7 @@ feeds:
 sources:
 - id: soga-2021-nordic-slope
   access: abstract_only
+- id: tsaklis-2015-hamstring-classification
+  access: full_text
 - id: barbl-design
   access: full_text

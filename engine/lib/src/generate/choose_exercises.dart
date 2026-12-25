@@ -194,6 +194,26 @@ List<KbExercise> availableCandidates(
   ]);
 }
 
+/// I candidati di [slot] per un esercizio in più (estensioni, enfasi, minimo di
+/// esercizi e di serie): [availableCandidates], ma quando le limitazioni del
+/// profilo lasciano solo riserve senza carico regolabile valgono prima gli
+/// esercizi con il carico dello stesso schema da tutta la KB
+/// (`P-LOAD-REGULATED`), come per gli slot del template.
+List<KbExercise> extraCandidates(
+  KbSlot slot,
+  Profile profile,
+  KnowledgeBase kb,
+) {
+  final pool = availableCandidates(slot, profile, kb);
+  if (!profile.hasLimitations ||
+      slot.role == _roleCore ||
+      !pool.every((e) => e.loadFallback)) {
+    return pool;
+  }
+  final loaded = _samePatternInKb(slot, pool, profile, kb);
+  return loaded.isNotEmpty ? loaded : pool;
+}
+
 /// [pool] senza gli isolamenti della stessa famiglia di un esercizio di
 /// [inSession] (`P-VARIANT-FAMILY`).
 List<KbExercise> withoutFamily(

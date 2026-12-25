@@ -6,6 +6,8 @@ equipment: bodyweight
 requires: []
 pattern: knee_flexion
 mechanics: isolation
+# Riserva: solo se lo slot non offre un esercizio con carico regolabile (P-LOAD-REGULATED).
+loadFallback: true
 muscles:
   primary: hamstrings
   secondary:

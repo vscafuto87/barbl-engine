@@ -8,6 +8,10 @@ requires:
 - bench
 pattern: horizontal_pull
 mechanics: compound
+# Mai sotto le 4 ripetizioni (P-REPS-FLOOR).
+repsFloor:
+  min: 4
+  max: 6
 muscles:
   primary: back
   secondary:

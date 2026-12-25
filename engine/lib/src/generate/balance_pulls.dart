@@ -34,7 +34,7 @@ List<ChosenSession> balancePulls(
   final rule = kb.pushPull;
   if (rule == null) return sessions;
   var work = sessions;
-  while (_pushesLead(work, rule, prescription, kb)) {
+  while (pushesLead(work, rule, prescription, kb)) {
     final next = _oneMorePull(work, rule, profile, prescription, kb);
     if (next == null) break;
     work = next;
@@ -50,7 +50,9 @@ bool _counts(ChosenSlot slot, KbPrescription prescription) {
   return role != null && !role.optional && role.countsTowardDuration;
 }
 
-bool _pushesLead(
+/// Vero se le serie di spinta della settimana superano `maxRatio` volte quelle
+/// di tirata e il dorso ha meno serie del petto (`P-PUSH-PULL`).
+bool pushesLead(
   List<ChosenSession> work,
   KbPushPull rule,
   KbPrescription prescription,

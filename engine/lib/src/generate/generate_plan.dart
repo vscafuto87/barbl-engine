@@ -144,7 +144,14 @@ class _Builder {
     // muscoli piccoli e un isolamento può diventare di troppo.
     List<ChosenSession> backOff(List<ChosenSession> sessions) =>
         addBackOffSets(sessions, profile, chosenPrescription, kb);
-    final backedOff = backOff(balance(backOff(balance(fitted))));
+    // Togliere un isolamento da un superset lascia l'altro con il suo recupero
+    // intero: se così la seduta supera la durata, si accorcia di nuovo.
+    final backedOff = fitToDuration(
+      backOff(balance(backOff(balance(fitted)))),
+      profile,
+      chosenPrescription,
+      kb,
+    );
     // Le estensioni garantite (le alzate laterali, P-SIDE-DELTS-FLOOR), poi
     // le altre.
     final filled = fillToMinimum(
