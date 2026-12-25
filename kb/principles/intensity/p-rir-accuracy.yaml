@@ -10,6 +10,15 @@ statement:
     heavy loads and with 12 reps or fewer, and they change with the exercise: more accurate on the bench press
     than on the squat and on upper-body exercises. They do not depend on years of training, but improve with
     practice at estimating. In older adults the reported RIR is not precise enough to choose the load.'
+howTo:
+  it:
+  - 'A fine serie chiediti: con la stessa tecnica, quante ripetizioni avrei fatto ancora?'
+  - 'Se sei incerto tra due numeri scegli il più alto: di solito ne resta circa una in più di quanto si crede.'
+  - 'Segna il RIR a ogni serie: con la pratica la stima migliora.'
+  en:
+  - 'At the end of a set, ask yourself: with the same technique, how many more reps could I have done?'
+  - 'If you’re torn between two numbers, pick the higher one: people usually have about one more rep than they think.'
+  - 'Log your RIR on every set: your estimate gets better with practice.'
 evidence: medium
 status: provisional
 reviewedBy: null
