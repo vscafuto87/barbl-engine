@@ -83,6 +83,20 @@ engineConstraints:
     from: [side_delts]
     to: [chest, back, quadriceps]
     then: [calves]
+  # Con due alzate laterali nella settimana e il deltoide posteriore che vive solo dei rematori, una diventa
+  # un'apertura posteriore con le stesse serie (P-REAR-DELTS).
+  shareIsolation:
+    from: side_delts
+    to: rear_delts
+    fromAtLeast: 7
+    toAtMost: 3.5
+    keepFrom: 4
+    candidates:
+    - reverse_pec_deck
+    - cable_rear_delt_fly
+    - dumbbell_rear_delt_fly
+    - incline_bench_rear_delt_fly
+    - face_pull
   emphasisTrade:
     donorFloorShare: 0
   # Muscoli grandi che il taglio per la durata protegge (P-TIME-TRIM): una loro serie

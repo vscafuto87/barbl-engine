@@ -539,6 +539,30 @@ class KnowledgeBase {
     return (from: list('from'), to: list('to'), then: list('then'));
   }
 
+  /// Isolamento che passa da un muscolo a un altro (`engineConstraints
+  /// .shareIsolation`, `P-REAR-DELTS`); nullo se la KB non lo dice.
+  ({
+    String from,
+    String to,
+    double fromAtLeast,
+    double toAtMost,
+    double keepFrom,
+    List<String> candidates,
+  })?
+  get shareIsolation {
+    final v = parameterGroups[bandGroup]?.engineConstraints['shareIsolation'];
+    if (v is! Map) return null;
+    double number(String k) => (v[k]! as num).toDouble();
+    return (
+      from: '${v['from']}',
+      to: '${v['to']}',
+      fromAtLeast: number('fromAtLeast'),
+      toAtMost: number('toAtMost'),
+      keepFrom: number('keepFrom'),
+      candidates: [for (final id in v['candidates']! as List) '$id'],
+    );
+  }
+
   /// Tetto per seduta di [muscle]: quello proprio
   /// (`engineConstraints.sessionMaxByMuscle`), se c'è, o [sessionMaxPerMuscle].
   double? sessionMaxFor(String muscle) {
