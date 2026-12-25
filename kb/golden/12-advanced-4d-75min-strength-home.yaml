@@ -44,4 +44,4 @@ origin:
     vincolo. Con la forza restano solo il cedimento sugli isolamenti e la soglia di volume non si
     controlla (P-VOL-DOSE-STR). Dalla KB 0.65.0 un isolamento doppio lascia il posto alle serie pesanti
     (P-STRENGTH-HEAVY-FIRST) e gli esercizi con la rampa sono almeno 4.
-    Dalla KB 0.71.0 almeno 3 esercizi con la rampa: con i manubri mai sotto le 6 ripetizioni (P-STRENGTH-DUMBBELL-REPS).'
+    Dalla KB 0.71.0 almeno 3 esercizi con la rampa: con i manubri mai sotto le 6 ripetizioni (P-DUMBBELL-REPS).'

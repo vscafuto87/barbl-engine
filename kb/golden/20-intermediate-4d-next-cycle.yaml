@@ -12,15 +12,20 @@ expect:
       - barbell_row
     swap:
       upper_a:
+      - dumbbell_curl
+      lower_a:
+      - single_leg_leg_extension
+      upper_b:
       - underhand_lat_pulldown
+      - machine_preacher_curl
   sessionExercises:
     upper_a:
     - barbell_bench_press
     - barbell_row
-    - seated_dumbbell_shoulder_press
-    - underhand_lat_pulldown
+    - lat_pulldown
+    - standing_dumbbell_shoulder_press
     - overhead_cable_triceps_extension
-    - cable_curl
+    - dumbbell_curl
     - cable_y_raise
   noRampSets: true
   validAgainst: contract/plan.schema.json
@@ -36,3 +41,4 @@ origin:
     (P-TIME-BOTH-SIDES) e non cadono più su curl Zottman e leg extension, quindi solo la lat machine di
     Upper A cita lo scambio; gli esercizi fermi restano fuori dal piano.
     Dalla KB 0.71.0 niente due bilancieri in superset (P-SUPERSET-ONE-BARBELL).
+    Dalla KB 0.72.0 rematore singolo e trazione in superset con la distensione con i manubri (P-SUPERSET-NEARBY); le scelte solite tornano su curl Zottman, leg extension e lat machine a un braccio, che citano lo scambio.

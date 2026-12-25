@@ -9,6 +9,7 @@ Tutto in `engine/test/judge/`, tranne lo strumento. Non è codice del motore e n
 - `plan_judge.dart`: i criteri e `judgePlan`, che restituisce i difetti (`Finding`: criterio, dettaglio, costo).
 - `plan_details.dart`: i controlli riga per riga (ripetizioni, serie, tecniche, riscaldamento, carichi, calendario, motivazioni).
 - `coach_checks.dart`: i controlli nati dal parere cieco sui 118 piani (KB 0.71.0).
+- `coach_checks_next.dart`: quelli nati dal secondo parere cieco su 48 piani (KB 0.72.0), con le proprie tabelle delle stazioni.
 - `judge_matrix.dart`: la matrice dell'onboarding (7680 piani: 2-6 giorni, 45-90 minuti, cinque obiettivi, tre palestre, tre livelli, senza seme e con i semi 1-9).
 - `wide_profiles.dart` e `covering.dart`: i profili larghi (sotto).
 - `scorecard.dart`: il voto da 0 a 100.
@@ -84,9 +85,9 @@ Tutto in `engine/test/judge/`, tranne lo strumento. Non è codice del motore e n
 | `session_underused` | tempo | `P-TIME-EXTEND` | meno di tre quarti del tempo scelto, con un muscolo sotto il minimo o con l'obiettivo forza |
 | `too_many_exercises` | tempo | `P-SESSION-MAX-EXERCISES` | più di 10 esercizi non facoltativi (9 per chi comincia) |
 | `too_few_exercises` | tempo | `P-TIME-TRIM` | meno di 4 esercizi non facoltativi |
-| `duplicate_in_week` | varietà | `P-WEEK-VARIATION` | lo stesso esercizio in due sedute della settimana (fuori dagli slot di forza) con un equivalente libero; non per chi comincia, che ripete di proposito |
+| `duplicate_in_week` | varietà | `P-WEEK-VARIATION` | lo stesso multiarticolare in due sedute della settimana (fuori dagli slot di forza) con un equivalente libero; non per chi comincia, che ripete di proposito |
 | `beginner_uncommon` | varietà | `P-BEGINNER-FAMILIAR` | variante poco comune per chi comincia quando la palestra offre quella comune |
-| `strength_reps_too_low` | struttura | `P-STRENGTH-DUMBBELL-REPS` | con la forza, un multiarticolare con i manubri sotto le 6 ripetizioni (8 per chi comincia, 6 con ogni altro attrezzo) |
+| `strength_reps_too_low` | struttura | `P-DUMBBELL-REPS` | con la forza, un multiarticolare con i manubri sotto le 6 ripetizioni (8 per chi comincia, 6 con ogni altro attrezzo) |
 | `heavy_not_first` | struttura | `P-STRENGTH-ORDER` | con la forza, la seduta non si apre con la sua alzata a 3-5 ripetizioni |
 | `heavy_after_deadlift` | struttura | `P-STRENGTH-ORDER` | squat o stacco a 3-5 ripetizioni, 3 serie o più, dopo lo stacco pesante |
 | `dumbbell_leg_curl` | struttura | `P-LEG-CURL-MACHINE` | leg curl con il manubrio dove c’è una macchina, o con una tecnica sull’ultima serie |
@@ -99,6 +100,24 @@ Tutto in `engine/test/judge/`, tranne lo strumento. Non è codice del motore e n
 | `beginner_not_repeated` | varietà | `P-BEGINNER-REPEAT` | chi comincia fa uno schema multiarticolare in più sedute, sempre con un esercizio diverso |
 | `beginner_too_many_different` | varietà | `P-BEGINNER-REPEAT` | chi comincia ha più di 18 esercizi diversi a settimana (14 con 2 giorni) |
 | `both_without_heavy` | equilibrio | `P-BOTH-HEAVY` | «massa e forza» dai sei mesi in su, con il bilanciere, senza un multiarticolare sotto le 6 ripetizioni |
+| `goblet_after_two_years` | struttura | `P-GOBLET-LIMIT` | oltre i due anni, goblet squat con il bilanciere o le macchine a disposizione, o prima di un unilaterale con i manubri |
+| `superset_two_places` | struttura | `P-SUPERSET-NEARBY` | superset che occupa due stazioni, o una panca con due inclinazioni |
+| `rear_delts_forgotten` | equilibrio | `P-REAR-DELTS` | deltoidi posteriori a non più di 3,5 serie con i laterali ad almeno 7 |
+| `hinge_before_deadlift` | recupero | `P-STRENGTH-HINGE-SPACING` | stacco rumeno pesante nei due giorni prima dello stacco |
+| `deadlift_after_squat` | recupero | `P-AXIAL-SESSION-CAP` | fuori dalla forza, stacco da terra dopo lo squat |
+| `hip_thrust_station` | struttura | `P-HIP-THRUST-COMPOUND` | hip thrust a macchina o multipower sotto i 90 s o senza riscaldamento |
+| `hip_thrust_dumbbell` | struttura | `P-HIP-THRUST-COMPOUND` | hip thrust con manubrio dove ci sono bilanciere o macchina |
+| `dumbbell_reps` | struttura | `P-DUMBBELL-REPS` | multiarticolare con manubri sotto 6 ripetizioni (8 per chi comincia) o con un intervallo più stretto di 4 |
+| `swap_light_first` | struttura | `P-SWAP-HEAVY` | la prima alternativa di un’alzata a 3-5 è con i manubri |
+| `calves_spread` | recupero | `P-CALVES-SPREAD` | polpacci in giorni consecutivi o in più di tre sedute |
+| `calves_once` | equilibrio | `P-FREQ-MIN-2` | polpacci in meno di due sedute, da 60 minuti in su |
+| `variants_not_repeated` | varietà | `P-ISOLATION-REPEAT` | più di due famiglie di isolamenti cambiano variante nella settimana |
+| `kickback_only` | struttura | `P-TRICEPS-KICKBACK` | il kickback è l’unico isolamento dei tricipiti |
+| `glutes_highest` | equilibrio | `P-GLUTES-CAP` | senza enfasi, i glutei sono il muscolo con più serie |
+| `strength_no_deadlift` | equilibrio | `P-STRENGTH-NOVICE` | forza con il bilanciere senza stacco da terra |
+| `bench_behind_press` | equilibrio | `P-STRENGTH-STRUCTURE` | forza con meno serie di panca che di distensioni sopra la testa |
+| `strength_time_unused` | tempo | `P-STRENGTH-TIME` | almeno 20 minuti liberi a seduta con un grande gruppo sotto 8 serie |
+| `strength_press_light` | struttura | `P-STRENGTH-STRUCTURE` | con il bilanciere, nessun military press nella forza |
 | `no_alternatives` | varietà | scelta di valutazione | «Sostituisci» senza alternative per un esercizio non facoltativo |
 | `alternative_off_target` | varietà | scelta di valutazione | un'alternativa allena un altro muscolo primario |
 
@@ -130,6 +149,63 @@ dart run tool/plan_judge.dart --update-baseline        # dopo una correzione, ne
 ```
 
 Dopo una modifica del motore o della KB si guardano, in ordine: gli errori (zero), i criteri che peggiorano, i peggiori 20, e una ventina di piani diversi con `--show`. I numeri non vedono tutto.
+
+## Stato (KB 0.72.0)
+
+Un altro parere cieco: 48 piani della 0.71.0, media 9,26 su 10, nessun difetto grave. I difetti trovati sono 19 criteri nuovi (`coach_checks_next.dart`), ognuno con la sua prova di mutazione. Piani / difetti sui 7680 piani della matrice, con lo stesso giudice (quello della 0.72.0) sulle due versioni; i criteri che mancano non cambiano, gli errori sono a zero.
+
+| Criterio | 0.71.0 | 0.72.0 |
+| --- | --- | --- |
+| `volume_below_band` | 2539 / 14415 | 2868 / 15513 |
+| `muscle_neglected` | 1076 / 2420 | 947 / 2291 |
+| `strength_muscle_low` | 120 / 140 | 130 / 150 |
+| `muscle_absent` | 46 / 46 | 56 / 56 |
+| `priority_inversion` | 6 / 11 | 0 / 0 |
+| `push_pull_imbalance` | 57 / 57 | 110 / 110 |
+| `quad_ham_imbalance` | 32 / 32 | 90 / 90 |
+| `frequency_below_2` | 210 / 262 | 120 / 150 |
+| `strength_frequency` | 35 / 35 | 40 / 40 |
+| `main_lift_behind` | 67 / 67 | 79 / 79 |
+| `strength_heavy_share` | 211 / 211 | 221 / 221 |
+| `axial_back_to_back` | 75 / 75 | 74 / 74 |
+| `same_muscle_adjacent` | 0 / 0 | 4 / 4 |
+| `pattern_overload` | 25 / 25 | 21 / 21 |
+| `superset_far` | 232 / 232 | 0 / 0 |
+| `superset_uneven` | 81 / 81 | 64 / 64 |
+| `session_underused` | 346 / 703 | 344 / 616 |
+| `too_few_exercises` | 147 / 156 | 140 / 160 |
+| `duplicate_in_week` | 92 / 92 | 269 / 272 |
+| `hip_thrust_filler` | 79 / 79 | 112 / 112 |
+| `side_delts_first` | 475 / 475 | 48 / 48 |
+| `calves_behind_delts` | 428 / 428 | 314 / 314 |
+| `beginner_not_repeated` | 120 / 120 | 278 / 321 |
+| `beginner_too_many_different` | 177 / 177 | 256 / 256 |
+| `beginner_reps_low` | 480 / 1280 | 0 / 0 |
+| `goblet_after_two_years` | 1342 / 2292 | 0 / 0 |
+| `superset_two_places` | 4480 / 7319 | 0 / 0 |
+| `rear_delts_forgotten` | 1093 / 1093 | 8 / 8 |
+| `hinge_before_deadlift` | 100 / 100 | 0 / 0 |
+| `deadlift_after_squat` | 630 / 630 | 0 / 0 |
+| `hip_thrust_station` | 606 / 651 | 0 / 0 |
+| `hip_thrust_dumbbell` | 325 / 336 | 0 / 0 |
+| `dumbbell_reps` | 3811 / 12521 | 0 / 0 |
+| `swap_light_first` | 720 / 800 | 0 / 0 |
+| `calves_spread` | 2144 / 2144 | 0 / 0 |
+| `calves_once` | 938 / 938 | 846 / 846 |
+| `variants_not_repeated` | 2457 / 2457 | 122 / 122 |
+| `kickback_only` | 432 / 432 | 0 / 0 |
+| `glutes_highest` | 210 / 210 | 52 / 52 |
+| `strength_no_deadlift` | 320 / 320 | 0 / 0 |
+| `bench_behind_press` | 100 / 100 | 0 / 0 |
+| `strength_time_unused` | 20 / 20 | 0 / 0 |
+| `strength_press_light` | 660 / 660 | 123 / 123 |
+| voto medio | 90,8 | 95,5 |
+| quinto percentile | 73,6 | 77,4 |
+| minimo | 55,2 | 62,0 |
+
+Sui profili larghi (`--wide --fuzz 6000 --seed 72125`, 6125 piani) nessun errore, voto medio 90,9 → 95,1 e quinto percentile 74,6 → 78,2. Con attrezzature parziali, esclusi o zone protette restano 332 piani con un superset in due posti (erano 3489), 451 con i polpacci in giorni vicini (2020) e 201 con il solo kickback per i tricipiti (468); 88 piani superano il tetto della fascia (36).
+
+Tre criteri vecchi leggono in modo diverso, su entrambe le versioni: `duplicate_in_week` conta solo i multiarticolari, perché gli isolamenti ora si ripetono di proposito; `beginner_too_technical` e `beginner_not_repeated` non contano lo stacco da terra leggero della forza (`P-STRENGTH-NOVICE`).
 
 ## Stato (KB 0.71.0)
 

@@ -236,7 +236,7 @@ void main() {
     }
   });
 
-  test('forza: la panca non fa meno serie del rematore della sua seduta, e i '
+  test('forza: il rematore non lascia indietro la panca della sua seduta, e i '
       'rematori restano a 4-6 (P-STRENGTH-BACKOFF, P-REPS-FLOOR)', () {
     for (final days in [3, 4, 5]) {
       for (final s in sessionsOf(
@@ -252,7 +252,9 @@ void main() {
           for (final bench in s.where(
             (e) => e['exerciseId'] == 'barbell_bench_press',
           )) {
-            expect(row['sets'], lessThanOrEqualTo(bench['sets']! as int));
+            // Una serie in più solo se le tirate della settimana sono
+            // indietro (P-PUSH-PULL).
+            expect(row['sets'], lessThanOrEqualTo((bench['sets']! as int) + 1));
           }
         }
       }

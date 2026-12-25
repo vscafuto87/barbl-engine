@@ -3,10 +3,14 @@ topic: structure
 statement:
   it: 'L’hip thrust e il ponte con il bilanciere si trattano come un multiarticolare: i carichi arrivano
     a quelli di squat e stacco, quindi fanno il riscaldamento, recuperano almeno 90 secondi e vengono
-    prima degli altri isolamenti della seduta (polpacci, alzate laterali, braccia).'
+    prima degli altri isolamenti della seduta (polpacci, alzate laterali, braccia). Dalla KB 0.72.0 vale
+    anche per l’hip thrust alla macchina e al multipower. L’hip thrust con il manubrio entra solo dove
+    non c’è un bilanciere, un multipower o una macchina.'
   en: 'The barbell hip thrust and glute bridge are treated like a compound lift: the loads reach those
     of squats and deadlifts, so they get a warm-up, at least 90 seconds of rest and a place before the
-    session’s other isolation work (calves, lateral raises, arms).'
+    session’s other isolation work (calves, lateral raises, arms). From KB 0.72.0 it also applies to the
+    hip thrust on the machine and on the Smith machine. The dumbbell hip thrust enters only where there
+    is no barbell, Smith machine or machine.'
 evidence: design
 status: provisional
 reviewedBy: null

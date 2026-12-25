@@ -5,6 +5,10 @@ values:
   # Un muscolo ancora sotto il minimo della fascia riceve una serie in più su un esercizio che ha già,
   # fino a questo numero di serie (P-VOL-RAISE): costa meno tempo di un esercizio nuovo.
   raiseMaxSets: 4
+  # I polpacci stanno in due o tre sedute non consecutive (P-CALVES-SPREAD): i loro esercizi arrivano a
+  # una serie in più.
+  raiseMaxSetsByMuscle:
+    calves: 5
   # Quando una seduta non ci sta, due esercizi leggeri per muscoli diversi vanno in superset prima di
   # togliere serie (P-SUPERSET-TRIM), fino a questo numero di superset nella seduta.
   trimMaxSupersets: 2
@@ -41,12 +45,16 @@ values:
   # «Sostituisci»: quando nessun sostituto dichiarato si può fare, al più tanti esercizi della KB per lo
   # stesso muscolo (P-SWAP-FALLBACK).
   swapFallbackMax: 4
+  # Per un'alzata fino a queste ripetizioni i manubri vanno in fondo alle alternative (P-SWAP-HEAVY).
+  swapHeavyRepsMax: 6
 provisional: true
 principles:
 - P-VOL-RAISE
+- P-CALVES-SPREAD
 - P-SUPERSET-TRIM
 - P-SUPERSET-PRACTICAL
 - P-STRENGTH-HEAVY-FIRST
 - P-SESSION-MAX-EXERCISES
 - P-AXIAL-SESSION-CAP
 - P-SWAP-FALLBACK
+- P-SWAP-HEAVY

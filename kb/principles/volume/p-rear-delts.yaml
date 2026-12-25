@@ -1,0 +1,25 @@
+id: P-REAR-DELTS
+topic: volume
+statement:
+  it: 'Il deltoide posteriore lavora già nei rematori, ma meno che in un’apertura posteriore: in uno studio
+    elettromiografico la reverse pec deck lo attiva più del rematore seduto e della trazione dall’alto.
+    Se una settimana ha le alzate laterali in almeno due sedute (7 serie o più) e il deltoide posteriore
+    arriva al massimo a 3,5 serie, tutte indirette, una delle alzate laterali diventa un’apertura posteriore
+    o un face pull con le stesse serie, quindi senza tempo in più. I deltoidi laterali restano almeno
+    a 4 serie. L’attivazione non misura la crescita: le soglie sono una scelta di design.'
+  en: 'The rear delt already works in rows, but less than in a reverse fly: in one electromyography study
+    the reverse pec deck activates it more than the seated row and the pulldown. If a week has lateral
+    raises in at least two sessions (7 sets or more) and the rear delt gets 3.5 sets at most, all indirect,
+    one of the lateral raises becomes a reverse fly or a face pull with the same sets, so with no extra
+    time. The side delts keep at least 4 sets. Activation does not measure growth: the thresholds are
+    a design choice.'
+evidence: low
+status: provisional
+reviewedBy: null
+feeds:
+- parameters/belowBand
+sources:
+- id: franke-2015-deltoid-activation
+  access: abstract_only
+- id: barbl-design
+  access: full_text

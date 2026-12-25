@@ -185,7 +185,11 @@ void main() {
           isTrue,
           reason: '$c',
         );
-        expect(_rules(plan), contains('EXCLUDED-EXERCISE'), reason: '$c');
+        // Oltre i due anni il goblet non è comunque la prima scelta
+        // (P-GOBLET-LIMIT): escluderlo non cambia l'esercizio.
+        if (c.experience != 'over_2_years') {
+          expect(_rules(plan), contains('EXCLUDED-EXERCISE'), reason: '$c');
+        }
         final before = _volume(_plan(c), ramp: false)['quadriceps'] ?? 0;
         final now = _volume(plan, ramp: false)['quadriceps'] ?? 0;
         expect(now, greaterThan(before / 2), reason: '$c');

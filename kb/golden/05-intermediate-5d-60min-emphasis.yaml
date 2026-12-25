@@ -32,7 +32,7 @@ expect:
     pull:
     - hammer_curl
     upper:
-    - overhead_cable_triceps_extension
+    - barbell_overhead_triceps_extension
   weeklySetsAtLeast:
     counting: fractional
     values:
@@ -42,7 +42,7 @@ expect:
       side_delts: 8.5
       quadriceps: 10
       hamstrings: 10.5
-      glutes: 13.5
+      glutes: 12.5
       biceps: 14
       triceps: 11
   noRampSets: true
@@ -62,3 +62,4 @@ origin:
     quello a martello, perché la seduta ne ha già uno in piedi (P-VARIANT-FAMILY). Dalla KB 0.66.0 gli
     esercizi a un lato alla volta contano il tempo dei due lati (P-TIME-ESTIMATE) e per il deltoide laterale la
     simulazione statica dà 8,5 serie, il motore 9; il minimo del muscolo è 8 (P-SIDE-DELTS-FLOOR).
+    Dalla KB 0.72.0 i glutei hanno 12,5 serie e l’estensione dell’enfasi è la stessa della Push (P-ISOLATION-REPEAT).

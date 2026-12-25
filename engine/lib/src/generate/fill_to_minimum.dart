@@ -190,7 +190,23 @@ List<ChosenSession> fillToMinimum(
           chosenSessionMinutes(s, profile, prescription, kb) <=
           profile.sessionDurationMin,
     );
-    if (fits) work = trimmed;
+    // Con la forza un isolamento garantito non fa uscire un esercizio di un
+    // altro muscolo grande (`P-STRENGTH-TIME`).
+    final ousts =
+        share != null &&
+        kb.trimProtectedMuscles.any(
+          (m) =>
+              m != exercise.primaryMuscle &&
+              _count(trimmed, m) < _count(work, m),
+        );
+    if (fits && !ousts) work = trimmed;
   }
   return work;
 }
+
+/// Quanti esercizi di [sessions] hanno [muscle] come primario.
+int _count(List<ChosenSession> sessions, String muscle) => sessions
+    .expand((s) => s.blocks)
+    .expand((b) => b.slots)
+    .where((s) => s.exercise.primaryMuscle == muscle)
+    .length;

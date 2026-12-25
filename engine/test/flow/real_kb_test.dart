@@ -427,11 +427,9 @@ void main() {
 
   test('senza carichi noti la prova è solo degli slot che la ammettono', () {
     final p = plan(profile(noKnownLoads: true));
-    expect(trialExercises(p), {
-      'barbell_bench_press',
-      'military_press',
-      'squat',
-    });
+    // Dalla KB 0.72.0 la distensione di Upper A è con i manubri, accanto alla
+    // lat machine (P-SUPERSET-NEARBY): il carico si digita.
+    expect(trialExercises(p), {'barbell_bench_press', 'squat'});
   });
 
   test(
@@ -442,7 +440,7 @@ void main() {
       expect(askLoadExercises(p), {
         'barbell_bench_press',
         'dumbbell_row',
-        'military_press',
+        'standing_dumbbell_shoulder_press',
         'squat',
       });
       for (final s in p['sessions']! as List) {

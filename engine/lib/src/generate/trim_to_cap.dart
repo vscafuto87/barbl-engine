@@ -2,6 +2,7 @@ import '../contract/profile.dart';
 import '../kb/knowledge_base.dart';
 import '../kb/models.dart';
 import 'choose_exercises.dart';
+import 'raise_to_band.dart';
 import 'weekly_volume.dart';
 
 /// Passo finale del volume: nessun muscolo resta sopra il tetto della fascia
@@ -272,4 +273,57 @@ ChosenSession _axialWithin(
     ]);
   }
   return now;
+}
+
+/// Un muscolo di `neverHighest` (`parameters/belowBand`, i glutei) non ha più
+/// serie di tutti gli altri se la persona non l'ha scelto come enfasi
+/// (`P-GLUTES-CAP`): il suo isolamento con più serie ne cede una alla volta,
+/// mai sotto il minimo per esercizio né sotto il minimo della fascia.
+List<ChosenSession> trimHighest(
+  List<ChosenSession> sessions,
+  Profile profile,
+  KbPrescription prescription,
+  KnowledgeBase kb,
+) {
+  final minSets = prescription.minSetsPerExercise;
+  if (minSets == null || prescription.heavySetShare != null) return sessions;
+  final spared = {
+    for (final id in profile.emphasis) ...?kb.emphases[id]?.muscles,
+  };
+  var work = sessions;
+  for (final muscle in kb.neverHighestMuscles) {
+    if (spared.contains(muscle)) continue;
+    while (true) {
+      final volume = weeklyVolume(work, prescription, kb);
+      final own = volume[muscle] ?? 0;
+      final floor = kb.weeklyVolumeMinFor(muscle, profile.goal) ?? 0;
+      if (own - kb.primaryWeight + 1e-9 < floor ||
+          volume.entries.any((e) => e.key != muscle && e.value + 1e-9 >= own)) {
+        break;
+      }
+      ({int i, int b, int j, int sets})? most;
+      for (final (i, session) in work.indexed) {
+        for (final (b, block) in session.blocks.indexed) {
+          int setsOf(ChosenSlot s) =>
+              s.sets ?? prescription.roles[s.slot.role]!.sets;
+          for (final (j, slot) in block.slots.indexed) {
+            final sets = setsOf(slot);
+            if (slot.exercise.isIsolation &&
+                slot.exercise.primaryMuscle == muscle &&
+                sets > minSets &&
+                // Un superset resta equilibrato.
+                block.slots.every((s) => setsOf(s) <= sets) &&
+                sets >= (most?.sets ?? 0)) {
+              most = (i: i, b: b, j: j, sets: sets);
+            }
+          }
+        }
+      }
+      final at = most;
+      if (at == null) break;
+      work = [...work]
+        ..[at.i] = withSlotSets(work[at.i], at.b, at.j, at.sets - 1);
+    }
+  }
+  return work;
 }

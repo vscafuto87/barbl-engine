@@ -37,7 +37,7 @@ expect:
       hamstrings: 7
       glutes: 9
       biceps: 8
-      triceps: 10
+      triceps: 9.5
   noRampSets: true
   validAgainst: contract/plan.schema.json
 origin:
@@ -50,3 +50,4 @@ origin:
     Dalla KB 0.39.0 lo stacco da terra conta i femorali come secondari (P-HINGE-FLOOR) e a 45 minuti la
     seduta delle gambe non ha spazio per un leg curl e i femorali scendono a 9 serie frazionarie (compromesso
     C-TIME-VOLUME).
+    Dalla KB 0.72.0 i tricipiti hanno 9,5 serie.

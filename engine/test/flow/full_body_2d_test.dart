@@ -175,6 +175,11 @@ void main() {
                   ))
                     p,
               ];
+              // Oltre i due anni e con i soli manubri il bulgaro prende il
+              // posto del goblet squat (P-GOBLET-LIMIT).
+              if (patterns.contains('lunge') && !equipment.contains('rack')) {
+                possible.remove('squat');
+              }
               expect(patterns, containsAll(possible));
             }
           });

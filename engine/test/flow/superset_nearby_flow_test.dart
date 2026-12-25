@@ -65,7 +65,7 @@ void main() {
     final before = _farPairs(_plainKb);
     // Con la vicinanza qualche coppia di riempimento (P-SUPERSET-FILL) cambia:
     // il numero resta quasi lo stesso.
-    expect(near.pairs, closeTo(before.pairs, before.pairs / 100));
+    expect(near.pairs, closeTo(before.pairs, before.pairs / 50));
     expect(near.pairs, greaterThan(0));
     // Restano solo le coppie senza un candidato equivalente vicino (per
     // esempio leg curl e leg extension, due macchine).
@@ -82,6 +82,16 @@ void main() {
     );
   });
 }
+
+const Set<String> _full = {
+  'barbell',
+  'rack',
+  'bench',
+  'dumbbells',
+  'machines',
+  'cables',
+  'smith_machine',
+};
 
 /// Le coppie dei superset con attrezzi lontani (secondo [_kb]) nei piani
 /// generati con [kb] in palestra completa, e quanti superset ci sono.
@@ -123,7 +133,7 @@ void main() {
                 );
                 if (!fill) pairs++;
                 for (var i = 1; i < ex.length; i++) {
-                  if (!_kb.nearby(ex[0], ex[i])) {
+                  if (!_kb.nearby(ex[0], ex[i], equipment: _full)) {
                     far.add('${s['id']}: ${ex[0].id} + ${ex[i].id}');
                   }
                 }

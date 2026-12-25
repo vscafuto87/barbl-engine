@@ -27,7 +27,7 @@ expect:
     - hinge
     - lunge
   techniques:
-    atLeast: 3
+    atLeast: 2
     noneOnHeavyCompound: true
     onlySafe: true
     beforeDeload: true
@@ -39,4 +39,5 @@ origin:
     vincolo. Con 45 minuti il motore toglie gli ultimi isolamenti (P-TIME-TRIM): il volume non è
     nella fascia, come nei piani normali da 45 minuti (C-TIME-VOLUME).
     Dalla KB 0.64.0 i minuti che restano danno serie in tutte le settimane (P-VOL-RAISE), quindi la
-    rampa non trova posto: petto da 6 a 9 serie, femorali da 5 a 7, polpacci da 2 a 3.'
+    rampa non trova posto: petto da 6 a 9 serie, femorali da 5 a 7, polpacci da 2 a 3.
+    Dalla KB 0.72.0 le tecniche sono 2: alcuni isolamenti sono entrati in un superset.'

@@ -184,7 +184,10 @@ List<Finding> judgeDetails(
                 !o.jointStress.any(profile.protectedAreas.contains) &&
                 o.requires.every(profile.equipment.contains),
           );
-          if (simple.isNotEmpty && !optional) {
+          // Con la forza lo stacco da terra si impara subito
+          // (`P-STRENGTH-NOVICE`).
+          final learned = profile.goal == 'strength' && x.id == 'deadlift';
+          if (simple.isNotEmpty && !optional && !learned) {
             add('beginner_too_technical', '$where (c\'è ${simple.first.id})');
           }
         }
@@ -233,7 +236,7 @@ List<Finding> judgeDetails(
             (heavySessions[x.pattern] ??= {}).add(sid);
           }
           // Con i manubri l'intervallo più basso del ruolo è già il pesante
-          // (`P-STRENGTH-DUMBBELL-REPS`).
+          // (`P-DUMBBELL-REPS`).
           final lowest = [
             for (final r in prescription.roles.values)
               ?r.repsFloorByEquipment[x.equipment]?.max,
@@ -479,7 +482,7 @@ void _checkSuperset(
           b.secondaryMuscles.contains(a.primaryMuscle)) {
         add('superset_shared_muscle', where);
       }
-      if (!kb.nearby(a, b)) add('superset_far', where);
+      if (!_sameArea(kb, a, b)) add('superset_far', where);
       if (gripPatterns.contains(a.pattern) &&
           gripPatterns.contains(b.pattern)) {
         add('superset_grip', where);
@@ -757,3 +760,16 @@ void _checkRationales(
     }
   }
 }
+
+/// Vero se due esercizi si fanno nella stessa parte della sala: uno si porta
+/// accanto all'altro, o usano lo stesso attrezzo. I posti da tenere (panca,
+/// lat machine e colonna) li guarda `superset_two_places`.
+bool _sameArea(KnowledgeBase kb, KbExercise a, KbExercise b) =>
+    kb.portable(a) ||
+    kb.portable(b) ||
+    a.equipment == b.equipment &&
+        (kb.supersetSharedStation.contains(a.equipment) ||
+            {
+              a.pattern,
+              b.pattern,
+            }.containsAll({'knee_extension', 'knee_flexion'}));

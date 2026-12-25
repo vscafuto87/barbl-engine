@@ -5,6 +5,8 @@ values:
   # Esercizi che allenano lo stesso muscolo quasi nello stesso modo (P-VARIANT-FAMILY): due della stessa
   # famiglia non stanno nella stessa seduta; se serve più lavoro si aggiungono serie. Un esercizio fuori
   # da ogni famiglia non somiglia a nessun altro.
+  # Due varianti quasi uguali in due sedute diventano lo stesso esercizio (P-ISOLATION-REPEAT).
+  repeatFamilyInWeek: true
   families:
     calf_straight_knee:
     - dumbbell_calf_raise
@@ -206,12 +208,59 @@ values:
     - leg_curl
     - standing_leg_curl
     - single_leg_curl
+    # Il ponte con il manubrio solo senza bilanciere e senza macchine (P-HIP-THRUST-COMPOUND).
+    dumbbell_hip_thrust:
+    - barbell_hip_thrust
+    - machine_hip_thrust
+    - smith_machine_hip_thrust
+    # Il kickback solo senza un'altra estensione per i tricipiti (P-TRICEPS-KICKBACK).
+    dumbbell_triceps_kickback:
+    - dumbbell_overhead_triceps_extension
+    - lying_dumbbell_triceps_extension
+    - cable_triceps_pushdown
+    - overhead_cable_triceps_extension
+    - cross_body_cable_triceps_extension
+    - machine_triceps_extension
+    - barbell_overhead_triceps_extension
+    - barbell_skull_crusher
+    cable_triceps_kickback:
+    - dumbbell_overhead_triceps_extension
+    - lying_dumbbell_triceps_extension
+    - cable_triceps_pushdown
+    - overhead_cable_triceps_extension
+    - cross_body_cable_triceps_extension
+    - machine_triceps_extension
+    - barbell_overhead_triceps_extension
+    - barbell_skull_crusher
+  # Alzate impegnative che anche chi comincia impara subito con un obiettivo, senza serie di back-off
+  # (P-STRENGTH-NOVICE).
+  learnedByGoal:
+    strength:
+    - deadlift
+  # Riserve di un livello (P-GOBLET-LIMIT): oltre i due anni il goblet squat pesa troppo poco per le gambe.
+  reservesByExperience:
+    over_2_years:
+      goblet_squat:
+      - squat
+      - front_squat
+      - leg_press
+      - hack_squat
+      - belt_squat
+      - smith_machine_squat
+      - bulgarian_split_squat
+      - dumbbell_reverse_lunge
+      - dumbbell_walking_lunge
+      - dumbbell_step_up
   # Livelli che ripetono gli stessi esercizi tra le sedute della settimana (P-BEGINNER-REPEAT): la varietà di
   # P-WEEK-VARIATION per loro non vale.
   repeatInWeek:
   - under_6_months
 provisional: true
 principles:
+- P-ISOLATION-REPEAT
+- P-GOBLET-LIMIT
+- P-STRENGTH-NOVICE
+- P-TRICEPS-KICKBACK
 - P-VARIANT-FAMILY
 - P-BEGINNER-FAMILIAR
 - P-TIME-BOTH-SIDES

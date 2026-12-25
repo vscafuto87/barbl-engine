@@ -7,6 +7,8 @@ requires:
 - machines
 pattern: hip_extension
 mechanics: isolation
+loadedIsolation:
+  restSeconds: 90
 muscles:
   primary: glutes
   secondary:

@@ -5,6 +5,8 @@ import 'reader.dart';
 /// Knowledge base letta dal pacchetto JSON (stessa forma che scrive `bundle`).
 // Valore di `equipment` delle macchine (formato del contratto).
 const String _machine = 'machine';
+// Valore di `requires` della panca (formato del profilo).
+const String _bench = 'bench';
 
 class KnowledgeBase {
   KnowledgeBase._({
@@ -25,6 +27,9 @@ class KnowledgeBase {
     this.supersetPortableRequires = const {},
     this.supersetSharedStation = const {},
     this.supersetSharedMachines = const [],
+    this.supersetCrowdedRequires = const {},
+    this._cableStationOf = const {},
+    this._benchPositionOf = const {},
   });
 
   /// Formato del pacchetto che questa versione del motore sa leggere.
@@ -105,6 +110,13 @@ class KnowledgeBase {
     Set<String> proximityGroup(String key) => proximity[key] == null
         ? const <String>{}
         : stringsAt(proximity, key, 'equipment.supersetProximity').toSet();
+    // Gruppo di ogni esercizio elencato sotto `key`.
+    Map<String, String> proximityOf(String key) => {
+      if (proximity[key] case final Map<Object?, Object?> groups)
+        for (final g in groups.entries)
+          if (g.value case final List<Object?> ids)
+            for (final id in ids) '$id': '${g.key}',
+    };
 
     final kb = KnowledgeBase._(
       rulesVersion: stringAt(json, 'rulesVersion', root),
@@ -128,6 +140,9 @@ class KnowledgeBase {
           for (final g in groups)
             if (g is List) {for (final p in g) '$p'},
       ],
+      supersetCrowdedRequires: proximityGroup('crowdedRequires'),
+      cableStationOf: proximityOf('cableStations'),
+      benchPositionOf: proximityOf('benchPositions'),
     );
     _checkInvariants(kb);
     return kb;
@@ -524,6 +539,46 @@ class KnowledgeBase {
     return (from: list('from'), to: list('to'), then: list('then'));
   }
 
+  /// Muscoli che senza un'enfasi non hanno più serie di tutti gli altri
+  /// (`engineConstraints.neverHighest`, `P-GLUTES-CAP`).
+  List<String> get neverHighestMuscles => [
+    if (parameterGroups[bandGroup]?.engineConstraints['neverHighest']
+        case final List<Object?> muscles)
+      for (final m in muscles) '$m',
+  ];
+
+  /// Isolamenti che passano da un muscolo a un altro (`engineConstraints
+  /// .shareIsolation`, `P-REAR-DELTS`, `P-CALVES-SPREAD`), in ordine.
+  List<
+    ({
+      String from,
+      String to,
+      double fromAtLeast,
+      double toAtMost,
+      double keepFrom,
+      double leadAtLeast,
+      int? toMaxSessions,
+      List<String> candidates,
+    })
+  >
+  get shareIsolation {
+    final all = parameterGroups[bandGroup]?.engineConstraints['shareIsolation'];
+    if (all is! List) return const [];
+    return [
+      for (final v in all.cast<Map<Object?, Object?>>())
+        (
+          from: '${v['from']}',
+          to: '${v['to']}',
+          fromAtLeast: (v['fromAtLeast']! as num).toDouble(),
+          toAtMost: (v['toAtMost']! as num).toDouble(),
+          keepFrom: (v['keepFrom']! as num).toDouble(),
+          leadAtLeast: (v['leadAtLeast'] as num? ?? 0).toDouble(),
+          toMaxSessions: (v['toMaxSessions'] as num?)?.toInt(),
+          candidates: [for (final id in v['candidates']! as List) '$id'],
+        ),
+    ];
+  }
+
   /// Tetto per seduta di [muscle]: quello proprio
   /// (`engineConstraints.sessionMaxByMuscle`), se c'è, o [sessionMaxPerMuscle].
   double? sessionMaxFor(String muscle) {
@@ -542,6 +597,14 @@ class KnowledgeBase {
     final num v => v.toInt(),
     _ => null,
   };
+
+  /// [raiseMaxSets] per gli esercizi di [muscle] (`raiseMaxSetsByMuscle`): i
+  /// polpacci in due sole sedute ne fanno una in più (`P-CALVES-SPREAD`).
+  int? raiseMaxSetsFor(String muscle) {
+    final v = _fill('raiseMaxSetsByMuscle');
+    final own = v is Map ? v[muscle] : null;
+    return own is num ? own.toInt() : raiseMaxSets;
+  }
 
   /// Superset della seduta fino a cui il taglio per la durata accoppia due
   /// esercizi leggeri prima di togliere serie (`P-SUPERSET-TRIM`); nullo = mai.
@@ -636,6 +699,10 @@ class KnowledgeBase {
   bool sameFamily(String a, String b) =>
       a == b || (_familyOf[a] != null && _familyOf[a] == _familyOf[b]);
 
+  /// Vero se due sedute che allenano un muscolo con varianti della stessa
+  /// famiglia usano lo stesso isolamento (`P-ISOLATION-REPEAT`).
+  bool get repeatFamilyInWeek => _choice('repeatFamilyInWeek') == true;
+
   /// Serie che un isolamento deve avere prima che la seduta ne riceva un altro
   /// per lo stesso movimento (`secondExerciseFromSets`); nullo senza il valore.
   int? get secondExerciseFromSets =>
@@ -668,11 +735,48 @@ class KnowledgeBase {
         '${e.key}': [for (final id in e.value! as List<Object?>) '$id'],
   };
 
+  /// Riserve che valgono solo per un livello di esperienza
+  /// (`reservesByExperience`, `P-GOBLET-LIMIT`).
+  late final Map<String, Map<String, List<String>>> _reservesByExperience = {
+    if (_choice('reservesByExperience') case final Map<Object?, Object?> all)
+      for (final level in all.entries)
+        '${level.key}': {
+          for (final e in (level.value! as Map<Object?, Object?>).entries)
+            '${e.key}': [for (final id in e.value! as List<Object?>) '$id'],
+        },
+  };
+
+  /// Gli esercizi che prendono il posto di [id] per chi ha il livello
+  /// [experience]; vuota se [id] non è una riserva.
+  List<String> replacementsOf(String id, String experience) => [
+    ...?reserveExercises[id],
+    ...?_reservesByExperience[experience]?[id],
+  ];
+
+  /// Vero se chi comincia può fare [e] con l'obiettivo [goal]: non è
+  /// impegnativo (`P-BEGINNER-SIMPLER`), o è un'alzata che quell'obiettivo
+  /// insegna subito (`learnedByGoal`, `P-STRENGTH-NOVICE`).
+  bool suitsBeginner(KbExercise e, String goal) =>
+      !e.technicalDemandHigh || (_learnedByGoal[goal]?.contains(e.id) ?? false);
+
+  late final Map<String, Set<String>> _learnedByGoal = {
+    if (_choice('learnedByGoal') case final Map<Object?, Object?> all)
+      for (final e in all.entries)
+        '${e.key}': {for (final id in e.value! as List<Object?>) '$id'},
+  };
+
   /// Livelli che ripetono gli stessi esercizi tra le sedute (`repeatInWeek`,
   /// `P-BEGINNER-REPEAT`).
   late final Set<String> repeatInWeek = {
     if (_choice('repeatInWeek') case final List<Object?> levels)
       for (final l in levels) '$l',
+  };
+
+  /// Ripetizioni massime di un'alzata per cui i manubri vanno in fondo alle
+  /// alternative (`P-SWAP-HEAVY`); nullo = nessun ordine.
+  int? get swapHeavyRepsMax => switch (_fill('swapHeavyRepsMax')) {
+    final num v => v.toInt(),
+    _ => null,
   };
 
   /// Zona (`jointStress`) di [axialMaxSets].
@@ -765,20 +869,48 @@ class KnowledgeBase {
   /// curl).
   final List<Set<String>> supersetSharedMachines;
 
+  /// Attrezzatura del profilo che dice una palestra con altre persone
+  /// (`crowdedRequires`): lì anche una panca è un posto da tenere.
+  final Set<String> supersetCrowdedRequires;
+
+  /// Stazione propria degli esercizi ai cavi che non usano la colonna
+  /// regolabile (lat machine, pulley).
+  final Map<String, String> _cableStationOf;
+
+  /// Inclinazione della panca di ogni esercizio che ne vuole una precisa.
+  final Map<String, String> _benchPositionOf;
+
   /// Vero se [a] e [b] si fanno nello stesso posto della palestra
-  /// (P-SUPERSET-NEARBY): uno dei due è portatile, o hanno lo stesso
-  /// attrezzo e quell'attrezzo è una stazione condivisa.
+  /// (P-SUPERSET-NEARBY) con l'attrezzatura [equipment] del profilo: uno dei
+  /// due è portatile, o hanno lo stesso attrezzo e quell'attrezzo è una
+  /// stazione condivisa. Mai due inclinazioni diverse della panca, e in una
+  /// palestra affollata mai una stazione più una panca accanto.
   /// Senza `supersetProximity` nel pacchetto tutto è vicino: la scelta non
   /// cambia.
-  bool nearby(KbExercise a, KbExercise b) =>
-      (supersetPortableRequires.isEmpty && supersetSharedStation.isEmpty) ||
-      portable(a) ||
-      portable(b) ||
-      (a.equipment == b.equipment &&
-          (supersetSharedStation.contains(a.equipment) ||
-              (a.equipment == _machine &&
-                  a.pattern != b.pattern &&
-                  supersetSharedMachines.any(
-                    (g) => g.contains(a.pattern) && g.contains(b.pattern),
-                  ))));
+  bool nearby(KbExercise a, KbExercise b, {required Set<String> equipment}) {
+    if (supersetPortableRequires.isEmpty && supersetSharedStation.isEmpty) {
+      return true;
+    }
+    final pa = portable(a), pb = portable(b);
+    if (!pa &&
+        !pb &&
+        !(a.equipment == b.equipment &&
+            _cableStationOf[a.id] == _cableStationOf[b.id] &&
+            (supersetSharedStation.contains(a.equipment) ||
+                (a.equipment == _machine &&
+                    a.pattern != b.pattern &&
+                    supersetSharedMachines.any(
+                      (g) => g.contains(a.pattern) && g.contains(b.pattern),
+                    ))))) {
+      return false;
+    }
+    final benchA = a.requires.contains(_bench);
+    final benchB = b.requires.contains(_bench);
+    if (benchA && benchB) {
+      final x = _benchPositionOf[a.id], y = _benchPositionOf[b.id];
+      return x == null || y == null || x == y;
+    }
+    return !(equipment.any(supersetCrowdedRequires.contains) &&
+        (!pa && benchB || !pb && benchA));
+  }
 }

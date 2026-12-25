@@ -7,14 +7,15 @@ roles:
     reps:
       min: 3
       max: 5
-    # Con i manubri mai sotto 6 ripetizioni (P-STRENGTH-DUMBBELL-REPS).
+    # Con i manubri mai sotto 6 ripetizioni, 8 per chi comincia, e su un intervallo largo (P-DUMBBELL-REPS).
     repsFloorByEquipment:
       dumbbell:
         min: 6
-        max: 8
+        max: 10
     restSeconds:
       upper: 180
       lower: 240
+    perSideRestSeconds: 120
     rirFollowsMesocycle: true
     warmup: true
   secondary:
@@ -22,14 +23,15 @@ roles:
     reps:
       min: 4
       max: 6
-    # Con i manubri mai sotto 6 ripetizioni (P-STRENGTH-DUMBBELL-REPS).
+    # Con i manubri mai sotto 6 ripetizioni, 8 per chi comincia, e su un intervallo largo (P-DUMBBELL-REPS).
     repsFloorByEquipment:
       dumbbell:
         min: 6
-        max: 8
+        max: 10
     restSeconds:
       upper: 150
       lower: 180
+    perSideRestSeconds: 120
     rirFollowsMesocycle: true
     warmup: firstCompoundOfPattern
   accessory:
@@ -113,7 +115,8 @@ principles:
 - P-STRENGTH-PRESCRIPTION
 - P-STRENGTH-REP-ZONE
 - P-STRENGTH-ORDER
-- P-STRENGTH-DUMBBELL-REPS
+- P-DUMBBELL-REPS
+- P-UNILATERAL-MAIN
 - P-STRENGTH-STRUCTURE
 - P-REPS-FLOOR
 - P-RIR-STR

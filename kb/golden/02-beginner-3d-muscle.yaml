@@ -32,7 +32,7 @@ expect:
       back: 9
       quadriceps: 9
       biceps: 6.5
-      triceps: 9
+      triceps: 8.5
       side_delts: 8
   noRampSets: true
   validAgainst: contract/plan.schema.json
@@ -42,3 +42,4 @@ origin:
     da digitare a mano. Dalla KB 0.66.0 affondi e rematori con manubrio contano il tempo dei due
     lati (P-TIME-ESTIMATE), quindi per i quadricipiti la simulazione statica dà 9 serie; il motore 10.
     Dalla KB 0.71.0 chi comincia ripete il rematore con manubrio (P-BEGINNER-REPEAT).
+    Dalla KB 0.72.0 la simulazione statica dà 8,5 serie ai tricipiti.

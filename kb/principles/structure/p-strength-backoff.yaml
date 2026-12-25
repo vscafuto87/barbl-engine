@@ -11,7 +11,8 @@ statement:
     ricevono serie in questo passo, per crescere con le distensioni (P-PATTERNS), e il taglio per la durata
     non toglie le alzate principali né, finché resta altro, l’ultimo rematore. Dalla KB 0.70.0 l’alzata principale prende
     la serie prima dei rematori della sua seduta e delle varianti dello stesso schema che ne hanno almeno
-    altrettante: la panca non fa meno serie del rematore che la segue.'
+    altrettante: la panca non fa meno serie del rematore che la segue. Dalla KB 0.72.0 anche le alzate principali con i manubri ricevono le serie in più, e una garanzia
+    (tirata, femorali, deltoidi) non toglie mai l’unico esercizio di un grande muscolo.'
   en: 'With the strength goal, if the session still has time, the heavy main lifts (squat, bench press,
     deadlift and the overhead press) get one or two more sets, up to 5 in all, before accessories come in:
     this is the back-off set practice of strength programs, more work on the lifts to improve
@@ -22,7 +23,8 @@ statement:
     (P-PATTERNS), and the duration trim never removes the main lifts nor, while anything else is left, the
     last row. From KB 0.70.0 the main lift gets the set before
     the rows of its session and the variants of the same pattern that already have as many: the bench press
-    does not do fewer sets than the row that follows it.'
+    does not do fewer sets than the row that follows it. From KB 0.72.0 main lifts done with dumbbells get the extra sets too, and a guaranteed slot (pull,
+    hamstrings, delts) never removes the only exercise for a big muscle.'
 evidence: design
 status: provisional
 reviewedBy: null

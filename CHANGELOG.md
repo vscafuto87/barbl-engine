@@ -2,6 +2,26 @@
 
 Versioni della knowledge base (`kb/VERSION`, semver). Ogni modifica che cambia un piano generato alza la versione. Il tag di rilascio ha la forma `vX.Y.Z` e coincide con `kb/VERSION`. Si crea con il workflow «Crea tag» (Actions, Run workflow), che controlla `kb/VERSION` e questa pagina; il workflow «Tag di rilascio» lo ricontrolla a tag creato.
 
+## 0.72.0 — 2026-12-25
+
+Quarto parere sui piani: 48 piani della 0.71.0 letti alla cieca come un coach (media 9,26 su 10, nessun difetto grave). Contratto invariato (3.11). Cambiano quasi tutti i piani. Numeri sui 7680 piani della matrice, prima e dopo, con lo stesso giudice (tabella completa in `docs/giudice-dei-piani.md`). Voto medio 90,8 → 95,5.
+
+- Gambe con i soli manubri oltre i due anni (`P-GOBLET-LIMIT`, `P-UNILATERAL-MAIN`): bulgaro o affondo al posto del goblet squat, con 120 secondi di recupero. 1342 → 0 piani.
+- Superset in un solo posto (`P-SUPERSET-NEARBY`, `P-SUPERSET-SHORT`): stessa stazione, oppure l’altro esercizio con manubri o a corpo libero, e mai una panca con due inclinazioni o due esercizi che la vogliono diversa. 4480 → 0 piani.
+- Deltoide posteriore (`P-REAR-DELTS`, `shareIsolation` di `parameters/belowBand`): con il laterale ad almeno 7 serie e il posteriore a non più di 3,5 un’alzata laterale diventa un’apertura posteriore. 1093 → 8 piani.
+- Forza a 3 giorni (`P-STRENGTH-HINGE-SPACING`): nei due giorni prima dello stacco un leg curl al posto dello stacco rumeno pesante. Nella massa niente stacco da terra dopo lo squat. 100 e 630 → 0 piani.
+- Hip thrust anche a macchina e al multipower (`P-HIP-THRUST-COMPOUND`): riscaldamento e almeno 90 secondi; con il manubrio solo se non c’è altro.
+- Manubri (`P-DUMBBELL-REPS`): multiarticolari a 6-10 ripetizioni, 8-12 per chi comincia, con ogni obiettivo. 3811 → 0 piani.
+- Polpacci (`P-CALVES-SPREAD`): due o tre sedute non consecutive, fino a 5 serie per esercizio. 2144 → 0 piani.
+- Isolamenti (`P-ISOLATION-REPEAT`, `repeatFamilyInWeek`): la stessa variante torna nella settimana; `P-WEEK-VARIATION` vale per i multiarticolari. 2457 → 122 piani con più di due famiglie che cambiano.
+- Forza: panca con i manubri con le serie di back-off, military press al posto dei manubri, stacco da terra leggero per chi comincia (`P-STRENGTH-NOVICE`), una garanzia non toglie più l’unico esercizio di un grande muscolo, una distensione può lasciare il posto a una tirata (`P-PUSH-PULL`).
+- Kickback mai come unico isolamento dei tricipiti (`P-TRICEPS-KICKBACK`), glutei mai sopra ogni altro muscolo senza enfasi (`P-GLUTES-CAP`).
+- «Sostituisci» (`P-SWAP-HEAVY`): per un’alzata a 3-5 i manubri vanno in fondo.
+- Enfasi: il piano dice sempre se il distretto non ha trovato posto, anche quando le serie in più arrivano dai riempimenti. Un esercizio tenuto dal ciclo prima non cambia per entrare in un superset.
+- Peggiorano: muscoli sotto la fascia (2539 → 2868 piani: deltoidi laterali che cedono serie, polpacci in meno sedute), stesso multiarticolare due volte nella settimana (92 → 269, soprattutto con i soli manubri), chi comincia con un esercizio diverso per lo stesso schema (120 → 278), spinta e tirata (57 → 110) e femorali contro quadricipiti (32 → 90) nella forza breve, quota pesante (211 → 221). Una sola seduta per i polpacci resta in 846 piani (erano 938), soprattutto nella forza.
+- La distensione di Upper A nel 4 giorni è con i manubri: il carico noto della military press non serve più nei piani per la massa.
+- Giudice: 19 criteri nuovi con la prova di mutazione. Fonte nuova: Franke 2015 (solo abstract). Conflitti aperti nuovi: `C-REAR-DELTS`, `C-CALVES-SPREAD`.
+
 ## 0.71.0 — 2026-12-25
 
 Terzo parere sui piani: 118 piani letti alla cieca come un coach (media 6,8 su 10). Contratto invariato (3.11). Cambiano quasi tutti i piani di forza e di chi comincia, e molti altri. Numeri sui 7680 piani della matrice, prima e dopo, con lo stesso giudice (tabella completa in `docs/giudice-dei-piani.md`). Voto medio 90,4 → 95,5.

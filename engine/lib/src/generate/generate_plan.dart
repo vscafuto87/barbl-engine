@@ -15,7 +15,9 @@ import 'fill_to_minimum.dart';
 import 'fit_to_duration.dart';
 import 'prescribe.dart';
 import 'raise_to_band.dart';
+import 'share_isolation.dart';
 import 'spread_isolations.dart';
+import 'repeat_variants.dart';
 import 'result.dart';
 import 'select_template.dart';
 import 'trim_to_cap.dart';
@@ -71,7 +73,13 @@ GenerationResult generatePlanForProfile(Profile profile, KnowledgeBase kb) {
   final prescribed = prescribe(
     // Due isolamenti per lo stesso muscolo non stanno vicini
     // (P-ISOLATION-SPREAD).
-    spreadIsolations(capped, profile, builder.chosenPrescription, kb),
+    // e le varianti quasi uguali tornano nella settimana (P-ISOLATION-REPEAT).
+    spreadIsolations(
+      repeatVariants(capped, profile, builder.chosenPrescription, kb),
+      profile,
+      builder.chosenPrescription,
+      kb,
+    ),
     profile,
     kb,
     short: identical(builder, usual) ? null : short,
@@ -239,8 +247,15 @@ class _Builder {
     final deferred = deferToRamp(capped, p, chosenPrescription, kb);
     // Le tirate stanno dietro alle spinte (P-PUSH-PULL).
     final even = balancePulls(deferred, p, chosenPrescription, kb);
-    return chosenPrescription.backOffSets?.secondaryMaxSets == null
+    final restored = chosenPrescription.backOffSets?.secondaryMaxSets == null
         ? even
         : restoreAccessorySets(even, p, chosenPrescription, kb);
+    // Una delle alzate laterali diventa un'apertura posteriore (P-REAR-DELTS).
+    return trimHighest(
+      shareIsolation(restored, p, chosenPrescription, kb, selected),
+      p,
+      chosenPrescription,
+      kb,
+    );
   }
 }

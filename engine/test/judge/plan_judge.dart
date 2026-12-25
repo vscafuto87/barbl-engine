@@ -8,6 +8,7 @@ library;
 import 'package:barbl_engine/barbl_engine.dart';
 
 import 'coach_checks.dart';
+import 'coach_checks_next.dart';
 import 'plan_details.dart';
 
 /// Quanto pesa un difetto: [error] non è mai accettabile (il test vuole zero),
@@ -270,7 +271,7 @@ const Map<String, Criterion> criteria = {
   'strength_reps_too_low': Criterion(
     Area.structure,
     10,
-    'P-STRENGTH-DUMBBELL-REPS, P-STRENGTH-NOVICE: con la forza, un '
+    'P-DUMBBELL-REPS, P-STRENGTH-NOVICE: con la forza, un '
     'multiarticolare con manubri sotto le 6 ripetizioni (8 per chi comincia) '
     'o, per chi comincia, un\'alzata con carico sotto le 6',
   ),
@@ -342,6 +343,102 @@ const Map<String, Criterion> criteria = {
     15,
     'P-BOTH-HEAVY: «massa e forza» con il bilanciere e nessun multiarticolare '
     'sotto le 6 ripetizioni',
+  ),
+  // Il secondo parere di un coach (`coach_checks_next.dart`).
+  'beginner_reps_low': Criterion(
+    Area.structure,
+    8,
+    'P-STRENGTH-NOVICE: chi comincia sotto 6 ripetizioni, con qualunque obiettivo',
+  ),
+  'goblet_after_two_years': Criterion(
+    Area.structure,
+    10,
+    'P-GOBLET-LIMIT: oltre i due anni, goblet squat con il bilanciere o le macchine a disposizione, o prima di un unilaterale con i manubri',
+  ),
+  'superset_two_places': Criterion(
+    Area.structure,
+    8,
+    'P-SUPERSET-NEARBY: superset che occupa due stazioni, o una panca con due inclinazioni',
+  ),
+  'rear_delts_forgotten': Criterion(
+    Area.balance,
+    10,
+    'P-REAR-DELTS: deltoidi posteriori a non più di 3,5 serie con i laterali ad almeno 7',
+  ),
+  'hinge_before_deadlift': Criterion(
+    Area.recovery,
+    20,
+    'P-STRENGTH-HINGE-SPACING: stacco rumeno pesante nei due giorni prima dello stacco',
+  ),
+  'deadlift_after_squat': Criterion(
+    Area.recovery,
+    15,
+    'P-AXIAL-SESSION-CAP: fuori dalla forza, stacco da terra dopo lo squat',
+  ),
+  'hip_thrust_station': Criterion(
+    Area.structure,
+    5,
+    'P-HIP-THRUST-COMPOUND: hip thrust a macchina o multipower sotto i 90 s o senza riscaldamento',
+  ),
+  'hip_thrust_dumbbell': Criterion(
+    Area.structure,
+    10,
+    'P-HIP-THRUST-COMPOUND: hip thrust con manubrio dove ci sono bilanciere o macchina',
+  ),
+  'dumbbell_reps': Criterion(
+    Area.structure,
+    8,
+    'P-DUMBBELL-REPS: multiarticolare con manubri sotto 6 ripetizioni (8 per chi comincia) o con un intervallo più stretto di 4',
+  ),
+  'swap_light_first': Criterion(
+    Area.structure,
+    3,
+    'P-SWAP-HEAVY: la prima alternativa di un’alzata a 3-5 è con i manubri',
+  ),
+  'calves_spread': Criterion(
+    Area.recovery,
+    5,
+    'P-CALVES-SPREAD: polpacci in giorni consecutivi o in più di tre sedute',
+  ),
+  'calves_once': Criterion(
+    Area.balance,
+    5,
+    'P-FREQ-MIN-2: polpacci in meno di due sedute, da 60 minuti in su',
+  ),
+  'variants_not_repeated': Criterion(
+    Area.variety,
+    20,
+    'P-ISOLATION-REPEAT: più di due famiglie di isolamenti cambiano variante nella settimana',
+  ),
+  'kickback_only': Criterion(
+    Area.structure,
+    10,
+    'P-TRICEPS-KICKBACK: il kickback è l’unico isolamento dei tricipiti',
+  ),
+  'glutes_highest': Criterion(
+    Area.balance,
+    10,
+    'P-GLUTES-CAP: senza enfasi, i glutei sono il muscolo con più serie',
+  ),
+  'strength_no_deadlift': Criterion(
+    Area.balance,
+    20,
+    'P-STRENGTH-NOVICE: forza con il bilanciere senza stacco da terra',
+  ),
+  'bench_behind_press': Criterion(
+    Area.balance,
+    15,
+    'P-STRENGTH-STRUCTURE: forza con meno serie di panca che di distensioni sopra la testa',
+  ),
+  'strength_time_unused': Criterion(
+    Area.time,
+    15,
+    'P-STRENGTH-TIME: almeno 20 minuti liberi a seduta con un grande gruppo sotto 8 serie',
+  ),
+  'strength_press_light': Criterion(
+    Area.structure,
+    5,
+    'P-STRENGTH-STRUCTURE: con il bilanciere, nessun military press nella forza',
   ),
   // Errori: mai accettabili.
   'contract_invalid': Criterion.error('il piano non rispetta lo schema'),
@@ -474,6 +571,7 @@ List<Finding> judgePlan(
   final findings = <Finding>[
     if (profile != null) ...judgeDetails(plan, kb, profile),
     if (profile != null) ...judgeAsCoach(plan, kb, profile),
+    if (profile != null) ...judgeAsSecondCoach(plan, kb, profile),
   ];
   final chosenDays = ((profile?['weekdays'] as List?) ?? const []).isNotEmpty;
   final goal = plan['goal'] as String;
@@ -723,7 +821,9 @@ List<Finding> judgePlan(
             s,
     ];
     // Chi comincia ripete di proposito (`P-BEGINNER-REPEAT`).
-    if (fresh.isNotEmpty && experience != 'under_6_months') {
+    // Un isolamento ripetuto due volte a settimana va bene
+    // (`P-ISOLATION-REPEAT`).
+    if (fresh.isNotEmpty && ex!.isCompound && experience != 'under_6_months') {
       findings.add(
         Finding('duplicate_in_week', '$id in $a e $b (libero: ${fresh.first})'),
       );

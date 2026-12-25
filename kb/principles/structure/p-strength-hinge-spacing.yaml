@@ -1,0 +1,21 @@
+id: P-STRENGTH-HINGE-SPACING
+topic: structure
+statement:
+  it: 'Con l’obiettivo forza niente stacco rumeno pesante nelle 48 ore prima dello stacco da terra: le
+    due alzate caricano la stessa schiena e gli stessi femorali. Nel piano a 3 giorni il rumeno si fa
+    più leggero o lascia il posto al leg curl. Fuori dalla forza lo stacco da terra non viene dopo lo
+    squat nella stessa seduta: lo slot dell’anca prende un rumeno o un altro esercizio meno faticoso.
+    È una scelta di design.'
+  en: 'With a strength goal there is no heavy Romanian deadlift in the 48 hours before the conventional
+    deadlift: both lifts load the same back and the same hamstrings. In the 3-day plan the Romanian deadlift
+    is lighter or gives way to the leg curl. Outside strength goals the conventional deadlift does not
+    follow the squat in the same session: the hip slot takes a Romanian deadlift or another less tiring
+    exercise. It is a design choice.'
+evidence: design
+status: provisional
+reviewedBy: null
+feeds:
+- templates
+sources:
+- id: barbl-design
+  access: full_text
