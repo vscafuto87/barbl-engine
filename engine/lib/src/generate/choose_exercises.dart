@@ -831,10 +831,15 @@ Result<List<ChosenSession>> chooseExercises(
             ? besides(pool.take(width))
             : const <KbExercise>[];
         if (inSuperset && closest.isEmpty) {
-          closest = besides([
+          final reserves = besides([
             for (final e in pool.skip(width))
               if (e.pattern == pool.first.pattern && !e.loadFallback) e,
-          ]).take(1).toList();
+          ]);
+          // Prima una riserva che la settimana non usa (`P-WEEK-VARIATION`).
+          closest = [
+            ...reserves.where((e) => !chosenInWeek.contains(e.id)),
+            ...reserves,
+          ].take(1).toList();
         }
         // Tra i vicini, prima quelli che non allenano un muscolo del compagno
         // (`P-SUPERSET-ANTAGONIST`).
