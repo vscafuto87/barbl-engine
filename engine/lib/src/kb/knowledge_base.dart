@@ -26,6 +26,7 @@ class KnowledgeBase {
     required this.gymTypes,
     this.supersetPortableRequires = const {},
     this.supersetSharedStation = const {},
+    this.supersetLeavesStation = const {},
     this.supersetSharedMachines = const [],
     this.supersetCrowdedRequires = const {},
     this._cableStationOf = const {},
@@ -135,6 +136,7 @@ class KnowledgeBase {
       gymTypes: gymTypes,
       supersetPortableRequires: proximityGroup('portableRequires'),
       supersetSharedStation: proximityGroup('sharedStation'),
+      supersetLeavesStation: proximityGroup('leavesStation'),
       supersetSharedMachines: [
         if (proximity['sharedMachines'] case final List<Object?> groups)
           for (final g in groups)
@@ -748,6 +750,24 @@ class KnowledgeBase {
   bool sameFamily(String a, String b) =>
       a == b || (_familyOf[a] != null && _familyOf[a] == _familyOf[b]);
 
+  /// Una spinta inclinata quando la settimana ne ha più di una dello stesso
+  /// schema (`parameters/exerciseChoice`, `pressAngle`, `P-CHEST-ANGLES`);
+  /// nullo se manca.
+  KbPressAngle? get pressAngle {
+    final v = _choice('pressAngle');
+    if (v is! Map) return null;
+    const path = 'parameters.exerciseChoice.pressAngle';
+    final map = asMap(v, path);
+    return KbPressAngle(
+      pattern: stringAt(map, 'pattern', path),
+      minExercises: intAt(map, 'minExercises', path),
+      experiences: stringsAt(map, 'experiences', path).toSet(),
+      goals: stringsAt(map, 'goals', path).toSet(),
+      enough: stringsAt(map, 'enough', path).toSet(),
+      candidates: stringsAt(map, 'candidates', path),
+    );
+  }
+
   /// Vero se due sedute che allenano un muscolo con varianti della stessa
   /// famiglia usano lo stesso isolamento (`P-ISOLATION-REPEAT`).
   bool get repeatFamilyInWeek => _choice('repeatFamilyInWeek') == true;
@@ -975,6 +995,10 @@ class KnowledgeBase {
   /// stazione (`equipment.supersetProximity.sharedStation`).
   final Set<String> supersetSharedStation;
 
+  /// Esercizi che si fanno camminando: l'altro del superset non può volere
+  /// niente che loro non portino con sé (`P-SUPERSET-NEARBY`).
+  final Set<String> supersetLeavesStation;
+
   /// Schemi le cui macchine stanno una accanto all'altra (leg extension e leg
   /// curl).
   final List<Set<String>> supersetSharedMachines;
@@ -1001,6 +1025,10 @@ class KnowledgeBase {
     if (supersetPortableRequires.isEmpty && supersetSharedStation.isEmpty) {
       return true;
     }
+    bool leaves(KbExercise x, KbExercise other) =>
+        supersetLeavesStation.contains(x.id) &&
+        !other.requires.every(x.requires.contains);
+    if (leaves(a, b) || leaves(b, a)) return false;
     final pa = portable(a), pb = portable(b);
     if (!pa &&
         !pb &&

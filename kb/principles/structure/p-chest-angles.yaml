@@ -1,0 +1,24 @@
+id: P-CHEST-ANGLES
+topic: structure
+statement:
+  it: 'Dai sei mesi in su, fuori dalla forza, una settimana con due spinte orizzontali diverse ne ha una
+    inclinata. In uno studio di otto settimane su 47 uomini non allenati, a parità di serie, la panca
+    inclinata ha fatto crescere di più la parte alta del petto (uno dei tre punti misurati), mentre negli
+    altri due punti e nella forza le differenze non c’erano. Il gruppo che faceva tutte e due le panche
+    non è cresciuto più di quello con la sola panca piana: che una spinta inclinata accanto a una piana
+    aiuti resta una scelta di design.'
+  en: 'From six months of training up, outside strength, a week with two different horizontal presses
+    has one on an incline. In an eight-week study of 47 untrained men, at equal sets, the incline bench
+    grew the upper chest more (one of the three sites measured), while the other two sites and strength
+    showed no difference. The group doing both benches did not grow more than the flat-only group: that
+    an incline press next to a flat one helps remains a design choice.'
+evidence: low
+status: provisional
+reviewedBy: null
+feeds:
+- parameters/exerciseChoice
+sources:
+- id: chaves-2020-incline-bench
+  access: abstract_only
+- id: barbl-design
+  access: full_text

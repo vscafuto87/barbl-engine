@@ -771,6 +771,34 @@ class KbLatWork {
   final List<String> candidates;
 }
 
+/// Una spinta con un'altra inclinazione al posto di una delle tante uguali
+/// (`pressAngle` di `parameters/exerciseChoice`, `P-CHEST-ANGLES`).
+class KbPressAngle {
+  const KbPressAngle({
+    required this.pattern,
+    required this.minExercises,
+    required this.experiences,
+    required this.goals,
+    required this.enough,
+    required this.candidates,
+  });
+
+  /// Pattern delle spinte e quante diverse ne servono perché valga la regola.
+  final String pattern;
+  final int minExercises;
+
+  /// Livelli e obiettivi a cui si applica.
+  final Set<String> experiences;
+  final Set<String> goals;
+
+  /// Esercizi che bastano da soli: con uno di questi nella settimana non cambia
+  /// nulla.
+  final Set<String> enough;
+
+  /// Esercizi che entrano, in ordine.
+  final List<String> candidates;
+}
+
 /// Pattern di spinta e di tirata, il muscolo che dice chi è indietro e quante
 /// serie di spinta per ogni serie di tirata sono troppe (`P-PUSH-PULL`).
 class KbPushPull {

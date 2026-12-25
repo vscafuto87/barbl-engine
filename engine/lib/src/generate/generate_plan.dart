@@ -3,6 +3,7 @@ import '../kb/knowledge_base.dart';
 import '../kb/models.dart';
 import 'add_back_off_sets.dart';
 import 'add_lat_work.dart';
+import 'add_press_angle.dart';
 import 'add_volume_ramp.dart';
 import 'apply_emphasis.dart';
 import 'assemble_plan.dart';
@@ -79,7 +80,13 @@ GenerationResult generatePlanForProfile(Profile profile, KnowledgeBase kb) {
     spreadIsolations(
       repeatVariants(
         // Un pullover senza tirate dall'alto (P-LAT-WITHOUT-PULLDOWN).
-        addLatWork(capped, profile, builder.chosenPrescription, kb),
+        // e una spinta inclinata quando ce ne sono due o più (P-CHEST-ANGLES).
+        addPressAngle(
+          addLatWork(capped, profile, builder.chosenPrescription, kb),
+          profile,
+          builder.chosenPrescription,
+          kb,
+        ),
         profile,
         builder.chosenPrescription,
         kb,
