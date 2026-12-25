@@ -9,6 +9,7 @@ import 'package:barbl_engine/barbl_engine.dart';
 
 import 'coach_checks.dart';
 import 'coach_checks_next.dart';
+import 'coach_checks_third.dart';
 import 'plan_details.dart';
 
 /// Quanto pesa un difetto: [error] non è mai accettabile (il test vuole zero),
@@ -440,6 +441,77 @@ const Map<String, Criterion> criteria = {
     5,
     'P-STRENGTH-STRUCTURE: con il bilanciere, nessun military press nella forza',
   ),
+  // Il terzo parere (`coach_checks_third.dart`).
+  'goblet_only': Criterion(
+    Area.structure,
+    20,
+    'P-GOBLET-LIMIT: tra sei mesi e due anni il goblet squat apre le gambe in ogni seduta',
+  ),
+  'goblet_with_barbell': Criterion(
+    Area.structure,
+    8,
+    'P-GOBLET-LIMIT: goblet squat come primo lavoro per le gambe con il bilanciere a disposizione, dai sei mesi in su',
+  ),
+  'novice_strength_light': Criterion(
+    Area.structure,
+    20,
+    'P-STRENGTH-NOVICE: forza con i manubri e tutte le alzate da 8 ripetizioni in su',
+  ),
+  'dumbbell_long_rest': Criterion(
+    Area.time,
+    5,
+    'P-DUMBBELL-REST: con la forza, più di 180 secondi di recupero con i manubri',
+  ),
+  'strength_lift_once': Criterion(
+    Area.balance,
+    20,
+    'P-STRENGTH-EXPOSURE: con la forza squat o stacco in meno di due sedute (meno di 4 serie con 2 giorni)',
+  ),
+  'no_direct_arms': Criterion(
+    Area.volume,
+    20,
+    'P-ARMS-DIRECT: fuori dalla forza nessuna serie diretta per bicipiti o tricipiti',
+  ),
+  'minor_filler': Criterion(
+    Area.volume,
+    5,
+    'P-FILL-LAST: trapezi, avambracci, abduttori o adduttori con un altro muscolo ancora sotto la fascia',
+  ),
+  'novice_volume': Criterion(
+    Area.volume,
+    5,
+    'P-NOVICE-SESSION: chi comincia con più di 21 serie o di 7 esercizi in una seduta',
+  ),
+  'no_lat_work': Criterion(
+    Area.balance,
+    5,
+    'P-LAT-WITHOUT-PULLDOWN: senza una tirata verticale il dorso ha solo rematori',
+  ),
+  'vertical_pull_once': Criterion(
+    Area.balance,
+    5,
+    'P-PATTERNS: una sola tirata verticale a settimana e almeno 7 serie di rematore, da 4 giorni in su',
+  ),
+  'no_incline': Criterion(
+    Area.balance,
+    5,
+    'P-CHEST-ANGLES: dai sei mesi in su due o più spinte orizzontali e nessuna inclinata',
+  ),
+  'lateral_before_press': Criterion(
+    Area.structure,
+    5,
+    'P-EXERCISE-ORDER: alzate laterali prima di una distensione sopra la testa',
+  ),
+  'superset_walking': Criterion(
+    Area.structure,
+    5,
+    'P-SUPERSET-NEARBY: affondi camminati in superset con una stazione',
+  ),
+  'superset_reload': Criterion(
+    Area.structure,
+    5,
+    'P-SUPERSET-ONE-BARBELL: due esercizi con lo stesso bilanciere o multipower, da ricaricare a ogni giro',
+  ),
   // Errori: mai accettabili.
   'contract_invalid': Criterion.error('il piano non rispetta lo schema'),
   'duration_over': Criterion.error('la seduta stimata supera il tempo scelto'),
@@ -572,6 +644,7 @@ List<Finding> judgePlan(
     if (profile != null) ...judgeDetails(plan, kb, profile),
     if (profile != null) ...judgeAsCoach(plan, kb, profile),
     if (profile != null) ...judgeAsSecondCoach(plan, kb, profile),
+    if (profile != null) ...judgeAsThirdCoach(plan, kb, profile),
   ];
   final chosenDays = ((profile?['weekdays'] as List?) ?? const []).isNotEmpty;
   final goal = plan['goal'] as String;
