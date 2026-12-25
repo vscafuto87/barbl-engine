@@ -335,20 +335,38 @@
     "repsCeiling": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["min", "max"],
+      "required": [
+        "min",
+        "max"
+      ],
       "properties": {
-        "min": {"type": "integer", "minimum": 1},
-        "max": {"type": "integer", "minimum": 1}
+        "min": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max": {
+          "type": "integer",
+          "minimum": 1
+        }
       },
       "description": "Intervallo di ripetizioni che sostituisce quello del ruolo (o dello slot) quando quello arriva oltre max: lo stacco da terra e il sumo restano a 5-8 anche come complementari della massa (P-HINGE-FLOOR). Facoltativo."
     },
     "repsFloor": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["min", "max"],
+      "required": [
+        "min",
+        "max"
+      ],
       "properties": {
-        "min": {"type": "integer", "minimum": 1},
-        "max": {"type": "integer", "minimum": 1}
+        "min": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max": {
+          "type": "integer",
+          "minimum": 1
+        }
       },
       "description": "Intervallo di ripetizioni che sostituisce quello del ruolo (o dello slot) quando quello scende sotto min: affondi, bulgari, esercizi a una gamba e lat machine restano a 8-12 anche con l'obiettivo forza, i rematori non scendono sotto 4-6 (P-REPS-FLOOR). Facoltativo."
     },
@@ -360,7 +378,16 @@
       "type": "array",
       "uniqueItems": true,
       "minItems": 1,
-      "items": {"enum": ["shoulder", "elbow", "wrist", "lower_back", "hip", "knee"]},
+      "items": {
+        "enum": [
+          "shoulder",
+          "elbow",
+          "wrist",
+          "lower_back",
+          "hip",
+          "knee"
+        ]
+      },
       "description": "Zone (valori di protectedAreas del profilo del contratto) che l'esercizio carica in modo importante rispetto agli equivalenti dello stesso pattern. Con una zona protetta nel profilo il motore lo sceglie solo se lo slot non offre altro (P-PROTECT-AREA) e lo toglie dalle alternative finché ne resta una. Facoltativo."
     },
     "noFailure": {
@@ -374,6 +401,20 @@
     "lengthenedPartials": {
       "type": "boolean",
       "description": "Isolamento che porta il muscolo in allungamento sotto carico e regge i parziali in allungamento dopo il cedimento (lastSet lengthened_partials, P-LENGTHENED-PARTIALS). Senza, uno slot con lengthened_partials dà il cedimento. Predefinito false."
+    },
+    "loadedIsolation": {
+      "description": "Isolamento con un carico da multiarticolare: fa il riscaldamento, recupera almeno restSeconds e viene prima degli altri isolamenti (P-HIP-THRUST-COMPOUND).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "restSeconds"
+      ],
+      "properties": {
+        "restSeconds": {
+          "type": "integer",
+          "minimum": 60
+        }
+      }
     }
   }
 }

@@ -8,6 +8,7 @@ requires:
 - bench
 pattern: knee_flexion
 mechanics: isolation
+noFailure: true
 muscles:
   primary: hamstrings
   secondary: []

@@ -1,0 +1,35 @@
+id: P-STRENGTH-NOVICE
+topic: structure
+statement:
+  it: 'Chi si allena da meno di sei mesi e vuole più forza comincia con 6-8 ripetizioni sui multiarticolari
+    (8-10 con i manubri), non con 3-5. Con due o tre ripetizioni di margine è un carico che si potrebbe
+    sollevare 8-12 volte, quello che la posizione dell’ACSM del 2009 consiglia ai principianti; una meta-analisi
+    del 2003 trova che chi non è allenato guadagna di più intorno al 60% del massimale, chi lo è intorno
+    all’80%. La posizione dell’ACSM del 2026 indica almeno l’80% per la forza senza distinguere il livello:
+    qui si preferisce imparare il movimento con un carico più leggero, e salirà la progressione a ogni
+    seduta. L’intervallo 6-8 è una scelta di design dentro queste indicazioni.'
+  en: 'Someone who has trained for less than six months and wants more strength starts with 6-8 reps on
+    compound lifts (8-10 with dumbbells), not 3-5. With two or three reps in hand that is a load you could
+    lift 8-12 times, the one the 2009 ACSM position stand recommends for novices; a 2003 meta-analysis
+    finds that untrained people gain most around 60% of the maximum and trained people around 80%. The
+    2026 ACSM position stand sets at least 80% for strength without separating levels: here learning the
+    movement with a lighter load comes first, and progression raises it every session. The 6-8 range is
+    a design choice within that guidance.'
+evidence: medium
+status: provisional
+reviewedBy: null
+feeds:
+- prescriptions/beginner_strength
+sources:
+- id: acsm-2009-progression-models
+  access: abstract_only
+  note: 'principianti: carichi da 8-12 ripetizioni massime'
+- id: rhea-2003-strength-dose
+  access: abstract_only
+  note: 60% del massimale per chi non è allenato, 80% per chi lo è
+- id: acsm-2026-resistance-training
+  pages:
+  - 855
+  access: full_text
+- id: barbl-design
+  access: full_text

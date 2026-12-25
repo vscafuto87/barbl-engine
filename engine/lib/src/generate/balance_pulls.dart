@@ -105,7 +105,7 @@ List<ChosenSession>? _oneMorePull(
           b: b,
           j: j,
           sets: sets,
-          heavy: share != null && slotReps(slot, role).max <= share.repsMax,
+          heavy: share != null && isHeavySlot(slot, role, share.repsMax),
         ));
       }
     }
@@ -384,8 +384,11 @@ ChosenSession? _donate(
       final tier =
           share != null &&
               short &&
-              slotReps(slot, prescription.roles[slot.slot.role]!).max <=
-                  share.repsMax
+              isHeavySlot(
+                slot,
+                prescription.roles[slot.slot.role]!,
+                share.repsMax,
+              )
           ? 3
           : isPush || m == rule.pushMuscle
           ? 0

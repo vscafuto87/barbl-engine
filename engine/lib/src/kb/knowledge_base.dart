@@ -628,6 +628,22 @@ class KnowledgeBase {
       for (final id in ids) '$id',
   };
 
+  /// Esercizi di riserva e quelli che ne prendono il posto (`reserves`,
+  /// `P-LEG-CURL-MACHINE`): la riserva si propone solo se nessuno degli altri si
+  /// può fare.
+  late final Map<String, List<String>> reserveExercises = {
+    if (_choice('reserves') case final Map<Object?, Object?> all)
+      for (final e in all.entries)
+        '${e.key}': [for (final id in e.value! as List<Object?>) '$id'],
+  };
+
+  /// Livelli che ripetono i multiarticolari tra le sedute (`repeatCompounds`,
+  /// `P-BEGINNER-REPEAT`).
+  late final Set<String> repeatCompounds = {
+    if (_choice('repeatCompounds') case final List<Object?> levels)
+      for (final l in levels) '$l',
+  };
+
   /// Zona (`jointStress`) di [axialMaxSets].
   String? get axialArea => _fill('axialArea') as String?;
 

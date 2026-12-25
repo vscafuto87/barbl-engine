@@ -57,7 +57,7 @@ List<ChosenSession> addBackOffSets(
       return null;
     }
     final role = prescription.roles[slot.slot.role]!;
-    return slotReps(slot, role).max <= share.repsMax
+    return isHeavySlot(slot, role, share.repsMax)
         ? backOff.secondaryMaxSets
         : null;
   }

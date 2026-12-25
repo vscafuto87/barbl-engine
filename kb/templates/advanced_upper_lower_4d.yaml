@@ -480,7 +480,6 @@ sessions:
       - single_leg_press
       byGoal:
         strength:
-          role: main
           candidates:
           - pause_squat
           - squat
@@ -489,8 +488,11 @@ sessions:
           - goblet_squat
           - leg_press
           equivalent: 1
+          repsOverride:
+            min: 5
+            max: 8
           reason:
-            it: Secondo squat della settimana per la forza (P-STRENGTH-STRUCTURE, P-FREQ-STR, P-STRENGTH-VARIATION).
+            it: 'Dopo lo stacco pesante lo squat è l’alzata leggera della settimana (P-STRENGTH-ORDER).'
   - type: superset
     label: A
     slots:

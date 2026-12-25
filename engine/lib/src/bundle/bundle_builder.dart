@@ -339,6 +339,10 @@ BundleResult buildBundle(Directory kbDir, {String? kbCommit}) {
   for (final (key, ids) in [
     for (final e in families.entries) ('families.${e.key}', e.value),
     ('uncommon', choice?['uncommon']),
+    for (final e
+        in (_asMapOrNull(choice?['reserves']) ?? const <String, Object?>{})
+            .entries)
+      ('reserves', [e.key, ..._asListOrEmpty(e.value)]),
   ]) {
     for (final id in _asListOrEmpty(ids)) {
       if (!exercises.containsKey(id)) {

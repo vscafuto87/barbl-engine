@@ -244,8 +244,11 @@ sessions:
           - goblet_squat
           - leg_press
           equivalent: 1
+          repsOverride:
+            min: 5
+            max: 8
           reason:
-            it: Secondo squat della settimana per la forza, da complementare perché lo stacco da terra è il principale di questa seduta (P-STRENGTH-STRUCTURE, P-FREQ-STR, P-SPLIT-FULL-BODY-2D).
+            it: 'Dopo lo stacco pesante lo squat è l’alzata leggera della settimana (P-STRENGTH-ORDER).'
   - type: single
     slots:
     - pattern: hinge

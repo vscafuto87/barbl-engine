@@ -118,6 +118,52 @@
                   ]
                 }
               ]
+            },
+            "repsFloorByEquipment": {
+              "description": "Intervallo che sostituisce quello del ruolo o dello slot quando scende sotto il suo minimo, per attrezzo dell'esercizio (P-STRENGTH-DUMBBELL-REPS).",
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "min",
+                  "max"
+                ],
+                "properties": {
+                  "min": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "max": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            },
+            "repsByGoal": {
+              "description": "Ripetizioni del ruolo per un obiettivo del profilo che condivide la prescrizione (P-BOTH-HEAVY).",
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "min",
+                  "max"
+                ],
+                "properties": {
+                  "min": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "max": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
             }
           }
         },
@@ -187,6 +233,52 @@
                   ]
                 }
               ]
+            },
+            "repsFloorByEquipment": {
+              "description": "Intervallo che sostituisce quello del ruolo o dello slot quando scende sotto il suo minimo, per attrezzo dell'esercizio (P-STRENGTH-DUMBBELL-REPS).",
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "min",
+                  "max"
+                ],
+                "properties": {
+                  "min": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "max": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            },
+            "repsByGoal": {
+              "description": "Ripetizioni del ruolo per un obiettivo del profilo che condivide la prescrizione (P-BOTH-HEAVY).",
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "min",
+                  "max"
+                ],
+                "properties": {
+                  "min": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "max": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
             }
           }
         },
@@ -394,24 +486,71 @@
       "type": "object",
       "description": "Quota minima di serie pesanti della settimana (P-STRENGTH-REP-ZONE): una serie è pesante se il massimo delle sue ripetizioni non supera repsMax. Il motore toglie serie ed esercizi a ripetizioni moderate finché la quota c'è, e non aggiunge estensioni moderate che la abbassano.",
       "additionalProperties": false,
-      "required": ["repsMax", "minShare"],
+      "required": [
+        "repsMax",
+        "minShare"
+      ],
       "properties": {
-        "repsMax": {"type": "integer", "minimum": 1},
-        "minShare": {"type": "number", "exclusiveMinimum": 0, "maximum": 1}
+        "repsMax": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "minShare": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        }
       }
     },
     "backOffSets": {
       "type": "object",
       "description": "Serie in più alle alzate principali quando la seduta ha tempo (P-STRENGTH-BACKOFF): gli slot con un pattern di patterns, o con un ruolo di roles e un esercizio multiarticolare pesante (heavyCompound), ricevono una serie alla volta, a giro tra le alzate della seduta, fino a maxSets, prima delle estensioni.",
       "additionalProperties": false,
-      "required": ["maxSets", "roles"],
+      "required": [
+        "maxSets",
+        "roles"
+      ],
       "properties": {
-        "maxSets": {"type": "integer", "minimum": 1},
-        "secondaryMaxSets": {"type": "integer", "minimum": 1, "description": "Serie a cui arrivano gli altri multiarticolari pesanti quando, dopo estensioni ed enfasi, la seduta ha ancora tempo; poi i complementari tornano alle serie del ruolo finché la quota pesante regge (P-STRENGTH-TIME). Assente = mai."},
-        "secondaryPatterns": {"type": "array", "items": {"type": "string"}, "description": "Pattern degli altri multiarticolari pesanti che crescono fino a secondaryMaxSets."},
-        "roles": {"type": "array", "items": {"enum": ["main", "secondary", "accessory", "core"]}},
-        "patterns": {"type": "array", "items": {"type": "string"}},
-        "extraPatterns": {"type": "array", "items": {"type": "string"}, "description": "Pattern che ricevono le serie in più ma che il taglio per la durata può togliere, dopo gli altri."}
+        "maxSets": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "secondaryMaxSets": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Serie a cui arrivano gli altri multiarticolari pesanti quando, dopo estensioni ed enfasi, la seduta ha ancora tempo; poi i complementari tornano alle serie del ruolo finché la quota pesante regge (P-STRENGTH-TIME). Assente = mai."
+        },
+        "secondaryPatterns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Pattern degli altri multiarticolari pesanti che crescono fino a secondaryMaxSets."
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "main",
+              "secondary",
+              "accessory",
+              "core"
+            ]
+          }
+        },
+        "patterns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "extraPatterns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Pattern che ricevono le serie in più ma che il taglio per la durata può togliere, dopo gli altri."
+        }
       }
     },
     "supersetRestSeconds": {
@@ -421,10 +560,19 @@
       "description": "Recuperi più corti di isolamenti e superset con un isolamento, solo nelle sedute in cui servono perché un muscolo non resti sotto il minimo della fascia (P-REST-SHORT). Assente = mai.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["accessorySeconds", "supersetSeconds"],
+      "required": [
+        "accessorySeconds",
+        "supersetSeconds"
+      ],
       "properties": {
-        "accessorySeconds": {"type": "integer", "minimum": 1},
-        "supersetSeconds": {"type": "integer", "minimum": 1}
+        "accessorySeconds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "supersetSeconds": {
+          "type": "integer",
+          "minimum": 1
+        }
       }
     },
     "compoundSupersetRestSeconds": {
@@ -435,7 +583,14 @@
     "rampRoles": {
       "type": "array",
       "uniqueItems": true,
-      "items": {"enum": ["main", "secondary", "accessory", "core"]},
+      "items": {
+        "enum": [
+          "main",
+          "secondary",
+          "accessory",
+          "core"
+        ]
+      },
       "description": "Ruoli che possono ricevere rampSets (parameters/volumeRamp). Assente = nessuna rampa."
     },
     "rampSets": {
@@ -451,8 +606,16 @@
       "type": "object",
       "description": "Stima della durata della seduta: per esercizio (perExercise, P-TIME-ESTIMATE) o, nelle KB di prova, piatta (minutesPerSet).",
       "anyOf": [
-        {"required": ["perExercise"]},
-        {"required": ["minutesPerSet"]}
+        {
+          "required": [
+            "perExercise"
+          ]
+        },
+        {
+          "required": [
+            "minutesPerSet"
+          ]
+        }
       ],
       "properties": {
         "minutesPerSet": {
@@ -473,12 +636,30 @@
           "type": "object",
           "description": "Ogni esercizio di un blocco singolo costa serie × (setSeconds + repSeconds × media delle ripetizioni + recupero del ruolo) + changeoverSeconds, più warmupSeconds se fa il riscaldamento; un superset costa le esecuzioni, il recupero del blocco una volta per giro e, per esercizio, riscaldamento e cambio. Totale arrotondato per eccesso al minuto.",
           "additionalProperties": false,
-          "required": ["setSeconds", "warmupSeconds", "changeoverSeconds"],
+          "required": [
+            "setSeconds",
+            "warmupSeconds",
+            "changeoverSeconds"
+          ],
           "properties": {
-            "setSeconds": {"type": "integer", "exclusiveMinimum": 0, "description": "Parte fissa dell'esecuzione di una serie."},
-            "repSeconds": {"type": "integer", "minimum": 0, "description": "Secondi per ripetizione, per la media dell'intervallo prescritto (P-TIME-ESTIMATE). Assente = 0."},
-            "warmupSeconds": {"type": "integer", "minimum": 0},
-            "changeoverSeconds": {"type": "integer", "minimum": 0}
+            "setSeconds": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "description": "Parte fissa dell'esecuzione di una serie."
+            },
+            "repSeconds": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Secondi per ripetizione, per la media dell'intervallo prescritto (P-TIME-ESTIMATE). Assente = 0."
+            },
+            "warmupSeconds": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "changeoverSeconds": {
+              "type": "integer",
+              "minimum": 0
+            }
           }
         },
         "techniqueMinutes": {
@@ -526,6 +707,10 @@
           "type": "string"
         }
       }
+    },
+    "heavyFirst": {
+      "description": "La seduta si apre con la sua alzata pesante (P-STRENGTH-ORDER). Predefinito false.",
+      "type": "boolean"
     }
   }
 }

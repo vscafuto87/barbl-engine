@@ -6,7 +6,21 @@ import 'choose_exercises.dart';
 /// Colonna di recupero di un esercizio: per `upper_body` e `legs` la decide la
 /// seduta; per `full_body` la decide la regione del pattern dell'esercizio
 /// scelto (`kb/vocab/patterns.yaml`).
+///
+/// Un isolamento con un carico da multiarticolare (`loadedIsolation`,
+/// `P-HIP-THRUST-COMPOUND`) recupera almeno i suoi secondi.
 int restFor(String focus, KbRole role, KbExercise exercise, KnowledgeBase kb) {
+  final rest = _roleRest(focus, role, exercise, kb);
+  final least = exercise.loadedIsolation?.restSeconds ?? rest;
+  return rest > least ? rest : least;
+}
+
+int _roleRest(
+  String focus,
+  KbRole role,
+  KbExercise exercise,
+  KnowledgeBase kb,
+) {
   switch (focus) {
     case 'upper_body':
       return role.restUpper;
@@ -62,16 +76,32 @@ int? slotSets(ChosenSlot slot, KbPrescription prescription) {
 /// `repsRotation` (`P-REPS-ROTATION`), altrimenti quelle del ruolo. Il
 /// risultato è sostituito dall'intervallo dell'esercizio quando il massimo va
 /// oltre `repsCeiling` (`P-HINGE-FLOOR`) o il minimo scende sotto `repsFloor`
-/// (`P-REPS-FLOOR`). Le stesse ripetizioni valgono per il piano e per la stima
+/// (`P-REPS-FLOOR`), e poi da quello dell'attrezzo (`repsFloorByEquipment` del
+/// ruolo, `P-STRENGTH-DUMBBELL-REPS`). Le stesse ripetizioni valgono per il piano e per la stima
 /// della durata.
-({int min, int max}) slotReps(ChosenSlot slot, KbRole role) => _withinExercise(
-  slot,
-  slot.slot.repsOverride ??
-      role.repsByMuscle[slot.exercise.primaryMuscle] ??
-      (rotatesReps(slot, role)
-          ? role.repsRotation[slot.rotation % role.repsRotation.length]
-          : (min: role.repsMin, max: role.repsMax)),
-);
+({int min, int max}) slotReps(ChosenSlot slot, KbRole role) {
+  final reps = _withinExercise(
+    slot,
+    slot.slot.repsOverride ??
+        role.repsByMuscle[slot.exercise.primaryMuscle] ??
+        (rotatesReps(slot, role)
+            ? role.repsRotation[slot.rotation % role.repsRotation.length]
+            : (min: role.repsMin, max: role.repsMax)),
+  );
+  final floor = role.repsFloorByEquipment[slot.exercise.equipment];
+  return floor != null && reps.min < floor.min ? floor : reps;
+}
+
+/// Vero se le serie di [slot] contano come pesanti per la quota della forza
+/// (`heavySetShare`, `P-STRENGTH-REP-ZONE`): il massimo delle ripetizioni entro
+/// [repsMax], o l'intervallo più basso che il suo attrezzo permette
+/// (`P-STRENGTH-DUMBBELL-REPS`).
+bool isHeavySlot(ChosenSlot slot, KbRole role, int repsMax) {
+  final max = slotReps(slot, role).max;
+  if (max <= repsMax) return true;
+  final floor = role.repsFloorByEquipment[slot.exercise.equipment];
+  return floor != null && max <= floor.max;
+}
 
 ({int min, int max}) _withinExercise(
   ChosenSlot slot,
@@ -114,6 +144,9 @@ bool warmupOf(KbRole role, ChosenSlot slot, Set<String> seenPatterns) {
   if (slot.exercise.isCompound &&
       seenPatterns.add(_compoundSeen) &&
       role.countsTowardDuration) {
+    return true;
+  }
+  if (slot.exercise.loadedIsolation != null && role.countsTowardDuration) {
     return true;
   }
   return switch (role.warmupMode) {

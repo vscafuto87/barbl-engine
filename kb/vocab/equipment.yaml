@@ -27,7 +27,8 @@ planEquipment: [barbell, dumbbell, machine, cable, smith_machine, bodyweight, ot
 # `portableRequires` (valori di `profileEquipment`): un esercizio che richiede solo queste cose
 # (o niente, come i piegamenti) si fa accanto a qualunque altro attrezzo, quindi sta vicino a tutti.
 # `sharedStation` (valori di `planEquipment`): due esercizi con lo stesso attrezzo si fanno nella
-# stessa stazione. Le macchine no: due macchine sono due posti diversi della palestra.
+# stessa stazione. Le macchine no: due macchine sono due posti diversi della palestra. Il bilanciere
+# neanche: due esercizi con carichi diversi vogliono due bilancieri (P-SUPERSET-ONE-BARBELL).
 supersetProximity:
   portableRequires: [dumbbells, bench]
-  sharedStation: [cable, barbell, smith_machine]
+  sharedStation: [cable, smith_machine]

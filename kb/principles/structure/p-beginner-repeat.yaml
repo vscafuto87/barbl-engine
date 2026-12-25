@@ -1,0 +1,31 @@
+id: P-BEGINNER-REPEAT
+topic: structure
+statement:
+  it: 'Chi si allena da meno di sei mesi ripete gli stessi multiarticolari tra le sedute della settimana:
+    la tecnica si impara ripetendo, e il carico cresce meglio su un esercizio che torna due o tre volte.
+    La varietà della settimana vale per gli altri livelli, e per lui solo sugli isolamenti. Un piccolo
+    studio su uomini fermi da tempo trova una crescita un po’ più uniforme con esercizi diversi, ma non
+    misura la forza né la tecnica: è una scelta di design, coerente con la forza che migliora soprattutto
+    nel movimento allenato.'
+  en: 'Someone who has trained for less than six months repeats the same compound lifts across the week’s
+    sessions: technique is learned by repeating, and load grows better on a lift that comes back two or
+    three times. Weekly variety applies to the other levels, and for beginners only to isolation work.
+    A small study in detrained men finds slightly more even growth with different exercises, but it measures
+    neither strength nor technique: this is a design choice, consistent with strength improving mostly
+    in the trained movement.'
+evidence: design
+status: provisional
+reviewedBy: null
+feeds:
+- parameters/exerciseChoice
+sources:
+- id: barbl-design
+  access: full_text
+- id: acsm-2026-resistance-training
+  pages:
+  - 855
+  access: full_text
+  note: la forza migliora con la frequenza dello stesso esercizio
+- id: costa-2021-exercise-variation
+  access: abstract_only
+  note: 'contrario: spessore muscolare in più punti con esercizi diversi, 22 uomini, 9 settimane'

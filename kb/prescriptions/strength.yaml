@@ -7,6 +7,11 @@ roles:
     reps:
       min: 3
       max: 5
+    # Con i manubri mai sotto 6 ripetizioni (P-STRENGTH-DUMBBELL-REPS).
+    repsFloorByEquipment:
+      dumbbell:
+        min: 6
+        max: 8
     restSeconds:
       upper: 180
       lower: 240
@@ -17,6 +22,11 @@ roles:
     reps:
       min: 4
       max: 6
+    # Con i manubri mai sotto 6 ripetizioni (P-STRENGTH-DUMBBELL-REPS).
+    repsFloorByEquipment:
+      dumbbell:
+        min: 6
+        max: 8
     restSeconds:
       upper: 150
       lower: 180
@@ -51,6 +61,8 @@ roles:
     # di P-RIR-ACCURACY (conflitto C-CORE-REPS, scelta di Vincenzo del 14/11/2026).
     rules:
     - CORE-FINISHER
+# La seduta si apre con la sua alzata pesante, quella a 3-5 ripetizioni (P-STRENGTH-ORDER).
+heavyFirst: true
 # Quota di serie pesanti (P-STRENGTH-REP-ZONE): almeno due terzi delle serie della
 # settimana con al più 6 ripetizioni; il lavoro moderato scende a 2 serie e poi
 # esce, e le estensioni moderate entrano solo se la quota resta.
@@ -100,6 +112,8 @@ principles:
 - P-CORE-FINISHER
 - P-STRENGTH-PRESCRIPTION
 - P-STRENGTH-REP-ZONE
+- P-STRENGTH-ORDER
+- P-STRENGTH-DUMBBELL-REPS
 - P-STRENGTH-STRUCTURE
 - P-REPS-FLOOR
 - P-RIR-STR

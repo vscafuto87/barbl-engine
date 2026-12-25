@@ -1,0 +1,19 @@
+id: P-LEG-CURL-MACHINE
+topic: structure
+statement:
+  it: 'Il leg curl con il manubrio tra i piedi è una riserva: si propone solo se non c’è una macchina
+    per il leg curl, e mai a cedimento. Il manubrio è scomodo da prendere, può scivolare quando la fatica
+    sale, il carico si ferma presto e in alto smette di lavorare. Dove la macchina c’è resta tra le alternative
+    di «Sostituisci».'
+  en: 'The dumbbell leg curl held between the feet is a fallback: it is proposed only when there is no
+    leg curl machine, and never to failure. The dumbbell is awkward to pick up, can slip as fatigue builds,
+    runs out of load early and stops working at the top. Where a machine exists it stays among the “Swap”
+    alternatives.'
+evidence: design
+status: provisional
+reviewedBy: null
+feeds:
+- parameters/exerciseChoice
+sources:
+- id: barbl-design
+  access: full_text

@@ -1,0 +1,39 @@
+id: P-STRENGTH-ORDER
+topic: structure
+statement:
+  it: 'Con l’obiettivo forza ogni seduta si apre con la sua alzata pesante, quella a 3-5 ripetizioni:
+    gli esercizi fatti per primi migliorano di più nella forza. Nella stessa settimana un’alzata ha un
+    giorno pesante e uno leggero, con meno carico e qualche ripetizione in più: la panca a 3-5 e a 4-6,
+    lo squat a 3-5 e a 5-8. Dopo lo stacco pesante lo squat è sempre quello leggero, perché le due alzate
+    caricano le stesse gambe e la stessa schiena. L’ordine viene dalle prove; la ripartizione tra pesante
+    e leggero è una pratica diffusa dei programmi di forza e gli intervalli sono una scelta di design.'
+  en: 'With a strength goal every session opens with its heavy lift, the one at 3-5 reps: exercises done
+    first gain more strength. Within the week a lift has a heavy day and a light day, with less load and
+    a few more reps: bench at 3-5 and 4-6, squat at 3-5 and 5-8. After a heavy deadlift the squat is always
+    the light one, because both lifts load the same legs and the same back. The order comes from the evidence;
+    splitting heavy and light is common practice in strength programmes and the ranges are a design choice.'
+evidence: design
+status: provisional
+reviewedBy: null
+feeds:
+- prescriptions/strength
+- prescriptions/advanced_strength
+- prescriptions/beginner_strength
+- templates
+sources:
+- id: nunes-2021-exercise-order
+  access: abstract_only
+  note: la forza cresce di più negli esercizi fatti all’inizio della seduta
+- id: acsm-2026-resistance-training
+  pages:
+  - 855
+  access: full_text
+- id: acsm-2009-progression-models
+  access: abstract_only
+  note: esercizi più intensi prima dei meno intensi
+- id: zourdos-2016-dup-powerlifters
+  access: abstract_only
+  note: 'powerlifter: giorni con carichi diversi nella settimana; confronta due ordini, non prova che
+    alternare sia meglio di non farlo'
+- id: barbl-design
+  access: full_text

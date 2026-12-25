@@ -39,6 +39,13 @@ sessions:
       - assisted_dip
       - incline_push_up
       - neutral_grip_dumbbell_press
+      byGoal:
+        strength:
+          repsOverride:
+            min: 4
+            max: 6
+          reason:
+            it: 'Alzata leggera della settimana, con meno carico: quella pesante apre un’altra seduta (P-STRENGTH-ORDER).'
   - type: single
     slots:
     - pattern: horizontal_pull
@@ -155,17 +162,17 @@ sessions:
       - incline_push_up
       byGoal:
         strength:
-          role: main
           candidates:
-          - barbell_bench_press
-          - dumbbell_bench_press
+          - incline_barbell_bench_press
+          - incline_dumbbell_press
           - machine_chest_press
+          - dumbbell_bench_press
+          - incline_machine_press
+          - smith_machine_incline_press
           - push_up
-          - incline_push_up
-          - neutral_grip_dumbbell_press
           equivalent: 1
           reason:
-            it: Seconda panca della settimana per la forza (P-STRENGTH-STRUCTURE, P-FREQ-STR).
+            it: 'La panca è in Full A (leggera) e in Full C (pesante); qui una variante inclinata (P-STRENGTH-STRUCTURE).'
   - type: single
     slots:
     - pattern: vertical_pull
@@ -309,6 +316,17 @@ sessions:
       - assisted_dip
       - incline_push_up
       - neutral_grip_dumbbell_press
+      byGoal:
+        strength:
+          role: main
+          candidates:
+          - barbell_bench_press
+          - dumbbell_bench_press
+          - machine_chest_press
+          - push_up
+          equivalent: 1
+          reason:
+            it: 'La panca pesante apre la seduta (P-STRENGTH-ORDER, P-STRENGTH-STRUCTURE).'
   - type: single
     slots:
     - pattern: squat
@@ -325,7 +343,6 @@ sessions:
       - single_leg_press
       byGoal:
         strength:
-          role: main
           candidates:
           - squat
           - front_squat
@@ -333,8 +350,11 @@ sessions:
           - goblet_squat
           - leg_press
           equivalent: 1
+          repsOverride:
+            min: 5
+            max: 8
           reason:
-            it: Secondo squat della settimana per la forza (P-STRENGTH-STRUCTURE, P-FREQ-STR).
+            it: 'Lo squat pesante apre Full A, qui è l’alzata leggera della settimana (P-STRENGTH-ORDER).'
   - type: single
     slots:
     - pattern: elbow_extension

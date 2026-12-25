@@ -1,0 +1,18 @@
+id: P-SUPERSET-ONE-BARBELL
+topic: structure
+statement:
+  it: 'Un superset non mette insieme due esercizi con il bilanciere: i carichi sono diversi e servirebbero
+    due bilancieri, o cambiare i dischi a ogni giro. Uno dei due usa un altro attrezzo; se non c’è, i
+    due esercizi restano separati.'
+  en: 'A superset never pairs two barbell exercises: the loads differ and it would take two barbells,
+    or changing plates every round. One of the two uses other equipment; if there is none, the two exercises
+    stay separate.'
+evidence: design
+status: provisional
+reviewedBy: null
+feeds:
+- vocab/equipment
+- templates
+sources:
+- id: barbl-design
+  access: full_text

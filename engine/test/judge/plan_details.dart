@@ -34,6 +34,9 @@ const double usedTimeShare = 0.75;
 /// Ripetizioni che chiedono un carico esterno.
 const int lowRepsMax = 6;
 
+/// Ripetizioni massime del giorno leggero di un'alzata della forza.
+const int lightLiftRepsMax = 8;
+
 /// Pattern limitati dalla presa.
 const String _forearm = 'forearm_isolation';
 const String _hinge = 'hinge';
@@ -86,6 +89,7 @@ List<Finding> judgeDetails(
   final axialBySession = <String, int>{};
   final directBySession = <String, Map<String, int>>{};
   final heavySessions = <String, Set<String>>{};
+  final heavyPatterns = <String>{};
   final heavyLifts =
       <({String session, KbExercise exercise, int sets, bool main})>[];
   var heavy = 0;
@@ -223,9 +227,14 @@ List<Finding> judgeDetails(
           patternSets.update(x.pattern, (n) => n + sets, ifAbsent: () => sets);
           total += sets;
           final share = prescription.heavySetShare;
+          // La frequenza conta anche il giorno leggero, fino a 8 ripetizioni
+          // (`P-STRENGTH-ORDER`), se la settimana ne ha uno pesante.
+          if (share != null && max <= lightLiftRepsMax) {
+            (heavySessions[x.pattern] ??= {}).add(sid);
+          }
           if (share != null && max <= share.repsMax) {
             heavy += sets;
-            (heavySessions[x.pattern] ??= {}).add(sid);
+            heavyPatterns.add(x.pattern);
             heavyLifts.add((
               session: sid,
               exercise: x,
@@ -332,7 +341,9 @@ List<Finding> judgeDetails(
         ('hinge', 1),
       ]) {
         final got = heavySessions[p]?.length ?? 0;
-        if (got < n) add('strength_frequency', '$p pesante in $got sedute');
+        if (got < n || !heavyPatterns.contains(p)) {
+          add('strength_frequency', '$p pesante in $got sedute');
+        }
       }
     }
     // Un'alzata principale non fa meno serie del rematore della sua seduta, né

@@ -270,8 +270,11 @@ sessions:
           - incline_push_up
           - neutral_grip_dumbbell_press
           equivalent: 1
+          repsOverride:
+            min: 4
+            max: 6
           reason:
-            it: Seconda panca della settimana per la forza (P-STRENGTH-STRUCTURE, P-FREQ-STR).
+            it: 'Alzata leggera della settimana, con meno carico: quella pesante apre un’altra seduta (P-STRENGTH-ORDER).'
   - type: single
     slots:
     - pattern: horizontal_pull
@@ -420,7 +423,6 @@ sessions:
       - single_leg_press
       byGoal:
         strength:
-          role: main
           candidates:
           - squat
           - front_squat
@@ -428,8 +430,11 @@ sessions:
           - goblet_squat
           - leg_press
           equivalent: 1
+          repsOverride:
+            min: 5
+            max: 8
           reason:
-            it: Secondo squat della settimana per la forza (P-STRENGTH-STRUCTURE, P-FREQ-STR).
+            it: 'Dopo lo stacco pesante lo squat è l’alzata leggera della settimana (P-STRENGTH-ORDER).'
   - type: single
     slots:
     - pattern: lunge

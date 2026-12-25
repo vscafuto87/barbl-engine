@@ -1,0 +1,24 @@
+id: P-BOTH-HEAVY
+topic: structure
+statement:
+  it: '«Massa e forza» ha le alzate principali a 4-6 ripetizioni invece di 6-8, dai sei mesi di esperienza
+    in su: per la forza conta il carico, almeno l’80% del massimale, mentre la massa cresce in modo simile
+    con carichi diversi se le serie sono impegnative. Il resto del piano è quello della massa. Chi comincia
+    tiene 6-8 ripetizioni e i manubri non scendono sotto 6. L’intervallo è una scelta di design.'
+  en: '“Muscle and strength” has its main lifts at 4-6 reps instead of 6-8, from six months of experience
+    on: strength depends on load, at least 80% of the maximum, while muscle grows similarly across loads
+    as long as sets are hard. The rest of the plan is the muscle one. Beginners keep 6-8 reps and dumbbells
+    never go below 6. The range is a design choice.'
+evidence: design
+status: provisional
+reviewedBy: null
+feeds:
+- prescriptions/muscle_gain
+- prescriptions/advanced_muscle_gain
+sources:
+- id: acsm-2026-resistance-training
+  pages:
+  - 855
+  access: full_text
+- id: barbl-design
+  access: full_text

@@ -393,7 +393,7 @@ List<ChosenSession> extendToDuration(
     // esercizio a ripetizioni moderate entra solo se la quota resta.
     final share = prescription.heavySetShare;
     if (share != null &&
-        slotReps(block.slots.single, role).max > share.repsMax) {
+        !isHeavySlot(block.slots.single, role, share.repsMax)) {
       final counts = heavySets(
         [
           for (var k = 0; k < sessions.length; k++)

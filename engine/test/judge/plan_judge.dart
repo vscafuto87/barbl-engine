@@ -7,6 +7,7 @@ library;
 
 import 'package:barbl_engine/barbl_engine.dart';
 
+import 'coach_checks.dart';
 import 'plan_details.dart';
 
 /// Quanto pesa un difetto: [error] non è mai accettabile (il test vuole zero),
@@ -265,6 +266,95 @@ const Map<String, Criterion> criteria = {
     3,
     'un\'alternativa allena un altro muscolo primario',
   ),
+  // Dal parere cieco del coach (`coach_checks.dart`).
+  'strength_reps_too_low': Criterion(
+    Area.structure,
+    10,
+    'P-STRENGTH-DUMBBELL-REPS, P-STRENGTH-NOVICE: con la forza, un '
+    'multiarticolare con manubri sotto le 6 ripetizioni (8 per chi comincia) '
+    'o, per chi comincia, un\'alzata con carico sotto le 6',
+  ),
+  'heavy_not_first': Criterion(
+    Area.structure,
+    15,
+    'P-STRENGTH-ORDER: con la forza, la seduta non si apre con la sua '
+    'alzata pesante',
+  ),
+  'heavy_after_deadlift': Criterion(
+    Area.recovery,
+    20,
+    'P-STRENGTH-ORDER: un\'altra alzata pesante per le gambe, a 5 ripetizioni '
+    'o meno e 3 o più serie, dopo lo stacco pesante',
+  ),
+  'dumbbell_leg_curl': Criterion(
+    Area.structure,
+    15,
+    'P-LEG-CURL-MACHINE: leg curl con il manubrio dove c\'è la macchina, o con '
+    'una tecnica sull\'ultima serie',
+  ),
+  'hip_thrust_filler': Criterion(
+    Area.structure,
+    10,
+    'P-HIP-THRUST-COMPOUND: hip thrust con il bilanciere con meno di 90 s di '
+    'recupero, senza riscaldamento o dopo polpacci e alzate laterali',
+  ),
+  'superset_two_barbells': Criterion(
+    Area.structure,
+    15,
+    'P-SUPERSET-ONE-BARBELL: superset tra due esercizi con il bilanciere',
+  ),
+  'good_morning_after_squat': Criterion(
+    Area.recovery,
+    10,
+    'P-AXIAL-SESSION-CAP: good morning subito dopo lo squat pesante',
+  ),
+  'goblet_main': Criterion(
+    Area.structure,
+    5,
+    'P-REPS-FLOOR: oltre i sei mesi il goblet squat è l\'unico lavoro di '
+    'accosciata della seduta quando si può fare un affondo',
+  ),
+  'calves_session': Criterion(
+    Area.volume,
+    5,
+    'P-VOL-SESSION-CAP: più di 6 serie di polpacci in un giorno',
+  ),
+  'side_delts_first': Criterion(
+    Area.volume,
+    15,
+    'P-SIDE-DELTS-FLOOR: più serie ai deltoidi laterali che al più indietro '
+    'tra petto, dorso e quadricipiti, quando questo è sotto la fascia',
+  ),
+  'calves_behind_delts': Criterion(
+    Area.volume,
+    5,
+    'P-SIDE-DELTS-FLOOR: polpacci sotto la fascia e almeno 3 serie dietro ai '
+    'deltoidi laterali',
+  ),
+  'beginner_not_repeated': Criterion(
+    Area.variety,
+    15,
+    'P-BEGINNER-REPEAT: per chi comincia, uno schema multiarticolare in più '
+    'sedute senza mai ripetere un esercizio',
+  ),
+  'beginner_too_many_different': Criterion(
+    Area.variety,
+    15,
+    'P-BEGINNER-REPEAT: per chi comincia, più di 18 esercizi diversi a '
+    'settimana (14 con due sedute)',
+  ),
+  'split_small_sets': Criterion(
+    Area.time,
+    8,
+    'P-MERGE-SMALL-SETS: due isolamenti da 2 serie per lo stesso muscolo e lo '
+    'stesso movimento nella seduta',
+  ),
+  'both_without_heavy': Criterion(
+    Area.balance,
+    15,
+    'P-BOTH-HEAVY: «massa e forza» con il bilanciere e nessun multiarticolare '
+    'sotto le 6 ripetizioni',
+  ),
   // Errori: mai accettabili.
   'contract_invalid': Criterion.error('il piano non rispetta lo schema'),
   'duration_over': Criterion.error('la seduta stimata supera il tempo scelto'),
@@ -395,6 +485,7 @@ List<Finding> judgePlan(
 }) {
   final findings = <Finding>[
     if (profile != null) ...judgeDetails(plan, kb, profile),
+    if (profile != null) ...judgeAsCoach(plan, kb, profile),
   ];
   final chosenDays = ((profile?['weekdays'] as List?) ?? const []).isNotEmpty;
   final goal = plan['goal'] as String;
@@ -468,6 +559,9 @@ List<Finding> judgePlan(
         if (prev != null &&
             prev != sid &&
             hypertrophy &&
+            // Chi comincia ripete i multiarticolari di proposito
+            // (`P-BEGINNER-REPEAT`).
+            !(experience == 'under_6_months' && (ex?.isCompound ?? false)) &&
             e['askLoad'] != true) {
           duplicates.add((id, prev, sid));
         }

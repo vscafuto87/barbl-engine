@@ -3,6 +3,7 @@ import '../kb/knowledge_base.dart';
 import '../kb/models.dart';
 import 'prescribe.dart' show selectPrescription;
 import 'result.dart';
+import 'session_time.dart' show slotReps;
 
 /// Slot con l'esercizio scelto.
 class ChosenSlot {
@@ -131,10 +132,17 @@ List<KbExercise> availableCandidates(
 }) {
   // Gli esercizi esclusi dal profilo non si propongono mai
   // (`P-EXCLUDED-EXERCISE`).
-  final equipped = [
+  final allowed = [
     for (final e in equippedCandidates(slot, profile, kb))
       if (!profile.excludedExercises.contains(e.id)) e,
   ];
+  // Una riserva (il leg curl con il manubrio) solo se nessuno di quelli che ne
+  // prendono il posto si può fare (`P-LEG-CURL-MACHINE`).
+  final better = [
+    for (final e in allowed)
+      if (!isReplaced(e, profile, kb)) e,
+  ];
+  final equipped = better.isNotEmpty ? better : allowed;
   // Gli esercizi di riserva senza carico esterno (`loadFallback`, i
   // piegamenti, i nordic) restano solo se lo slot non offre altro dello stesso
   // schema con l'attrezzatura del profilo (`P-PUSH-UP-LOW-LOAD`,
@@ -192,6 +200,49 @@ List<KbExercise> availableCandidates(
           ))
         e,
   ]);
+}
+
+/// Vero se [exercise] è una riserva (`reserves` di `parameters/exerciseChoice`)
+/// e il profilo può fare uno degli esercizi che ne prendono il posto.
+bool isReplaced(KbExercise exercise, Profile profile, KnowledgeBase kb) =>
+    (kb.reserveExercises[exercise.id] ?? const <String>[]).any((id) {
+      final other = kb.exercises[id];
+      return other != null &&
+          other.requires.every(profile.equipment.contains) &&
+          !profile.excludedExercises.contains(id) &&
+          !stressesProtectedArea(other, profile);
+    });
+
+/// L'esercizio che la settimana usa già per lo schema di [pool], per chi ripete
+/// i multiarticolari tra le sedute (`repeatCompounds`, `P-BEGINNER-REPEAT`): il
+/// primo di [usedInWeek] con lo stesso schema e lo stesso muscolo, che la seduta
+/// non ha, che [suits] accetta e che le limitazioni permettono. Nullo se non
+/// c'è: vale la scelta di sempre.
+KbExercise? repeatedCompound(
+  List<KbExercise> pool,
+  Iterable<String> usedInWeek,
+  Set<String> inSession,
+  Profile profile,
+  KnowledgeBase kb, {
+  bool Function(KbExercise)? suits,
+}) {
+  if (pool.isEmpty || !kb.repeatCompounds.contains(profile.experience)) {
+    return null;
+  }
+  final first = pool.first;
+  for (final id in usedInWeek) {
+    final e = kb.exercises[id];
+    if (e != null &&
+        e.isCompound &&
+        e.pattern == first.pattern &&
+        e.primaryMuscle == first.primaryMuscle &&
+        !inSession.any((o) => kb.sameFamily(o, id)) &&
+        !(profile.previousCycle?.avoid.contains(id) ?? false) &&
+        (suits == null || suits(e))) {
+      return e;
+    }
+  }
+  return null;
 }
 
 /// I candidati di [slot] per un esercizio in più (estensioni, enfasi, minimo di
@@ -646,6 +697,25 @@ Result<List<ChosenSession>> chooseExercises(
             width = both.length;
           }
         }
+        // Chi comincia ripete i multiarticolari (`P-BEGINNER-REPEAT`).
+        if (compound && slot.role != _roleMain) {
+          final again = repeatedCompound(
+            pool,
+            chosenInWeek,
+            chosenInSession,
+            profile,
+            kb,
+            suits: (e) => slots.every((s) => kb.nearby(s.exercise, e)),
+          );
+          if (again != null) {
+            pool = [
+              again,
+              for (final e in pool)
+                if (e.id != again.id) e,
+            ];
+            width = 1;
+          }
+        }
         // Il primo esercizio di un superset lascia al compagno un attrezzo
         // vicino, se può (P-SUPERSET-NEARBY): un rematore con i manubri accanto
         // al lento avanti, non il cavo dall'altra parte della sala.
@@ -759,7 +829,10 @@ Result<List<ChosenSession>> chooseExercises(
     sessions.add(
       ChosenSession(
         session,
-        compoundsFirst(skipped ? relabelSupersets(blocks) : blocks),
+        heavyFirst(
+          compoundsFirst(skipped ? relabelSupersets(blocks) : blocks),
+          prescription is Ok<KbPrescription> ? prescription.value : null,
+        ),
       ),
     );
   }
@@ -810,6 +883,28 @@ List<ChosenBlock> compoundsFirst(List<ChosenBlock> blocks) {
     for (final b in blocks.skip(firstOther))
       if (!isCompound(b)) b,
   ];
+}
+
+/// [blocks] con le alzate pesanti della seduta in testa, nell'ordine in cui
+/// stavano, se la prescrizione lo chiede (`heavyFirst`, `P-STRENGTH-ORDER`): un
+/// principale multiarticolare pesante alle ripetizioni del suo ruolo. Un'alzata
+/// leggera della stessa seduta (`repsOverride`) resta dov'è.
+List<ChosenBlock> heavyFirst(
+  List<ChosenBlock> blocks,
+  KbPrescription? prescription,
+) {
+  final main = prescription?.roles[_roleMain];
+  if (main == null || !prescription!.heavyFirst) return blocks;
+  bool heavy(ChosenBlock b) =>
+      b.type == _singleBlock &&
+      b.slots.every(
+        (s) =>
+            s.slot.role == _roleMain &&
+            s.exercise.heavyCompound &&
+            slotReps(s, main).max <= main.repsMax,
+      );
+  final ordered = [...blocks.where(heavy), ...blocks.where((b) => !heavy(b))];
+  return ordered;
 }
 
 /// Per ogni esercizio, gli slot multiarticolari (`seduta|posizione`) con un

@@ -9,6 +9,11 @@ roles:
     reps:
       min: 6
       max: 8
+    # «Massa e forza»: le alzate principali nella zona pesante (P-BOTH-HEAVY).
+    repsByGoal:
+      both:
+        min: 4
+        max: 6
     restSeconds:
       upper: 150
       lower: 180
@@ -90,6 +95,7 @@ timeBudget:
     changeoverSeconds: 30
 provisional: true
 principles:
+- P-BOTH-HEAVY
 - P-REST-SHORT
 - P-CORE-FINISHER
 - P-VOL-MIN-10

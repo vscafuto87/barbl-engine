@@ -180,7 +180,7 @@ List<ChosenSession> fillToMinimum(
     // Con una quota di serie pesanti (la forza, P-STRENGTH-REP-ZONE) un
     // esercizio moderato entra solo se la quota resta.
     final share = prescription.heavySetShare;
-    if (share != null && slotReps(slot, role).max > share.repsMax) {
+    if (share != null && !isHeavySlot(slot, role, share.repsMax)) {
       final counts = heavySets(candidate, prescription, share.repsMax);
       if (counts.heavy < share.minShare * counts.total) continue;
     }
