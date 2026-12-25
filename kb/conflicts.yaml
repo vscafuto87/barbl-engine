@@ -473,3 +473,29 @@ conflicts:
     it: 'Proposta del 25 dicembre 2026 (KB 0.71.0), da rivedere con un coach: sotto i sei mesi gli esercizi si
       ripetono tra le sedute (repeatInWeek di parameters/exerciseChoice), dai sei mesi in su resta la varietà
       della settimana.'
+- id: C-REAR-DELTS
+  status: open
+  date: '2026-12-25'
+  between:
+  - P-SIDE-DELTS-FLOOR
+  - P-REAR-DELTS
+  summary:
+    it: Il minimo di 8 serie del deltoide laterale (decisione di Vincenzo del 29 novembre 2026) lasciava il
+      deltoide posteriore al solo lavoro indiretto dei rematori in un piano su sette.
+  resolution:
+    it: 'Proposta del 25 dicembre 2026 (KB 0.72.0), dal secondo parere cieco di un coach e da confermare con
+      Vincenzo: con il laterale già alto e il posteriore scarso una delle alzate laterali diventa
+      un’apertura posteriore, e con una sola seduta per i polpacci può diventare quella (shareIsolation di
+      parameters/belowBand). Il laterale può scendere sotto 8.'
+- id: C-CALVES-SPREAD
+  status: open
+  date: '2026-12-25'
+  between:
+  - P-VOL-MIN-10
+  - P-CALVES-SPREAD
+  summary:
+    it: Con i polpacci in quattro sedute la fascia si riempie più facilmente, ma cadono in giorni
+      consecutivi; con due o tre sedute non consecutive le serie della settimana sono qualcuna in meno.
+  resolution:
+    it: 'Proposta del 25 dicembre 2026 (KB 0.72.0), da rivedere con un coach: due o tre sedute non
+      consecutive, con al più 5 serie per esercizio. Nessuno studio confronta le due distribuzioni.'

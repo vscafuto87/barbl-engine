@@ -130,6 +130,7 @@ timeBudget:
 provisional: true
 principles:
 - P-DUMBBELL-REPS
+- P-UNILATERAL-MAIN
 - P-BOTH-HEAVY
 - P-REST-SHORT
 - P-CORE-FINISHER

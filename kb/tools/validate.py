@@ -1157,6 +1157,7 @@ def check_golden(r, principles, exercises, templates, prescriptions, parameters,
         # Serie in più ai muscoli ancora sotto il minimo (P-VOL-RAISE), come il motore ma senza superset:
         # serve quando un'estensione non entra perché la seduta ha già un esercizio quasi uguale.
         raise_max = parameters.get("sessionFill", {}).get("values", {}).get("raiseMaxSets", 0)
+        raise_by_muscle = parameters.get("sessionFill", {}).get("values", {}).get("raiseMaxSetsByMuscle", {})
         grown = True
         while grown:
             grown = False
@@ -1166,7 +1167,7 @@ def check_golden(r, principles, exercises, templates, prescriptions, parameters,
                     prim = it["pick"]["muscles"]["primary"]
                     if pr["roles"][it["slot"]["role"]].get("optional") or prim in excluded_muscles:
                         continue
-                    if vol[prim] + 1e-9 >= min_by_muscle.get(prim, band_min) or it["sets"] >= raise_max:
+                    if vol[prim] + 1e-9 >= min_by_muscle.get(prim, band_min) or it["sets"] >= raise_by_muscle.get(prim, raise_max):
                         continue
                     it["sets"] += 1
                     after = week_volume()
@@ -1280,7 +1281,10 @@ def check_golden(r, principles, exercises, templates, prescriptions, parameters,
                 sessions_state[sid] = placed
                 chosen.setdefault(pick["id"], {"role": pl["slot"]["role"], "reps": pr["roles"][pl["slot"]["role"]]["reps"]})
                 applied.setdefault(sid, []).append(pick["id"])
-                allowed.setdefault(sid, []).append([x["id"] for x in equipped])
+                # Un isolamento può ripetere la variante di un'altra seduta (P-ISOLATION-REPEAT): vale
+                # ogni esercizio dello stesso schema dei candidati.
+                patterns_ok = {x["pattern"] for x in equipped}
+                allowed.setdefault(sid, []).append([i for i, x in exercises.items() if x["pattern"] in patterns_ok])
 
         for sid, blocks in sessions_state.items():
             for it in [x for b in blocks for x in b["items"]]:
