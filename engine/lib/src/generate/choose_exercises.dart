@@ -755,6 +755,20 @@ Result<List<ChosenSession>> chooseExercises(
             width = open.length;
           }
         }
+        // Mai due bilancieri nello stesso superset, se lo slot offre altro anche
+        // tra le riserve (`P-SUPERSET-ONE-BARBELL`).
+        if (block.type == _supersetBlock &&
+            slots.any((s) => s.exercise.equipment == _barbell) &&
+            pool.take(width).every((e) => e.equipment == _barbell)) {
+          final other = [
+            for (final e in pool)
+              if (e.equipment != _barbell && e.pattern == slot.pattern) e,
+          ];
+          if (other.isNotEmpty) {
+            pool = other;
+            width = 1;
+          }
+        }
         // In un superset, tra i candidati equivalenti si preferiscono quelli
         // vicini agli esercizi già scelti del blocco (P-SUPERSET-NEARBY); se
         // nessuno lo è, la scelta resta quella di sempre.
@@ -857,6 +871,8 @@ Result<List<ChosenSession>> chooseExercises(
 
 const String _singleBlock = 'single';
 const String _supersetBlock = 'superset';
+// Valore di `equipment` del bilanciere (formato del contratto).
+const String _barbell = 'barbell';
 
 /// [blocks] con i superset rinominati A, B, … nell'ordine: uno slot saltato,
 /// un taglio per la durata o un superset di riempimento lasciano buchi o

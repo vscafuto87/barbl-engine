@@ -82,6 +82,7 @@ List<ChosenSession>? _exchange(
 ) {
   final most = kb.raiseMaxSets ?? 0;
   final cap = kb.weeklyVolumeCapFor(profile.experience, profile.goal);
+  final least = kb.weeklyVolumeFloor ?? 0;
   final before = bandShortfall(work, profile, prescription, kb);
   List<ChosenSession>? best;
   var bestMissing = before + 1e-9;
@@ -109,6 +110,9 @@ List<ChosenSession>? _exchange(
         final candidate = [
           for (var k = 0; k < work.length; k++) k == i ? paid : work[k],
         ];
+        // Chi cede non scende sotto il minimo di fondo.
+        final after = weeklyVolume(candidate, prescription, kb)[from] ?? 0;
+        if (after + 1e-9 < least) continue;
         final peak = weeklyVolume(
           candidate,
           prescription,

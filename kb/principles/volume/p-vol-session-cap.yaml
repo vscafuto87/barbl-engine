@@ -1,15 +1,19 @@
 id: P-VOL-SESSION-CAP
 topic: volume
 statement:
-  it: 'Per l’ipertrofia le serie in più per lo stesso muscolo nella stessa seduta smettono di dare un vantaggio
-    misurabile intorno a 11 serie frazionarie; oltre conviene spostarle in un’altra seduta della settimana.
-    È una stima di un preprint con un intervallo ampio: il motore non aggiunge serie (riempimento, estensioni,
-    rampa) che porterebbero un muscolo oltre questo tetto nella seduta, salvo l’enfasi scelta dalla persona, e il giudice dei piani segnala
-    le sedute che lo superano.'
+  it: 'Per l’ipertrofia le serie in più per lo stesso muscolo nella stessa seduta smettono di dare un
+    vantaggio misurabile intorno a 11 serie frazionarie; oltre conviene spostarle in un’altra seduta della
+    settimana. È una stima di un preprint con un intervallo ampio: il motore non aggiunge serie (riempimento,
+    estensioni, rampa) che porterebbero un muscolo oltre questo tetto nella seduta, salvo l’enfasi scelta
+    dalla persona, e il giudice dei piani segnala le sedute che lo superano. Per i polpacci il tetto di
+    una seduta è 6 serie, una scelta di design: con due esercizi di fila si supera facilmente, e le serie
+    in più rendono di più in un altro giorno.'
   en: 'For hypertrophy, extra sets for the same muscle in the same session stop giving a measurable benefit
-    at about 11 fractional sets; beyond that they are better moved to another session of the week. It is an
-    estimate from a preprint with a wide interval: the engine adds no sets (fill, extensions, ramp) that would
-    take a muscle past this cap in the session, except the emphasis the person chose, and the plan judge flags sessions above it.'
+    at about 11 fractional sets; beyond that they are better moved to another session of the week. It
+    is an estimate from a preprint with a wide interval: the engine adds no sets (fill, extensions, ramp)
+    that would take a muscle past this cap in the session, except the emphasis the person chose, and the
+    plan judge flags sessions above it. For the calves the session cap is 6 sets, a design choice: two
+    exercises in a row easily go past it, and extra sets pay off more on another day.'
 evidence: low
 status: provisional
 reviewedBy: null
