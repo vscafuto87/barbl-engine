@@ -236,7 +236,23 @@ List<ChosenSession> applyEmphasis(
         for (final candidate in extraCandidates(placement.slot, profile, kb))
           if (!used.any((id) => kb.sameFamily(id, candidate.id))) candidate,
       ], profile);
-      final exercise = fresh.isEmpty ? null : fresh.first;
+      // L'esercizio caricato che l'enfasi ha già messo in un'altra seduta (l'hip
+      // thrust, con riscaldamento e recupero lungo) lascia il posto a uno che
+      // costa meno tempo (`P-HIP-THRUST-COMPOUND`).
+      final loaded = work.any(
+        (s) => s.blocks.any(
+          (b) => b.slots.any(
+            (slot) =>
+                slot.fromEmphasis && slot.exercise.loadedIsolation != null,
+          ),
+        ),
+      );
+      final lighter = [
+        for (final e in fresh)
+          if (loaded && e.loadedIsolation == null) e,
+      ];
+      final exercise =
+          lighter.firstOrNull ?? (fresh.isEmpty ? null : fresh.first);
       if (exercise == null) {
         if (place && used.isNotEmpty) {
           alike.update(id, (n) => n + 1, ifAbsent: () => 1);

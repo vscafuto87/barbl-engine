@@ -49,7 +49,70 @@ List<ChosenSession> balancePulls(
     if (next == null) break;
     work = next;
   }
+  // In un superset la spinta non tiene più serie della tirata che ha accanto,
+  // anche quando al dorso le serie le danno gli stacchi.
+  while (_ratioLead(work, rule, prescription) > 0) {
+    final next = _evenPress(work, rule, profile, prescription, kb);
+    if (next == null) break;
+    work = next;
+  }
   return work;
+}
+
+/// Vero se in un superset la spinta [at] di [slots], con [more] serie in più, ne
+/// ha più della tirata che ha accanto (`P-PUSH-PULL`).
+bool pushOutgrowsPull(
+  List<ChosenSlot> slots,
+  int at,
+  KbPushPull? rule,
+  KbPrescription prescription, {
+  int more = 1,
+}) =>
+    rule != null &&
+    rule.push.contains(slots[at].exercise.pattern) &&
+    slots.any(
+      (o) =>
+          rule.pull.contains(o.exercise.pattern) &&
+          _setsOf(o, prescription) < _setsOf(slots[at], prescription) + more,
+    );
+
+/// [work] con una serie in meno a una spinta non principale che in un superset
+/// ne ha più della tirata; null se nessuna può cederla: il suo muscolo resta
+/// sopra `weeklyFloor`, l'esercizio sopra `minSetsPerExercise`.
+List<ChosenSession>? _evenPress(
+  List<ChosenSession> work,
+  KbPushPull rule,
+  Profile profile,
+  KbPrescription prescription,
+  KnowledgeBase kb,
+) {
+  final minSets = prescription.minSetsPerExercise;
+  final floor = kb.weeklyVolumeFloor;
+  if (minSets == null || floor == null) return null;
+  final spared = {
+    for (final id in profile.emphasis) ...?kb.emphases[id]?.muscles,
+  };
+  final volume = weeklyVolume(work, prescription, kb);
+  for (final (i, session) in work.indexed) {
+    for (final (b, block) in session.blocks.indexed) {
+      for (final (j, press) in block.slots.indexed) {
+        final sets = _setsOf(press, prescription);
+        final muscle = press.exercise.primaryMuscle;
+        if (!_counts(press, prescription) ||
+            !rule.push.contains(press.exercise.pattern) ||
+            press.slot.role == _roleMain ||
+            press.fromEmphasis ||
+            spared.contains(muscle) ||
+            sets <= minSets ||
+            (volume[muscle] ?? 0) - kb.primaryWeight < floor ||
+            !pushOutgrowsPull(block.slots, j, rule, prescription, more: 0)) {
+          continue;
+        }
+        return [...work]..[i] = withSlotSets(session, b, j, sets - 1);
+      }
+    }
+  }
+  return null;
 }
 
 /// [work] con una distensione non principale al posto della quale c'è una
@@ -215,6 +278,20 @@ double pushLead(
   KbPrescription prescription,
   KnowledgeBase kb,
 ) {
+  final volume = weeklyVolume(work, prescription, kb);
+  final lead = _ratioLead(work, rule, prescription);
+  return (volume[rule.pullMuscle] ?? 0) < (volume[rule.pushMuscle] ?? 0)
+      ? lead
+      : 0;
+}
+
+/// Di quante serie le spinte superano `maxRatio` volte le tirate; 0 se non le
+/// superano o se la settimana non ha tirate.
+double _ratioLead(
+  List<ChosenSession> work,
+  KbPushPull rule,
+  KbPrescription prescription,
+) {
   var push = 0;
   var pull = 0;
   for (final s in work) {
@@ -227,13 +304,8 @@ double pushLead(
       }
     }
   }
-  final volume = weeklyVolume(work, prescription, kb);
   final lead = push - rule.maxRatio * pull;
-  return pull > 0 &&
-          lead > 0 &&
-          (volume[rule.pullMuscle] ?? 0) < (volume[rule.pushMuscle] ?? 0)
-      ? lead
-      : 0;
+  return pull > 0 && lead > 0 ? lead : 0;
 }
 
 List<ChosenSession>? _oneMorePull(

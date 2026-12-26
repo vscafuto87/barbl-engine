@@ -265,7 +265,8 @@ List<ChosenSession> restoreAccessorySets(
               role.optional ||
               !role.countsTowardDuration ||
               blocked.contains((i, b, j)) ||
-              (slot.sets ?? role.sets) + (slot.rampSets ?? 0) >= role.sets) {
+              (slot.sets ?? role.sets) + (slot.rampSets ?? 0) >= role.sets ||
+              pushOutgrowsPull(slots, j, kb.pushPull, prescription)) {
             continue;
           }
           final v = volume[slot.exercise.primaryMuscle] ?? 0;

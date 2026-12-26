@@ -66,8 +66,7 @@ void main() {
           final where = '$days $gym $experience: $sessions';
           final push = setsOf(sessions, rule.push);
           final pull = setsOf(sessions, rule.pull);
-          // Una serie di spinta di scarto: con poche serie il rapporto salta.
-          expect(pull * 1.6, greaterThanOrEqualTo(push - 1), reason: where);
+          expect(pull * 1.6, greaterThanOrEqualTo(push), reason: where);
           // Le alzate principali non cedono serie: 3-5 ripetizioni, 6-8 per chi
           // comincia e con i manubri, che non scendono sotto (P-STRENGTH-NOVICE,
           // P-DUMBBELL-REPS).

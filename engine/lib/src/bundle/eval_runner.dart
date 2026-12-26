@@ -1045,7 +1045,10 @@ void _checkSupersetsWithout(
           for (final s in layout[k].slots)
             ...s.$1.forGoal(profile.goal).candidates,
         };
-        if (ids.every(candidates.contains)) {
+        // Un esercizio può essere arrivato da un altro slot ([extra]); almeno uno
+        // dei due è di questo superset.
+        if (ids.any(candidates.contains) &&
+            ids.every((id) => candidates.contains(id) || extra.contains(id))) {
           next = k + 1;
           break;
         }
