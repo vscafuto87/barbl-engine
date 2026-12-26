@@ -137,6 +137,9 @@ def main() -> int:
     for e in proximity.get("crowdedRequires", []):
         if e not in profile_equipment:
             r.error("vocab/equipment.yaml", f"'{e}' in supersetProximity.crowdedRequires non è in profileEquipment")
+    for e in proximity.get("leavesStation", []):
+        if e not in exercises:
+            r.error("vocab/equipment.yaml", f"'{e}' in supersetProximity.leavesStation non è un esercizio")
     for key, need in (("cableStations", "cables"), ("benchPositions", "bench")):
         seen_ids = set()
         for group, ids in (proximity.get(key) or {}).items():

@@ -9,6 +9,7 @@ import 'package:barbl_engine/barbl_engine.dart';
 
 import 'coach_checks.dart';
 import 'coach_checks_next.dart';
+import 'coach_checks_third.dart';
 import 'plan_details.dart';
 
 /// Quanto pesa un difetto: [error] non è mai accettabile (il test vuole zero),
@@ -78,6 +79,12 @@ const Map<String, Criterion> criteria = {
     20,
     'P-VOL-SESSION-CAP: più serie frazionarie di quante ne rendono in una '
     'sola seduta per lo stesso muscolo (non per la forza)',
+  ),
+  'strength_session_volume': Criterion(
+    Area.volume,
+    15,
+    'P-VOL-SESSION-CAP: con la forza, troppe serie frazionarie per lo stesso '
+    'muscolo nella stessa seduta (quattro tirate di fila)',
   ),
   'strength_muscle_low': Criterion(
     Area.volume,
@@ -293,6 +300,12 @@ const Map<String, Criterion> criteria = {
     'P-LEG-CURL-MACHINE: leg curl con il manubrio dove c\'è la macchina, o con '
     'una tecnica sull\'ultima serie',
   ),
+  'floor_press_with_bench': Criterion(
+    Area.structure,
+    10,
+    'P-FLOOR-PRESS-FALLBACK: floor press con manubri dove si può fare la panca '
+    'con manubri',
+  ),
   'hip_thrust_filler': Criterion(
     Area.structure,
     10,
@@ -440,6 +453,77 @@ const Map<String, Criterion> criteria = {
     5,
     'P-STRENGTH-STRUCTURE: con il bilanciere, nessun military press nella forza',
   ),
+  // Il terzo parere (`coach_checks_third.dart`).
+  'goblet_only': Criterion(
+    Area.structure,
+    20,
+    'P-GOBLET-LIMIT: tra sei mesi e due anni il goblet squat apre le gambe in ogni seduta',
+  ),
+  'goblet_with_barbell': Criterion(
+    Area.structure,
+    8,
+    'P-GOBLET-LIMIT: goblet squat come primo lavoro per le gambe con il bilanciere a disposizione, dai sei mesi in su',
+  ),
+  'novice_strength_light': Criterion(
+    Area.structure,
+    20,
+    'P-STRENGTH-NOVICE: forza con i manubri e tutte le alzate da 8 ripetizioni in su',
+  ),
+  'dumbbell_long_rest': Criterion(
+    Area.time,
+    5,
+    'P-DUMBBELL-REST: con la forza, più di 180 secondi di recupero con i manubri',
+  ),
+  'strength_lift_once': Criterion(
+    Area.balance,
+    20,
+    'P-STRENGTH-EXPOSURE: con la forza squat o stacco in meno di due sedute (meno di 4 serie con 2 giorni)',
+  ),
+  'no_direct_arms': Criterion(
+    Area.volume,
+    20,
+    'P-ARMS-DIRECT: fuori dalla forza nessuna serie diretta per bicipiti o tricipiti',
+  ),
+  'minor_filler': Criterion(
+    Area.volume,
+    5,
+    'P-FILL-LAST: trapezi, avambracci, abduttori o adduttori con un altro muscolo ancora sotto la fascia',
+  ),
+  'novice_volume': Criterion(
+    Area.volume,
+    5,
+    'P-NOVICE-SESSION: chi comincia con più di 22 serie o di 7 esercizi in una seduta',
+  ),
+  'no_lat_work': Criterion(
+    Area.balance,
+    5,
+    'P-LAT-WITHOUT-PULLDOWN: senza una tirata verticale il dorso ha solo rematori',
+  ),
+  'vertical_pull_once': Criterion(
+    Area.balance,
+    5,
+    'P-PATTERNS: una sola tirata verticale a settimana e almeno 7 serie di rematore, da 4 giorni in su',
+  ),
+  'no_incline': Criterion(
+    Area.balance,
+    5,
+    'P-CHEST-ANGLES: dai sei mesi in su due o più spinte orizzontali e nessuna inclinata',
+  ),
+  'lateral_before_press': Criterion(
+    Area.structure,
+    5,
+    'P-EXERCISE-ORDER: alzate laterali prima di una distensione sopra la testa',
+  ),
+  'superset_walking': Criterion(
+    Area.structure,
+    5,
+    'P-SUPERSET-NEARBY: affondi camminati in superset con una stazione',
+  ),
+  'superset_reload': Criterion(
+    Area.structure,
+    5,
+    'P-SUPERSET-ONE-BARBELL: due esercizi con lo stesso bilanciere o multipower, da ricaricare a ogni giro',
+  ),
   // Errori: mai accettabili.
   'contract_invalid': Criterion.error('il piano non rispetta lo schema'),
   'duration_over': Criterion.error('la seduta stimata supera il tempo scelto'),
@@ -544,6 +628,10 @@ const double recoveryHeavySets = 3;
 /// sessionMaxPerMuscle` vale quello.
 const double sessionCapFallback = 11;
 
+/// Lo stesso tetto con la forza, dove le serie di back-off delle alzate
+/// principali ne valgono una in più (`sessionMaxByGoal.strength`).
+const double strengthSessionCapFallback = 12;
+
 /// Coppie di pattern che coprono la settimana (`P-PATTERNS`): basta uno dei
 /// pattern di ogni gruppo.
 const Map<String, Set<String>> requiredPatterns = {
@@ -572,6 +660,7 @@ List<Finding> judgePlan(
     if (profile != null) ...judgeDetails(plan, kb, profile),
     if (profile != null) ...judgeAsCoach(plan, kb, profile),
     if (profile != null) ...judgeAsSecondCoach(plan, kb, profile),
+    if (profile != null) ...judgeAsThirdCoach(plan, kb, profile),
   ];
   final chosenDays = ((profile?['weekdays'] as List?) ?? const []).isNotEmpty;
   final goal = plan['goal'] as String;
@@ -714,17 +803,16 @@ List<Finding> judgePlan(
       }
     }
 
-    if (hypertrophy) {
-      for (final m in vol.entries) {
-        if (excluded.contains(m.key) || chosen.contains(m.key)) continue;
-        if (m.value > sessionCap + 1e-9) {
-          findings.add(
-            Finding(
-              'session_volume_over',
-              '$sid: ${m.key} ${_fmt(m.value)} > ${_fmt(sessionCap)}',
-            ),
-          );
-        }
+    final most = hypertrophy ? sessionCap : _strengthSessionCap(kb);
+    for (final m in vol.entries) {
+      if (excluded.contains(m.key) || chosen.contains(m.key)) continue;
+      if (m.value > most + 1e-9) {
+        findings.add(
+          Finding(
+            hypertrophy ? 'session_volume_over' : 'strength_session_volume',
+            '$sid: ${m.key} ${_fmt(m.value)} > ${_fmt(most)}',
+          ),
+        );
       }
     }
   }
@@ -896,6 +984,13 @@ double _sessionCap(KnowledgeBase kb) {
   final v =
       kb.parameterGroups['belowBand']?.engineConstraints['sessionMaxPerMuscle'];
   return v is num ? v.toDouble() : sessionCapFallback;
+}
+
+double _strengthSessionCap(KnowledgeBase kb) {
+  final v =
+      kb.parameterGroups['belowBand']?.engineConstraints['sessionMaxByGoal'];
+  final own = v is Map ? v['strength'] : null;
+  return own is num ? own.toDouble() : strengthSessionCapFallback;
 }
 
 String _fmt(double v) =>

@@ -37,7 +37,14 @@ values:
   # in serie agli esercizi che ha già.
   maxExercises:
     default: 10
+    under_6_months: 7
+  # Per un muscolo ancora sotto il minimo della fascia la seduta di chi comincia arriva a 9 (P-NOVICE-SESSION).
+  maxExercisesNeeded:
     under_6_months: 9
+  # Serie di una seduta oltre le quali il motore ne toglie: per chi comincia il tempo non diventa volume
+  # (P-NOVICE-SESSION).
+  maxSets:
+    under_6_months: 22
   # Forza: serie della seduta che caricano la zona lombare oltre le quali le serie di back-off non ne
   # aggiungono altre (P-AXIAL-SESSION-CAP).
   axialMaxSets: 9
@@ -55,6 +62,7 @@ principles:
 - P-SUPERSET-PRACTICAL
 - P-STRENGTH-HEAVY-FIRST
 - P-SESSION-MAX-EXERCISES
+- P-NOVICE-SESSION
 - P-AXIAL-SESSION-CAP
 - P-SWAP-FALLBACK
 - P-SWAP-HEAVY

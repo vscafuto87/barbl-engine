@@ -453,18 +453,6 @@ sessions:
           lastSet: null
           reason:
             it: Con la forza un multiarticolare pesante al posto di un isolamento (P-STRENGTH-STRUCTURE, P-STRENGTH-REP-ZONE).
-  - type: single
-    slots:
-    - pattern: rear_delt_fly
-      role: accessory
-      equivalent: 4
-      lastSet: drop_set
-      candidates:
-      - reverse_pec_deck
-      - cable_rear_delt_fly
-      - dumbbell_rear_delt_fly
-      - incline_bench_rear_delt_fly
-      - face_pull
 - id: pull_b
   name:
     it: Pull B
@@ -526,15 +514,17 @@ sessions:
       - cable_rope_hammer_curl
       - barbell_curl
       - zottman_curl
-    - pattern: scapular_elevation
+    # Fino alla KB 0.72.0 le scrollate, che aspettano gli altri muscoli (P-FILL-LAST). Le aperture posteriori
+    # stavano in Push B, il giorno prima (P-RECOVERY-48H).
+    - pattern: rear_delt_fly
       role: accessory
-      equivalent: 4
+      equivalent: 3
       lastSet: failure
       candidates:
-      - dumbbell_shrug
-      - cable_shrug_in
-      - barbell_shrug
-      - machine_shrug
+      - cable_rear_delt_fly
+      - dumbbell_rear_delt_fly
+      - incline_bench_rear_delt_fly
+      - reverse_pec_deck
   - type: single
     slots:
     - pattern: elbow_flexion
@@ -622,6 +612,16 @@ sessions:
       - stiff_leg_deadlift
       - dumbbell_sumo_romanian_deadlift
       - good_morning
+      byGoal:
+        strength:
+          equivalent: 1
+          candidates:
+          - romanian_deadlift
+          - smith_machine_romanian_deadlift
+          - dumbbell_sumo_romanian_deadlift
+          - dumbbell_romanian_deadlift
+          reason:
+            it: 'Con la forza la seconda cerniera pesante della settimana, tre giorni dopo lo stacco e quattro prima del prossimo (P-STRENGTH-EXPOSURE, P-STRENGTH-HINGE-SPACING).'
   - type: single
     slots:
     - pattern: lunge

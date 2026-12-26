@@ -385,6 +385,8 @@ List<Finding> judgeDetails(
     // Una seduta corta va bene se i suoi muscoli sono già al tetto.
     final cap = kb.weeklyVolumeCapFor(profile.experience, profile.goal);
     for (final u in underused) {
+      // Il tempo di chi comincia non diventa volume (`P-NOVICE-SESSION`).
+      if (profile.experience == 'under_6_months') continue;
       final sid = u.split(' ').first;
       final muscles = directBySession[sid]!.keys.where(
         (m) => !kb.volumeExcludedMuscles.contains(m),
@@ -402,7 +404,7 @@ List<Finding> judgeDetails(
           if (kb.weeklyVolumeMinFor(m, profile.goal) case final min?)
             if ((week[m] ?? 0) < min - 1e-9) (m, min - (week[m] ?? 0)),
     ];
-    if (below.isNotEmpty) {
+    if (below.isNotEmpty && profile.experience != 'under_6_months') {
       for (final u in underused) {
         add(
           'session_underused',

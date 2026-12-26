@@ -444,7 +444,8 @@ conflicts:
   resolution:
     it: 'Proposta del 25 dicembre 2026 (KB 0.71.0), da confermare con Vincenzo e un coach: per chi si allena
       da meno di sei mesi 6-8 ripetizioni con 2-3 di margine, circa un carico da 8-12 ripetizioni massime
-      (prescrizione beginner_strength); con i manubri 8-10. Gli altri livelli restano a 3-5.'
+      (prescrizione beginner_strength); con i manubri 6-10 dalla KB 0.73.0 (erano 8-12, uguali a
+      un piano per la massa), con il goblet squat e gli isolamenti a 8-12. Gli altri livelli restano a 3-5.'
 - id: C-SMALL-YIELD
   status: open
   date: '2026-12-25'
@@ -499,3 +500,17 @@ conflicts:
   resolution:
     it: 'Proposta del 25 dicembre 2026 (KB 0.72.0), da rivedere con un coach: due o tre sedute non
       consecutive, con al più 5 serie per esercizio. Nessuno studio confronta le due distribuzioni.'
+- id: C-NOVICE-VOLUME
+  status: open
+  date: '2026-12-25'
+  between:
+  - P-VOL-MIN-10
+  - P-NOVICE-SESSION
+  summary:
+    it: Il minimo di 10 serie a settimana per muscolo viene da studi su livelli diversi, mentre chi comincia
+      cresce anche con molto meno (Starkey 1996, revisione di Fyfe 2022) e Helms consiglia 10-12 serie contando
+      i multiarticolari per intero, quindi circa 8 frazionarie.
+  resolution:
+    it: 'Proposta del 26 dicembre 2026 (KB 0.73.0), da confermare con un coach: il minimo resta 10 anche sotto i
+      sei mesi. La seduta si ferma a 22 serie e 7 esercizi, anche se resta tempo, e va oltre solo per un
+      muscolo ancora sotto quel minimo.'

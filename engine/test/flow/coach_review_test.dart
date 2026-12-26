@@ -2,6 +2,7 @@
 library;
 
 import 'package:barbl_engine/barbl_engine.dart';
+import 'package:barbl_engine/src/generate/weekly_volume.dart' show addSets;
 import 'package:test/test.dart';
 
 import '../judge/judge_matrix.dart';
@@ -55,7 +56,7 @@ void main() {
     for (final days in [2, 3, 4, 5]) {
       for (final gym in ['full', 'home', 'dumbbells']) {
         for (final (experience, dumbbell, other) in [
-          ('under_6_months', 8, 6),
+          ('under_6_months', 6, 6),
           ('6_months_2_years', 6, 3),
         ]) {
           for (final r in rows(
@@ -65,7 +66,12 @@ void main() {
             experience: experience,
           )) {
             if (!r.x.isCompound) continue;
-            final floor = r.x.equipment == 'dumbbell' ? dumbbell : other;
+            // Il goblet squat resta a 8-12 (P-STRENGTH-NOVICE).
+            final floor = r.x.id == 'goblet_squat'
+                ? 8
+                : r.x.equipment == 'dumbbell'
+                ? dumbbell
+                : other;
             expect(r.min, greaterThanOrEqualTo(floor), reason: r.x.id);
           }
         }
@@ -119,7 +125,10 @@ void main() {
             if (r.x.loadedIsolation == null) continue;
             seen++;
             expect(r.e['warmup'], isTrue);
-            expect(r.e['restSeconds'], greaterThanOrEqualTo(90));
+            // In un superset il recupero è del blocco.
+            if (r.e['restSeconds'] case final int rest) {
+              expect(rest, greaterThanOrEqualTo(90), reason: '$days $gym');
+            }
           }
         }
       }
@@ -190,7 +199,7 @@ void main() {
   );
 
   // Il secondo parere (KB 0.72.0).
-  test('P-GOBLET-LIMIT: oltre i due anni un unilaterale, prima il goblet', () {
+  test('P-GOBLET-LIMIT: il goblet è di chi comincia, poi un unilaterale', () {
     List<String> legs(String experience) => [
       for (final r in rows(
         goal: 'muscle_gain',
@@ -201,7 +210,8 @@ void main() {
     ];
     expect(legs('over_2_years'), isNotEmpty);
     expect(legs('over_2_years'), isNot(contains('goblet_squat')));
-    expect(legs('6_months_2_years'), contains('goblet_squat'));
+    expect(legs('6_months_2_years'), isNot(contains('goblet_squat')));
+    expect(legs('under_6_months'), contains('goblet_squat'));
   });
 
   test('P-UNILATERAL-MAIN: un lato alla volta recupera al più 120 secondi', () {
@@ -288,5 +298,164 @@ void main() {
         }
       }
     }
+  });
+
+  test('P-NOVICE-SESSION: chi comincia non riempie il tempo', () {
+    for (final days in [2, 3, 4, 5]) {
+      for (final goal in ['muscle_gain', 'strength', 'general_fitness']) {
+        final week = [
+          for (final r in rows(
+            goal: goal,
+            days: days,
+            duration: 90,
+            experience: 'under_6_months',
+          ))
+            if (r.e['optional'] != true) r,
+        ];
+        final volume = <String, double>{};
+        for (final r in week) {
+          addSets(volume, r.x, r.sets, kb);
+        }
+        // Senza [sets] serie di [r] un muscolo resterebbe sotto il suo minimo,
+        // o il deltoide posteriore scoperto (P-REAR-DELTS).
+        bool needed(Row r, int sets) =>
+            [
+              (r.x.primaryMuscle, kb.primaryWeight),
+              for (final m in r.x.secondaryMuscles) (m, kb.secondaryWeight),
+            ].any((m) {
+              final left = volume[m.$1]! - m.$2 * sets;
+              return kb.volumeExcludedMuscles.contains(m.$1)
+                  ? kb.shareIsolation.any(
+                      (x) => x.to == m.$1 && left <= x.toAtMost,
+                    )
+                  : left < (kb.weeklyVolumeMinFor(m.$1, goal) ?? 0);
+            });
+        // Le sedute che allenano il muscolo di [r] oltre alla sua.
+        bool alone(Row r) =>
+            {
+              for (final o in week)
+                if (!identical(o, r) && o.x.primaryMuscle == r.x.primaryMuscle)
+                  o.session,
+            }.length <
+            2;
+        final least = kb.prescriptions
+            .firstWhere((p) => p.appliesTo.contains(goal))
+            .minSetsPerExercise!;
+        final bySession = <String, List<Row>>{};
+        for (final r in week) {
+          (bySession[r.session] ??= []).add(r);
+        }
+        for (final s in bySession.entries) {
+          final sets = s.value.fold(0, (n, r) => n + r.sets);
+          final why = '$goal $days ${s.key}, $sets serie';
+          expect(s.value.length, lessThanOrEqualTo(9), reason: why);
+          // Oltre 22 serie nessuna serie si può togliere, oltre 7 esercizi
+          // nessun isolamento.
+          for (final r in s.value) {
+            if (sets > 22 && r.sets > least) {
+              expect(needed(r, 1), isTrue, reason: '$why ${r.x.id}');
+            }
+            if (s.value.length > 7 && r.x.isIsolation) {
+              expect(
+                needed(r, r.sets) || alone(r),
+                isTrue,
+                reason: '$why ${r.x.id}',
+              );
+            }
+          }
+        }
+      }
+    }
+  });
+
+  test('P-ARMS-DIRECT: due giorni da 60 minuti, una serie diretta', () {
+    for (final gym in ['full', 'home', 'dumbbells']) {
+      final direct = {
+        for (final r in rows(goal: 'muscle_gain', gym: gym, days: 2))
+          if (r.x.isIsolation) r.x.primaryMuscle,
+      };
+      expect(direct, containsAll(['biceps', 'triceps']), reason: gym);
+    }
+  });
+
+  test('P-STRENGTH-EXPOSURE: squat e cerniera due volte a settimana', () {
+    for (final (days, duration, gym, experience) in [
+      (3, 60, 'home', '6_months_2_years'),
+      (4, 60, 'full', 'over_2_years'),
+      (6, 45, 'full', 'over_2_years'),
+    ]) {
+      final week = rows(
+        goal: 'strength',
+        days: days,
+        duration: duration,
+        gym: gym,
+        experience: experience,
+      );
+      for (final patterns in [
+        {'squat', 'lunge'},
+        {'hinge'},
+      ]) {
+        final sessions = {
+          for (final r in week)
+            if (patterns.contains(r.x.pattern)) r.session,
+        };
+        expect(
+          sessions.length,
+          greaterThanOrEqualTo(2),
+          reason: '$days $duration $gym $patterns',
+        );
+      }
+    }
+  });
+
+  test('P-DUMBBELL-REST: con i manubri mai più di 150 secondi', () {
+    for (final r in rows(goal: 'strength', gym: 'dumbbells', days: 2)) {
+      if (r.e['restSeconds'] case final int rest) {
+        expect(rest, lessThanOrEqualTo(150), reason: r.x.id);
+      }
+    }
+  });
+
+  test('P-LAT-WITHOUT-PULLDOWN: tre sedute di rematori, uno è un pullover', () {
+    final week = rows(
+      goal: 'muscle_gain',
+      gym: 'dumbbells',
+      days: 6,
+      experience: 'over_2_years',
+    );
+    expect(week.map((r) => r.x.id), contains('dumbbell_pullover'));
+    // Con la lat machine non serve.
+    expect(
+      rows(goal: 'muscle_gain', days: 3).map((r) => r.x.id),
+      isNot(contains('dumbbell_pullover')),
+    );
+  });
+
+  test('P-CHEST-ANGLES: due spinte, una inclinata, non per chi comincia', () {
+    final rule = kb.pressAngle!;
+    expect(rule.experiences, isNot(contains('under_6_months')));
+    expect(rule.goals, isNot(contains('strength')));
+    for (final gym in ['full', 'home', 'dumbbells']) {
+      final ids = {
+        for (final r in rows(goal: 'muscle_gain', gym: gym, days: 4)) r.x.id,
+      };
+      expect(ids.any(rule.enough.contains), isTrue, reason: gym);
+    }
+  });
+
+  test('P-SUPERSET-NEARBY: chi cammina e il multipower', () {
+    bool near(String a, String b) => kb.nearby(
+      kb.exercises[a]!,
+      kb.exercises[b]!,
+      equipment: wideGyms['full']!.$2.toSet(),
+    );
+    expect(near('dumbbell_walking_lunge', 'leg_curl'), isFalse);
+    expect(near('face_pull', 'dumbbell_walking_lunge'), isFalse);
+    expect(near('dumbbell_walking_lunge', 'dumbbell_curl'), isTrue);
+    expect(
+      near('smith_machine_split_squat', 'smith_machine_calf_raise'),
+      isFalse,
+    );
+    expect(near('cable_curl', 'cable_lateral_raise'), isTrue);
   });
 }

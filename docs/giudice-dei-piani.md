@@ -10,6 +10,7 @@ Tutto in `engine/test/judge/`, tranne lo strumento. Non è codice del motore e n
 - `plan_details.dart`: i controlli riga per riga (ripetizioni, serie, tecniche, riscaldamento, carichi, calendario, motivazioni).
 - `coach_checks.dart`: i controlli nati dal parere cieco sui 118 piani (KB 0.71.0).
 - `coach_checks_next.dart`: quelli nati dal secondo parere cieco su 48 piani (KB 0.72.0), con le proprie tabelle delle stazioni.
+- `coach_checks_third.dart`: quelli nati dal voto cieco della 0.72.0 (KB 0.73.0).
 - `judge_matrix.dart`: la matrice dell'onboarding (7680 piani: 2-6 giorni, 45-90 minuti, cinque obiettivi, tre palestre, tre livelli, senza seme e con i semi 1-9).
 - `wide_profiles.dart` e `covering.dart`: i profili larghi (sotto).
 - `scorecard.dart`: il voto da 0 a 100.
@@ -118,6 +119,20 @@ Tutto in `engine/test/judge/`, tranne lo strumento. Non è codice del motore e n
 | `bench_behind_press` | equilibrio | `P-STRENGTH-STRUCTURE` | forza con meno serie di panca che di distensioni sopra la testa |
 | `strength_time_unused` | tempo | `P-STRENGTH-TIME` | almeno 20 minuti liberi a seduta con un grande gruppo sotto 8 serie |
 | `strength_press_light` | struttura | `P-STRENGTH-STRUCTURE` | con il bilanciere, nessun military press nella forza |
+| `goblet_only` | struttura | `P-GOBLET-LIMIT` | dai sei mesi il goblet squat è l’unico lavoro principale per i quadricipiti |
+| `goblet_with_barbell` | struttura | `P-GOBLET-LIMIT` | dai sei mesi il goblet squat apre le gambe anche con il bilanciere |
+| `novice_strength_light` | struttura | `P-STRENGTH-NOVICE` | forza di chi comincia con i manubri tutta a 8 ripetizioni o più |
+| `dumbbell_long_rest` | tempo | `P-DUMBBELL-REST` | forza con i manubri e più di 180 secondi di recupero |
+| `strength_lift_once` | equilibrio | `P-STRENGTH-EXPOSURE` | squat o cerniera una volta sola, con tempo e giorni per due |
+| `no_direct_arms` | volume | `P-ARMS-DIRECT` | nessuna serie diretta per bicipiti o tricipiti, fuori dalla forza |
+| `minor_filler` | volume | `P-FILL-LAST` | trapezio, avambracci, abduttori o adduttori con un altro muscolo sotto la fascia |
+| `novice_volume` | volume | `P-NOVICE-SESSION` | più di 22 serie o 7 esercizi in una seduta di chi comincia |
+| `no_lat_work` | equilibrio | `P-LAT-WITHOUT-PULLDOWN` | tre sedute di soli rematori, uno ripetuto, senza pullover |
+| `vertical_pull_once` | equilibrio | `P-PATTERNS` | da 4 giorni una sola tirata dall’alto e almeno 7 serie di rematore |
+| `no_incline` | equilibrio | `P-CHEST-ANGLES` | due spinte orizzontali o più e nessuna inclinata |
+| `lateral_before_press` | struttura | `P-EXERCISE-ORDER` | alzate laterali prima di una distensione sopra la testa |
+| `superset_walking` | struttura | `P-SUPERSET-NEARBY` | affondi camminati in superset con un’altra postazione |
+| `superset_reload` | struttura | `P-SUPERSET-NEARBY` | due esercizi in superset sullo stesso bilanciere o multipower |
 | `no_alternatives` | varietà | scelta di valutazione | «Sostituisci» senza alternative per un esercizio non facoltativo |
 | `alternative_off_target` | varietà | scelta di valutazione | un'alternativa allena un altro muscolo primario |
 
@@ -149,6 +164,71 @@ dart run tool/plan_judge.dart --update-baseline        # dopo una correzione, ne
 ```
 
 Dopo una modifica del motore o della KB si guardano, in ordine: gli errori (zero), i criteri che peggiorano, i peggiori 20, e una ventina di piani diversi con `--show`. I numeri non vedono tutto.
+
+## Stato (KB 0.73.0)
+
+Un altro parere cieco sui piani della 0.72.0: media 9,32 su 10, nessun difetto grave, 85% dei piani a 9 o più. I difetti confermati sono 14 criteri nuovi (`coach_checks_third.dart`), ognuno con la sua prova di mutazione. Piani / difetti sui 7680 piani della matrice, con lo stesso giudice (quello della 0.73.0) sulle due versioni; i criteri che mancano non cambiano, gli errori sono a zero.
+
+| Criterio | 0.72.0 | 0.73.0 |
+| --- | --- | --- |
+| `volume_below_band` | 2844 / 14430 | 3039 / 15530 |
+| `muscle_neglected` | 812 / 1988 | 700 / 1731 |
+| `muscle_absent` | 56 / 56 | 59 / 59 |
+| `strength_muscle_low` | 130 / 150 | 150 / 150 |
+| `priority_inversion` | 0 / 0 | 9 / 15 |
+| `push_pull_imbalance` | 110 / 110 | 84 / 84 |
+| `quad_ham_imbalance` | 90 / 90 | 109 / 109 |
+| `frequency_below_2` | 120 / 150 | 156 / 186 |
+| `strength_frequency` | 40 / 40 | 0 / 0 |
+| `main_lift_behind` | 79 / 79 | 86 / 86 |
+| `strength_heavy_share` | 221 / 221 | 189 / 189 |
+| `superset_awkward` | 0 / 0 | 1 / 1 |
+| `superset_uneven` | 64 / 64 | 65 / 65 |
+| `session_underused` | 265 / 458 | 285 / 543 |
+| `too_few_exercises` | 140 / 160 | 150 / 160 |
+| `duplicate_in_week` | 269 / 272 | 327 / 345 |
+| `hip_thrust_filler` | 112 / 112 | 104 / 104 |
+| `side_delts_first` | 48 / 48 | 51 / 51 |
+| `calves_behind_delts` | 314 / 314 | 194 / 194 |
+| `calves_once` | 846 / 846 | 913 / 913 |
+| `beginner_not_repeated` | 278 / 321 | 266 / 309 |
+| `beginner_too_many_different` | 256 / 256 | 180 / 180 |
+| `rear_delts_forgotten` | 8 / 8 | 41 / 41 |
+| `variants_not_repeated` | 122 / 122 | 112 / 112 |
+| `glutes_highest` | 52 / 52 | 49 / 49 |
+| `strength_press_light` | 123 / 123 | 128 / 128 |
+| `goblet_only` | 640 / 640 | 0 / 0 |
+| `goblet_with_barbell` | 316 / 316 | 0 / 0 |
+| `novice_strength_light` | 160 / 160 | 0 / 0 |
+| `dumbbell_long_rest` | 520 / 920 | 0 / 0 |
+| `strength_lift_once` | 170 / 170 | 0 / 0 |
+| `no_direct_arms` | 894 / 894 | 404 / 404 |
+| `minor_filler` | 535 / 611 | 2 / 4 |
+| `novice_volume` | 1019 / 2106 | 0 / 0 |
+| `no_lat_work` | 182 / 182 | 177 / 177 |
+| `vertical_pull_once` | 321 / 321 | 321 / 321 |
+| `no_incline` | 817 / 817 | 222 / 222 |
+| `lateral_before_press` | 800 / 800 | 89 / 89 |
+| `superset_walking` | 302 / 302 | 0 / 0 |
+| `superset_reload` | 43 / 43 | 0 / 0 |
+| voto medio | 94,1 | 95,7 |
+| quinto percentile | 71,1 | 80,2 |
+| minimo | 60,4 | 62,0 |
+
+Sui profili larghi (`--wide --fuzz 6000 --seed 73125`, 6125 piani) nessun errore, voto medio 94,3 → 95,2 e quinto percentile 74,3 → 80,3; con il seme 73126 nessun errore, 95,3 e 80,8. Peggiorano 80 piani sopra il tetto della fascia (erano 70).
+
+### Che cosa cambia nel giudice, e perché
+
+- **Il volume non è un premio per chi comincia**: il minimo della fascia per loro è 8 (`P-VOL-NOVICE`) e una seduta che finisce prima non è un difetto (`P-NOVICE-SESSION`); lo è superare 22 serie o 7 esercizi. Vale anche quando si giudica la 0.72.0.
+- **`beginner_too_many_different`**: la sua prova di mutazione cambia anche i multiarticolari, perché con 7 esercizi a seduta gli isolamenti da soli non bastano più a superare la soglia.
+- **`no_lat_work`** conta solo un rematore davvero ripetuto e non chi comincia, che li ripete di proposito: tre rematori diversi allenano punti diversi del dorso, e togliere anche quelli lasciava senza lavoro il deltoide posteriore (da 41 a 87 piani).
+
+### La baseline sale su questi avvisi
+
+- **`volume_below_band`**: solo sotto i sei mesi (864 → 1081 piani), per il tetto delle 22 serie; dai sei mesi in su i piani sotto la fascia scendono o restano uguali. A 3 giorni manca quasi sempre meno di una serie e mezza ai glutei.
+- **`calves_once`**, **`frequency_below_2`**, **`quad_ham_imbalance`**, **`strength_muscle_low`**, **`main_lift_behind`**: nella forza la seconda esposizione di squat e cerniera e le braccia nella massa prendono il posto di un isolamento.
+- **`duplicate_in_week`**: con affondi camminati e multipower fuori da molti superset restano meno varianti, quasi sempre con i soli manubri.
+- **`rear_delts_forgotten`**: dove l’alzata laterale o l’apertura posteriore diventa un esercizio per le braccia.
 
 ## Stato (KB 0.72.0)
 

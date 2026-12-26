@@ -96,7 +96,7 @@ void main() {
     }
   });
 
-  test('fascia 10-12 per ogni livello e motivazione FAT-LOSS', () {
+  test('fascia 10-12 e motivazione FAT-LOSS', () {
     for (final x in _experiences) {
       final plan = _plan(_profile(experience: x));
       final params = plan['parameters']! as Map<String, Object?>;

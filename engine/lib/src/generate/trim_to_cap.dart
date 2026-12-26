@@ -28,10 +28,11 @@ List<ChosenSession> trimToCap(
   KnowledgeBase kb,
 ) {
   final cap = kb.weeklyVolumeCapFor(profile.experience, profile.goal);
-  // Solo con un tetto del livello più basso di quello generale: con gli
-  // altri i passi precedenti lo rispettano già, e il margine sopra la fascia
-  // resta all'enfasi.
-  if (cap == null || cap >= (kb.weeklyVolumeCap ?? cap)) return sessions;
+  if (cap == null) return sessions;
+  // Con il tetto generale i passi precedenti lo rispettano già, e il margine
+  // sopra la fascia resta all'enfasi: può avanzare solo una serie della rampa,
+  // e si toglie quella, a qualunque muscolo.
+  final rampOnly = cap >= (kb.weeklyVolumeCap ?? cap);
   final work = [
     for (final s in sessions)
       ChosenSession(s.session, [
@@ -42,7 +43,8 @@ List<ChosenSession> trimToCap(
   final excluded = kb.volumeExcludedMuscles;
   // I muscoli dell'enfasi sono una scelta della persona: non si tagliano.
   final stuck = <String>{
-    for (final id in profile.emphasis) ...?kb.emphases[id]?.muscles,
+    if (!rampOnly)
+      for (final id in profile.emphasis) ...?kb.emphases[id]?.muscles,
   };
 
   // Muscoli per cui niente si toglie senza portarne un altro sotto il minimo.
@@ -89,6 +91,8 @@ List<ChosenSession> trimToCap(
           final int kind;
           if ((slot.rampSets ?? 0) > 0) {
             kind = 0;
+          } else if (rampOnly) {
+            continue;
           } else if (sets > minSets) {
             kind = 1;
           } else if (slot.fromExtension) {
@@ -108,7 +112,7 @@ List<ChosenSession> trimToCap(
                 base,
                 excluded,
                 kb,
-                profile.goal,
+                profile,
                 slack: lenient.contains(muscle) ? kb.secondaryWeight : 0.0,
               )) {
             continue;
@@ -193,13 +197,13 @@ bool _keepsOthersInBand(
   Map<String, double> volume,
   Set<String> excluded,
   KnowledgeBase kb,
-  String goal, {
+  Profile profile, {
   required double slack,
 }) {
   final removed = kind >= 2 ? sets : 1;
   bool ok(String m, double weight) {
     if (m == muscle || excluded.contains(m)) return true;
-    final min = kb.weeklyVolumeMinFor(m, goal);
+    final min = kb.weeklyVolumeMinFor(m, profile.goal);
     final v = volume[m] ?? 0;
     if (min == null || v + 1e-9 < min) return true;
     final under = m == ex.primaryMuscle ? 0 : slack;

@@ -23,8 +23,27 @@ void main() {
     expect(worse, isEmpty, reason: worse.join('\n'));
   }
 
+  late final Map<String, Object?> matrix = section(run.judgeAll());
+
   test('matrice: nessun errore, nessun criterio peggiora', () {
-    compare(section(run.judgeAll()), 'matrix');
+    compare(matrix, 'matrix');
+  });
+
+  test('matrice: nessun criterio ha più piani della KB 0.72.0', () {
+    // Piani della 0.72.0 (commit 18ba2c8) letti con il giudice di oggi. Il
+    // confronto è fisso: riscrivere la baseline non lo sposta.
+    final reference = jsonDecode(
+      File('test/judge/reference_0_72.json').readAsStringSync(),
+    ) as Map<String, Object?>;
+    expect(matrix['plans'], reference['plans']);
+    final before = reference['criteria']! as Map<String, Object?>;
+    final now = matrix['criteria']! as Map;
+    final worse = [
+      for (final MapEntry(key: id, value: c) in now.entries)
+        if (((c as Map)['plans'] as num) > ((before[id] as num?) ?? 0))
+          '$id: ${c['plans']} piani invece di ${before[id] ?? 0}',
+    ];
+    expect(worse, isEmpty, reason: worse.join('\n'));
   });
 
   test('profili larghi: nessun errore, nessun criterio peggiora', () {

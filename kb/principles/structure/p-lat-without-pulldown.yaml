@@ -1,0 +1,21 @@
+id: P-LAT-WITHOUT-PULLDOWN
+topic: structure
+statement:
+  it: 'Senza lat machine né sbarra il dorso lavora solo con i rematori, che estendono la spalla a gomito
+    piegato e chiedono molto a trapezi e deltoidi posteriori. Quando i rematori stanno in tre sedute o
+    più, uno di quelli ripetuti diventa un pullover con il manubrio, 2 o 3 serie: parte dal braccio sopra
+    la testa, come le tirate dall’alto. Il pullover allena anche il petto e non i bicipiti, quindi almeno
+    due rematori restano. È una scelta di design, dal parere di un coach.'
+  en: 'Without a pulldown machine or a bar, the back works only with rows, which extend the shoulder with
+    a bent elbow and ask a lot of traps and rear delts. When rows appear in three sessions or more, one
+    of the repeated ones becomes a dumbbell pullover, 2 or 3 sets: it starts from the arm overhead, like
+    vertical pulls. The pullover also trains the chest and not the biceps, so at least two rows stay.
+    It is a design choice, from a coach’s review.'
+evidence: design
+status: provisional
+reviewedBy: null
+feeds:
+- parameters/belowBand
+sources:
+- id: barbl-design
+  access: full_text

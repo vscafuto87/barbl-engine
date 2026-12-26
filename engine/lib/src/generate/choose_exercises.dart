@@ -59,6 +59,19 @@ class ChosenSlot {
     rotation: rotation,
   );
 
+  /// Lo stesso esercizio con la tecnica [lastSet] sull'ultima serie.
+  ChosenSlot withLastSet(String? lastSet) => ChosenSlot(
+    slot.withLastSet(lastSet),
+    exercise,
+    fromEmphasis: fromEmphasis,
+    fromExtension: fromExtension,
+    guaranteed: guaranteed,
+    sets: sets,
+    rampSets: rampSets,
+    rules: rules,
+    rotation: rotation,
+  );
+
   /// Lo stesso slot con [rampSets] serie in più.
   ChosenSlot withRampSets(int rampSets) => ChosenSlot(
     slot,
@@ -383,7 +396,7 @@ List<KbExercise> _samePatternInKb(
 
 /// Vero se il muscolo primario di uno dei due esercizi lavora anche
 /// nell'altro.
-bool _shareMuscle(KbExercise a, KbExercise b) =>
+bool shareMuscle(KbExercise a, KbExercise b) =>
     a.primaryMuscle == b.primaryMuscle ||
     a.secondaryMuscles.contains(b.primaryMuscle) ||
     b.secondaryMuscles.contains(a.primaryMuscle);
@@ -852,7 +865,7 @@ Result<List<ChosenSession>> chooseExercises(
         // (`P-SUPERSET-ANTAGONIST`).
         final apart = [
           for (final e in closest)
-            if (slots.every((s) => !_shareMuscle(s.exercise, e))) e,
+            if (slots.every((s) => !shareMuscle(s.exercise, e))) e,
         ];
         final near = apart.isNotEmpty ? apart : closest;
         // Gli esercizi tenuti che hanno il loro posto in un altro slot valgono

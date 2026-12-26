@@ -4,6 +4,11 @@ statement:
   it: 'Se una serie chiude più vicino al cedimento del previsto, la successiva scende di un passo: è un’autoregolazione
     basata sul RIR.'
   en: 'If a set ends closer to failure than planned, the next one drops one step: RIR-based autoregulation.'
+howTo:
+  it:
+  - 'Se una serie è stata più dura del previsto, segna il RIR vero: il carico della serie dopo si adatta.'
+  en:
+  - 'If a set was harder than planned, log your real RIR: the load of the next set adapts.'
 evidence: low
 status: provisional
 reviewedBy: null

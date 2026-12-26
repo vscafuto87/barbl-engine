@@ -2,14 +2,16 @@ id: P-EXERCISE-ORDER
 topic: structure
 statement:
   it: 'Un esercizio fatto all’inizio della seduta guadagna più forza di quando è fatto alla fine, mentre
-    la crescita muscolare non dipende in modo apprezzabile dall’ordine. Per questo nei template i
-    multiarticolari principali, quelli di cui si segue il carico, vengono prima degli isolamenti, e un
-    multiarticolare aggiunto per usare il tempo che resta entra prima degli isolamenti della seduta, non in
-    coda.'
+    la crescita muscolare non dipende in modo apprezzabile dall’ordine. Per questo nei template i multiarticolari
+    principali, quelli di cui si segue il carico, vengono prima degli isolamenti, e un multiarticolare
+    aggiunto per usare il tempo che resta entra prima degli isolamenti della seduta, non in coda. Dalla
+    KB 0.73.0 vale anche per il lavoro indiretto: una distensione sopra la testa viene prima delle alzate
+    laterali, che stancherebbero la spalla.'
   en: 'An exercise done early in the session gains more strength than when done at the end, while muscle
     growth does not depend appreciably on order. So in the templates the main compound lifts, whose load
     is tracked, come before isolation work, and a compound lift added to use the remaining time goes before
-    the isolation work of the session, not at the end.'
+    the isolation work of the session, not at the end. From KB 0.73.0 this also holds for indirect work:
+    an overhead press comes before lateral raises, which would tire the shoulder.'
 evidence: medium
 status: provisional
 reviewedBy: null

@@ -196,6 +196,15 @@
                   }
                 }
               }
+            },
+            "maxRestByEquipment": {
+              "description": "Recupero massimo di un multiarticolare per attrezzo dell'esercizio (P-DUMBBELL-REST).",
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 1
+              }
             }
           }
         },
@@ -342,6 +351,15 @@
                     "minimum": 1
                   }
                 }
+              }
+            },
+            "maxRestByEquipment": {
+              "description": "Recupero massimo di un multiarticolare per attrezzo dell'esercizio (P-DUMBBELL-REST).",
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 1
               }
             }
           }
@@ -563,6 +581,11 @@
           "type": "number",
           "exclusiveMinimum": 0,
           "maximum": 1
+        },
+        "minShareWithoutBarbell": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
         }
       }
     },
@@ -607,6 +630,13 @@
           "items": {
             "type": "string"
           }
+        },
+        "twicePatterns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Pattern che restano in due sedute a settimana finché c'è altro da togliere per la durata, dal più importante (P-STRENGTH-EXPOSURE)."
         },
         "extraPatterns": {
           "type": "array",

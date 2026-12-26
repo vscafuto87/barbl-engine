@@ -11,7 +11,9 @@ statement:
     mentre lo sono leg extension e leg curl, le cui macchine stanno quasi sempre una accanto all’altra.
     Dalla KB 0.72.0 un superset occupa una sola postazione affollabile: l’altro esercizio si fa lì con
     i manubri o a corpo libero, oppure i due usano davvero la stessa stazione. In casa la panca è una
-    sola: niente coppie che la vogliono con due inclinazioni, o insieme al rack.'
+    sola: niente coppie che la vogliono con due inclinazioni, o insieme al rack. Dalla KB 0.73.0 un affondo
+    camminato, che porta via dalla postazione, va solo con un esercizio in piedi con i manubri o a corpo
+    libero, e due esercizi al multipower non stanno in superset, perché vogliono due carichi.'
   en: 'A superset only saves time if you move straight from one exercise to the next. For this reason
     Barbl picks the exercises of a superset in the same spot of the gym: two exercises on the cable or
     the Smith machine, or one with dumbbells or bodyweight, which you can do next to the other station.
@@ -22,7 +24,9 @@ statement:
     leg curl are, since those machines almost always stand side by side. From KB 0.72.0 a superset takes
     up only one busy station: the other exercise is done there with dumbbells or bodyweight, or both use
     the very same station. At home there is one bench: no pairs that need it at two inclines, or together
-    with the rack.'
+    with the rack. From KB 0.73.0 a walking lunge, which takes you away from the station, only pairs with
+    a standing dumbbell or bodyweight exercise, and two Smith machine exercises are not paired, since
+    they need two loads.'
 evidence: design
 status: provisional
 reviewedBy: null

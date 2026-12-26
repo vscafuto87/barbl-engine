@@ -206,8 +206,23 @@ List<ChosenSession> fitToDuration(
               !(minSets != null && sets > minSets) &&
               sessionsOf[m] == 2 &&
               slotsFor(work[i], m) == 1;
+          // Con la forza squat e cerniera restano in due sedute, nell'ordine di
+          // `twicePatterns` (`P-STRENGTH-EXPOSURE`).
+          // Con due sole sedute ognuna ha la sua alzata.
+          final twice = work.length > 2
+              ? prescription.backOffSets?.twicePatterns ?? const <String>[]
+              : const <String>[];
+          final at = twice.indexOf(slot.slot.pattern);
+          final second =
+              at >= 0 &&
+                  slot.exercise.isCompound &&
+                  !(minSets != null && sets > minSets) &&
+                  compoundSlots[slot.slot.pattern] == 2
+              ? twice.length - at
+              : 0;
           final tier =
-              (lastOfPattern ? 16 : 0) +
+              (lastOfPattern ? 16 * (twice.length + 1) : 0) +
+              16 * second +
               (lastOfWeek ? 8 : 0) +
               (protectedOk && supersetOk
                   ? 0
