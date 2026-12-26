@@ -69,7 +69,13 @@ GenerationResult generatePlanForProfile(Profile profile, KnowledgeBase kb) {
     final missing = bandShortfall(usual.base, profile, chosenPrescription, kb);
     if (missing > 0) {
       final quick = _Builder(profile, selected, short, chosenSessions, kb);
-      if (bandShortfall(quick.base, profile, short, kb) + 1e-9 < missing) {
+      // Prima chi lascia meno muscoli senza nessuna serie, poi chi ne lascia di
+      // meno alla fascia.
+      final idle = untrained(usual.base, chosenPrescription, kb);
+      final still = untrained(quick.base, short, kb);
+      if (still < idle ||
+          still == idle &&
+              bandShortfall(quick.base, profile, short, kb) + 1e-9 < missing) {
         builder = quick;
       }
     }

@@ -50,16 +50,20 @@ List<ChosenSession> settleLifts(
         final session = _fitted(o, profile, prescription, kb);
         if (session == null) continue;
         final week = [...work]..[i] = session;
-        if (!_Issues.of(
+        final then = _Issues.of(week, share.repsMax, profile, prescription, kb);
+        if (!then.better(now) ||
+            _loses(work, week, prescription, kb) ||
+            _tooLong(work[i], session, profile, prescription, kb) ||
+            // Un esercizio che manca vale più di una quota di serie pesanti già
+            // mancata.
+            losesGround(
+              work,
               week,
-              share.repsMax,
               profile,
               prescription,
               kb,
-            ).better(now) ||
-            _loses(work, week, prescription, kb) ||
-            _tooLong(work[i], session, profile, prescription, kb) ||
-            losesGround(work, week, profile, prescription, kb)) {
+              missedHeavyShare: then.missing < now.missing,
+            )) {
           continue;
         }
         final volume = weeklyVolume(week, prescription, kb, includeRamp: true);

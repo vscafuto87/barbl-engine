@@ -35,6 +35,16 @@ double bandShortfall(
   return missing;
 }
 
+/// Quanti muscoli della fascia non hanno nessuna serie, nemmeno da secondari.
+int untrained(
+  List<ChosenSession> sessions,
+  KbPrescription prescription,
+  KnowledgeBase kb,
+) {
+  final volume = weeklyVolume(sessions, prescription, kb);
+  return bandMuscles(kb).where((m) => (volume[m] ?? 0) == 0).length;
+}
+
 /// Quando il tempo non basta per tutti, nessun muscolo resta trascurato
 /// (`P-VOL-FLOOR`): finché un muscolo della fascia ha meno di
 /// `weeklyFloor` serie frazionarie, dal più lontano, una serie in più a un suo

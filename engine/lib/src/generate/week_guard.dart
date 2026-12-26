@@ -19,6 +19,9 @@ import 'weekly_volume.dart';
 ///   con la forza quello di fondo (`P-VOL-FLOOR`), perde ancora serie. Con
 ///   [volume] falso questo punto non si guarda: serve a chi toglie serie
 ///   apposta per darle a un muscolo che ne ha meno.
+///
+/// Con [missedHeavyShare] una quota di serie pesanti che [before] mancava già
+/// può scendere ancora; una quota rispettata non si perde mai.
 bool losesGround(
   List<ChosenSession> before,
   List<ChosenSession> after,
@@ -26,6 +29,7 @@ bool losesGround(
   KbPrescription prescription,
   KnowledgeBase kb, {
   bool volume = true,
+  bool missedHeavyShare = false,
 }) {
   final was = weeklyVolume(before, prescription, kb);
   final now = weeklyVolume(after, prescription, kb);
@@ -82,7 +86,9 @@ bool losesGround(
   if (share != null) {
     final x = heavySets(before, prescription, share.repsMax);
     final y = heavySets(after, prescription, share.repsMax);
-    if (y.heavy < share.minShare * y.total &&
+    final missed = x.heavy < share.minShare * x.total;
+    if (!(missed && missedHeavyShare) &&
+        y.heavy < share.minShare * y.total &&
         y.heavy * x.total < x.heavy * y.total) {
       return true;
     }

@@ -12,7 +12,7 @@ import 'superset_fill.dart' show lastSetFitsSuperset;
 /// Cambia l'ultima spinta che non è la prima della settimana, con uno degli
 /// esercizi di `candidates` che il suo slot già prevede. Serie, ripetizioni e
 /// posto restano gli stessi. Niente cambio se l'esercizio cita una regola sua
-/// (il ciclo scorso, le limitazioni), se sta lontano dal compagno del superset
+/// (il ciclo scorso, le limitazioni), se non si alterna con il compagno del superset
 /// o se la seduta esce dalla durata.
 List<ChosenSession> addPressAngle(
   List<ChosenSession> sessions,
@@ -71,7 +71,12 @@ List<ChosenSession> addPressAngle(
               !block.slots.indexed.every(
                 (o) =>
                     o.$1 == p.j ||
-                    kb.nearby(o.$2.exercise, e, equipment: profile.equipment),
+                    kb.nearby(o.$2.exercise, e, equipment: profile.equipment) &&
+                        kb.practicalPair(
+                          e,
+                          o.$2.exercise,
+                          beginner: profile.experience == experienceBeginner,
+                        ),
               ))) {
         continue;
       }

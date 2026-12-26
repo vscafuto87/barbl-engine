@@ -3,6 +3,7 @@ import '../kb/knowledge_base.dart';
 import '../kb/models.dart';
 import 'balance_pulls.dart' show pushesLead;
 import 'choose_exercises.dart';
+import 'raise_to_band.dart' show withSlotSets;
 import 'session_time.dart';
 import 'superset_fill.dart' show lastSetFitsSuperset;
 import 'weekly_volume.dart';
@@ -85,7 +86,12 @@ List<ChosenSession> addLatWork(
   final pushPull = kb.pushPull;
   bool leads(List<ChosenSession> week) =>
       pushPull != null && pushesLead(week, pushPull, prescription, kb);
-  for (final r in options) {
+  // Prima chi non porta un muscolo sotto il minimo della fascia, o gli può
+  // ridare le serie.
+  for (final (r, strict) in [
+    for (final strict in [true, false])
+      for (final r in options) (r, strict),
+  ]) {
     final session = sessions[r.i];
     final block = session.blocks[r.b];
     final slot = r.slot.slot
@@ -117,7 +123,7 @@ List<ChosenSession> addLatWork(
               ))) {
         continue;
       }
-      final next = [...sessions]
+      final swappedWeek = [...sessions]
         ..[r.i] = ChosenSession(
           session.session,
           [...session.blocks]
@@ -127,6 +133,15 @@ List<ChosenSession> addLatWork(
               [...block.slots]..[r.j] = swapped,
             ),
         );
+      final whole = _givenBack(
+        sessions,
+        swappedWeek,
+        profile,
+        prescription,
+        kb,
+      );
+      if (strict && whole == null) continue;
+      final next = whole ?? swappedWeek;
       final after = weeklyVolume(next, prescription, kb, includeRamp: true);
       if (chosenSessionMinutes(next[r.i], profile, prescription, kb) >
               profile.sessionDurationMin ||
@@ -141,6 +156,64 @@ List<ChosenSession> addLatWork(
     }
   }
   return sessions;
+}
+
+/// [after] con una serie in più agli isolamenti dei muscoli che lo scambio ha
+/// portato sotto il minimo della fascia, che in [before] avevano; null se non
+/// c'è posto.
+List<ChosenSession>? _givenBack(
+  List<ChosenSession> before,
+  List<ChosenSession> after,
+  Profile profile,
+  KbPrescription prescription,
+  KnowledgeBase kb,
+) {
+  final had = weeklyVolume(before, prescription, kb);
+  var week = after;
+  while (true) {
+    final now = weeklyVolume(week, prescription, kb);
+    bool under(String m, Map<String, double> volume) =>
+        (volume[m] ?? 0) + 1e-9 <
+        (kb.weeklyVolumeMinFor(m, profile.goal, profile.experience) ?? 0);
+    final lost = [
+      for (final m in had.keys)
+        if (!under(m, had) && under(m, now)) m,
+    ];
+    if (lost.isEmpty) return week;
+    final given = _oneMore(week, lost.first, profile, prescription, kb);
+    if (given == null) return null;
+    week = given;
+  }
+}
+
+/// [week] con una serie in più a un isolamento di [muscle], dove c'è tempo.
+List<ChosenSession>? _oneMore(
+  List<ChosenSession> week,
+  String muscle,
+  Profile profile,
+  KbPrescription prescription,
+  KnowledgeBase kb,
+) {
+  for (final (i, s) in week.indexed) {
+    for (final (b, block) in s.blocks.indexed) {
+      for (final (j, slot) in block.slots.indexed) {
+        final role = prescription.roles[slot.slot.role]!;
+        final sets = (slot.sets ?? role.sets) + 1;
+        if (!slot.exercise.isIsolation ||
+            slot.exercise.primaryMuscle != muscle ||
+            role.optional ||
+            sets + (slot.rampSets ?? 0) > (kb.raiseMaxSetsFor(muscle) ?? 0)) {
+          continue;
+        }
+        final more = withSlotSets(s, b, j, sets);
+        if (chosenSessionMinutes(more, profile, prescription, kb) <=
+            profile.sessionDurationMin) {
+          return [...week]..[i] = more;
+        }
+      }
+    }
+  }
+  return null;
 }
 
 // Ruolo dell'esercizio principale (formato della KB).

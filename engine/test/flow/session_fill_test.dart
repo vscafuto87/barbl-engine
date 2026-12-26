@@ -99,7 +99,9 @@ void main() {
     final free = without('maxExercises');
     var over = 0;
     for (final c in cases) {
-      final most = kb.maxExercisesFor(c.experience)!;
+      // Per un muscolo sotto il minimo chi comincia arriva a 9
+      // (`maxExercisesNeeded`, P-NOVICE-SESSION).
+      final most = kb.maxExercisesNeededFor(c.experience)!;
       for (final s in sessions(plan(c, kb))) {
         expect(exercises(s).length, lessThanOrEqualTo(most), reason: '$c');
       }
@@ -233,7 +235,9 @@ void main() {
               if ((block as Map)['exercises'] case final List exercises)
                 for (final (i, e) in exercises.indexed)
                   if (i > 0 &&
-                      '${(e as Map)['exerciseId']}'.startsWith('barbell_hip_thrust') &&
+                      '${(e as Map)['exerciseId']}'.startsWith(
+                        'barbell_hip_thrust',
+                      ) &&
                       '${(exercises[i - 1] as Map)['exerciseId']}'.contains(
                         RegExp('raise'),
                       ))

@@ -167,7 +167,12 @@ List<ChosenSession>? _put(
       if (b == at.b && j == at.j) continue;
       if (kb.sameFamily(s.exercise.id, exercise.id)) return null;
       if (b == at.b &&
-          !kb.nearby(s.exercise, exercise, equipment: profile.equipment)) {
+          (!kb.nearby(s.exercise, exercise, equipment: profile.equipment) ||
+              !kb.practicalPair(
+                exercise,
+                s.exercise,
+                beginner: profile.experience == experienceBeginner,
+              ))) {
         return null;
       }
     }

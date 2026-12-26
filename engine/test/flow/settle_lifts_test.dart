@@ -4,9 +4,6 @@
 /// si riduce a tre esercizi se ne può avere quattro.
 library;
 
-import 'dart:convert';
-
-import 'package:barbl_engine/barbl_engine.dart';
 import 'package:test/test.dart';
 
 import '../judge/judge_matrix.dart';
@@ -14,20 +11,8 @@ import '../judge/judge_matrix.dart';
 void main() {
   final run = JudgeRun.load('../kb');
 
-  /// I difetti di [criterion] sui profili la cui chiave comincia con [prefix].
-  List<String> found(String prefix, String criterion) => [
-    for (final c in allCombos())
-      if (c.key.startsWith(prefix))
-        for (final f in run.judge(
-          jsonDecode(
-            jsonEncode(
-              (generatePlan(run.profile(c), run.kb) as Generated).plan,
-            ),
-          ) as Map<String, Object?>,
-          run.profile(c),
-        ))
-          if (f.criterion == criterion) '${c.key} ${f.detail}',
-  ];
+  List<String> found(String prefix, String criterion) =>
+      findingsOf(run, prefix, criterion);
 
   for (final p in [
     '4d-strength-45min-home-under_6_months',
