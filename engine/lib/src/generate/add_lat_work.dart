@@ -74,8 +74,7 @@ List<ChosenSession> addLatWork(
         r,
   ]..sort((a, b) => a.sets != b.sets ? a.sets - b.sets : b.i - a.i);
   double missing(Map<String, double> volume) => volume.keys.fold(0, (n, m) {
-    final gap =
-        kb.weeklyTargetFor(m, profile.goal, profile.experience) - volume[m]!;
+    final gap = kb.weeklyTargetFor(m, profile.goal) - volume[m]!;
     return gap > 0 ? n + gap : n;
   });
   final volume = weeklyVolume(sessions, prescription, kb, includeRamp: true);
@@ -173,8 +172,7 @@ List<ChosenSession>? _givenBack(
   while (true) {
     final now = weeklyVolume(week, prescription, kb);
     bool under(String m, Map<String, double> volume) =>
-        (volume[m] ?? 0) + 1e-9 <
-        (kb.weeklyVolumeMinFor(m, profile.goal, profile.experience) ?? 0);
+        (volume[m] ?? 0) + 1e-9 < (kb.weeklyVolumeMinFor(m, profile.goal) ?? 0);
     final lost = [
       for (final m in had.keys)
         if (!under(m, had) && under(m, now)) m,

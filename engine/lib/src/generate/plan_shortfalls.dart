@@ -1,5 +1,4 @@
 import '../kb/knowledge_base.dart';
-import '../kb/models.dart';
 import 'cover_floor.dart';
 import 'weekly_volume.dart';
 
@@ -45,16 +44,9 @@ List<MuscleShortfall> planShortfalls(
       }
     }
   }
-  final parameters = plan['parameters'];
-  final band = parameters is Map ? parameters[bandGroup] : null;
-  final written = band is Map ? band[bandMinKey] : null;
   final found = <MuscleShortfall>[];
   for (final m in bandMuscles(kb).toList()..sort()) {
-    final full = kb.weeklyVolumeMinFor(m, goal is String ? goal : null);
-    // Il minimo scritto nel piano è quello del livello (`P-VOL-NOVICE`).
-    final minimum = full != null && written is num && written < full
-        ? written.toDouble()
-        : full;
+    final minimum = kb.weeklyVolumeMinFor(m, goal is String ? goal : null);
     final sets = totals[m] ?? 0;
     if (minimum != null && minimum - sets + 1e-9 >= kb.primaryWeight) {
       found.add(MuscleShortfall(muscle: m, sets: sets, minimum: minimum));

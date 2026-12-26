@@ -203,7 +203,7 @@ bool _keepsOthersInBand(
   final removed = kind >= 2 ? sets : 1;
   bool ok(String m, double weight) {
     if (m == muscle || excluded.contains(m)) return true;
-    final min = kb.weeklyVolumeMinFor(m, profile.goal, profile.experience);
+    final min = kb.weeklyVolumeMinFor(m, profile.goal);
     final v = volume[m] ?? 0;
     if (min == null || v + 1e-9 < min) return true;
     final under = m == ex.primaryMuscle ? 0 : slack;
@@ -300,8 +300,7 @@ List<ChosenSession> trimHighest(
     while (true) {
       final volume = weeklyVolume(work, prescription, kb);
       final own = volume[muscle] ?? 0;
-      final floor =
-          kb.weeklyVolumeMinFor(muscle, profile.goal, profile.experience) ?? 0;
+      final floor = kb.weeklyVolumeMinFor(muscle, profile.goal) ?? 0;
       if (own - kb.primaryWeight + 1e-9 < floor ||
           volume.entries.any((e) => e.key != muscle && e.value + 1e-9 >= own)) {
         break;

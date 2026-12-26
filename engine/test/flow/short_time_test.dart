@@ -35,9 +35,7 @@ void main() {
   bool isShort(Map<String, Object?> e) =>
       (e['rules']! as List).contains('REST-SHORT');
 
-  // Il minimo della fascia dipende dal livello (P-VOL-NOVICE).
-  double minOf(String m, Combo c) =>
-      kb.weeklyVolumeMinFor(m, 'muscle_gain', c.experience)!;
+  double minOf(String m, Combo c) => kb.weeklyVolumeMinFor(m, 'muscle_gain')!;
 
   bool belowBand(Combo c, Map<String, Object?> plan) {
     final sets = weekSets(plan, kb);

@@ -260,7 +260,6 @@ final List<_Combo> _emphasisCombos = [
 late KnowledgeBase _kb;
 late Map<String, List<String>> _equipmentByGym;
 late num _bandMin;
-late num _bandMinNovice;
 late num _trialLimit;
 final File _planSchema = File('../kb/contract/plan.schema.json');
 
@@ -621,11 +620,10 @@ List<String> _planViolations(
     // Può scendere fino al minimo di fondo quando cede serie ai muscoli grandi o
     // ai polpacci rimasti sotto la fascia (P-SMALL-YIELD).
     final rule = _kb.yieldSets!;
-    final yielding = [...rule.to, ...rule.then].any(
-      (m) =>
-          (totals[m] ?? 0) + 1e-9 <
-          _kb.weeklyVolumeMinFor(m, c.goal, c.experience)!,
-    );
+    final yielding = [
+      ...rule.to,
+      ...rule.then,
+    ].any((m) => (totals[m] ?? 0) + 1e-9 < _kb.weeklyVolumeMinFor(m, c.goal)!);
     // Un'alzata laterale può essere diventata un'apertura posteriore o la
     // seconda seduta dei polpacci (P-REAR-DELTS, P-CALVES-SPREAD): allora il
     // muscolo che l'ha presa ha più di quanto fa scattare lo scambio.
@@ -678,8 +676,7 @@ List<String> _planViolations(
     ...?_extraVolumeMusclesByDays[c.days],
   ]) {
     final sets = totals[muscle] ?? 0;
-    // Il minimo dipende dal livello (P-VOL-NOVICE).
-    final min = c.experience == 'under_6_months' ? _bandMinNovice : _bandMin;
+    final min = _bandMin;
     if (sets + slack + 1e-9 < min) {
       out.add('volume $muscle: $sets serie frazionarie sotto la soglia $min');
     }
@@ -1311,11 +1308,6 @@ void main() {
     final band = _kb.parameterGroups['belowBand']!;
     expect(band.principles, contains('P-VOL-MIN-10'));
     _bandMin = band.values['bandMin']! as num;
-    _bandMinNovice = _kb.weeklyVolumeMinFor(
-      'chest',
-      'muscle_gain',
-      'under_6_months',
-    )!;
     _trialLimit =
         _kb.parameterGroups['trialLoad']!.engineConstraints['maxRepsPlusRir']!
             as num;

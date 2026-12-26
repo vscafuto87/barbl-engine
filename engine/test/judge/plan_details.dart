@@ -10,7 +10,6 @@ import 'package:barbl_engine/src/generate/prescribe.dart'
     show selectPrescription;
 import 'package:barbl_engine/src/generate/result.dart' show Ok;
 
-import 'coach_checks_third.dart';
 import 'plan_judge.dart';
 
 /// Rapporto massimo tra serie di spinta e di tirata dei multiarticolari.
@@ -402,8 +401,7 @@ List<Finding> judgeDetails(
     final below = [
       for (final m in {for (final x in kb.exercises.values) x.primaryMuscle})
         if (!excluded.contains(m))
-          if (bandMinOf(kb, m, profile.goal, profile.experience)
-              case final min?)
+          if (kb.weeklyVolumeMinFor(m, profile.goal) case final min?)
             if ((week[m] ?? 0) < min - 1e-9) (m, min - (week[m] ?? 0)),
     ];
     if (below.isNotEmpty && profile.experience != 'under_6_months') {
@@ -426,7 +424,7 @@ List<Finding> judgeDetails(
         }
       }
       for (final m in smallMuscles) {
-        final min = bandMinOf(kb, m, profile.goal, profile.experience);
+        final min = kb.weeklyVolumeMinFor(m, profile.goal);
         if (min != null &&
             (week[m] ?? 0) > min + 2 &&
             (directSets[m] ?? 0) > 0) {

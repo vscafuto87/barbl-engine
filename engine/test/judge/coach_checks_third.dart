@@ -12,23 +12,6 @@ import 'plan_judge.dart';
 const int noviceSessionSets = 22;
 const int noviceSessionExercises = 7;
 
-/// Minimo della fascia di chi comincia (P-VOL-NOVICE).
-const double noviceBandMin = 8;
-
-/// Minimo della fascia di [muscle] per il giudice: al più [noviceBandMin] per
-/// chi comincia, anche con una KB che non lo dice.
-double? bandMinOf(
-  KnowledgeBase kb,
-  String muscle,
-  String? goal,
-  Object? experience,
-) {
-  final min = kb.weeklyVolumeMinFor(muscle, goal);
-  return experience == 'under_6_months' && min != null && min > noviceBandMin
-      ? noviceBandMin
-      : min;
-}
-
 /// Forza: sedute a settimana per lo squat e per lo stacco e le sue varianti.
 const int strengthLiftSessions = 2;
 const int strengthLiftSetsTwoDays = 4;
@@ -187,7 +170,7 @@ List<Finding> judgeAsThirdCoach(
     final low = [
       for (final m in _firstMuscles)
         if ((week[m] ?? 0) + 1e-9 <
-            (bandMinOf(kb, m, profile.goal, profile.experience) ?? 0))
+            (kb.weeklyVolumeMinFor(m, profile.goal) ?? 0))
           m,
       if ((week['rear_delts'] ?? 0) < rearDeltsCovered) 'rear_delts',
     ];

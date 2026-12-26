@@ -16,9 +16,9 @@
     "hip_thrust_filler": 112,
     "lateral_before_press": 800,
     "main_lift_behind": 79,
-    "minor_filler": 535,
+    "minor_filler": 538,
     "muscle_absent": 56,
-    "muscle_neglected": 812,
+    "muscle_neglected": 947,
     "no_direct_arms": 894,
     "no_incline": 817,
     "no_lat_work": 182,
@@ -42,6 +42,6 @@
     "too_few_exercises": 140,
     "variants_not_repeated": 122,
     "vertical_pull_once": 321,
-    "volume_below_band": 2844
+    "volume_below_band": 2868
   }
 }

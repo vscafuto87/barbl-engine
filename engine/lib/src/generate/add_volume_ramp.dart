@@ -153,11 +153,7 @@ List<ChosenSession> deferToRamp(
     for (final id in profile.emphasis) ...?kb.emphases[id]?.muscles,
   };
   bool staysInBand(String muscle, double weight) {
-    final floor = kb.weeklyVolumeMinFor(
-      muscle,
-      profile.goal,
-      profile.experience,
-    );
+    final floor = kb.weeklyVolumeMinFor(muscle, profile.goal);
     final now = volume[muscle] ?? 0;
     return kb.volumeExcludedMuscles.contains(muscle) ||
         floor == null ||
@@ -168,11 +164,7 @@ List<ChosenSession> deferToRamp(
   ChosenSlot deferred(ChosenSlot slot) {
     final ex = slot.exercise;
     final sets = slot.sets ?? prescription.roles[slot.slot.role]?.sets;
-    final floor = kb.weeklyVolumeMinFor(
-      ex.primaryMuscle,
-      profile.goal,
-      profile.experience,
-    );
+    final floor = kb.weeklyVolumeMinFor(ex.primaryMuscle, profile.goal);
     if (sets == null ||
         floor == null ||
         sets - extra < minSets ||

@@ -1,6 +1,7 @@
 import '../contract/profile.dart';
 import '../kb/knowledge_base.dart';
 import '../kb/models.dart';
+import 'balance_heavy_share.dart';
 import 'balance_pulls.dart';
 import 'choose_exercises.dart';
 import 'cover_floor.dart';
@@ -16,7 +17,8 @@ import 'weekly_volume.dart';
 ///   meno serie del rematore della stessa seduta;
 /// - un muscolo sotto la quota del suo opposto (`balancedMinShare`);
 /// - una seduta con meno esercizi di `heavyShareMinExercises`;
-/// - il muscolo della panca sotto il minimo della fascia del livello.
+/// - il muscolo della panca sotto il minimo della fascia del livello;
+/// - le serie pesanti sotto la loro quota (`P-STRENGTH-REP-ZONE`).
 ///
 /// Per ogni difetto prova gli scambi della settimana, dal più piccolo, e tiene
 /// il primo che lo riduce senza crearne altri: la seduta resta nel tempo,
@@ -32,49 +34,101 @@ List<ChosenSession> settleLifts(
   final share = prescription.heavySetShare;
   final minSets = prescription.minSetsPerExercise;
   if (share == null || minSets == null) return sessions;
+  // Prima la struttura, poi la quota: una quota già piena non lascia posto a un
+  // esercizio che manca.
+  return _settled(
+    _settled(sessions, share, template, profile, prescription, kb),
+    share,
+    template,
+    profile,
+    prescription,
+    kb,
+    heavy: true,
+  );
+}
+
+/// Gli scambi di [settleLifts]; con [heavy] cercano anche la quota di serie
+/// pesanti.
+List<ChosenSession> _settled(
+  List<ChosenSession> sessions,
+  ({int repsMax, double minShare}) share,
+  KbTemplate template,
+  Profile profile,
+  KbPrescription prescription,
+  KnowledgeBase kb, {
+  bool heavy = false,
+}) {
   final cap = kb.weeklyVolumeCapFor(profile.experience, profile.goal);
+  final axialMax = kb.axialMaxSets;
   var work = sessions;
-  var now = _Issues.of(work, share.repsMax, profile, prescription, kb);
+  var now = _Issues.of(work, share, profile, prescription, kb, light: heavy);
   while (!now.none) {
     List<ChosenSession>? next;
-    for (var i = 0; i < work.length && next == null; i++) {
-      for (final o in _swaps(
-        work,
-        i,
-        template,
+    final held = weeklyVolume(work, prescription, kb, includeRamp: true);
+    final swaps = [
+      if (heavy) _lighter(work, profile, prescription, kb),
+      for (var i = 0; i < work.length; i++)
+        _swaps(
+          work,
+          i,
+          template,
+          profile,
+          prescription,
+          kb,
+          short: now.short.contains(i),
+        ).map((s) => (i, s)),
+    ];
+    for (final (i, o) in swaps.expand((s) => s)) {
+      final session = _fitted(o, profile, prescription, kb);
+      if (session == null) continue;
+      final week = [...work]..[i] = session;
+      final then = _Issues.of(
+        week,
+        share,
         profile,
         prescription,
         kb,
-        short: now.short.contains(i),
-      )) {
-        final session = _fitted(o, profile, prescription, kb);
-        if (session == null) continue;
-        final week = [...work]..[i] = session;
-        final then = _Issues.of(week, share.repsMax, profile, prescription, kb);
-        if (!then.better(now) ||
-            _loses(work, week, prescription, kb) ||
-            _tooLong(work[i], session, profile, prescription, kb) ||
-            // Un esercizio che manca vale più di una quota di serie pesanti già
-            // mancata.
-            losesGround(
-              work,
-              week,
-              profile,
-              prescription,
-              kb,
-              missedHeavyShare: then.missing < now.missing,
-            )) {
+        light: heavy,
+      );
+      if (!then.better(now) ||
+          _loses(work, week, prescription, kb) ||
+          _tooLong(work[i], session, profile, prescription, kb) ||
+          // Un esercizio che manca vale più di una quota di serie pesanti già
+          // mancata.
+          losesGround(
+            work,
+            week,
+            profile,
+            prescription,
+            kb,
+            missedHeavyShare: then.missing < now.missing,
+          )) {
+        continue;
+      }
+      final volume = weeklyVolume(week, prescription, kb, includeRamp: true);
+      // La zona lombare non si carica oltre il suo tetto (`P-AXIAL-SESSION-CAP`).
+      if (axialMax != null) {
+        final load = axialSets(session.blocks, prescription, kb);
+        if (load > axialMax &&
+            load > axialSets(work[i].blocks, prescription, kb)) {
           continue;
         }
-        final volume = weeklyVolume(week, prescription, kb, includeRamp: true);
-        if (cap != null && volume.values.any((v) => v > cap + _tiny)) continue;
-        next = week;
-        break;
       }
+      // Un muscolo già oltre il tetto non blocca gli scambi degli altri: conta
+      // chi cresce.
+      if (cap != null &&
+          volume.entries.any(
+            (e) =>
+                e.value > cap + _tiny && e.value > (held[e.key] ?? 0) + _tiny,
+          )) {
+        continue;
+      }
+      next = week;
+      break;
     }
     if (next == null) return work;
     work = next;
-    now = _Issues.of(work, share.repsMax, profile, prescription, kb);
+    now = _Issues.of(work, share, profile, prescription, kb, light: heavy);
   }
   return work;
 }
@@ -90,16 +144,18 @@ class _Issues {
     this.missing,
     this.under,
     this.pairs,
+    this.light,
   );
 
   factory _Issues.of(
     List<ChosenSession> week,
-    int repsMax,
+    ({int repsMax, double minShare}) heavy,
     Profile profile,
     KbPrescription prescription,
-    KnowledgeBase kb,
-  ) {
-    final goal = profile.goal, experience = profile.experience;
+    KnowledgeBase kb, {
+    required bool light,
+  }) {
+    final goal = profile.goal;
     final volume = weeklyVolume(week, prescription, kb);
     var uneven = 0.0;
     for (final r in kb.balancedMinShares) {
@@ -110,8 +166,10 @@ class _Issues {
     final least = kb.heavyShareMinExercises ?? 0;
     final counts = [for (final s in week) _exercises(s, prescription)];
     final pulls = kb.pushPull;
+    final sets = heavySets(week, prescription, heavy.repsMax);
+    final lacking = heavy.minShare * sets.total - sets.heavy;
     return _Issues(
-      setsBehind(week, repsMax, prescription),
+      setsBehind(week, heavy.repsMax, prescription),
       uneven,
       pulls == null ? 0 : pushLead(week, pulls, prescription, kb),
       overhead(week, prescription),
@@ -127,12 +185,11 @@ class _Issues {
             for (final x in b.slots)
               if (x.exercise.pattern == _presses) x.exercise.primaryMuscle,
       }.fold(0, (n, m) {
-        final gap =
-            (kb.weeklyVolumeMinFor(m, goal, experience) ?? 0) -
-            (volume[m] ?? 0);
+        final gap = (kb.weeklyVolumeMinFor(m, goal) ?? 0) - (volume[m] ?? 0);
         return gap > _tiny ? n + gap : n;
       }),
       _unevenPairs(week, prescription),
+      light && lacking > _tiny ? lacking : 0,
     );
   }
 
@@ -154,22 +211,33 @@ class _Issues {
   /// Serie di differenza, oltre una, nei superset (`P-SUPERSET-TRIM`).
   final int pairs;
 
-  bool get none =>
-      behind == 0 && uneven == 0 && missing == 0 && over == 0 && under == 0;
+  /// Serie pesanti che mancano alla loro quota (`P-STRENGTH-REP-ZONE`).
+  final double light;
 
-  /// Vero se nessun difetto cresce e almeno uno cala.
+  bool get none =>
+      behind == 0 &&
+      uneven == 0 &&
+      missing == 0 &&
+      over == 0 &&
+      under == 0 &&
+      light == 0;
+
+  /// Vero se nessun difetto cresce e almeno uno cala. Un muscolo della panca già
+  /// sotto il minimo può cedere ancora solo a due muscoli da pareggiare.
   bool better(_Issues than) =>
       behind <= than.behind &&
       uneven <= than.uneven + _tiny &&
       missing <= than.missing &&
       lead <= than.lead + _tiny &&
       over <= than.over &&
-      under <= than.under + _tiny &&
+      (under <= than.under + _tiny ||
+          than.under > _tiny && uneven < than.uneven - _tiny) &&
       pairs <= than.pairs &&
       (behind < than.behind ||
           uneven < than.uneven - _tiny ||
           over < than.over ||
           under < than.under - _tiny ||
+          light < than.light - _tiny ||
           missing < than.missing);
 }
 
@@ -355,6 +423,66 @@ Iterable<ChosenSession> _swaps(
     }
   }
 }
+
+/// Con poche serie pesanti può uscire un esercizio leggero di un muscolo che
+/// resta allenato in due sedute: prima quello del muscolo con più serie. Dà la
+/// seduta e come diventa.
+Iterable<(int, ChosenSession)> _lighter(
+  List<ChosenSession> work,
+  Profile profile,
+  KbPrescription prescription,
+  KnowledgeBase kb,
+) sync* {
+  final spared = {
+    for (final id in profile.emphasis) ...?kb.emphases[id]?.muscles,
+  };
+  final volume = weeklyVolume(work, prescription, kb);
+  final trained = trainedFrom(prescription, kb);
+  final light = [
+    for (final (i, s) in work.indexed)
+      for (final (b, x) in s.blocks.indexed)
+        for (final (j, y) in x.slots.indexed)
+          if (y.slot.role != _roleMain &&
+              !(prescription.roles[y.slot.role]?.optional ?? true) &&
+              !spared.contains(y.exercise.primaryMuscle))
+            (
+              i: i,
+              b: b,
+              j: j,
+              muscle: y.exercise.primaryMuscle,
+              compound: y.exercise.isCompound ? y.exercise.pattern : null,
+            ),
+  ]..sort((x, y) => (volume[y.muscle] ?? 0).compareTo(volume[x.muscle] ?? 0));
+  for (final y in light) {
+    final without = withSlotSets(work[y.i], y.b, y.j, 0);
+    final week = [...work]..[y.i] = without;
+    // Un multiarticolare esce solo se il suo pattern resta in due sedute.
+    final pattern = y.compound;
+    final twice =
+        pattern == null ||
+        week
+                .where(
+                  (s) => s.blocks
+                      .expand((b) => b.slots)
+                      .any((x) => x.exercise.pattern == pattern),
+                )
+                .length >=
+            2;
+    // Una seduta tiene il suo ultimo superset e il suo ultimo isolamento.
+    if (twice &&
+        _finishes(without) >= _finishes(work[y.i]) &&
+        sessionsTraining(week, y.muscle, trained, prescription, kb) >= 2) {
+      yield (y.i, without);
+    }
+  }
+}
+
+/// Quanti finali ha [session]: 1 se ha un superset, 1 se ha un isolamento.
+int _finishes(ChosenSession session) =>
+    (session.blocks.any((b) => b.slots.length > 1) ? 1 : 0) +
+    (session.blocks.expand((b) => b.slots).any((s) => s.exercise.isIsolation)
+        ? 1
+        : 0);
 
 /// Chi cede per primo: gli isolamenti, poi i complementari, poi le principali.
 int _cost(ChosenSlot s) => s.exercise.isIsolation

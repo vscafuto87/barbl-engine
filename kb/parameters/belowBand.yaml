@@ -44,11 +44,6 @@ engineConstraints:
     # scende al livello dei principianti (Helms, Pyramid v2 Training, p. 219).
     fat_loss:
       bandMax: 12
-  # Minimo per chi si allena da meno di sei mesi (P-VOL-NOVICE, KB 0.73.0): 8 serie frazionarie, scritte
-  # nel piano come bandMin. Contate come fa Helms (un multiarticolare vale una serie intera per ogni
-  # muscolo) sono circa 10-12.
-  bandMinByExperience:
-    under_6_months: 8
   bandMaxByExperience:
     under_6_months: 12
     over_2_years: 20
@@ -175,7 +170,6 @@ principles:
 - P-VOL-MIN-10
 - P-VOL-DIMINISHING
 - P-VOL-BAND-CAP
-- P-VOL-NOVICE
 - P-VOL-DEFICIT-SHARE
 - P-VOL-INDIRECT-SMALL
 - P-EMPHASIS-TRADE

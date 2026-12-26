@@ -72,7 +72,7 @@ List<ChosenSession> trimSessions(
             ? double.infinity
             : (volume[m] ?? 0) -
                   (c.sets - left) * kb.primaryWeight -
-                  kb.weeklyTargetFor(m, profile.goal, profile.experience) -
+                  kb.weeklyTargetFor(m, profile.goal) -
                   // E un muscolo dell'enfasi tiene anche il lavoro indiretto.
                   (e.secondaryMuscles.any(spared.contains)
                       ? _helpsEmphasis

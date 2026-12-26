@@ -438,31 +438,9 @@ class KnowledgeBase {
   /// bandMinByMuscle` di `parameters/belowBand` se ne dà uno, altrimenti
   /// [weeklyVolumeMin] (`P-SIDE-DELTS-FLOOR`). Solo il motore lo usa: il piano
   /// ha un solo `bandMin`.
-  ///
-  /// Con [experience] vale al più il minimo del livello
-  /// (`bandMinByExperience`, `P-VOL-NOVICE`).
-  double? weeklyVolumeMinFor(
-    String muscle, [
-    String? goal,
-    String? experience,
-  ]) {
+  double? weeklyVolumeMinFor(String muscle, [String? goal]) {
     final forGoal = goalBandMin(goal);
     if (forGoal != null) return forGoal;
-    final least = experienceBandMin(experience);
-    final min = _bandMinOf(muscle);
-    return least != null && min != null && least < min ? least : min;
-  }
-
-  /// Minimo della fascia del livello [experience] (`engineConstraints.
-  /// bandMinByExperience` di `parameters/belowBand`, `P-VOL-NOVICE`), o null.
-  double? experienceBandMin(String? experience) {
-    final by =
-        parameterGroups[bandGroup]?.engineConstraints['bandMinByExperience'];
-    final v = by is Map ? by[experience] : null;
-    return v is num ? v.toDouble() : null;
-  }
-
-  double? _bandMinOf(String muscle) {
     final byMuscle =
         parameterGroups[bandGroup]?.engineConstraints['bandMinByMuscle'];
     if (byMuscle is Map) {
@@ -912,7 +890,7 @@ class KnowledgeBase {
     return [
       if (v['after'] is List)
         for (final m in v['after'] as List)
-          ('$m', weeklyVolumeMinFor('$m', goal, experience) ?? 0),
+          ('$m', weeklyVolumeMinFor('$m', goal) ?? 0),
       if (sets is Map)
         for (final e in sets.entries)
           if (e.value case final num n) ('${e.key}', n.toDouble()),
@@ -937,13 +915,13 @@ class KnowledgeBase {
   /// Serie a settimana sotto le quali [muscle] manca di lavoro: il minimo della
   /// fascia o, per un muscolo che non ne ha uno, quello di `fillLast`
   /// (`afterSets`); 0 se nessuno dei due.
-  double weeklyTargetFor(String muscle, [String? goal, String? experience]) {
+  double weeklyTargetFor(String muscle, [String? goal]) {
     if (_fillLast?['afterSets'] case final Map<Object?, Object?> own) {
       if (own[muscle] case final num n) return n.toDouble();
     }
     return volumeExcludedMuscles.contains(muscle)
         ? 0
-        : weeklyVolumeMinFor(muscle, goal, experience) ?? 0;
+        : weeklyVolumeMinFor(muscle, goal) ?? 0;
   }
 
   /// Muscoli che ogni settimana hanno almeno un isolamento
@@ -966,8 +944,8 @@ class KnowledgeBase {
 
   /// Minimo della fascia per l'obiettivo [goal]: [goalBandMin] se c'è,
   /// altrimenti [weeklyVolumeMin].
-  double? weeklyVolumeMinOf(String? goal, [String? experience]) =>
-      goalBandMin(goal) ?? experienceBandMin(experience) ?? weeklyVolumeMin;
+  double? weeklyVolumeMinOf(String? goal) =>
+      goalBandMin(goal) ?? weeklyVolumeMin;
 
   /// Tetto di volume per il livello di esperienza [experience]: la fascia
   /// dell'obiettivo [goal] se ne ha una (`bandByGoal`), poi

@@ -505,12 +505,12 @@ conflicts:
   date: '2026-12-25'
   between:
   - P-VOL-MIN-10
-  - P-VOL-NOVICE
+  - P-NOVICE-SESSION
   summary:
     it: Il minimo di 10 serie a settimana per muscolo viene da studi su livelli diversi, mentre chi comincia
       cresce anche con molto meno (Starkey 1996, revisione di Fyfe 2022) e Helms consiglia 10-12 serie contando
       i multiarticolari per intero, quindi circa 8 frazionarie.
   resolution:
-    it: 'Proposta del 25 dicembre 2026 (KB 0.73.0), da confermare con Vincenzo e un coach: sotto i sei mesi il
-      minimo della fascia è 8 e la seduta si ferma a 22 serie e 7 esercizi, anche se resta tempo
-      (P-NOVICE-SESSION).'
+    it: 'Proposta del 26 dicembre 2026 (KB 0.73.0), da confermare con un coach: il minimo resta 10 anche sotto i
+      sei mesi. La seduta si ferma a 22 serie e 7 esercizi, anche se resta tempo, e va oltre solo per un
+      muscolo ancora sotto quel minimo.'

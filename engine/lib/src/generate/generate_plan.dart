@@ -300,19 +300,37 @@ class _Builder {
       kb,
     );
     // Un pullover senza tirate dall'alto (P-LAT-WITHOUT-PULLDOWN): qui, così vale
-    // con e senza enfasi e il confronto tra i due piani lo vede.
-    // Nessun superset con due serie di differenza (P-SUPERSET-TRIM).
-    final evened = evenSupersets(
-      addLatWork(
-        trimSessions(highest, p, chosenPrescription, kb),
-        p,
-        chosenPrescription,
-        kb,
-      ),
+    // con e senza enfasi e il confronto tra i due piani lo vede. Poi nessun
+    // superset con due serie di differenza (P-SUPERSET-TRIM).
+    var evened = addLatWork(
+      trimSessions(highest, p, chosenPrescription, kb),
       p,
       chosenPrescription,
       kb,
     );
+    // Il pullover prende il posto di un rematore, e il deltoide posteriore può
+    // restare solo adesso senza lavoro (P-REAR-DELTS). Gli scambi liberano tempo
+    // o lasciano un muscolo sotto il minimo: le serie che ci stanno tornano
+    // (P-VOL-RAISE), nei limiti di chi comincia. Due giri, perché le serie nuove
+    // possono andare proprio alle alzate laterali.
+    for (var pass = 0; pass < 2; pass++) {
+      evened = trimSessions(
+        raiseToBand(
+          evenSupersets(
+            shareIsolation(evened, p, chosenPrescription, kb, selected),
+            p,
+            chosenPrescription,
+            kb,
+          ),
+          p,
+          chosenPrescription,
+          kb,
+        ),
+        p,
+        chosenPrescription,
+        kb,
+      );
+    }
     // La forza, riletta tutta insieme (P-STRENGTH-SETTLE).
     return settleLifts(evened, selected, p, chosenPrescription, kb);
   }

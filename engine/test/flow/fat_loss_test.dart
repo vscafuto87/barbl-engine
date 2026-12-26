@@ -96,13 +96,12 @@ void main() {
     }
   });
 
-  test('fascia 10-12, da 8 per chi comincia, e motivazione FAT-LOSS', () {
+  test('fascia 10-12 e motivazione FAT-LOSS', () {
     for (final x in _experiences) {
       final plan = _plan(_profile(experience: x));
       final params = plan['parameters']! as Map<String, Object?>;
       final band = params['belowBand']! as Map<String, Object?>;
-      // Chi comincia: P-VOL-NOVICE.
-      expect(band['bandMin'], x == 'under_6_months' ? 8 : 10, reason: x);
+      expect(band['bandMin'], 10, reason: x);
       expect(band['bandMax'], 12, reason: x);
       expect(_ruleIds(plan), contains('FAT-LOSS'), reason: x);
     }

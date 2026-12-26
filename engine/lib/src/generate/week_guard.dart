@@ -44,10 +44,7 @@ bool losesGround(
     for (final m in least == null ? was.keys : largeMuscles(kb)) {
       if (has(m) >= had(m) - _tiny) continue;
       if (kb.volumeExcludedMuscles.contains(m)) continue;
-      final min =
-          least ??
-          kb.weeklyVolumeMinFor(m, profile.goal, profile.experience) ??
-          0;
+      final min = least ?? kb.weeklyVolumeMinFor(m, profile.goal) ?? 0;
       if (has(m) < min - _tiny) return true;
     }
   }

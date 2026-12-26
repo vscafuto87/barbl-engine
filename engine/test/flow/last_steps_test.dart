@@ -49,6 +49,53 @@ void main() {
     );
   });
 
+  test('P-REAR-DELTS: un pullover al posto di un rematore non lascia il '
+      'deltoide posteriore senza lavoro', () {
+    for (final (gym, time) in [('dumbbells', 60), ('home', 75)]) {
+      final key = '3d-muscle_gain-${time}min-$gym-under_6_months';
+      expect(
+        findingsOf(run, key, 'rear_delts_forgotten'),
+        isEmpty,
+        reason: key,
+      );
+    }
+  });
+
+  test('P-VOL-RAISE: dopo gli ultimi scambi le serie che ci stanno tornano a '
+      'chi è sotto il minimo', () {
+    for (final (gym, time, muscle) in [
+      ('dumbbells', 45, 'chest'),
+      ('home', 60, 'side_delts'),
+      ('dumbbells', 60, 'calves'),
+    ]) {
+      final key = '3d-muscle_gain-${time}min-$gym-under_6_months';
+      expect(
+        findingsOf(
+          run,
+          key,
+          'volume_below_band',
+        ).where((f) => f.contains(muscle)),
+        isEmpty,
+        reason: '$key $muscle',
+      );
+    }
+  });
+
+  test('P-STRENGTH-SETTLE: la quota di serie pesanti non si perde per strada', () {
+    // Quattro profili a caso, due da meno di sei mesi e due da più di due anni.
+    final cases = fuzzCases(run.kb, seed: 73125, count: 843);
+    final light = run.judgeWide([
+      for (final i in [89, 103, 132, 842]) cases[i],
+    ]);
+    for (final MapEntry(:key, :value) in light.entries) {
+      expect(
+        value.where((f) => f.criterion == 'strength_heavy_share'),
+        isEmpty,
+        reason: key,
+      );
+    }
+  });
+
   test('P-PUSH-PULL: il tempo per i polpacci non viene dalle tirate quando le '
       'spinte sono già di più', () {
     // In casa con il bilanciere, in 4 semi su 10, non c'è un minuto per una

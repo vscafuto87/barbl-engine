@@ -537,9 +537,7 @@ ChosenSession? _donate(
                 : leastHelped)) {
       return true;
     }
-    final min = strength
-        ? floor
-        : kb.weeklyVolumeMinFor(m, profile.goal, profile.experience);
+    final min = strength ? floor : kb.weeklyVolumeMinFor(m, profile.goal);
     return left >= (min ?? floor);
   }
 

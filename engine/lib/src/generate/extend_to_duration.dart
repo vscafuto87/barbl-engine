@@ -288,8 +288,7 @@ List<ChosenSession> extendToDuration(
     // perché c'è tempo (`P-TIME-TRIM`).
     final own = exercise.primaryMuscle;
     if (sessionIsFull(arranged(i), profile, prescription, kb) &&
-        (volume[own] ?? 0) + 1e-9 >=
-            kb.weeklyTargetFor(own, profile.goal, profile.experience)) {
+        (volume[own] ?? 0) + 1e-9 >= kb.weeklyTargetFor(own, profile.goal)) {
       continue;
     }
     // Trapezi, avambracci, adduttori e abduzioni solo quando gli altri sono nella
@@ -309,15 +308,11 @@ List<ChosenSession> extendToDuration(
         protectedMuscles.any(
           (m) =>
               (volume[m] ?? 0) + 1e-9 <
-              (kb.weeklyVolumeMinFor(m, profile.goal, profile.experience) ?? 0),
+              (kb.weeklyVolumeMinFor(m, profile.goal) ?? 0),
         )) {
       continue;
     }
-    final ownFloor = kb.weeklyVolumeMinFor(
-      own,
-      profile.goal,
-      profile.experience,
-    );
+    final ownFloor = kb.weeklyVolumeMinFor(own, profile.goal);
     if (!protectedMuscles.contains(own) &&
         !excluded.contains(own) &&
         ownFloor != null &&
@@ -504,7 +499,7 @@ int _neediest(
   final model = prescription.perExercise;
   double need(String m, double sets) {
     if (excluded.contains(m)) return 0;
-    final floor = kb.weeklyVolumeMinFor(m, profile.goal, profile.experience);
+    final floor = kb.weeklyVolumeMinFor(m, profile.goal);
     if (floor == null || sets >= floor) return 0;
     final gap = (floor - sets) / floor;
     return gap * gap;
