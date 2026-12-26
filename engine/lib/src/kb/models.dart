@@ -529,6 +529,17 @@ class KbSlot {
     lastSet: lastSet,
   );
 
+  /// Lo stesso slot con la tecnica [lastSet] sull'ultima serie.
+  KbSlot withLastSet(String? lastSet) => KbSlot(
+    pattern: pattern,
+    role: role,
+    candidates: candidates,
+    askLoad: askLoad,
+    repsOverride: repsOverride,
+    equivalent: equivalent,
+    lastSet: lastSet,
+  );
+
   /// Lo stesso slot con un altro ruolo e un altro movimento, senza ripetizioni
   /// né tecnica proprie.
   KbSlot withRole(String role, String pattern) => KbSlot(

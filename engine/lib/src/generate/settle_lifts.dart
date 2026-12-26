@@ -66,7 +66,6 @@ List<ChosenSession> _settled(
     List<ChosenSession>? next;
     final held = weeklyVolume(work, prescription, kb, includeRamp: true);
     final swaps = [
-      if (heavy) _lighter(work, profile, prescription, kb),
       for (var i = 0; i < work.length; i++)
         _swaps(
           work,
@@ -77,6 +76,7 @@ List<ChosenSession> _settled(
           kb,
           short: now.short.contains(i),
         ).map((s) => (i, s)),
+      if (heavy) _lighter(work, profile, prescription, kb),
     ];
     for (final (i, o) in swaps.expand((s) => s)) {
       final session = _fitted(o, profile, prescription, kb);
@@ -343,7 +343,13 @@ Iterable<ChosenSession> _swaps(
   ]..sort((a, b) => _cost(a.slot).compareTo(_cost(b.slot)));
   final gets = [
     for (final s in slots)
-      if (s.sets < most) s,
+      if (s.sets < most &&
+          // Chi comincia impara lo stacco da terra con le serie del ruolo
+          // (`P-STRENGTH-NOVICE`).
+          !(profile.experience == experienceBeginner &&
+              s.slot.exercise.technicalDemandHigh &&
+              s.sets >= prescription.roles[s.slot.slot.role]!.sets))
+        s,
   ];
   ChosenSession less(
     ChosenSession from,
@@ -453,6 +459,8 @@ Iterable<(int, ChosenSession)> _lighter(
               compound: y.exercise.isCompound ? y.exercise.pattern : null,
             ),
   ]..sort((x, y) => (volume[y.muscle] ?? 0).compareTo(volume[x.muscle] ?? 0));
+  // Chi toglie alla seduta il suo ultimo isolamento viene per ultimo.
+  final last = <(int, ChosenSession)>[];
   for (final y in light) {
     final without = withSlotSets(work[y.i], y.b, y.j, 0);
     final week = [...work]..[y.i] = without;
@@ -468,21 +476,77 @@ Iterable<(int, ChosenSession)> _lighter(
                 )
                 .length >=
             2;
-    // Una seduta tiene il suo ultimo superset e il suo ultimo isolamento.
-    if (twice &&
-        _finishes(without) >= _finishes(work[y.i]) &&
-        sessionsTraining(week, y.muscle, trained, prescription, kb) >= 2) {
-      yield (y.i, without);
+    if (!twice ||
+        // Una seduta tiene il suo ultimo superset.
+        (_hasSuperset(work[y.i]) && !_hasSuperset(without)) ||
+        sessionsTraining(week, y.muscle, trained, prescription, kb) < 2) {
+      continue;
+    }
+    // E la sua ultima tecnica: la prende un isolamento che resta.
+    final gone = work[y.i].blocks[y.b].slots[y.j];
+    final kept =
+        !_hasTechnique(work[y.i], profile) || _hasTechnique(without, profile)
+        ? without
+        : _handedOn(without, gone.slot.lastSet, profile, prescription);
+    if (kept == null) continue;
+    if (_isolations(work[y.i], prescription) > 0 &&
+        _isolations(kept, prescription) == 0) {
+      last.add((y.i, kept));
+    } else {
+      yield (y.i, kept);
     }
   }
+  yield* last;
 }
 
-/// Quanti finali ha [session]: 1 se ha un superset, 1 se ha un isolamento.
-int _finishes(ChosenSession session) =>
-    (session.blocks.any((b) => b.slots.length > 1) ? 1 : 0) +
-    (session.blocks.expand((b) => b.slots).any((s) => s.exercise.isIsolation)
-        ? 1
-        : 0);
+int _isolations(ChosenSession session, KbPrescription prescription) => session
+    .blocks
+    .expand((b) => b.slots)
+    .where(
+      (s) =>
+          s.exercise.isIsolation &&
+          !(prescription.roles[s.slot.role]?.optional ?? true),
+    )
+    .length;
+
+bool _hasSuperset(ChosenSession session) =>
+    session.blocks.any((b) => b.slots.length > 1);
+
+/// Se un esercizio di [session] chiude con una tecnica sull'ultima serie.
+bool _hasTechnique(ChosenSession session, Profile profile) => session.blocks
+    .expand((b) => b.slots)
+    .any((s) => effectiveLastSet(s.slot, s.exercise, profile) != null);
+
+/// [session] con la tecnica [lastSet] sull'ultimo isolamento che la regge; null
+/// se non ce n'è uno.
+ChosenSession? _handedOn(
+  ChosenSession session,
+  String? lastSet,
+  Profile profile,
+  KbPrescription prescription,
+) {
+  for (var b = session.blocks.length - 1; b >= 0; b--) {
+    final block = session.blocks[b];
+    for (var j = block.slots.length - 1; j >= 0; j--) {
+      final s = block.slots[j];
+      if (!s.exercise.isIsolation ||
+          (prescription.roles[s.slot.role]?.optional ?? true) ||
+          lastSetFor(lastSet, s.exercise, profile) == null) {
+        continue;
+      }
+      return ChosenSession(session.session, [
+        ...session.blocks.take(b),
+        ChosenBlock(block.type, block.label, [
+          ...block.slots.take(j),
+          s.withLastSet(lastSet),
+          ...block.slots.skip(j + 1),
+        ]),
+        ...session.blocks.skip(b + 1),
+      ]);
+    }
+  }
+  return null;
+}
 
 /// Chi cede per primo: gli isolamenti, poi i complementari, poi le principali.
 int _cost(ChosenSlot s) => s.exercise.isIsolation
