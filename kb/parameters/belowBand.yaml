@@ -65,6 +65,9 @@ engineConstraints:
   # Quando il tempo non basta per portare tutti al minimo, nessun muscolo della fascia resta sotto
   # queste serie frazionarie a settimana, se c'è un modo (P-VOL-FLOOR).
   weeklyFloor: 4
+  # Nella forza, quando un esercizio leggero esce per la quota di serie pesanti, un muscolo grande resta
+  # almeno a queste serie finché può uscire altro (P-STRENGTH-SETTLE).
+  strengthLargeFloor: 8
   # Riempitivi: trapezi, avambracci, adduttori e abduzioni aspettano che i muscoli elencati siano nella
   # fascia; il deltoide posteriore, che non ha un minimo, almeno a 5 serie (P-FILL-LAST).
   fillLast:

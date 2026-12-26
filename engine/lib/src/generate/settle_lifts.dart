@@ -459,8 +459,10 @@ Iterable<(int, ChosenSession)> _lighter(
               compound: y.exercise.isCompound ? y.exercise.pattern : null,
             ),
   ]..sort((x, y) => (volume[y.muscle] ?? 0).compareTo(volume[x.muscle] ?? 0));
-  // Chi toglie alla seduta il suo ultimo isolamento viene per ultimo.
-  final last = <(int, ChosenSession)>[];
+  // Per ultimi chi toglie alla seduta il suo ultimo isolamento e, dopo, chi
+  // porta un muscolo grande sotto le serie che la forza gli lascia.
+  final bare = <(int, ChosenSession)>[];
+  final low = <(int, ChosenSession)>[];
   for (final y in light) {
     final without = withSlotSets(work[y.i], y.b, y.j, 0);
     final week = [...work]..[y.i] = without;
@@ -489,14 +491,19 @@ Iterable<(int, ChosenSession)> _lighter(
         ? without
         : _handedOn(without, gone.slot.lastSet, profile, prescription);
     if (kept == null) continue;
-    if (_isolations(work[y.i], prescription) > 0 &&
+    if (largeMuscles(kb).contains(y.muscle) &&
+        (weeklyVolume(week, prescription, kb)[y.muscle] ?? 0) + _tiny <
+            (kb.strengthLargeFloor ?? 0)) {
+      low.add((y.i, kept));
+    } else if (_isolations(work[y.i], prescription) > 0 &&
         _isolations(kept, prescription) == 0) {
-      last.add((y.i, kept));
+      bare.add((y.i, kept));
     } else {
       yield (y.i, kept);
     }
   }
-  yield* last;
+  yield* bare;
+  yield* low;
 }
 
 int _isolations(ChosenSession session, KbPrescription prescription) => session

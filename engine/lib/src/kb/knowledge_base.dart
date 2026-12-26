@@ -487,6 +487,16 @@ class KnowledgeBase {
     return v is num ? v.toDouble() : null;
   }
 
+  /// Con la forza un muscolo grande non scende sotto queste serie quando i
+  /// complementari escono per la quota pesante, finché può uscire altro
+  /// (`parameters/belowBand`, `engineConstraints.strengthLargeFloor`,
+  /// `P-STRENGTH-SETTLE`); nullo se manca.
+  double? get strengthLargeFloor {
+    final v =
+        parameterGroups[bandGroup]?.engineConstraints['strengthLargeFloor'];
+    return v is num ? v.toDouble() : null;
+  }
+
   /// Le tirate dietro alle spinte (`parameters/belowBand`,
   /// `engineConstraints.pushPull`, `P-PUSH-PULL`); nullo se manca.
   KbPushPull? get pushPull {
