@@ -64,4 +64,10 @@ void main() {
       expect(found(p, 'strength_press_light'), isEmpty);
     });
   }
+
+  test('la rampa dei multiarticolari leggeri non rompe quota e tirate', () {
+    const p = '6d-strength-90min-full-over_2_years';
+    expect(found(p, 'strength_heavy_share'), isEmpty);
+    expect(found(p, 'push_pull_imbalance'), isEmpty);
+  });
 }

@@ -280,7 +280,7 @@ class _Builder {
     // Una delle alzate laterali diventa un'apertura posteriore (P-REAR-DELTS)
     // prima di contare le serie di chi comincia: il taglio vede i deltoidi
     // laterali come resteranno.
-    final shared = p.experience == 'under_6_months'
+    final shared = p.experience == experienceBeginner
         ? shareIsolation(armed, p, chosenPrescription, kb, selected)
         : armed;
     // Chi comincia si ferma prima del tempo che ha (P-NOVICE-SESSION), qui e
@@ -338,6 +338,11 @@ class _Builder {
       );
     }
     // La forza, riletta tutta insieme (P-STRENGTH-SETTLE).
-    return settleLifts(evened, selected, p, chosenPrescription, kb);
+    return deferLightLifts(
+      settleLifts(evened, selected, p, chosenPrescription, kb),
+      p,
+      chosenPrescription,
+      kb,
+    );
   }
 }

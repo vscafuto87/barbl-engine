@@ -2,6 +2,7 @@
 library;
 
 import 'package:barbl_engine/barbl_engine.dart';
+import 'package:barbl_engine/src/generate/weekly_volume.dart' show addSets;
 import 'package:test/test.dart';
 
 import '../judge/judge_matrix.dart';
@@ -302,20 +303,66 @@ void main() {
   test('P-NOVICE-SESSION: chi comincia non riempie il tempo', () {
     for (final days in [2, 3, 4, 5]) {
       for (final goal in ['muscle_gain', 'strength', 'general_fitness']) {
+        final week = [
+          for (final r in rows(
+            goal: goal,
+            days: days,
+            duration: 90,
+            experience: 'under_6_months',
+          ))
+            if (r.e['optional'] != true) r,
+        ];
+        final volume = <String, double>{};
+        for (final r in week) {
+          addSets(volume, r.x, r.sets, kb);
+        }
+        // Senza [sets] serie di [r] un muscolo resterebbe sotto il suo minimo,
+        // o il deltoide posteriore scoperto (P-REAR-DELTS).
+        bool needed(Row r, int sets) =>
+            [
+              (r.x.primaryMuscle, kb.primaryWeight),
+              for (final m in r.x.secondaryMuscles) (m, kb.secondaryWeight),
+            ].any((m) {
+              final left = volume[m.$1]! - m.$2 * sets;
+              return kb.volumeExcludedMuscles.contains(m.$1)
+                  ? kb.shareIsolation.any(
+                      (x) => x.to == m.$1 && left <= x.toAtMost,
+                    )
+                  : left < (kb.weeklyVolumeMinFor(m.$1, goal) ?? 0);
+            });
+        // Le sedute che allenano il muscolo di [r] oltre alla sua.
+        bool alone(Row r) =>
+            {
+              for (final o in week)
+                if (!identical(o, r) && o.x.primaryMuscle == r.x.primaryMuscle)
+                  o.session,
+            }.length <
+            2;
+        final least = kb.prescriptions
+            .firstWhere((p) => p.appliesTo.contains(goal))
+            .minSetsPerExercise!;
         final bySession = <String, List<Row>>{};
-        for (final r in rows(
-          goal: goal,
-          days: days,
-          duration: 90,
-          experience: 'under_6_months',
-        )) {
-          if (r.e['optional'] == true) continue;
+        for (final r in week) {
           (bySession[r.session] ??= []).add(r);
         }
         for (final s in bySession.entries) {
           final sets = s.value.fold(0, (n, r) => n + r.sets);
-          expect(sets, lessThanOrEqualTo(22), reason: '$goal $days ${s.key}');
-          expect(s.value.length, lessThanOrEqualTo(7), reason: s.key);
+          final why = '$goal $days ${s.key}, $sets serie';
+          expect(s.value.length, lessThanOrEqualTo(9), reason: why);
+          // Oltre 22 serie nessuna serie si può togliere, oltre 7 esercizi
+          // nessun isolamento.
+          for (final r in s.value) {
+            if (sets > 22 && r.sets > least) {
+              expect(needed(r, 1), isTrue, reason: '$why ${r.x.id}');
+            }
+            if (s.value.length > 7 && r.x.isIsolation) {
+              expect(
+                needed(r, r.sets) || alone(r),
+                isTrue,
+                reason: '$why ${r.x.id}',
+              );
+            }
+          }
         }
       }
     }

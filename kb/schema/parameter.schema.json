@@ -77,6 +77,11 @@
           "type": "number",
           "minimum": 0
         },
+        "strengthLargeFloor": {
+          "description": "Solo per belowBand: serie frazionarie a settimana a cui un muscolo grande resta, con la forza, quando un esercizio leggero esce per la quota di serie pesanti e può uscire altro (P-STRENGTH-SETTLE).",
+          "type": "number",
+          "minimum": 0
+        },
         "pushPull": {
           "description": "Solo per belowBand: finché le serie di spinta (pattern push) superano maxRatio volte quelle di tirata (pattern pull) e pullMuscle ha meno serie di pushMuscle, il motore dà serie alle tirate (P-PUSH-PULL).",
           "type": "object",
