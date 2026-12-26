@@ -50,6 +50,8 @@ void main() {
 
   test('P-PUSH-PULL: il tempo per i polpacci non viene dalle tirate quando le '
       'spinte sono già di più', () {
+    // In casa con il bilanciere, in 4 semi su 10, non c'è un minuto per una
+    // serie di tirata in più: la quota resta nella matrice del giudice.
     for (final goal in ['muscle_gain', 'fat_loss']) {
       final key = '2d-$goal-45min-full-under_6_months';
       expect(findingsOf(run, key, 'push_pull_imbalance'), isEmpty, reason: key);
