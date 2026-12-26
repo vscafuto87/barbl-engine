@@ -55,7 +55,8 @@ List<ChosenSession> balancePulls(
 /// [work] con una distensione non principale al posto della quale c'è una
 /// tirata del template, nella seduta con meno tirate; null se nessuna può
 /// lasciare il posto: il pattern della spinta deve restare in un'altra seduta,
-/// il petto deve restare almeno pari al dorso e la seduta nel tempo.
+/// il petto deve restare almeno pari al dorso, la seduta nel tempo e i muscoli
+/// della tirata sotto il tetto della settimana.
 List<ChosenSession>? _pullForPress(
   List<ChosenSession> work,
   KbPushPull rule,
@@ -66,6 +67,7 @@ List<ChosenSession>? _pullForPress(
   final spared = {
     for (final id in profile.emphasis) ...?kb.emphases[id]?.muscles,
   };
+  final cap = kb.weeklyVolumeCapFor(profile.experience, profile.goal);
   final slots = [
     for (final s in work)
       for (final b in s.session.blocks)
@@ -153,7 +155,8 @@ List<ChosenSession>? _pullForPress(
             if (chosenSessionMinutes(next, profile, prescription, kb) >
                     profile.sessionDurationMin ||
                 (volume[rule.pushMuscle] ?? 0) + 1e-9 <
-                    (volume[rule.pullMuscle] ?? 0)) {
+                    (volume[rule.pullMuscle] ?? 0) ||
+                _overCap(plan, e, cap, prescription, kb)) {
               continue;
             }
             return plan;
@@ -313,18 +316,27 @@ List<ChosenSession>? _oneMorePull(
       next = [...work]..[o.i] = less;
       if (_lighter(work, next, prescription, share)) continue;
     }
-    if (cap != null) {
-      final peak = weeklyVolume(next, prescription, kb, includeRamp: true);
-      if ([
-        pull.exercise.primaryMuscle,
-        ...pull.exercise.secondaryMuscles,
-      ].any((m) => (peak[m] ?? 0) > cap + 1e-9)) {
-        continue;
-      }
-    }
+    if (_overCap(next, pull.exercise, cap, prescription, kb)) continue;
     return next;
   }
   return null;
+}
+
+/// Vero se in [plan] un muscolo di [exercise] supera [cap] nella settimana più
+/// carica (`P-VOL-BAND-CAP`).
+bool _overCap(
+  List<ChosenSession> plan,
+  KbExercise exercise,
+  double? cap,
+  KbPrescription prescription,
+  KnowledgeBase kb,
+) {
+  if (cap == null) return false;
+  final peak = weeklyVolume(plan, prescription, kb, includeRamp: true);
+  return [
+    exercise.primaryMuscle,
+    ...exercise.secondaryMuscles,
+  ].any((m) => (peak[m] ?? 0) > cap + 1e-9);
 }
 
 /// Vero se [after] ha meno serie pesanti della quota [share] e meno di

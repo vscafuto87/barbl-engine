@@ -6,6 +6,7 @@ library;
 import 'package:test/test.dart';
 
 import '../judge/judge_matrix.dart';
+import '../judge/wide_profiles.dart';
 
 void main() {
   final run = JudgeRun.load('../kb');
@@ -55,6 +56,20 @@ void main() {
     for (final goal in ['muscle_gain', 'fat_loss']) {
       final key = '2d-$goal-45min-full-under_6_months';
       expect(findingsOf(run, key, 'push_pull_imbalance'), isEmpty, reason: key);
+    }
+  });
+
+  test('P-VOL-BAND-CAP: una tirata al posto di una distensione non porta il '
+      'dorso o i bicipiti oltre il tetto di chi comincia', () {
+    // Due profili a caso di chi si allena 5 giorni da meno di sei mesi.
+    final cases = fuzzCases(run.kb, seed: 73125, count: 185);
+    final over = run.judgeWide([cases[129], cases[184]]);
+    for (final MapEntry(:key, :value) in over.entries) {
+      expect(
+        value.where((f) => f.criterion == 'volume_over_cap'),
+        isEmpty,
+        reason: key,
+      );
     }
   });
 }
