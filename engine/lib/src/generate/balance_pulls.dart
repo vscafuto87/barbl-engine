@@ -7,6 +7,9 @@ import 'raise_to_band.dart';
 import 'session_time.dart';
 import 'weekly_volume.dart';
 
+// Valore di `equipment` del bilanciere (formato del contratto).
+const String _barbell = 'barbell';
+
 // Ruolo degli esercizi principali (formato del template).
 const String _roleMain = 'main';
 
@@ -97,7 +100,8 @@ List<ChosenSession>? _pullForPress(
             !rule.push.contains(press.exercise.pattern) ||
             press.fromEmphasis ||
             spared.contains(press.exercise.primaryMuscle) ||
-            days(press.exercise.pattern) < 2) {
+            days(press.exercise.pattern) < 2 ||
+            _onlyBarbell(press, work, prescription)) {
           continue;
         }
         for (final slot in slots) {
@@ -160,6 +164,27 @@ List<ChosenSession>? _pullForPress(
   }
   return null;
 }
+
+/// Vero se, con la forza, [press] è l'unica distensione della settimana con il
+/// bilanciere per il suo pattern: è un'alzata, non una spinta di troppo
+/// (`P-STRENGTH-STRUCTURE`).
+bool _onlyBarbell(
+  ChosenSlot press,
+  List<ChosenSession> work,
+  KbPrescription prescription,
+) =>
+    prescription.heavySetShare != null &&
+    press.exercise.equipment == _barbell &&
+    work
+            .expand((s) => s.blocks)
+            .expand((b) => b.slots)
+            .where(
+              (x) =>
+                  x.exercise.equipment == _barbell &&
+                  x.exercise.pattern == press.exercise.pattern,
+            )
+            .length <
+        2;
 
 int _setsOf(ChosenSlot slot, KbPrescription prescription) =>
     slot.sets ?? prescription.roles[slot.slot.role]!.sets;

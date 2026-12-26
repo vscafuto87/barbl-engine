@@ -93,7 +93,9 @@ List<ChosenBlock>? _spread(
   List<ChosenBlock> original,
   KbPrescription prescription,
 ) {
-  final blocks = _compoundsFirst(original, prescription);
+  final blocks = [
+    for (final b in _compoundsFirst(original, prescription)) _loadedFirst(b),
+  ];
   // Un superset separa sempre: nessun muscolo da confrontare.
   String? muscleOf(ChosenBlock b) =>
       b.slots.length == 1 ? b.slots.single.exercise.primaryMuscle : null;
@@ -118,8 +120,7 @@ List<ChosenBlock>? _spread(
     }
     // Un isolamento con un carico da multiarticolare (l'hip thrust con il
     // bilanciere) viene prima degli altri (`P-HIP-THRUST-COMPOUND`).
-    bool loaded(ChosenBlock b) =>
-        b.slots.any((s) => s.exercise.loadedIsolation != null);
+    bool loaded(ChosenBlock b) => b.slots.any(_isLoaded);
     final next = [
       ...run.where(loaded),
       ..._alternate(run.where((b) => !loaded(b)).toList(), muscleOf),
@@ -130,6 +131,23 @@ List<ChosenBlock>? _spread(
     out.addAll(next);
   }
   return changed ? out : null;
+}
+
+bool _isLoaded(ChosenSlot s) => s.exercise.loadedIsolation != null;
+
+/// In un superset di isolamenti l'esercizio con un carico da multiarticolare è
+/// il primo (`P-HIP-THRUST-COMPOUND`).
+ChosenBlock _loadedFirst(ChosenBlock b) {
+  if (b.slots.length < 2 ||
+      _isLoaded(b.slots.first) ||
+      !b.slots.any(_isLoaded) ||
+      b.slots.any((s) => s.exercise.isCompound)) {
+    return b;
+  }
+  return ChosenBlock(b.type, b.label, [
+    ...b.slots.where(_isLoaded),
+    ...b.slots.where((s) => !_isLoaded(s)),
+  ]);
 }
 
 /// La fila [run] con i muscoli alternati: a ogni posto il primo blocco di un

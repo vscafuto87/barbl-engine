@@ -15,7 +15,8 @@ import 'weekly_volume.dart';
 /// - un'alzata principale con meno serie di una sua variante, o la panca con
 ///   meno serie del rematore della stessa seduta;
 /// - un muscolo sotto la quota del suo opposto (`balancedMinShare`);
-/// - una seduta con meno esercizi di `heavyShareMinExercises`.
+/// - una seduta con meno esercizi di `heavyShareMinExercises`;
+/// - il muscolo della panca sotto il minimo della fascia del livello.
 ///
 /// Per ogni difetto prova gli scambi della settimana, dal più piccolo, e tiene
 /// il primo che lo riduce senza crearne altri: la seduta resta nel tempo,
@@ -33,7 +34,7 @@ List<ChosenSession> settleLifts(
   if (share == null || minSets == null) return sessions;
   final cap = kb.weeklyVolumeCapFor(profile.experience, profile.goal);
   var work = sessions;
-  var now = _Issues.of(work, share.repsMax, prescription, kb);
+  var now = _Issues.of(work, share.repsMax, profile, prescription, kb);
   while (!now.none) {
     List<ChosenSession>? next;
     for (var i = 0; i < work.length && next == null; i++) {
@@ -49,7 +50,13 @@ List<ChosenSession> settleLifts(
         final session = _fitted(o, profile, prescription, kb);
         if (session == null) continue;
         final week = [...work]..[i] = session;
-        if (!_Issues.of(week, share.repsMax, prescription, kb).better(now) ||
+        if (!_Issues.of(
+              week,
+              share.repsMax,
+              profile,
+              prescription,
+              kb,
+            ).better(now) ||
             _loses(work, week, prescription, kb) ||
             _tooLong(work[i], session, profile, prescription, kb) ||
             losesGround(work, week, profile, prescription, kb)) {
@@ -63,7 +70,7 @@ List<ChosenSession> settleLifts(
     }
     if (next == null) return work;
     work = next;
-    now = _Issues.of(work, share.repsMax, prescription, kb);
+    now = _Issues.of(work, share.repsMax, profile, prescription, kb);
   }
   return work;
 }
@@ -77,14 +84,18 @@ class _Issues {
     this.over,
     this.short,
     this.missing,
+    this.under,
+    this.pairs,
   );
 
   factory _Issues.of(
     List<ChosenSession> week,
     int repsMax,
+    Profile profile,
     KbPrescription prescription,
     KnowledgeBase kb,
   ) {
+    final goal = profile.goal, experience = profile.experience;
     final volume = weeklyVolume(week, prescription, kb);
     var uneven = 0.0;
     for (final r in kb.balancedMinShares) {
@@ -105,6 +116,19 @@ class _Issues {
           if (counts[i] < least) i,
       },
       counts.fold(0, (n, c) => c < least ? n + least - c : n),
+      // I muscoli della panca: gli altri li tengono la quota e le alzate.
+      {
+        for (final s in week)
+          for (final b in s.blocks)
+            for (final x in b.slots)
+              if (x.exercise.pattern == _presses) x.exercise.primaryMuscle,
+      }.fold(0, (n, m) {
+        final gap =
+            (kb.weeklyVolumeMinFor(m, goal, experience) ?? 0) -
+            (volume[m] ?? 0);
+        return gap > _tiny ? n + gap : n;
+      }),
+      _unevenPairs(week, prescription),
     );
   }
 
@@ -119,7 +143,15 @@ class _Issues {
   final Set<int> short;
   final int missing;
 
-  bool get none => behind == 0 && uneven == 0 && missing == 0 && over == 0;
+  /// Serie che mancano al muscolo della panca per arrivare al minimo della
+  /// fascia.
+  final double under;
+
+  /// Serie di differenza, oltre una, nei superset (`P-SUPERSET-TRIM`).
+  final int pairs;
+
+  bool get none =>
+      behind == 0 && uneven == 0 && missing == 0 && over == 0 && under == 0;
 
   /// Vero se nessun difetto cresce e almeno uno cala.
   bool better(_Issues than) =>
@@ -128,10 +160,26 @@ class _Issues {
       missing <= than.missing &&
       lead <= than.lead + _tiny &&
       over <= than.over &&
+      under <= than.under + _tiny &&
+      pairs <= than.pairs &&
       (behind < than.behind ||
           uneven < than.uneven - _tiny ||
           over < than.over ||
+          under < than.under - _tiny ||
           missing < than.missing);
+}
+
+int _unevenPairs(List<ChosenSession> week, KbPrescription prescription) {
+  var gap = 0;
+  for (final b in week.expand((s) => s.blocks)) {
+    if (b.slots.length != 2) continue;
+    final d =
+        (_setsOf(b.slots.first, prescription) -
+                _setsOf(b.slots.last, prescription))
+            .abs();
+    if (d > 1) gap += d - 1;
+  }
+  return gap;
 }
 
 /// Di quante serie le distensioni sopra la testa superano quelle orizzontali.

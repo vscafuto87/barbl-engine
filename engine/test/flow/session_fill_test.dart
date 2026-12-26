@@ -215,4 +215,30 @@ void main() {
       expect(order(ids), ids);
     });
   });
+
+  test('dentro un superset l’hip thrust con il bilanciere viene prima di un '
+      'isolamento piccolo (P-HIP-THRUST-COMPOUND)', () {
+    final run = JudgeRun.load('../kb');
+    final late = [
+      for (final c in allCombos())
+        if (c.key.startsWith('3d-both-75min') ||
+            c.key.startsWith('3d-muscle_gain-60min'))
+          for (final session
+              in (generatePlan(
+                    run.profile(c),
+                    run.kb,
+                  ) as Generated).plan['sessions']!
+                  as List)
+            for (final block in (session as Map)['blocks']! as List)
+              if ((block as Map)['exercises'] case final List exercises)
+                for (final (i, e) in exercises.indexed)
+                  if (i > 0 &&
+                      '${(e as Map)['exerciseId']}'.startsWith('barbell_hip_thrust') &&
+                      '${(exercises[i - 1] as Map)['exerciseId']}'.contains(
+                        RegExp('raise'),
+                      ))
+                    '${c.key} ${session['id']}',
+    ];
+    expect(late, isEmpty);
+  });
 }

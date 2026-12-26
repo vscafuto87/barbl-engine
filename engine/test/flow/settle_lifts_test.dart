@@ -61,4 +61,22 @@ void main() {
       expect(found(p, 'too_few_exercises'), isEmpty);
     });
   }
+
+  for (final p in [
+    '4d-strength-75min-dumbbells-under_6_months',
+    '4d-strength-90min-dumbbells-under_6_months',
+  ]) {
+    test('$p: con tempo libero il petto non resta sotto le 8 serie', () {
+      expect(found(p, 'strength_time_unused'), isEmpty);
+    });
+  }
+
+  for (final p in [
+    '3d-strength-75min-full-over_2_years',
+    '3d-strength-90min-full-over_2_years',
+  ]) {
+    test('$p: una tirata non prende il posto del solo military press', () {
+      expect(found(p, 'strength_press_light'), isEmpty);
+    });
+  }
 }
