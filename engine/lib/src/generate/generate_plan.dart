@@ -277,10 +277,16 @@ class _Builder {
       kb,
       bare: true,
     );
+    // Una delle alzate laterali diventa un'apertura posteriore (P-REAR-DELTS)
+    // prima di contare le serie di chi comincia: il taglio vede i deltoidi
+    // laterali come resteranno.
+    final shared = p.experience == 'under_6_months'
+        ? shareIsolation(armed, p, chosenPrescription, kb, selected)
+        : armed;
     // Chi comincia si ferma prima del tempo che ha (P-NOVICE-SESSION), qui e
     // alla fine.
     final capped = trimSessions(
-      trimToCap(armed, p, chosenPrescription, kb),
+      trimToCap(shared, p, chosenPrescription, kb),
       p,
       chosenPrescription,
       kb,
