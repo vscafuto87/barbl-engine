@@ -282,6 +282,10 @@ void main() {
       },
     ),
     'no_alternatives': (profile(), (p) => first(p)['alternatives'] = <Json>[]),
+    'strength_session_volume': (
+      profile(goal: 'strength'),
+      (p) => find(p, (e) => '${e['exerciseId']}'.contains('row'))['sets'] = 13,
+    ),
     'axial_session': (
       profile(goal: 'strength'),
       (p) => find(p, (e) => e['exerciseId'] == 'deadlift')['sets'] = 10,

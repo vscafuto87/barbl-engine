@@ -114,6 +114,8 @@ List<ChosenSession> _settled(
           continue;
         }
       }
+      // Una seduta non dà a un muscolo più del suo tetto (`P-VOL-SESSION-CAP`).
+      if (_overSession(work[i], session, profile, prescription, kb)) continue;
       // Un muscolo già oltre il tetto non blocca gli scambi degli altri: conta
       // chi cresce.
       if (cap != null &&
@@ -603,6 +605,25 @@ bool _loses(
         },
   };
   return of(before).difference(of(after)).isNotEmpty;
+}
+
+/// Vero se un muscolo cresce oltre il tetto per seduta (`P-VOL-SESSION-CAP`).
+bool _overSession(
+  ChosenSession before,
+  ChosenSession after,
+  Profile profile,
+  KbPrescription prescription,
+  KnowledgeBase kb,
+) {
+  final had = sessionVolume(before.blocks, prescription, kb);
+  final has = sessionVolume(after.blocks, prescription, kb);
+  return has.entries.any((e) {
+    final max = kb.sessionMaxFor(e.key, profile.goal);
+    return max != null &&
+        !kb.volumeExcludedMuscles.contains(e.key) &&
+        e.value > max + _tiny &&
+        e.value > (had[e.key] ?? 0) + _tiny;
+  });
 }
 
 /// Vero se la seduta di chi comincia cresce oltre le sue serie

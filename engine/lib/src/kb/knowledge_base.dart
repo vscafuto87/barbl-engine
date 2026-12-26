@@ -627,12 +627,17 @@ class KnowledgeBase {
   }
 
   /// Tetto per seduta di [muscle]: quello proprio
-  /// (`engineConstraints.sessionMaxByMuscle`), se c'è, o [sessionMaxPerMuscle].
-  double? sessionMaxFor(String muscle) {
+  /// (`engineConstraints.sessionMaxByMuscle`), se c'è, poi quello di [goal]
+  /// (`sessionMaxByGoal`: la forza), infine [sessionMaxPerMuscle].
+  double? sessionMaxFor(String muscle, [String? goal]) {
     final v =
         parameterGroups[bandGroup]?.engineConstraints['sessionMaxByMuscle'];
     final own = v is Map ? v[muscle] : null;
-    return own is num ? own.toDouble() : sessionMaxPerMuscle;
+    if (own is num) return own.toDouble();
+    final goals =
+        parameterGroups[bandGroup]?.engineConstraints['sessionMaxByGoal'];
+    final forGoal = goals is Map ? goals[goal] : null;
+    return forGoal is num ? forGoal.toDouble() : sessionMaxPerMuscle;
   }
 
   Object? _fill(String key) => parameterGroups['sessionFill']?.values[key];

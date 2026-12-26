@@ -56,8 +56,12 @@ engineConstraints:
   # frazionarie nella stessa seduta le serie in più non danno un vantaggio rilevabile per
   # l'ipertrofia (Remmert 2025, preprint). Estensioni, estensioni garantite e rampa non
   # portano un muscolo della fascia oltre questo valore; l'enfasi, scelta della persona, ne
-  # è esclusa, e con l'obiettivo forza non vale.
+  # è esclusa.
   sessionMaxPerMuscle: 11
+  # Con la forza una serie in più, per lasciare posto alle serie di back-off dell'alzata principale:
+  # senza un tetto una seduta di tirate arrivava a quattro rematori e 15 serie (scelta di design, 0.73.0).
+  sessionMaxByGoal:
+    strength: 12
   # Per i polpacci il tetto di una seduta è più basso: oltre 6 serie nello stesso giorno le altre rendono di
   # più in un altro giorno (scelta di design, parere di coach, KB 0.71.0).
   sessionMaxByMuscle:

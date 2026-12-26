@@ -80,6 +80,12 @@ const Map<String, Criterion> criteria = {
     'P-VOL-SESSION-CAP: più serie frazionarie di quante ne rendono in una '
     'sola seduta per lo stesso muscolo (non per la forza)',
   ),
+  'strength_session_volume': Criterion(
+    Area.volume,
+    15,
+    'P-VOL-SESSION-CAP: con la forza, troppe serie frazionarie per lo stesso '
+    'muscolo nella stessa seduta (quattro tirate di fila)',
+  ),
   'strength_muscle_low': Criterion(
     Area.volume,
     20,
@@ -616,6 +622,10 @@ const double recoveryHeavySets = 3;
 /// sessionMaxPerMuscle` vale quello.
 const double sessionCapFallback = 11;
 
+/// Lo stesso tetto con la forza, dove le serie di back-off delle alzate
+/// principali ne valgono una in più (`sessionMaxByGoal.strength`).
+const double strengthSessionCapFallback = 12;
+
 /// Coppie di pattern che coprono la settimana (`P-PATTERNS`): basta uno dei
 /// pattern di ogni gruppo.
 const Map<String, Set<String>> requiredPatterns = {
@@ -787,17 +797,16 @@ List<Finding> judgePlan(
       }
     }
 
-    if (hypertrophy) {
-      for (final m in vol.entries) {
-        if (excluded.contains(m.key) || chosen.contains(m.key)) continue;
-        if (m.value > sessionCap + 1e-9) {
-          findings.add(
-            Finding(
-              'session_volume_over',
-              '$sid: ${m.key} ${_fmt(m.value)} > ${_fmt(sessionCap)}',
-            ),
-          );
-        }
+    final most = hypertrophy ? sessionCap : _strengthSessionCap(kb);
+    for (final m in vol.entries) {
+      if (excluded.contains(m.key) || chosen.contains(m.key)) continue;
+      if (m.value > most + 1e-9) {
+        findings.add(
+          Finding(
+            hypertrophy ? 'session_volume_over' : 'strength_session_volume',
+            '$sid: ${m.key} ${_fmt(m.value)} > ${_fmt(most)}',
+          ),
+        );
       }
     }
   }
@@ -969,6 +978,13 @@ double _sessionCap(KnowledgeBase kb) {
   final v =
       kb.parameterGroups['belowBand']?.engineConstraints['sessionMaxPerMuscle'];
   return v is num ? v.toDouble() : sessionCapFallback;
+}
+
+double _strengthSessionCap(KnowledgeBase kb) {
+  final v =
+      kb.parameterGroups['belowBand']?.engineConstraints['sessionMaxByGoal'];
+  final own = v is Map ? v['strength'] : null;
+  return own is num ? own.toDouble() : strengthSessionCapFallback;
 }
 
 String _fmt(double v) =>

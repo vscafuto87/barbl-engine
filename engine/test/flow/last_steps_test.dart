@@ -155,4 +155,19 @@ void main() {
       'davanti a un muscolo grande sotto il minimo', () {
     expectNone(fuzz(73126, [74]), 'side_delts_first');
   });
+
+  test('P-VOL-SESSION-CAP: anche con la forza una seduta di tirate non mette '
+      'insieme quattro rematori', () {
+    for (final key in [
+      '5d-strength-75min-full-over_2_years',
+      '5d-strength-60min-home-6_months_2_years',
+      '6d-strength-75min-home-over_2_years',
+    ]) {
+      expect(
+        findingsOf(run, key, 'strength_session_volume'),
+        isEmpty,
+        reason: key,
+      );
+    }
+  });
 }
