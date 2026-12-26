@@ -10,7 +10,6 @@ import 'plan_judge.dart';
 /// Ripetizioni minime di un multiarticolare con manubri nella forza, e per chi
 /// si allena da meno di sei mesi (anche con il bilanciere restano almeno 6).
 const int dumbbellRepsMin = 6;
-const int dumbbellRepsMinBeginner = 8;
 const int beginnerRepsMin = 6;
 
 /// Ripetizioni massime di un'alzata pesante.
@@ -63,6 +62,11 @@ List<Finding> judgeAsCoach(
         can(x) &&
         !(profile.previousCycle?.avoid.contains(x.id) ?? false),
   );
+
+  final benchPress = [
+    'dumbbell_bench_press',
+    'neutral_grip_dumbbell_press',
+  ].any((id) => can(kb.exercises[id]!));
 
   final distinct = <String>{};
   // Schema multiarticolare → seduta → esercizi.
@@ -118,7 +122,7 @@ List<Finding> judgeAsCoach(
       if (e['askLoad'] == true && min(e) < dumbbellRepsMin) askLoadLow = true;
       if (strength && x.isCompound) {
         final floor = x.equipment == 'dumbbell'
-            ? (beginner ? dumbbellRepsMinBeginner : dumbbellRepsMin)
+            ? dumbbellRepsMin
             : (beginner ? beginnerRepsMin : 1);
         if (min(e) < floor) {
           add('strength_reps_too_low', '$where ${min(e)}-${max(e)}');
@@ -129,6 +133,9 @@ List<Finding> judgeAsCoach(
         if (e['lastSet'] != null) {
           add('dumbbell_leg_curl', '$where ${e['lastSet']}');
         }
+      }
+      if (x.id == 'dumbbell_floor_press' && benchPress) {
+        add('floor_press_with_bench', '$where con una panca');
       }
       if (_barbellHipThrusts.contains(x.id)) {
         final problems = [

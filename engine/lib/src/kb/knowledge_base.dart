@@ -26,6 +26,7 @@ class KnowledgeBase {
     required this.gymTypes,
     this.supersetPortableRequires = const {},
     this.supersetSharedStation = const {},
+    this.supersetLeavesStation = const {},
     this.supersetSharedMachines = const [],
     this.supersetCrowdedRequires = const {},
     this._cableStationOf = const {},
@@ -135,6 +136,7 @@ class KnowledgeBase {
       gymTypes: gymTypes,
       supersetPortableRequires: proximityGroup('portableRequires'),
       supersetSharedStation: proximityGroup('sharedStation'),
+      supersetLeavesStation: proximityGroup('leavesStation'),
       supersetSharedMachines: [
         if (proximity['sharedMachines'] case final List<Object?> groups)
           for (final g in groups)
@@ -485,6 +487,16 @@ class KnowledgeBase {
     return v is num ? v.toDouble() : null;
   }
 
+  /// Con la forza un muscolo grande non scende sotto queste serie quando i
+  /// complementari escono per la quota pesante, finché può uscire altro
+  /// (`parameters/belowBand`, `engineConstraints.strengthLargeFloor`,
+  /// `P-STRENGTH-SETTLE`); nullo se manca.
+  double? get strengthLargeFloor {
+    final v =
+        parameterGroups[bandGroup]?.engineConstraints['strengthLargeFloor'];
+    return v is num ? v.toDouble() : null;
+  }
+
   /// Le tirate dietro alle spinte (`parameters/belowBand`,
   /// `engineConstraints.pushPull`, `P-PUSH-PULL`); nullo se manca.
   KbPushPull? get pushPull {
@@ -501,6 +513,25 @@ class KnowledgeBase {
     );
   }
 
+  /// Il pullover al posto di un rematore di troppo, senza tirate dall'alto
+  /// (`engineConstraints.latWork`, `P-LAT-WITHOUT-PULLDOWN`); nullo se manca.
+  KbLatWork? get latWork {
+    final v = parameterGroups[bandGroup]?.engineConstraints['latWork'];
+    if (v is! Map) return null;
+    const path = 'parameters.belowBand.engineConstraints.latWork';
+    final map = asMap(v, path);
+    return KbLatWork(
+      from: stringAt(map, 'from', path),
+      without: stringsAt(map, 'without', path).toSet(),
+      minSessions: intAt(map, 'minSessions', path),
+      pattern: stringAt(map, 'pattern', path),
+      role: stringAt(map, 'role', path),
+      maxSets: intAt(map, 'maxSets', path),
+      maxShortfall: (map['maxShortfall']! as num).toDouble(),
+      candidates: stringsAt(map, 'candidates', path),
+    );
+  }
+
   /// Muscoli opposti da tenere in equilibrio (`parameters/belowBand`,
   /// `engineConstraints.balancedMuscles`, `P-VOL-FLOOR`): per ogni muscolo, il
   /// suo opposto; vuoto se manca.
@@ -514,6 +545,22 @@ class KnowledgeBase {
             '${pair.last}': '${pair.first}',
           },
     };
+  }
+
+  /// Quota minima delle serie di un muscolo rispetto al suo opposto della coppia
+  /// indicata (`engineConstraints.balancedMinShare`, `P-PATTERNS`); vuota se manca.
+  List<({String a, String b, double share})> get balancedMinShares {
+    final v = parameterGroups[bandGroup]?.engineConstraints['balancedMinShare'];
+    return [
+      if (v is List)
+        for (final r in v)
+          if (r is Map && r['minShare'] is num)
+            (
+              a: '${(r['muscles'] as List).first}',
+              b: '${(r['muscles'] as List).last}',
+              share: (r['minShare'] as num).toDouble(),
+            ),
+    ];
   }
 
   /// Serie frazionarie per muscolo in una seduta oltre le quali il motore non
@@ -580,12 +627,17 @@ class KnowledgeBase {
   }
 
   /// Tetto per seduta di [muscle]: quello proprio
-  /// (`engineConstraints.sessionMaxByMuscle`), se c'è, o [sessionMaxPerMuscle].
-  double? sessionMaxFor(String muscle) {
+  /// (`engineConstraints.sessionMaxByMuscle`), se c'è, poi quello di [goal]
+  /// (`sessionMaxByGoal`: la forza), infine [sessionMaxPerMuscle].
+  double? sessionMaxFor(String muscle, [String? goal]) {
     final v =
         parameterGroups[bandGroup]?.engineConstraints['sessionMaxByMuscle'];
     final own = v is Map ? v[muscle] : null;
-    return own is num ? own.toDouble() : sessionMaxPerMuscle;
+    if (own is num) return own.toDouble();
+    final goals =
+        parameterGroups[bandGroup]?.engineConstraints['sessionMaxByGoal'];
+    final forGoal = goals is Map ? goals[goal] : null;
+    return forGoal is num ? forGoal.toDouble() : sessionMaxPerMuscle;
   }
 
   Object? _fill(String key) => parameterGroups['sessionFill']?.values[key];
@@ -628,6 +680,22 @@ class KnowledgeBase {
     final v = _fill('maxExercises');
     if (v is! Map) return null;
     final n = v[experience] ?? v['default'];
+    return n is num ? n.toInt() : null;
+  }
+
+  /// Come [maxExercisesFor], per un esercizio di un muscolo ancora sotto il
+  /// minimo della fascia (`maxExercisesNeeded`, `P-NOVICE-SESSION`).
+  int? maxExercisesNeededFor(String experience) {
+    final v = _fill('maxExercisesNeeded');
+    final n = v is Map ? v[experience] : null;
+    return n is num ? n.toInt() : maxExercisesFor(experience);
+  }
+
+  /// Serie di una seduta oltre le quali il motore ne toglie, per livello di
+  /// esperienza (`maxSets`, `P-NOVICE-SESSION`); nullo = nessun limite.
+  int? maxSetsFor(String experience) {
+    final v = _fill('maxSets');
+    final n = v is Map ? v[experience] : null;
     return n is num ? n.toInt() : null;
   }
 
@@ -698,6 +766,24 @@ class KnowledgeBase {
   /// Vero se [a] e [b] sono lo stesso esercizio o della stessa famiglia.
   bool sameFamily(String a, String b) =>
       a == b || (_familyOf[a] != null && _familyOf[a] == _familyOf[b]);
+
+  /// Una spinta inclinata quando la settimana ne ha più di una dello stesso
+  /// schema (`parameters/exerciseChoice`, `pressAngle`, `P-CHEST-ANGLES`);
+  /// nullo se manca.
+  KbPressAngle? get pressAngle {
+    final v = _choice('pressAngle');
+    if (v is! Map) return null;
+    const path = 'parameters.exerciseChoice.pressAngle';
+    final map = asMap(v, path);
+    return KbPressAngle(
+      pattern: stringAt(map, 'pattern', path),
+      minExercises: intAt(map, 'minExercises', path),
+      experiences: stringsAt(map, 'experiences', path).toSet(),
+      goals: stringsAt(map, 'goals', path).toSet(),
+      enough: stringsAt(map, 'enough', path).toSet(),
+      candidates: stringsAt(map, 'candidates', path),
+    );
+  }
 
   /// Vero se due sedute che allenano un muscolo con varianti della stessa
   /// famiglia usano lo stesso isolamento (`P-ISOLATION-REPEAT`).
@@ -803,6 +889,67 @@ class KnowledgeBase {
     return band is Map ? band : null;
   }
 
+  /// Vero se [exercise] è un riempitivo che deve ancora aspettare
+  /// (`engineConstraints.fillLast` di `parameters/belowBand`, `P-FILL-LAST`):
+  /// con le serie [volume] della settimana un muscolo che viene prima è sotto il
+  /// suo minimo.
+  bool fillerMustWait(
+    KbExercise exercise,
+    Map<String, double> volume, [
+    String? goal,
+    String? experience,
+  ]) {
+    final v = _fillLast;
+    if (v == null || !isFiller(exercise)) return false;
+    final sets = v['afterSets'];
+    return [
+      if (v['after'] is List)
+        for (final m in v['after'] as List)
+          ('$m', weeklyVolumeMinFor('$m', goal) ?? 0),
+      if (sets is Map)
+        for (final e in sets.entries)
+          if (e.value case final num n) ('${e.key}', n.toDouble()),
+    ].any((m) => (volume[m.$1] ?? 0) + 1e-9 < m.$2);
+  }
+
+  Map<Object?, Object?>? get _fillLast {
+    final v = parameterGroups[bandGroup]?.engineConstraints['fillLast'];
+    return v is Map ? v : null;
+  }
+
+  /// Vero se [exercise] è un riempitivo (`fillLast`, `P-FILL-LAST`).
+  bool isFiller(KbExercise exercise) {
+    bool lists(String key, String value) => switch (_fillLast?[key]) {
+      final List<Object?> all => all.contains(value),
+      _ => false,
+    };
+    return lists('muscles', exercise.primaryMuscle) ||
+        lists('patterns', exercise.pattern);
+  }
+
+  /// Serie a settimana sotto le quali [muscle] manca di lavoro: il minimo della
+  /// fascia o, per un muscolo che non ne ha uno, quello di `fillLast`
+  /// (`afterSets`); 0 se nessuno dei due.
+  double weeklyTargetFor(String muscle, [String? goal]) {
+    if (_fillLast?['afterSets'] case final Map<Object?, Object?> own) {
+      if (own[muscle] case final num n) return n.toDouble();
+    }
+    return volumeExcludedMuscles.contains(muscle)
+        ? 0
+        : weeklyVolumeMinFor(muscle, goal) ?? 0;
+  }
+
+  /// Muscoli che ogni settimana hanno almeno un isolamento
+  /// (`engineConstraints.directMuscles` di `parameters/belowBand`,
+  /// `P-ARMS-DIRECT`).
+  Set<String> get directMuscles {
+    final v = parameterGroups[bandGroup]?.engineConstraints['directMuscles'];
+    return {
+      if (v is List)
+        for (final m in v) '$m',
+    };
+  }
+
   /// Minimo della fascia propria dell'obiettivo [goal], per ogni muscolo e
   /// ogni livello; nullo se l'obiettivo non ha una fascia sua.
   double? goalBandMin(String? goal) {
@@ -865,6 +1012,10 @@ class KnowledgeBase {
   /// stazione (`equipment.supersetProximity.sharedStation`).
   final Set<String> supersetSharedStation;
 
+  /// Esercizi che si fanno camminando: l'altro del superset non può volere
+  /// niente che loro non portino con sé (`P-SUPERSET-NEARBY`).
+  final Set<String> supersetLeavesStation;
+
   /// Schemi le cui macchine stanno una accanto all'altra (leg extension e leg
   /// curl).
   final List<Set<String>> supersetSharedMachines;
@@ -891,6 +1042,10 @@ class KnowledgeBase {
     if (supersetPortableRequires.isEmpty && supersetSharedStation.isEmpty) {
       return true;
     }
+    bool leaves(KbExercise x, KbExercise other) =>
+        supersetLeavesStation.contains(x.id) &&
+        !other.requires.every(x.requires.contains);
+    if (leaves(a, b) || leaves(b, a)) return false;
     final pa = portable(a), pb = portable(b);
     if (!pa &&
         !pb &&

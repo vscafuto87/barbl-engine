@@ -28,3 +28,8 @@ Risultato: media, mediana, minimo, quota di piani >= 9, difetti per frequenza.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 25/12/2026 | 0.71.0 | campione a parte | 9,26 | 9,25 | 8,25 | 79 % | 0 |
 | 25/12/2026 | 0.72.0 | 72401 | 9,32 | 9,5 | 8,0 | 85 % | 0 |
+| 25/12/2026 | 0.73.0, prima stesura | 73501 | 9,82 | 9,88 | 9,0 | 100 % | 0 |
+| 26/12/2026 | 0.73.0, seconda stesura | 73977 | 9,74 | 9,75 | 8,75 | 96 % | 0 |
+| 26/12/2026 | 0.73.0 | 74219 | 9,81 | 9,75 | 9,5 | 100 % | 0 |
+
+L’ultimo giro ha trovato solo difetti minori (nessun piano sotto 9,5). I più frequenti, da cui ripartire: deltoidi laterali isolati in due giorni di fila nell’upper/lower a 4 giorni (7 piani su 48), nessuna spinta inclinata (6), deltoide laterale o posteriore con poco lavoro diretto (6), affondo o goblet squat dopo un isolamento per chi comincia (4).

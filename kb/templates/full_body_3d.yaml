@@ -379,10 +379,10 @@ sessions:
           - leg_press
           equivalent: 1
           repsOverride:
-            min: 5
-            max: 8
+            min: 4
+            max: 6
           reason:
-            it: 'Lo squat pesante apre Full A, qui è l’alzata leggera della settimana (P-STRENGTH-ORDER).'
+            it: 'Lo squat pesante apre Full A, qui è la seconda esposizione della settimana, un po’ più leggera (P-STRENGTH-ORDER, P-STRENGTH-EXPOSURE).'
   - type: single
     slots:
     - pattern: elbow_extension

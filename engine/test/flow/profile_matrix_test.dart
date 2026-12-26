@@ -623,7 +623,7 @@ List<String> _planViolations(
     final yielding = [
       ...rule.to,
       ...rule.then,
-    ].any((m) => (totals[m] ?? 0) + 1e-9 < _kb.weeklyVolumeMinFor(m)!);
+    ].any((m) => (totals[m] ?? 0) + 1e-9 < _kb.weeklyVolumeMinFor(m, c.goal)!);
     // Un'alzata laterale può essere diventata un'apertura posteriore o la
     // seconda seduta dei polpacci (P-REAR-DELTS, P-CALVES-SPREAD): allora il
     // muscolo che l'ha presa ha più di quanto fa scattare lo scambio.
@@ -676,10 +676,9 @@ List<String> _planViolations(
     ...?_extraVolumeMusclesByDays[c.days],
   ]) {
     final sets = totals[muscle] ?? 0;
-    if (sets + slack + 1e-9 < _bandMin) {
-      out.add(
-        'volume $muscle: $sets serie frazionarie sotto la soglia $_bandMin',
-      );
+    final min = _bandMin;
+    if (sets + slack + 1e-9 < min) {
+      out.add('volume $muscle: $sets serie frazionarie sotto la soglia $min');
     }
   }
   return out;
@@ -1199,29 +1198,32 @@ const Map<String, (int, int)> _expectedEmphasis = {
   // Dalla KB 0.70.0 il leg curl scivolato è una riserva (P-LOAD-REGULATED): a
   // 2 giorni da 45 minuti in casa, con ogni muscolo sotto il minimo, l'enfasi
   // non trova più posto.
-  'advanced_ppl_6d 45': (33, 144),
+  // Dalla KB 0.73.0 l'enfasi non passa il tetto di serie che caricano la schiena
+  // (P-AXIAL-SESSION-CAP) e a 3 giorni il tempo va prima ai muscoli sotto il
+  // minimo: i posti passano da 878 a 861.
+  'advanced_ppl_6d 45': (49, 144),
   'advanced_ppl_6d 60': (54, 144),
-  'advanced_ppl_6d 75': (52, 144),
-  'advanced_ppl_6d 90': (59, 144),
+  'advanced_ppl_6d 75': (50, 144),
+  'advanced_ppl_6d 90': (61, 144),
   // Dalla KB 0.58.0 il piano a 2 giorni (full_body_2d): due full body con
   // le estensioni dei muscoli sotto la fascia prima dell'enfasi
   // (C-TWO-DAYS-VOLUME), quindi l'enfasi entra di rado a ogni durata.
   'full_body_2d 45': (0, 144),
   'full_body_2d 60': (0, 144),
-  'full_body_2d 75': (11, 144),
-  'full_body_2d 90': (0, 144),
-  'full_body_3d 45': (8, 144),
-  'full_body_3d 60': (6, 144),
-  'full_body_3d 75': (40, 144),
-  'full_body_3d 90': (117, 144),
-  'upper_lower_4d 45': (0, 126),
-  'upper_lower_4d 60': (39, 126),
-  'upper_lower_4d 75': (89, 126),
-  'upper_lower_4d 90': (94, 126),
-  'ppl_ul_5d 45': (42, 126),
-  'ppl_ul_5d 60': (70, 126),
-  'ppl_ul_5d 75': (80, 126),
-  'ppl_ul_5d 90': (84, 126),
+  'full_body_2d 75': (7, 144),
+  'full_body_2d 90': (3, 144),
+  'full_body_3d 45': (9, 144),
+  'full_body_3d 60': (0, 144),
+  'full_body_3d 75': (28, 144),
+  'full_body_3d 90': (106, 144),
+  'upper_lower_4d 45': (1, 126),
+  'upper_lower_4d 60': (42, 126),
+  'upper_lower_4d 75': (88, 126),
+  'upper_lower_4d 90': (90, 126),
+  'ppl_ul_5d 45': (41, 126),
+  'ppl_ul_5d 60': (74, 126),
+  'ppl_ul_5d 75': (77, 126),
+  'ppl_ul_5d 90': (81, 126),
 };
 
 /// Conteggi dell'enfasi: posti applicati e totali per «template durata», e
@@ -1444,8 +1446,9 @@ void main() {
     );
     // Dalla KB 0.69.0 le enfasi doppie entrano più spesso a metà. Dalla KB
     // 0.72.0 entrano con un esercizio in meno piani: i superset in un solo
-    // posto liberano meno tempo.
-    expect((stats.all, stats.some, stats.none), (248, 303, 709));
+    // posto liberano meno tempo. Dalla KB 0.73.0 almeno una delle due entra in
+    // 545 piani (551 prima).
+    expect((stats.all, stats.some, stats.none), (236, 309, 715));
   });
 
   test('nessuno slot main dei template ha una tecnica dell\'ultima serie', () {

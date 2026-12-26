@@ -1,14 +1,16 @@
 id: P-SESSION-MAX-EXERCISES
 topic: structure
 statement:
-  it: 'Il motore non aggiunge esercizi oltre 10 nella stessa seduta, 9 per chi si allena da meno di sei mesi
-    (il finisher facoltativo non conta): ogni esercizio in più chiede un cambio di attrezzo e, per chi
-    comincia, un movimento in più da imparare. Il tempo che resta va in serie agli esercizi che la seduta
-    ha già (P-VOL-RAISE). Il numero è una scelta di design di Barbl, da rivedere con il coach.'
-  en: 'The engine does not add exercises past 10 in the same session, 9 for people training for less than
-    six months (the optional finisher does not count): each extra exercise needs an equipment change and,
-    for beginners, one more movement to learn. The time left goes into sets of the exercises the session
-    already has (P-VOL-RAISE). The number is a Barbl design choice, to be reviewed with the coach.'
+  it: 'Il motore non aggiunge esercizi oltre 10 nella stessa seduta, 7 per chi si allena da meno di sei
+    mesi, 9 se serve a un muscolo ancora sotto il minimo della fascia (il finisher facoltativo non conta): ogni esercizio in più chiede un cambio di attrezzo e, per
+    chi comincia, un movimento in più da imparare. Dai sei mesi in su il tempo che resta va in serie agli
+    esercizi che la seduta ha già (P-VOL-RAISE). Il numero è una scelta di design di Barbl, da rivedere
+    con il coach.'
+  en: 'The engine does not add exercises past 10 in the same session, 7 for people training for less than
+    six months, 9 when a muscle is still under its range minimum (the optional finisher does not count): each extra exercise needs an equipment change and,
+    for beginners, one more movement to learn. From six months on, the time left goes into sets of the
+    exercises the session already has (P-VOL-RAISE). The number is a Barbl design choice, to be reviewed
+    with the coach.'
 evidence: design
 status: provisional
 reviewedBy: null

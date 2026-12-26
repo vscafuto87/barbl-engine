@@ -73,14 +73,11 @@ Map<String, double> sessionVolume(
   return totals;
 }
 
-// Valore dell'obiettivo del profilo (formato del contratto).
-const String _goalStrength = 'strength';
-
 /// Vero se [sets] serie in più di [exercise] in una seduta con il volume
 /// [session] (vedi [sessionVolume]) portano un muscolo della fascia oltre il
 /// tetto per seduta (`engineConstraints.sessionMaxPerMuscle` di
-/// `parameters/belowBand`, `P-VOL-SESSION-CAP`). Vale solo per l'ipertrofia
-/// (non con l'obiettivo forza) e non per i muscoli fuori dalla fascia
+/// `parameters/belowBand`, `P-VOL-SESSION-CAP`; con la forza
+/// `sessionMaxByGoal.strength`). Non vale per i muscoli fuori dalla fascia
 /// (`excludedMuscles`); falso se la KB non dà il tetto.
 bool overSessionCap(
   Map<String, double> session,
@@ -89,13 +86,14 @@ bool overSessionCap(
   String goal,
   KnowledgeBase kb,
 ) {
-  if (kb.sessionMaxPerMuscle == null || goal == _goalStrength) return false;
+  if (kb.sessionMaxPerMuscle == null) return false;
   final next = Map<String, double>.of(session);
   addSets(next, exercise, sets, kb);
   final excluded = kb.volumeExcludedMuscles;
   return [exercise.primaryMuscle, ...exercise.secondaryMuscles].any(
     (m) =>
-        !excluded.contains(m) && (next[m] ?? 0) > kb.sessionMaxFor(m)! + 1e-9,
+        !excluded.contains(m) &&
+        (next[m] ?? 0) > kb.sessionMaxFor(m, goal)! + 1e-9,
   );
 }
 

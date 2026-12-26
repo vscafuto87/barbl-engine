@@ -2,6 +2,8 @@ import '../contract/profile.dart';
 import '../kb/knowledge_base.dart';
 import '../kb/models.dart';
 import 'add_back_off_sets.dart';
+import 'add_lat_work.dart';
+import 'add_press_angle.dart';
 import 'add_volume_ramp.dart';
 import 'apply_emphasis.dart';
 import 'assemble_plan.dart';
@@ -10,6 +12,7 @@ import 'balance_heavy_share.dart';
 import 'balance_pulls.dart';
 import 'choose_exercises.dart';
 import 'cover_floor.dart';
+import 'even_supersets.dart';
 import 'extend_to_duration.dart';
 import 'fill_to_minimum.dart';
 import 'fit_to_duration.dart';
@@ -20,7 +23,10 @@ import 'spread_isolations.dart';
 import 'repeat_variants.dart';
 import 'result.dart';
 import 'select_template.dart';
+import 'settle_lifts.dart';
+import 'trim_session.dart';
 import 'trim_to_cap.dart';
+import 'vary_compounds.dart';
 import 'yield_sets.dart';
 
 /// Genera il piano per un profilo (JSON del contratto) con la KB data.
@@ -63,7 +69,13 @@ GenerationResult generatePlanForProfile(Profile profile, KnowledgeBase kb) {
     final missing = bandShortfall(usual.base, profile, chosenPrescription, kb);
     if (missing > 0) {
       final quick = _Builder(profile, selected, short, chosenSessions, kb);
-      if (bandShortfall(quick.base, profile, short, kb) + 1e-9 < missing) {
+      // Prima chi lascia meno muscoli senza nessuna serie, poi chi ne lascia di
+      // meno alla fascia.
+      final idle = untrained(usual.base, chosenPrescription, kb);
+      final still = untrained(quick.base, short, kb);
+      if (still < idle ||
+          still == idle &&
+              bandShortfall(quick.base, profile, short, kb) + 1e-9 < missing) {
         builder = quick;
       }
     }
@@ -75,7 +87,28 @@ GenerationResult generatePlanForProfile(Profile profile, KnowledgeBase kb) {
     // (P-ISOLATION-SPREAD).
     // e le varianti quasi uguali tornano nella settimana (P-ISOLATION-REPEAT).
     spreadIsolations(
-      repeatVariants(capped, profile, builder.chosenPrescription, kb),
+      repeatVariants(
+        // Nessun multiarticolare due volte se ce n'è uno libero
+        // (P-WEEK-VARIATION), dopo la spinta inclinata quando ce ne sono due o
+        // più (P-CHEST-ANGLES).
+        // e i superset nello stesso posto della palestra (P-SUPERSET-NEARBY).
+        bringTogether(
+          varyCompounds(
+            addPressAngle(capped, profile, builder.chosenPrescription, kb),
+            selected,
+            profile,
+            builder.chosenPrescription,
+            kb,
+          ),
+          selected,
+          profile,
+          builder.chosenPrescription,
+          kb,
+        ),
+        profile,
+        builder.chosenPrescription,
+        kb,
+      ),
       profile,
       builder.chosenPrescription,
       kb,
@@ -242,7 +275,29 @@ class _Builder {
       minorOnly: true,
       leftover: true,
     );
-    final capped = trimToCap(rest, p, chosenPrescription, kb);
+    // Almeno una serie diretta per le braccia (P-ARMS-DIRECT).
+    final armed = coverFloor(
+      rest,
+      selected,
+      p,
+      chosenPrescription,
+      kb,
+      bare: true,
+    );
+    // Una delle alzate laterali diventa un'apertura posteriore (P-REAR-DELTS)
+    // prima di contare le serie di chi comincia: il taglio vede i deltoidi
+    // laterali come resteranno.
+    final shared = p.experience == experienceBeginner
+        ? shareIsolation(armed, p, chosenPrescription, kb, selected)
+        : armed;
+    // Chi comincia si ferma prima del tempo che ha (P-NOVICE-SESSION), qui e
+    // alla fine.
+    final capped = trimSessions(
+      trimToCap(shared, p, chosenPrescription, kb),
+      p,
+      chosenPrescription,
+      kb,
+    );
     // Senza tempo per la rampa, la rampa viene dalle serie che ci sono.
     final deferred = deferToRamp(capped, p, chosenPrescription, kb);
     // Le tirate stanno dietro alle spinte (P-PUSH-PULL).
@@ -251,8 +306,47 @@ class _Builder {
         ? even
         : restoreAccessorySets(even, p, chosenPrescription, kb);
     // Una delle alzate laterali diventa un'apertura posteriore (P-REAR-DELTS).
-    return trimHighest(
+    final highest = trimHighest(
       shareIsolation(restored, p, chosenPrescription, kb, selected),
+      p,
+      chosenPrescription,
+      kb,
+    );
+    // Un pullover senza tirate dall'alto (P-LAT-WITHOUT-PULLDOWN): qui, così vale
+    // con e senza enfasi e il confronto tra i due piani lo vede. Poi nessun
+    // superset con due serie di differenza (P-SUPERSET-TRIM).
+    var evened = addLatWork(
+      trimSessions(highest, p, chosenPrescription, kb),
+      p,
+      chosenPrescription,
+      kb,
+    );
+    // Il pullover prende il posto di un rematore, e il deltoide posteriore può
+    // restare solo adesso senza lavoro (P-REAR-DELTS). Gli scambi liberano tempo
+    // o lasciano un muscolo sotto il minimo: le serie che ci stanno tornano
+    // (P-VOL-RAISE), nei limiti di chi comincia. Due giri, perché le serie nuove
+    // possono andare proprio alle alzate laterali.
+    for (var pass = 0; pass < 2; pass++) {
+      evened = trimSessions(
+        raiseToBand(
+          evenSupersets(
+            shareIsolation(evened, p, chosenPrescription, kb, selected),
+            p,
+            chosenPrescription,
+            kb,
+          ),
+          p,
+          chosenPrescription,
+          kb,
+        ),
+        p,
+        chosenPrescription,
+        kb,
+      );
+    }
+    // La forza, riletta tutta insieme (P-STRENGTH-SETTLE).
+    return deferLightLifts(
+      settleLifts(evened, selected, p, chosenPrescription, kb),
       p,
       chosenPrescription,
       kb,

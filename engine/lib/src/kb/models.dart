@@ -529,6 +529,27 @@ class KbSlot {
     lastSet: lastSet,
   );
 
+  /// Lo stesso slot con la tecnica [lastSet] sull'ultima serie.
+  KbSlot withLastSet(String? lastSet) => KbSlot(
+    pattern: pattern,
+    role: role,
+    candidates: candidates,
+    askLoad: askLoad,
+    repsOverride: repsOverride,
+    equivalent: equivalent,
+    lastSet: lastSet,
+  );
+
+  /// Lo stesso slot con un altro ruolo e un altro movimento, senza ripetizioni
+  /// né tecnica proprie.
+  KbSlot withRole(String role, String pattern) => KbSlot(
+    pattern: pattern,
+    role: role,
+    candidates: candidates,
+    askLoad: false,
+    repsOverride: null,
+  );
+
   /// Varianti dello slot per obiettivo (`byGoal` del template), già unite con
   /// i campi dello slot.
   final Map<String, KbSlot> byGoal;
@@ -726,6 +747,69 @@ Set<String> _setOf(Object? json, String key) {
   return v is List ? {for (final e in v) '$e'} : const {};
 }
 
+/// Un rematore di troppo diventa un pullover quando non c'è una tirata
+/// dall'alto (`latWork` di `parameters/belowBand`, `P-LAT-WITHOUT-PULLDOWN`).
+class KbLatWork {
+  const KbLatWork({
+    required this.from,
+    required this.without,
+    required this.minSessions,
+    required this.pattern,
+    required this.role,
+    required this.maxSets,
+    required this.maxShortfall,
+    required this.candidates,
+  });
+
+  /// Pattern dell'esercizio che lascia il posto.
+  final String from;
+
+  /// Pattern che rendono inutile lo scambio.
+  final Set<String> without;
+
+  /// Sedute con [from] da cui vale lo scambio.
+  final int minSessions;
+
+  /// Pattern, ruolo e serie massime dell'esercizio che entra.
+  final String pattern;
+  final String role;
+  final int maxSets;
+
+  /// Serie in più che possono mancare alla fascia, in tutto, dopo lo scambio.
+  final double maxShortfall;
+
+  /// Esercizi che entrano, in ordine.
+  final List<String> candidates;
+}
+
+/// Una spinta con un'altra inclinazione al posto di una delle tante uguali
+/// (`pressAngle` di `parameters/exerciseChoice`, `P-CHEST-ANGLES`).
+class KbPressAngle {
+  const KbPressAngle({
+    required this.pattern,
+    required this.minExercises,
+    required this.experiences,
+    required this.goals,
+    required this.enough,
+    required this.candidates,
+  });
+
+  /// Pattern delle spinte e quante diverse ne servono perché valga la regola.
+  final String pattern;
+  final int minExercises;
+
+  /// Livelli e obiettivi a cui si applica.
+  final Set<String> experiences;
+  final Set<String> goals;
+
+  /// Esercizi che bastano da soli: con uno di questi nella settimana non cambia
+  /// nulla.
+  final Set<String> enough;
+
+  /// Esercizi che entrano, in ordine.
+  final List<String> candidates;
+}
+
 /// Pattern di spinta e di tirata, il muscolo che dice chi è indietro e quante
 /// serie di spinta per ogni serie di tirata sono troppe (`P-PUSH-PULL`).
 class KbPushPull {
@@ -894,7 +978,12 @@ class KbRole {
     this.repsFloorByExperience = const {},
     this.repsByGoal = const {},
     this.perSideRest,
+    this.maxRestByEquipment = const {},
   });
+
+  /// Recupero massimo di un multiarticolare per attrezzo (`P-DUMBBELL-REST`):
+  /// i manubri pesano meno del bilanciere. Vuota = quello del ruolo.
+  final Map<String, int> maxRestByEquipment;
 
   /// Recupero massimo di un multiarticolare a un lato alla volta
   /// (`P-UNILATERAL-MAIN`): mentre lavora una gamba l'altra riposa. Nullo =
@@ -951,6 +1040,7 @@ class KbRole {
     repsFloorByExperience: repsFloorByExperience,
     repsByGoal: repsByGoal,
     perSideRest: perSideRest,
+    maxRestByEquipment: maxRestByEquipment,
   );
 
   factory KbRole.fromJson(Map<String, Object?> json, String path) {
@@ -1004,6 +1094,14 @@ class KbRole {
       perSideRest: json['perSideRestSeconds'] == null
           ? null
           : intAt(json, 'perSideRestSeconds', path),
+      maxRestByEquipment: {
+        for (final e in mapOrEmpty(json, 'maxRestByEquipment', path).keys)
+          e: intAt(
+            mapOrEmpty(json, 'maxRestByEquipment', path),
+            e,
+            '$path.maxRestByEquipment',
+          ),
+      },
     );
   }
 
@@ -1106,6 +1204,7 @@ class KbPrescription {
     this.minSetsPerExercise,
     this.minSetsMain,
     this.heavySetShare,
+    this.minShareWithoutBarbell,
     this.experience = const [],
     this.techniqueMinutes = const {},
     this.backOffSets,
@@ -1155,6 +1254,7 @@ class KbPrescription {
               roles: stringsAt(backOff, 'roles', bpath),
               patterns: stringsOrEmpty(backOff, 'patterns', bpath),
               extraPatterns: stringsOrEmpty(backOff, 'extraPatterns', bpath),
+              twicePatterns: stringsOrEmpty(backOff, 'twicePatterns', bpath),
             ),
       rampRoles: stringsOrEmpty(json, 'rampRoles', path).toSet(),
       rampSets: json['rampSets'] == null ? null : intAt(json, 'rampSets', path),
@@ -1194,6 +1294,13 @@ class KbPrescription {
                 'minShare',
                 '$path.heavySetShare',
               )!,
+            ),
+      minShareWithoutBarbell: json['heavySetShare'] == null
+          ? null
+          : doubleOrNull(
+              mapAt(json, 'heavySetShare', path),
+              'minShareWithoutBarbell',
+              '$path.heavySetShare',
             ),
       minSetsPerExercise: budget['minSetsPerExercise'] == null
           ? null
@@ -1248,6 +1355,9 @@ class KbPrescription {
   /// `P-STRENGTH-REP-ZONE`): una serie è pesante se il massimo delle sue
   /// ripetizioni non supera `repsMax`. Nulla = nessuna quota.
   final ({int repsMax, double minShare})? heavySetShare;
+
+  /// `heavySetShare.minShareWithoutBarbell`; nullo = la stessa quota.
+  final double? minShareWithoutBarbell;
 
   /// Minuti in più per la tecnica dell'ultima serie di un esercizio, per
   /// valore di `lastSet` (`timeBudget.techniqueMinutes`); vuota se assente.
@@ -1314,28 +1424,43 @@ class KbPrescription {
             e.key: e.value.forExperience(experience),
         });
 
-  KbPrescription _with(Map<String, KbRole> roles, {int? supersetRestShort}) =>
-      KbPrescription(
-        id: id,
-        appliesTo: appliesTo,
-        experience: experience,
-        roles: roles,
-        supersetRestSeconds: supersetRestSeconds,
-        minutesPerSet: minutesPerSet,
-        perExercise: perExercise,
-        minSetsPerExercise: minSetsPerExercise,
-        minSetsMain: minSetsMain,
-        heavySetShare: heavySetShare,
-        techniqueMinutes: techniqueMinutes,
-        backOffSets: backOffSets,
-        rampRoles: rampRoles,
-        rampSets: rampSets,
-        compoundSupersetRestSeconds: compoundSupersetRestSeconds,
-        uniqueCompoundsInWeek: uniqueCompoundsInWeek,
-        shortRest: shortRest,
-        heavyFirst: heavyFirst,
-        supersetRestShort: supersetRestShort,
-      );
+  /// La stessa con la quota di serie pesanti di chi non ha un bilanciere
+  /// (`heavySetShare.minShareWithoutBarbell`, `P-STRENGTH-REP-ZONE`): lo squat
+  /// con i manubri resta a 8-12 ripetizioni.
+  KbPrescription forEquipment(Set<String> equipment) {
+    final own = minShareWithoutBarbell;
+    final share = heavySetShare;
+    return own == null || share == null || equipment.contains('barbell')
+        ? this
+        : _with(roles, share: (repsMax: share.repsMax, minShare: own));
+  }
+
+  KbPrescription _with(
+    Map<String, KbRole> roles, {
+    int? supersetRestShort,
+    ({int repsMax, double minShare})? share,
+  }) => KbPrescription(
+    id: id,
+    appliesTo: appliesTo,
+    experience: experience,
+    roles: roles,
+    supersetRestSeconds: supersetRestSeconds,
+    minutesPerSet: minutesPerSet,
+    perExercise: perExercise,
+    minSetsPerExercise: minSetsPerExercise,
+    minSetsMain: minSetsMain,
+    heavySetShare: share ?? heavySetShare,
+    minShareWithoutBarbell: minShareWithoutBarbell,
+    techniqueMinutes: techniqueMinutes,
+    backOffSets: backOffSets,
+    rampRoles: rampRoles,
+    rampSets: rampSets,
+    compoundSupersetRestSeconds: compoundSupersetRestSeconds,
+    uniqueCompoundsInWeek: uniqueCompoundsInWeek,
+    shortRest: shortRest,
+    heavyFirst: heavyFirst,
+    supersetRestShort: supersetRestShort,
+  );
 
   /// Vero se un multiarticolare non torna in due slot multiarticolari della
   /// settimana finché c'è un equivalente (`uniqueCompoundsInWeek`,
@@ -1355,6 +1480,7 @@ class KbBackOffSets {
     required this.roles,
     this.patterns = const [],
     this.extraPatterns = const [],
+    this.twicePatterns = const [],
     this.secondaryMaxSets,
     this.secondaryPatterns = const [],
   });
@@ -1366,6 +1492,10 @@ class KbBackOffSets {
   /// Pattern che ricevono le serie in più senza essere alzate principali (i
   /// rematori): il taglio per la durata li può togliere.
   final List<String> extraPatterns;
+
+  /// Pattern che restano in due sedute a settimana finché c'è altro da togliere
+  /// per la durata, dal più importante (`P-STRENGTH-EXPOSURE`).
+  final List<String> twicePatterns;
 
   /// Serie a cui arrivano anche gli altri multiarticolari pesanti e, per i
   /// complementari, il ritorno alle serie del ruolo, quando dopo tutto il resto

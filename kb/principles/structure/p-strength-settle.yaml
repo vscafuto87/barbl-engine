@@ -1,0 +1,27 @@
+id: P-STRENGTH-SETTLE
+topic: structure
+statement:
+  it: 'Con l’obiettivo forza la settimana si rilegge tutta insieme prima di consegnarla. Gli scambi più piccoli
+    correggono, in quest’ordine: un’alzata principale con meno serie di una sua variante, femorali o quadricipiti
+    sotto la metà del muscolo opposto, una seduta con troppo pochi esercizi, il petto sotto il minimo del livello, e
+    infine le serie pesanti sotto la loro quota (P-STRENGTH-REP-ZONE). Per la quota può uscire un esercizio leggero
+    di un muscolo che resta allenato in almeno due sedute; un muscolo grande resta almeno a 8 serie finché può
+    uscire altro. Una seduta corta tiene un quarto esercizio anche se la quota pesante resta un poco sotto. Nessuno
+    scambio ne rovina un altro: tempo, tetto di serie, equilibrio tra spinte e tirate e zona lombare valgono come
+    prima. L’ordine e le 8 serie sono scelte di design di Barbl, da rivedere con un coach.'
+  en: 'With the strength goal the whole week is read again before it is delivered. The smallest swaps fix, in this
+    order: a main lift with fewer sets than one of its variations, hamstrings or quadriceps under half of the
+    opposite muscle, a session with too few exercises, the chest under the minimum for the level, and finally heavy
+    sets below their share (P-STRENGTH-REP-ZONE). For the share, a light exercise can leave if its muscle is still
+    trained in at least two sessions; a large muscle keeps at least 8 sets as long as something else can leave. A
+    short session keeps a fourth exercise even if the heavy share stays slightly under. No swap spoils another rule:
+    time, the set ceiling, the balance between pushing and pulling and the lower-back limit still hold. The order and
+    the 8 sets are Barbl design choices, to be reviewed with a coach.'
+evidence: design
+status: provisional
+reviewedBy: null
+feeds:
+- parameters/belowBand
+sources:
+- id: barbl-design
+  access: full_text

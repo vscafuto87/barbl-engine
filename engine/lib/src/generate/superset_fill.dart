@@ -104,6 +104,9 @@ List<ChosenBlock>? _pairWith(
         !role.countsTowardDuration) {
       continue;
     }
+    // Le serie dei due differiscono al più di una (`P-SUPERSET-FILL`).
+    int setsOf(ChosenSlot s) => s.sets ?? prescription.roles[s.slot.role]!.sets;
+    if ((setsOf(host) - setsOf(extension)).abs() > 1) continue;
     var h = host.exercise;
     // Un isolamento o un complementare multiarticolare, mai un
     // multiarticolare pesante (`P-SUPERSET-ANTAGONIST`).
@@ -134,7 +137,8 @@ List<ChosenBlock>? _pairWith(
       for (final later in blocks.skip(b + 1).followedBy(after))
         for (final slot in later.slots)
           if (slot.exercise.isCompound &&
-              slot.exercise.primaryMuscle == ext.primaryMuscle)
+              (slot.exercise.primaryMuscle == ext.primaryMuscle ||
+                  slot.exercise.secondaryMuscles.contains(ext.primaryMuscle)))
             slot,
     ];
     if (compoundAfter.isNotEmpty) continue;

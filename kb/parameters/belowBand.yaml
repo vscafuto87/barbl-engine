@@ -56,8 +56,12 @@ engineConstraints:
   # frazionarie nella stessa seduta le serie in più non danno un vantaggio rilevabile per
   # l'ipertrofia (Remmert 2025, preprint). Estensioni, estensioni garantite e rampa non
   # portano un muscolo della fascia oltre questo valore; l'enfasi, scelta della persona, ne
-  # è esclusa, e con l'obiettivo forza non vale.
+  # è esclusa.
   sessionMaxPerMuscle: 11
+  # Con la forza una serie in più, per lasciare posto alle serie di back-off dell'alzata principale:
+  # senza un tetto una seduta di tirate arrivava a quattro rematori e 15 serie (scelta di design, 0.73.0).
+  sessionMaxByGoal:
+    strength: 12
   # Per i polpacci il tetto di una seduta è più basso: oltre 6 serie nello stesso giorno le altre rendono di
   # più in un altro giorno (scelta di design, parere di coach, KB 0.71.0).
   sessionMaxByMuscle:
@@ -65,6 +69,19 @@ engineConstraints:
   # Quando il tempo non basta per portare tutti al minimo, nessun muscolo della fascia resta sotto
   # queste serie frazionarie a settimana, se c'è un modo (P-VOL-FLOOR).
   weeklyFloor: 4
+  # Nella forza, quando un esercizio leggero esce per la quota di serie pesanti, un muscolo grande resta
+  # almeno a queste serie finché può uscire altro (P-STRENGTH-SETTLE).
+  strengthLargeFloor: 8
+  # Riempitivi: trapezi, avambracci, adduttori e abduzioni aspettano che i muscoli elencati siano nella
+  # fascia; il deltoide posteriore, che non ha un minimo, almeno a 5 serie (P-FILL-LAST).
+  fillLast:
+    muscles: [traps, forearms, adductors]
+    patterns: [hip_abduction]
+    after: [chest, back, biceps, triceps, calves, hamstrings, side_delts]
+    afterSets:
+      rear_delts: 5
+  # Fuori dalla forza almeno un isolamento a settimana, anche con poco tempo (P-ARMS-DIRECT).
+  directMuscles: [biceps, triceps]
   # Le tirate dietro alle spinte (P-PUSH-PULL): sopra questo rapporto tra le serie, con il dorso sotto
   # il petto, le tirate prendono serie alle distensioni non principali, alle croci e agli isolamenti.
   pushPull:
@@ -73,10 +90,27 @@ engineConstraints:
     pull: [horizontal_pull, vertical_pull, shoulder_extension]
     pushMuscle: chest
     pullMuscle: back
+  # Senza tirate dall'alto uno dei rematori ripetuti diventa un pullover, con 3 sedute di rematori o più: ne
+  # restano almeno due (P-LAT-WITHOUT-PULLDOWN).
+  latWork:
+    from: horizontal_pull
+    without: [vertical_pull, shoulder_extension]
+    minSessions: 3
+    pattern: shoulder_extension
+    role: accessory
+    maxSets: 3
+    maxShortfall: 2
+    candidates:
+    - dumbbell_pullover
   # Muscoli opposti: chi cede serie a un altro muscolo non scende sotto il suo opposto (P-VOL-FLOOR).
   balancedMuscles:
   - [chest, back]
   - [quadriceps, hamstrings]
+  # Con la forza i femorali non scendono sotto la metà delle serie dei quadricipiti, né il contrario
+  # (P-PATTERNS): lo sistema l'ultima rifinitura della settimana.
+  balancedMinShare:
+  - muscles: [quadriceps, hamstrings]
+    minShare: 0.5
   # Chi cede serie quando il tempo non basta (P-SMALL-YIELD): i deltoidi laterali non ne hanno più del più
   # basso tra petto, dorso e quadricipiti sotto la fascia; poi tocca ai polpacci.
   yieldSets:
@@ -135,6 +169,10 @@ engineConstraints:
 provisional: true
 principles:
 - P-VOL-FLOOR
+- P-STRENGTH-SETTLE
+- P-ARMS-DIRECT
+- P-FILL-LAST
+- P-LAT-WITHOUT-PULLDOWN
 - P-SPARE-SETS
 - P-PUSH-PULL
 - P-VOL-MIN-10

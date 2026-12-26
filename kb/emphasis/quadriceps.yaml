@@ -15,6 +15,7 @@ placements:
       - sissy_squat
       - dumbbell_step_up
       - bulgarian_split_squat
+      - dumbbell_reverse_lunge
   - session: full_c
     slot:
       pattern: knee_extension
@@ -24,6 +25,7 @@ placements:
       - sissy_squat
       - bulgarian_split_squat
       - dumbbell_step_up
+      - dumbbell_reverse_lunge
   full_body_2d:
   - session: full_a
     slot:
@@ -34,6 +36,7 @@ placements:
       - sissy_squat
       - dumbbell_step_up
       - bulgarian_split_squat
+      - dumbbell_reverse_lunge
   - session: full_b
     slot:
       pattern: knee_extension
@@ -43,6 +46,7 @@ placements:
       - sissy_squat
       - bulgarian_split_squat
       - dumbbell_step_up
+      - dumbbell_reverse_lunge
   upper_lower_4d:
   - session: lower_b
     slot:
@@ -73,6 +77,7 @@ placements:
       - sissy_squat
       - bulgarian_split_squat
       - dumbbell_step_up
+      - dumbbell_reverse_lunge
   advanced_full_body_3d:
   - session: full_a
     slot:
@@ -83,6 +88,7 @@ placements:
       - sissy_squat
       - dumbbell_step_up
       - bulgarian_split_squat
+      - dumbbell_reverse_lunge
   - session: full_c
     slot:
       pattern: knee_extension
@@ -92,6 +98,7 @@ placements:
       - sissy_squat
       - bulgarian_split_squat
       - dumbbell_step_up
+      - dumbbell_reverse_lunge
   advanced_upper_lower_4d:
   - session: lower_b
     slot:
@@ -122,6 +129,7 @@ placements:
       - sissy_squat
       - bulgarian_split_squat
       - dumbbell_step_up
+      - dumbbell_reverse_lunge
   advanced_ppl_6d:
   - session: legs_a
     onlyBelowCap: true

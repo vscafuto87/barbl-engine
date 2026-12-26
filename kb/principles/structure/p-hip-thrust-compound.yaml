@@ -5,12 +5,14 @@ statement:
     a quelli di squat e stacco, quindi fanno il riscaldamento, recuperano almeno 90 secondi e vengono
     prima degli altri isolamenti della seduta (polpacci, alzate laterali, braccia). Dalla KB 0.72.0 vale
     anche per l’hip thrust alla macchina e al multipower. L’hip thrust con il manubrio entra solo dove
-    non c’è un bilanciere, un multipower o una macchina.'
+    non c’è un bilanciere, un multipower o una macchina. Dalla KB 0.73.0 viene per primo anche nel suo
+    superset, e un’enfasi sui glutei che ne ha già uno prende come secondo esercizio uno più leggero.'
   en: 'The barbell hip thrust and glute bridge are treated like a compound lift: the loads reach those
     of squats and deadlifts, so they get a warm-up, at least 90 seconds of rest and a place before the
     session’s other isolation work (calves, lateral raises, arms). From KB 0.72.0 it also applies to the
     hip thrust on the machine and on the Smith machine. The dumbbell hip thrust enters only where there
-    is no barbell, Smith machine or machine.'
+    is no barbell, Smith machine or machine. From KB 0.73.0 it also comes first within its superset, and
+    a glute emphasis that already has one takes a lighter exercise as its second.'
 evidence: design
 status: provisional
 reviewedBy: null

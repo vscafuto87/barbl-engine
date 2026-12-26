@@ -34,8 +34,10 @@ ChosenSession _ordered(
   return fits ? ordered : session;
 }
 
-/// Un multiarticolare arrivato in coda (l'enfasi, una riserva) va prima del
-/// primo isolamento per lo stesso muscolo (`P-EXERCISE-ORDER`).
+/// Un multiarticolare che viene dopo un isolamento per uno dei suoi muscoli,
+/// anche di riflesso (il lento avanti dopo le alzate laterali), passa prima, con
+/// tutto il suo superset (`P-EXERCISE-ORDER`). Il principale della seduta resta
+/// dov'è.
 List<ChosenBlock> _compoundsFirst(
   List<ChosenBlock> blocks,
   KbPrescription prescription,
@@ -43,20 +45,40 @@ List<ChosenBlock> _compoundsFirst(
   final out = [...blocks];
   for (var j = 1; j < out.length; j++) {
     final block = out[j];
-    if (block.slots.length != 1) continue;
-    final slot = block.slots.single;
-    if (!slot.exercise.isCompound ||
-        (prescription.roles[slot.slot.role]?.optional ?? false)) {
-      continue;
-    }
+    final worked = {
+      for (final s in block.slots)
+        if (s.exercise.isCompound &&
+            !(prescription.roles[s.slot.role]?.optional ?? false)) ...[
+          s.exercise.primaryMuscle,
+          ...s.exercise.secondaryMuscles,
+        ],
+    };
     final i = out.indexWhere(
-      (b) => b.slots.any(
-        (s) =>
-            s.exercise.isIsolation &&
-            s.exercise.primaryMuscle == slot.exercise.primaryMuscle,
-      ),
+      (b) =>
+          b.slots.every((s) => s.slot.role != _roleMain) &&
+          b.slots.any(
+            (s) =>
+                s.exercise.isIsolation &&
+                worked.contains(s.exercise.primaryMuscle),
+          ),
     );
     if (i < 0 || i >= j) continue;
+    // Il suo superset non porta un isolamento prima di un altro
+    // multiarticolare per lo stesso muscolo.
+    final jumped = {
+      for (final b in out.sublist(i, j))
+        for (final s in b.slots)
+          if (s.exercise.isCompound) ...[
+            s.exercise.primaryMuscle,
+            ...s.exercise.secondaryMuscles,
+          ],
+    };
+    if (block.slots.any(
+      (s) =>
+          s.exercise.isIsolation && jumped.contains(s.exercise.primaryMuscle),
+    )) {
+      continue;
+    }
     out
       ..removeAt(j)
       ..insert(i, block);
@@ -64,11 +86,16 @@ List<ChosenBlock> _compoundsFirst(
   return out;
 }
 
+// Ruolo dell'esercizio principale (formato della KB).
+const String _roleMain = 'main';
+
 List<ChosenBlock>? _spread(
   List<ChosenBlock> original,
   KbPrescription prescription,
 ) {
-  final blocks = _compoundsFirst(original, prescription);
+  final blocks = [
+    for (final b in _compoundsFirst(original, prescription)) _loadedFirst(b),
+  ];
   // Un superset separa sempre: nessun muscolo da confrontare.
   String? muscleOf(ChosenBlock b) =>
       b.slots.length == 1 ? b.slots.single.exercise.primaryMuscle : null;
@@ -93,8 +120,7 @@ List<ChosenBlock>? _spread(
     }
     // Un isolamento con un carico da multiarticolare (l'hip thrust con il
     // bilanciere) viene prima degli altri (`P-HIP-THRUST-COMPOUND`).
-    bool loaded(ChosenBlock b) =>
-        b.slots.any((s) => s.exercise.loadedIsolation != null);
+    bool loaded(ChosenBlock b) => b.slots.any(_isLoaded);
     final next = [
       ...run.where(loaded),
       ..._alternate(run.where((b) => !loaded(b)).toList(), muscleOf),
@@ -105,6 +131,23 @@ List<ChosenBlock>? _spread(
     out.addAll(next);
   }
   return changed ? out : null;
+}
+
+bool _isLoaded(ChosenSlot s) => s.exercise.loadedIsolation != null;
+
+/// In un superset di isolamenti l'esercizio con un carico da multiarticolare è
+/// il primo (`P-HIP-THRUST-COMPOUND`).
+ChosenBlock _loadedFirst(ChosenBlock b) {
+  if (b.slots.length < 2 ||
+      _isLoaded(b.slots.first) ||
+      !b.slots.any(_isLoaded) ||
+      b.slots.any((s) => s.exercise.isCompound)) {
+    return b;
+  }
+  return ChosenBlock(b.type, b.label, [
+    ...b.slots.where(_isLoaded),
+    ...b.slots.where((s) => !_isLoaded(s)),
+  ]);
 }
 
 /// La fila [run] con i muscoli alternati: a ogni posto il primo blocco di un

@@ -77,6 +77,11 @@
           "type": "number",
           "minimum": 0
         },
+        "strengthLargeFloor": {
+          "description": "Solo per belowBand: serie frazionarie a settimana a cui un muscolo grande resta, con la forza, quando un esercizio leggero esce per la quota di serie pesanti e può uscire altro (P-STRENGTH-SETTLE).",
+          "type": "number",
+          "minimum": 0
+        },
         "pushPull": {
           "description": "Solo per belowBand: finché le serie di spinta (pattern push) superano maxRatio volte quelle di tirata (pattern pull) e pullMuscle ha meno serie di pushMuscle, il motore dà serie alle tirate (P-PUSH-PULL).",
           "type": "object",
@@ -90,15 +95,67 @@
             "pullMuscle": {"type": "string"}
           }
         },
+        "latWork": {
+          "description": "Solo per belowBand: senza esercizi con un pattern di without, un esercizio ripetuto con il pattern from, in almeno minSessions sedute, lascia il posto a uno dei candidates (P-LAT-WITHOUT-PULLDOWN).",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["from", "without", "minSessions", "pattern", "role", "maxSets", "maxShortfall", "candidates"],
+          "properties": {
+            "from": {"type": "string"},
+            "without": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+            "minSessions": {"type": "integer", "minimum": 2},
+            "pattern": {"type": "string"},
+            "role": {"type": "string"},
+            "maxSets": {"type": "integer", "minimum": 1},
+            "maxShortfall": {"type": "number", "minimum": 0},
+            "candidates": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+          }
+        },
         "balancedMuscles": {
           "description": "Solo per belowBand: coppie di muscoli opposti; chi cede serie a un altro muscolo non scende sotto il suo opposto (P-VOL-FLOOR).",
           "type": "array",
           "items": {"type": "array", "items": {"type": "string"}, "minItems": 2, "maxItems": 2}
         },
+        "balancedMinShare": {
+          "description": "Solo per belowBand, usato con la forza: in ogni coppia di muscoli nessuno dei due ha meno di questa quota delle serie dell'altro (P-PATTERNS).",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["muscles", "minShare"],
+            "additionalProperties": false,
+            "properties": {
+              "muscles": {"type": "array", "items": {"type": "string"}, "minItems": 2, "maxItems": 2},
+              "minShare": {"type": "number", "exclusiveMinimum": 0, "maximum": 1}
+            }
+          }
+        },
         "sessionMaxPerMuscle": {
-          "description": "Solo per belowBand: serie frazionarie per muscolo in una seduta oltre le quali il motore non aggiunge lavoro (P-VOL-SESSION-CAP); vale per l'ipertrofia, non per la forza.",
+          "description": "Solo per belowBand: serie frazionarie per muscolo in una seduta oltre le quali il motore non aggiunge lavoro (P-VOL-SESSION-CAP); con la forza vale sessionMaxByGoal.",
           "type": "number",
           "minimum": 0
+        },
+        "sessionMaxByGoal": {
+          "description": "Solo per belowBand: tetto per seduta proprio di un obiettivo, al posto di sessionMaxPerMuscle (P-VOL-SESSION-CAP).",
+          "type": "object",
+          "additionalProperties": {"type": "number", "minimum": 0}
+        },
+        "fillLast": {
+          "description": "Solo per belowBand: riempitivi (P-FILL-LAST). Un'estensione per uno dei muscles o con uno dei patterns entra solo se ogni muscolo di after ha già il suo minimo della fascia e quelli di afterSets almeno quelle serie.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["muscles", "patterns", "after", "afterSets"],
+          "properties": {
+            "muscles": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+            "patterns": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+            "after": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+            "afterSets": {"type": "object", "additionalProperties": {"type": "number", "minimum": 0}}
+          }
+        },
+        "directMuscles": {
+          "description": "Solo per belowBand: muscoli che fuori dalla forza hanno almeno un isolamento a settimana (P-ARMS-DIRECT).",
+          "type": "array",
+          "items": {"type": "string"},
+          "uniqueItems": true
         },
         "bandMinByMuscle": {
           "description": "Solo per belowBand: minimo della fascia per muscolo, solo per il motore (P-SIDE-DELTS-FLOOR); un muscolo assente usa bandMin. Il piano ha un solo bandMin.",

@@ -134,6 +134,16 @@ List<ChosenSession> addBackOffSets(
               axialSets(blocks, prescription, kb) >= axialMax) {
             continue;
           }
+          // Quattro tirate di fila (`P-VOL-SESSION-CAP`).
+          if (overSessionCap(
+            sessionVolume(work[i].blocks, prescription, kb),
+            slot.exercise,
+            1,
+            profile.goal,
+            kb,
+          )) {
+            continue;
+          }
           if (isMain(slot)) mains.add((i, b, j));
           final v = volume[slot.exercise.primaryMuscle] ?? 0;
           if (v < bestVolume) {
@@ -255,7 +265,8 @@ List<ChosenSession> restoreAccessorySets(
               role.optional ||
               !role.countsTowardDuration ||
               blocked.contains((i, b, j)) ||
-              (slot.sets ?? role.sets) + (slot.rampSets ?? 0) >= role.sets) {
+              (slot.sets ?? role.sets) + (slot.rampSets ?? 0) >= role.sets ||
+              pushOutgrowsPull(slots, j, kb.pushPull, prescription)) {
             continue;
           }
           final v = volume[slot.exercise.primaryMuscle] ?? 0;
@@ -271,6 +282,17 @@ List<ChosenSession> restoreAccessorySets(
     final (i, b, j) = at;
     final slots = work[i].blocks[b].slots;
     final slot = slots[j];
+    if (overAxialCap(work[i].blocks, slot.exercise, 1, prescription, kb) ||
+        overSessionCap(
+          sessionVolume(work[i].blocks, prescription, kb, includeRamp: true),
+          slot.exercise,
+          1,
+          profile.goal,
+          kb,
+        )) {
+      blocked.add(at);
+      continue;
+    }
     slots[j] = slot.withSets(
       (slot.sets ?? prescription.roles[slot.slot.role]!.sets) + 1,
     );

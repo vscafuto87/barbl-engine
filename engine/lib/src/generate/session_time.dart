@@ -19,6 +19,8 @@ int restFor(String focus, KbRole role, KbExercise exercise, KnowledgeBase kb) {
       perSide < rest) {
     rest = perSide;
   }
+  final most = role.maxRestByEquipment[exercise.equipment];
+  if (most != null && exercise.isCompound && most < rest) rest = most;
   final least = exercise.loadedIsolation?.restSeconds ?? rest;
   return rest > least ? rest : least;
 }
@@ -310,9 +312,12 @@ bool sessionIsFull(
   Iterable<ChosenBlock> blocks,
   Profile profile,
   KbPrescription prescription,
-  KnowledgeBase kb,
-) {
-  final most = kb.maxExercisesFor(profile.experience);
+  KnowledgeBase kb, {
+  bool needed = false,
+}) {
+  final most = needed
+      ? kb.maxExercisesNeededFor(profile.experience)
+      : kb.maxExercisesFor(profile.experience);
   if (most == null) return false;
   var n = 0;
   for (final b in blocks) {

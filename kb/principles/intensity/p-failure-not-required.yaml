@@ -11,6 +11,11 @@ statement:
     2026). With a single set per exercise failure gave a small advantage on some measures of growth, not on
     strength (Hermann 2025). Getting close, roughly 2-3 RIR, is enough; there is no evidence for exact RIR
     targets.'
+howTo:
+  it:
+  - 'Fermati quando ti restano le ripetizioni indicate dal piano: arrivare al cedimento non serve.'
+  en:
+  - 'Stop when you have the reps in reserve the plan asks for: you don’t need to reach failure.'
 evidence: high
 status: provisional
 reviewedBy: null

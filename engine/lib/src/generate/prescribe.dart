@@ -96,7 +96,12 @@ Result<KbPrescription> selectPrescription(Profile profile, KnowledgeBase kb) {
   ]..sort((a, b) => a.id.compareTo(b.id));
   final chosen = pickForExperience(ordered, profile, (p) => p.experience);
   if (chosen != null) {
-    return Ok(chosen.forGoal(profile.goal).forExperience(profile.experience));
+    return Ok(
+      chosen
+          .forGoal(profile.goal)
+          .forExperience(profile.experience)
+          .forEquipment(profile.equipment),
+    );
   }
   return Rejected(
     NotCovered(

@@ -3,6 +3,7 @@ import '../kb/knowledge_base.dart';
 import '../kb/models.dart';
 import 'choose_exercises.dart';
 import 'session_time.dart';
+import 'week_guard.dart';
 import 'weekly_volume.dart';
 
 /// Passo 2e: la rampa del volume (`P-VOL-RAMP`, `parameters/volumeRamp`). Dà
@@ -191,6 +192,74 @@ List<ChosenSession> deferToRamp(
           ChosenBlock(b.type, b.label, [for (final x in b.slots) deferred(x)]),
       ]),
   ];
+}
+
+/// La stessa regola per la forza (`P-VOL-RAMP`), che non ha una fascia: un
+/// multiarticolare leggero (oltre le ripetizioni di `heavySetShare`) con più
+/// serie del minimo parte con `rampSets` serie in meno e le riprende dalla
+/// settimana `fromWeek`. La settimana più carica e la durata non cambiano, nelle
+/// prime settimane pesa di più il lavoro pesante, e un muscolo grande non scende
+/// sotto le serie che la forza gli lascia (`strengthLargeFloor`). La settimana
+/// di partenza non perde terreno ([losesGround]) e i distretti dell'enfasi non
+/// cedono serie.
+List<ChosenSession> deferLightLifts(
+  List<ChosenSession> sessions,
+  Profile profile,
+  KbPrescription prescription,
+  KnowledgeBase kb,
+) {
+  final extra = prescription.rampSets;
+  final minSets = prescription.minSetsPerExercise;
+  final share = prescription.heavySetShare;
+  final floor = kb.strengthLargeFloor;
+  if (kb.volumeRampFromWeek == null ||
+      extra == null ||
+      minSets == null ||
+      share == null ||
+      floor == null) {
+    return sessions;
+  }
+  final large = largeMuscles(kb);
+  final spared = {
+    for (final id in profile.emphasis) ...?kb.emphases[id]?.muscles,
+  };
+  var work = sessions;
+  for (var i = 0; i < work.length; i++) {
+    for (var b = 0; b < work[i].blocks.length; b++) {
+      // In un superset le voci restano con le stesse serie.
+      if (work[i].blocks[b].slots.length > 1) continue;
+      final slot = work[i].blocks[b].slots.single;
+      final ex = slot.exercise;
+      final role = prescription.roles[slot.slot.role];
+      final sets = slot.sets ?? role?.sets;
+      if (role == null ||
+          sets == null ||
+          !ex.isCompound ||
+          sets - extra < minSets ||
+          slot.fromEmphasis ||
+          !_admitted(slot, prescription) ||
+          slotReps(slot, role).max <= share.repsMax ||
+          [ex.primaryMuscle, ...ex.secondaryMuscles].any(spared.contains)) {
+        continue;
+      }
+      final block = work[i].blocks[b];
+      final week = [...work]
+        ..[i] = ChosenSession(work[i].session, [
+          ...work[i].blocks.take(b),
+          ChosenBlock(block.type, block.label, [
+            slot.withSets(sets - extra).withRampSets(extra),
+          ]),
+          ...work[i].blocks.skip(b + 1),
+        ]);
+      final left = weeklyVolume(week, prescription, kb)[ex.primaryMuscle] ?? 0;
+      if ((large.contains(ex.primaryMuscle) && left + 1e-9 < floor) ||
+          losesGround(work, week, profile, prescription, kb)) {
+        continue;
+      }
+      work = week;
+    }
+  }
+  return work;
 }
 
 /// Toglie le serie della rampa che portano un muscolo oltre il tetto della

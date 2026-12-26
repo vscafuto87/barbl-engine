@@ -31,7 +31,11 @@ planEquipment: [barbell, dumbbell, machine, cable, smith_machine, bodyweight, ot
 # neanche: due esercizi con carichi diversi vogliono due bilancieri (P-SUPERSET-ONE-BARBELL).
 supersetProximity:
   portableRequires: [dumbbells, bench]
-  sharedStation: [cable, smith_machine]
+  # Il multipower no: due esercizi lì vogliono due carichi e i dischi si cambierebbero a ogni giro.
+  sharedStation: [cable]
+  # Esercizi che si fanno camminando: chi li fa lascia la postazione, quindi l’altro del superset si fa in
+  # piedi con i manubri o a corpo libero.
+  leavesStation: [dumbbell_walking_lunge]
   # Schemi di movimento le cui macchine stanno una accanto all’altra in quasi ogni palestra: leg extension e
   # leg curl.
   sharedMachines:

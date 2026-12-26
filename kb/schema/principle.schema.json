@@ -126,7 +126,7 @@
       }
     },
     "howTo": {
-      "description": "Passi brevi per eseguire la tecnica in seduta, letti dal foglio «Come si fa» dell'app. Parole nostre. Segnaposto {nome} presi da parameters.intensityTechniques (per gli intervalli nomeMin e nomeMax).",
+      "description": "Passi brevi da seguire in seduta, letti dal foglio «Come si fa» dell'app (tecniche) o dalla guida al RIR (principi del RIR). Parole nostre. Segnaposto {nome} presi da parameters.intensityTechniques (per gli intervalli nomeMin e nomeMax).",
       "type": "object",
       "required": [
         "it",

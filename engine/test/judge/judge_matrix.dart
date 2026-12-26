@@ -284,3 +284,17 @@ int distinctBySeed(JudgeRun run, Combo base) => {
               (e as Map)['exerciseId'],
       ].join(','),
 }.length;
+
+/// I difetti di [criterion] nei piani dei profili la cui chiave comincia con
+/// [prefix].
+List<String> findingsOf(JudgeRun run, String prefix, String criterion) => [
+  for (final c in allCombos())
+    if (c.key.startsWith(prefix))
+      for (final f in run.judge(
+        jsonDecode(
+          jsonEncode((generatePlan(run.profile(c), run.kb) as Generated).plan),
+        ) as Map<String, Object?>,
+        run.profile(c),
+      ))
+        if (f.criterion == criterion) '${c.key} ${f.detail}',
+];

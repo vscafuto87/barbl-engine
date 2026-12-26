@@ -16,6 +16,9 @@ roles:
       upper: 180
       lower: 240
     perSideRestSeconds: 120
+    # Con i manubri il carico è più leggero: si recupera meno (P-DUMBBELL-REST).
+    maxRestByEquipment:
+      dumbbell: 150
     rirFollowsMesocycle: true
     warmup: true
   secondary:
@@ -32,6 +35,9 @@ roles:
       upper: 150
       lower: 180
     perSideRestSeconds: 120
+    # Con i manubri il carico è più leggero: si recupera meno (P-DUMBBELL-REST).
+    maxRestByEquipment:
+      dumbbell: 150
     rirFollowsMesocycle: true
     warmup: firstCompoundOfPattern
   accessory:
@@ -71,6 +77,8 @@ heavyFirst: true
 heavySetShare:
   repsMax: 6
   minShare: 0.67
+  # Con i soli manubri squat e affondi restano a 8-12: quasi metà delle serie (P-STRENGTH-REP-ZONE).
+  minShareWithoutBarbell: 0.45
 # Serie di back-off (P-STRENGTH-BACKOFF): se la seduta ha ancora tempo, le alzate principali pesanti
 # (squat, panca, stacco) e la distensione sopra la testa ricevono una serie alla volta, fino a 5 in
 # tutto, prima degli accessori delle estensioni. Le serie in più hanno lo stesso intervallo di
@@ -83,6 +91,11 @@ backOffSets:
   - vertical_push
   # I rematori crescono con le spinte, per l'equilibrio della settimana (P-PATTERNS), ma non sono
   # alzate principali: il taglio per la durata li toglie solo se non resta altro.
+  # Squat e cerniera restano in due sedute finché c'è altro da togliere: prima i rematori e le spinte in più
+  # (P-STRENGTH-EXPOSURE).
+  twicePatterns:
+  - squat
+  - hinge
   extraPatterns:
   - horizontal_pull
   # Se dopo tutto il resto c'è ancora tempo, anche gli altri multiarticolari pesanti arrivano a 4 serie e
@@ -110,12 +123,14 @@ timeBudget:
 provisional: true
 principles:
 - P-STRENGTH-BACKOFF
+- P-STRENGTH-EXPOSURE
 - P-STRENGTH-TIME
 - P-CORE-FINISHER
 - P-STRENGTH-PRESCRIPTION
 - P-STRENGTH-REP-ZONE
 - P-STRENGTH-ORDER
 - P-DUMBBELL-REPS
+- P-DUMBBELL-REST
 - P-UNILATERAL-MAIN
 - P-STRENGTH-STRUCTURE
 - P-REPS-FLOOR

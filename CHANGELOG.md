@@ -2,6 +2,30 @@
 
 Versioni della knowledge base (`kb/VERSION`, semver). Ogni modifica che cambia un piano generato alza la versione. Il tag di rilascio ha la forma `vX.Y.Z` e coincide con `kb/VERSION`. Si crea con il workflow «Crea tag» (Actions, Run workflow), che controlla `kb/VERSION` e questa pagina; il workflow «Tag di rilascio» lo ricontrolla a tag creato.
 
+## 0.73.0 — 2026-12-26
+
+Nuovo parere cieco sui piani della 0.72.0 (media 9,32 su 10, nessun difetto grave). Contratto invariato (3.11). Cambia la maggior parte dei piani. Numeri sui 7680 piani della matrice, prima e dopo, con lo stesso giudice (tabella completa in `docs/giudice-dei-piani.md`). Voto medio 93,6 → 95,7, quinto percentile 70,8 → 80,3. Nessun criterio ha più piani della 0.72.0.
+
+- Goblet squat solo per chi comincia (`P-GOBLET-LIMIT`): dai sei mesi bulgaro, affondo o, dove c’è, bilanciere e pressa. 640 e 316 → 0 piani.
+- Forza con i manubri sotto i sei mesi (`P-STRENGTH-NOVICE`): alzate principali a 6-10, goblet squat e isolamenti a 8-12. 160 → 0 piani.
+- Forza (`P-STRENGTH-EXPOSURE`): squat e cerniera due volte a settimana quando tempo e giorni lo permettono, anche a 45 minuti (`backOffSets.twicePatterns`). 170 → 0 piani. Con i manubri si recupera al massimo 150 secondi (`P-DUMBBELL-REST`). 520 → 0 piani.
+- Forza, ultimo passo (`P-STRENGTH-SETTLE`): alzate, tirate e cosce in pari senza perdere altro. Alzata principale indietro 79 → 13 piani, quota di serie pesanti sotto il minimo 221 → 77. Una seduta non supera 12 serie per muscolo (`sessionMaxByGoal`).
+- Braccia (`P-ARMS-DIRECT`): fuori dalla forza almeno una serie diretta per bicipiti e tricipiti. 894 → 442 piani, tutti tranne 2 a 45 minuti.
+- Riempitivi (`P-FILL-LAST`): trapezio, avambracci, abduttori e adduttori solo se gli altri muscoli sono nella fascia. 538 → 0 piani. A 6 giorni Pull B ha le aperture posteriori al posto delle scrollate, tolte da Push B che è il giorno prima.
+- Chi comincia (`P-NOVICE-SESSION`): al massimo 22 serie e 7 esercizi per seduta, anche se resta tempo; fino a 9 esercizi solo per un muscolo che resterebbe sotto il minimo o allenato una volta sola. Il minimo settimanale resta 10. 1019 → 675 piani.
+- Senza tirate dall’alto (`P-LAT-WITHOUT-PULLDOWN`): con tre sedute di rematori uno ripetuto diventa un pullover, 2-3 serie.
+- Dai sei mesi, con due spinte orizzontali una è inclinata (`P-CHEST-ANGLES`). 817 → 100 piani.
+- Ordine (`P-EXERCISE-ORDER`): le distensioni sopra la testa prima delle alzate laterali. 800 → 0 piani.
+- Superset (`P-SUPERSET-NEARBY`): niente affondi camminati con un’altra postazione (302 → 0) né due esercizi al multipower, che vogliono due carichi (43 → 0); mai un esercizio che stanca il muscolo principale dell’altro; serie alla pari o con una di differenza (64 → 13).
+- Floor press con i manubri solo dove non c’è una panca (`P-FLOOR-PRESS-FALLBACK`).
+- Multiarticolari diversi nella settimana (`P-WEEK-VARIATION`): lo stesso in due sedute 269 → 57 piani.
+- Enfasi sui glutei: il secondo esercizio non è un altro hip thrust (`P-HIP-THRUST-COMPOUND`), così costa meno serie agli altri muscoli.
+- Il tetto della fascia tiene conto anche delle serie della rampa aggiunte dopo l’enfasi.
+- Guida al RIR: passi pratici (`howTo`) in cinque principi (`P-RIR-ACCURACY`, `P-RIR-HYP`, `P-RIR-STR`, `P-RIR-CORRECTION`, `P-FAILURE-NOT-REQUIRED`). I piani non cambiano.
+- Restano: muscoli sotto la fascia nelle sedute corte (2868 → 2852 piani, ma 81 muscoli segnalati in più), polpacci in una sola seduta (846 → 715), una sola tirata dall’alto nel 5 giorni (320), spinte davanti alle tirate (110 → 101). Su profili estratti a caso alcuni criteri hanno pochi piani in più della 0.72.0, elencati in `docs/giudice-dei-piani.md`.
+- Provato e scartato: un minimo di 8 serie a settimana per chi comincia (toglieva volume a tutti i muscoli) e il pullover anche al posto di un rematore non ripetuto (lasciava scarso il deltoide posteriore).
+- Giudice: 16 criteri nuovi con la prova di mutazione, e un test che confronta ogni criterio con la 0.72.0. Fonti nuove, solo abstract: Fyfe 2022, Starkey 1996, Chaves 2020. Conflitto aperto nuovo: `C-NOVICE-VOLUME`.
+
 ## 0.72.0 — 2026-12-25
 
 Quarto parere sui piani: 48 piani della 0.71.0 letti alla cieca come un coach (media 9,26 su 10, nessun difetto grave). Contratto invariato (3.11). Cambiano quasi tutti i piani. Numeri sui 7680 piani della matrice, prima e dopo, con lo stesso giudice (tabella completa in `docs/giudice-dei-piani.md`). Voto medio 90,8 → 95,5.

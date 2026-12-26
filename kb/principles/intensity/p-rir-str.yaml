@@ -3,6 +3,11 @@ topic: intensity
 statement:
   it: La forza cresce in modo simile in un ampio intervallo di RIR; conta di più il carico.
   en: Strength grows similarly across a wide RIR range; load matters more.
+howTo:
+  it:
+  - 'Per la forza dai la precedenza al carico del piano: conta più del RIR esatto.'
+  en:
+  - 'For strength, put the load in the plan first: it matters more than the exact RIR.'
 evidence: medium
 status: provisional
 reviewedBy: null

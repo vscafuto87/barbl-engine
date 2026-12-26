@@ -1,0 +1,26 @@
+id: P-STRENGTH-EXPOSURE
+topic: structure
+statement:
+  it: 'Con l’obiettivo forza squat e stacco, o una sua variante, si allenano in due sedute a settimana,
+    prima di aggiungere rematori e spinte: l’alzata pesante apre una seduta, la seconda è più leggera
+    o è una variante, come lo stacco rumeno. Con 45 minuti e 3 giorni resta una sola cerniera, con 2 giorni
+    una seduta per ciascuna. Le revisioni trovano che a parità di serie la frequenza conta poco per la
+    forza: qui la seconda seduta serve ad avere abbastanza serie e più pratica dell’alzata. Il numero
+    è una scelta di design.'
+  en: 'With a strength goal, the squat and the deadlift, or one of its variants, are trained in two sessions
+    a week, before adding rows and presses: the heavy lift opens one session, the second is lighter or
+    a variant, such as the Romanian deadlift. With 45 minutes and 3 days only one hinge stays, with 2
+    days one session for each. Reviews find that at equal sets frequency matters little for strength:
+    here the second session is there to get enough sets and more practice of the lift. The number is a
+    design choice.'
+evidence: low
+status: provisional
+reviewedBy: null
+feeds:
+- prescriptions
+- templates
+sources:
+- id: pelland-2026-volume-frequency
+  access: full_text_preprint
+- id: barbl-design
+  access: full_text

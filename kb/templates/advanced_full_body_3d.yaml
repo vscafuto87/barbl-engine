@@ -483,6 +483,19 @@ sessions:
       - donkey_calf_raise
       - seated_calf_raise
       - seated_dumbbell_calf_raise
+      byGoal:
+        strength:
+          pattern: hinge
+          role: secondary
+          lastSet: null
+          equivalent: 1
+          candidates:
+          - romanian_deadlift
+          - smith_machine_romanian_deadlift
+          - dumbbell_sumo_romanian_deadlift
+          - dumbbell_romanian_deadlift
+          reason:
+            it: 'Con la forza la seconda cerniera della settimana, due giorni dopo lo stacco e tre prima del prossimo squat; i polpacci entrano se resta tempo (P-STRENGTH-EXPOSURE, P-STRENGTH-HINGE-SPACING).'
   - type: single
     slots:
     - pattern: trunk_flexion

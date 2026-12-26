@@ -1,0 +1,19 @@
+id: P-FLOOR-PRESS-FALLBACK
+topic: structure
+statement:
+  it: 'Il floor press con i manubri è una riserva: si propone solo se non si può fare la panca con i manubri,
+    perché manca la panca o perché la persona l’ha esclusa o protegge la zona che carica. Il pavimento
+    ferma i gomiti prima che il petto si allunghi, quindi la stessa serie lavora su un tratto più corto.
+    Dove la panca c’è resta tra le alternative di «Sostituisci».'
+  en: 'The dumbbell floor press is a fallback: it is proposed only when the dumbbell bench press cannot
+    be done, because there is no bench or because the person excluded it or protects the area it loads.
+    The floor stops the elbows before the chest is stretched, so the same set works over a shorter range.
+    Where there is a bench it stays among the “Swap” alternatives.'
+evidence: design
+status: provisional
+reviewedBy: null
+feeds:
+- parameters/exerciseChoice
+sources:
+- id: barbl-design
+  access: full_text

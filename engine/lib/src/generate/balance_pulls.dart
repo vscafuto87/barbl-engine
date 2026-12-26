@@ -7,6 +7,9 @@ import 'raise_to_band.dart';
 import 'session_time.dart';
 import 'weekly_volume.dart';
 
+// Valore di `equipment` del bilanciere (formato del contratto).
+const String _barbell = 'barbell';
+
 // Ruolo degli esercizi principali (formato del template).
 const String _roleMain = 'main';
 
@@ -23,8 +26,10 @@ const String _roleMain = 'main';
 /// (nemmeno la panca pesante di un'altra seduta), un multiarticolare per le
 /// gambe, un esercizio dell'enfasi o un'estensione garantita. Chi cede resta
 /// sopra il minimo della fascia (con la forza sopra `weeklyFloor`); la quota
-/// pesante non scende sotto quella della prescrizione. Senza modo, o senza il
-/// valore nella KB, il piano resta com'è.
+/// pesante non scende sotto quella della prescrizione. Se non basta, una
+/// distensione non principale lascia il posto a una tirata; infine una spinta
+/// che in un superset ha più serie della tirata accanto ne perde una. Senza
+/// modo, o senza il valore nella KB, il piano resta com'è.
 List<ChosenSession> balancePulls(
   List<ChosenSession> sessions,
   Profile profile,
@@ -46,13 +51,77 @@ List<ChosenSession> balancePulls(
     if (next == null) break;
     work = next;
   }
+  // In un superset la spinta non tiene più serie della tirata che ha accanto,
+  // anche quando al dorso le serie le danno gli stacchi.
+  while (_ratioLead(work, rule, prescription) > 0) {
+    final next = _evenPress(work, rule, profile, prescription, kb);
+    if (next == null) break;
+    work = next;
+  }
   return work;
+}
+
+/// Vero se in un superset la spinta [at] di [slots], con [more] serie in più, ne
+/// ha più della tirata che ha accanto (`P-PUSH-PULL`).
+bool pushOutgrowsPull(
+  List<ChosenSlot> slots,
+  int at,
+  KbPushPull? rule,
+  KbPrescription prescription, {
+  int more = 1,
+}) =>
+    rule != null &&
+    rule.push.contains(slots[at].exercise.pattern) &&
+    slots.any(
+      (o) =>
+          rule.pull.contains(o.exercise.pattern) &&
+          _setsOf(o, prescription) < _setsOf(slots[at], prescription) + more,
+    );
+
+/// [work] con una serie in meno a una spinta non principale che in un superset
+/// ne ha più della tirata; null se nessuna può cederla: il suo muscolo resta
+/// sopra `weeklyFloor`, l'esercizio sopra `minSetsPerExercise`.
+List<ChosenSession>? _evenPress(
+  List<ChosenSession> work,
+  KbPushPull rule,
+  Profile profile,
+  KbPrescription prescription,
+  KnowledgeBase kb,
+) {
+  final minSets = prescription.minSetsPerExercise;
+  final floor = kb.weeklyVolumeFloor;
+  if (minSets == null || floor == null) return null;
+  final spared = {
+    for (final id in profile.emphasis) ...?kb.emphases[id]?.muscles,
+  };
+  final volume = weeklyVolume(work, prescription, kb);
+  for (final (i, session) in work.indexed) {
+    for (final (b, block) in session.blocks.indexed) {
+      for (final (j, press) in block.slots.indexed) {
+        final sets = _setsOf(press, prescription);
+        final muscle = press.exercise.primaryMuscle;
+        if (!_counts(press, prescription) ||
+            !rule.push.contains(press.exercise.pattern) ||
+            press.slot.role == _roleMain ||
+            press.fromEmphasis ||
+            spared.contains(muscle) ||
+            sets <= minSets ||
+            (volume[muscle] ?? 0) - kb.primaryWeight < floor ||
+            !pushOutgrowsPull(block.slots, j, rule, prescription, more: 0)) {
+          continue;
+        }
+        return [...work]..[i] = withSlotSets(session, b, j, sets - 1);
+      }
+    }
+  }
+  return null;
 }
 
 /// [work] con una distensione non principale al posto della quale c'è una
 /// tirata del template, nella seduta con meno tirate; null se nessuna può
 /// lasciare il posto: il pattern della spinta deve restare in un'altra seduta,
-/// il petto deve restare almeno pari al dorso e la seduta nel tempo.
+/// il petto deve restare almeno pari al dorso, la seduta nel tempo e i muscoli
+/// della tirata sotto il tetto della settimana.
 List<ChosenSession>? _pullForPress(
   List<ChosenSession> work,
   KbPushPull rule,
@@ -63,6 +132,7 @@ List<ChosenSession>? _pullForPress(
   final spared = {
     for (final id in profile.emphasis) ...?kb.emphases[id]?.muscles,
   };
+  final cap = kb.weeklyVolumeCapFor(profile.experience, profile.goal);
   final slots = [
     for (final s in work)
       for (final b in s.session.blocks)
@@ -97,7 +167,8 @@ List<ChosenSession>? _pullForPress(
             !rule.push.contains(press.exercise.pattern) ||
             press.fromEmphasis ||
             spared.contains(press.exercise.primaryMuscle) ||
-            days(press.exercise.pattern) < 2) {
+            days(press.exercise.pattern) < 2 ||
+            _onlyBarbell(press, work, prescription)) {
           continue;
         }
         for (final slot in slots) {
@@ -125,7 +196,8 @@ List<ChosenSession>? _pullForPress(
                             e,
                             equipment: profile.equipment,
                           ) &&
-                          !rule.pull.contains(o.$2.exercise.pattern)),
+                          !rule.pull.contains(o.$2.exercise.pattern) &&
+                          !shareMuscle(o.$2.exercise, e)),
                 )) {
               continue;
             }
@@ -149,7 +221,8 @@ List<ChosenSession>? _pullForPress(
             if (chosenSessionMinutes(next, profile, prescription, kb) >
                     profile.sessionDurationMin ||
                 (volume[rule.pushMuscle] ?? 0) + 1e-9 <
-                    (volume[rule.pullMuscle] ?? 0)) {
+                    (volume[rule.pullMuscle] ?? 0) ||
+                _overCap(plan, e, cap, prescription, kb)) {
               continue;
             }
             return plan;
@@ -160,6 +233,27 @@ List<ChosenSession>? _pullForPress(
   }
   return null;
 }
+
+/// Vero se, con la forza, [press] è l'unica distensione della settimana con il
+/// bilanciere per il suo pattern: è un'alzata, non una spinta di troppo
+/// (`P-STRENGTH-STRUCTURE`).
+bool _onlyBarbell(
+  ChosenSlot press,
+  List<ChosenSession> work,
+  KbPrescription prescription,
+) =>
+    prescription.heavySetShare != null &&
+    press.exercise.equipment == _barbell &&
+    work
+            .expand((s) => s.blocks)
+            .expand((b) => b.slots)
+            .where(
+              (x) =>
+                  x.exercise.equipment == _barbell &&
+                  x.exercise.pattern == press.exercise.pattern,
+            )
+            .length <
+        2;
 
 int _setsOf(ChosenSlot slot, KbPrescription prescription) =>
     slot.sets ?? prescription.roles[slot.slot.role]!.sets;
@@ -176,6 +270,29 @@ bool pushesLead(
   KbPushPull rule,
   KbPrescription prescription,
   KnowledgeBase kb,
+) => pushLead(work, rule, prescription, kb) > 0;
+
+/// Di quante serie le spinte superano la quota ammessa sulle tirate; 0 se stanno
+/// nella quota o se il muscolo delle tirate non ne ha di meno.
+double pushLead(
+  List<ChosenSession> work,
+  KbPushPull rule,
+  KbPrescription prescription,
+  KnowledgeBase kb,
+) {
+  final volume = weeklyVolume(work, prescription, kb);
+  final lead = _ratioLead(work, rule, prescription);
+  return (volume[rule.pullMuscle] ?? 0) < (volume[rule.pushMuscle] ?? 0)
+      ? lead
+      : 0;
+}
+
+/// Di quante serie le spinte superano `maxRatio` volte le tirate; 0 se non le
+/// superano o se la settimana non ha tirate.
+double _ratioLead(
+  List<ChosenSession> work,
+  KbPushPull rule,
+  KbPrescription prescription,
 ) {
   var push = 0;
   var pull = 0;
@@ -189,10 +306,8 @@ bool pushesLead(
       }
     }
   }
-  final volume = weeklyVolume(work, prescription, kb);
-  return pull > 0 &&
-      push > rule.maxRatio * pull &&
-      (volume[rule.pullMuscle] ?? 0) < (volume[rule.pushMuscle] ?? 0);
+  final lead = push - rule.maxRatio * pull;
+  return pull > 0 && lead > 0 ? lead : 0;
 }
 
 List<ChosenSession>? _oneMorePull(
@@ -235,8 +350,6 @@ List<ChosenSession>? _oneMorePull(
     if (x.i != y.i) return x.i - y.i;
     return x.b != y.b ? x.b - y.b : x.j - y.j;
   });
-  ({int heavy, int total}) heavyOf(List<ChosenSession> plan) =>
-      heavySets(plan, prescription, share!.repsMax);
   for (final o in options) {
     final pull = work[o.i].blocks[o.b].slots[o.j];
     if (overAxialCap(work[o.i].blocks, pull.exercise, 1, prescription, kb) ||
@@ -260,28 +373,59 @@ List<ChosenSession>? _oneMorePull(
       kb,
     );
     if (fitted == null) continue;
-    final next = [...work]..[o.i] = fitted;
-    if (cap != null) {
-      final peak = weeklyVolume(next, prescription, kb, includeRamp: true);
-      if ([
-        pull.exercise.primaryMuscle,
-        ...pull.exercise.secondaryMuscles,
-      ].any((m) => (peak[m] ?? 0) > cap + 1e-9)) {
-        continue;
-      }
+    var next = [...work]..[o.i] = fitted;
+    if (share != null && _lighter(work, next, prescription, share)) {
+      // La quota pesante resta se una serie moderata lascia il posto.
+      final less = _donate(
+        work,
+        o.i,
+        fitted,
+        pull.exercise,
+        rule,
+        profile,
+        prescription,
+        kb,
+        whole: false,
+      );
+      if (less == null || !_even(less, prescription)) continue;
+      next = [...work]..[o.i] = less;
+      if (_lighter(work, next, prescription, share)) continue;
     }
-    if (share != null) {
-      final before = heavyOf(work);
-      final after = heavyOf(next);
-      // Mai sotto la quota; se era già sotto, mai più in basso.
-      if (after.heavy < share.minShare * after.total &&
-          after.heavy * before.total < before.heavy * after.total) {
-        continue;
-      }
-    }
+    if (_overCap(next, pull.exercise, cap, prescription, kb)) continue;
     return next;
   }
   return null;
+}
+
+/// Vero se in [plan] un muscolo di [exercise] supera [cap] nella settimana più
+/// carica (`P-VOL-BAND-CAP`).
+bool _overCap(
+  List<ChosenSession> plan,
+  KbExercise exercise,
+  double? cap,
+  KbPrescription prescription,
+  KnowledgeBase kb,
+) {
+  if (cap == null) return false;
+  final peak = weeklyVolume(plan, prescription, kb, includeRamp: true);
+  return [
+    exercise.primaryMuscle,
+    ...exercise.secondaryMuscles,
+  ].any((m) => (peak[m] ?? 0) > cap + 1e-9);
+}
+
+/// Vero se [after] ha meno serie pesanti della quota [share] e meno di
+/// [before]: mai sotto la quota e, se era già sotto, mai più in basso.
+bool _lighter(
+  List<ChosenSession> before,
+  List<ChosenSession> after,
+  KbPrescription prescription,
+  ({int repsMax, double minShare}) share,
+) {
+  final x = heavySets(before, prescription, share.repsMax);
+  final y = heavySets(after, prescription, share.repsMax);
+  return y.heavy < share.minShare * y.total &&
+      y.heavy * x.total < x.heavy * y.total;
 }
 
 /// [session], la seduta [index] di [work] con una serie di [pull] in più,
@@ -434,7 +578,24 @@ ChosenSession? _donate(
     short = c.heavy < share.minShare * c.total;
   }
   final large = kb.oppositeMuscles.keys.toSet();
-  bool keeps(String m, double less) {
+  // Nella panca che non è principale, senza la forza, una serie passa alla
+  // tirata anche sotto il minimo della fascia: chi cede resta almeno alla pari
+  // con chi riceve.
+  final helped = [
+    for (final m in pull.secondaryMuscles)
+      if (!kb.volumeExcludedMuscles.contains(m)) volume[m] ?? 0.0,
+  ];
+  final leastHelped = helped.isEmpty
+      ? volume[rule.pullMuscle] ?? 0
+      : helped.reduce((a, b) => a < b ? a : b);
+  bool keeps(
+    String m,
+    double less, {
+    bool stays = false,
+    bool fromBench = false,
+  }) {
+    // Con la forza un muscolo piccolo cede serie, se l'esercizio resta.
+    if (strength && stays && !large.contains(m)) return true;
     if (kb.volumeExcludedMuscles.contains(m)) return true;
     final now = volume[m] ?? 0;
     final left = now - less + 1e-9;
@@ -444,6 +605,13 @@ ChosenSession? _donate(
     }
     // Con la forza conta il minimo di fondo; altrimenti chi è sotto il minimo
     // della fascia non cede.
+    if (fromBench &&
+        left >=
+            (m == rule.pushMuscle
+                ? volume[rule.pullMuscle] ?? 0
+                : leastHelped)) {
+      return true;
+    }
     final min = strength ? floor : kb.weeklyVolumeMinFor(m, profile.goal);
     return left >= (min ?? floor);
   }
@@ -469,7 +637,8 @@ ChosenSession? _donate(
       final isPush = rule.push.contains(e.pattern);
       // Solo spinte non principali e isolamenti.
       if (!e.isIsolation && !isPush) continue;
-      if (e.heavyCompound && m == rule.pushMuscle) continue;
+      final bench = e.heavyCompound && m == rule.pushMuscle;
+      if (bench && strength) continue;
       final sets = _setsOf(slot, prescription);
       final int after;
       if (sets > minSets) {
@@ -486,7 +655,12 @@ ChosenSession? _donate(
         continue;
       }
       final given = (sets - after).toDouble();
-      if (!keeps(m, given * kb.primaryWeight) ||
+      if (!keeps(
+            m,
+            given * kb.primaryWeight,
+            stays: after > 0,
+            fromBench: isPush && m == rule.pushMuscle,
+          ) ||
           !e.secondaryMuscles
               // Con la forza il lavoro indiretto conta per i muscoli grandi.
               .where(
@@ -494,7 +668,13 @@ ChosenSession? _donate(
                     !pull.secondaryMuscles.contains(x) &&
                     (!strength || large.contains(x)),
               )
-              .every((x) => keeps(x, given * kb.secondaryWeight))) {
+              .every(
+                (x) => keeps(
+                  x,
+                  given * kb.secondaryWeight,
+                  fromBench: isPush && m == rule.pushMuscle,
+                ),
+              )) {
         continue;
       }
       // Prima croci e distensioni, poi le serie degli altri, poi un isolamento
