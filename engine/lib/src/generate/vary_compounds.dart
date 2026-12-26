@@ -34,12 +34,7 @@ List<ChosenSession> varyCompounds(
       kb.repeatInWeek.contains(profile.experience)) {
     return sessions;
   }
-  final proposed = {
-    for (final s in template.sessions)
-      for (final b in s.blocks)
-        for (final x in b.slots) ...x.candidates,
-    for (final e in template.extensions) ...e.slot.candidates,
-  };
+  final proposed = _proposedBy(template);
   int? dayOf(String session) {
     for (final (n, day) in weekDays.indexed) {
       if (template.defaultSchedule[day] == session) return n;
@@ -67,28 +62,16 @@ List<ChosenSession> varyCompounds(
     final used = byId.keys.toSet();
     List<ChosenSession>? next;
     final now = again.value.first.slot.exercise;
-    bool free(_At x) =>
-        !x.slot.slot.askLoad &&
-        !(profile.previousCycle?.keep.contains(x.slot.exercise.id) ?? false) &&
-        x.slot.rules.every((r) => r == supersetFillRuleId);
+    bool free(_At x) => _free(x.slot, profile);
     final others = [
-      for (final e in withoutAvoided(
-        availableCandidates(
-          again.value.last.slot.slot.withCandidates([
-            ...now.substitutes.where(proposed.contains),
-          ]),
-          profile,
-          kb,
-        ),
+      for (final e in _others(
+        again.value.last.slot,
+        now,
+        proposed,
         profile,
+        kb,
       ))
-        if (e.pattern == now.pattern &&
-            e.primaryMuscle == now.primaryMuscle &&
-            !used.contains(e.id) &&
-            !(e.loadFallback && !now.loadFallback) &&
-            !(stressesProtectedArea(e, profile) &&
-                !stressesProtectedArea(now, profile)))
-          e,
+        if (!used.contains(e.id)) e,
     ];
     // Un esercizio che carica la schiena non arriva il giorno prima o dopo un
     // altro (`P-AXIAL-SESSION-CAP`).
@@ -148,6 +131,112 @@ List<ChosenSession> varyCompounds(
     }
   }
 }
+
+/// Se alla fine i due esercizi di un superset non stanno vicini, uno dei due
+/// lascia il posto a un altro dello stesso schema e per lo stesso muscolo che
+/// sta accanto al compagno (`P-SUPERSET-NEARBY`): la scelta, uno slot alla
+/// volta, non può tornare sul primo quando per il secondo non c'è niente.
+///
+/// Prima il secondo esercizio, poi il primo. Un multiarticolare che la settimana
+/// usa già non entra, tranne per chi comincia (`P-BEGINNER-REPEAT`). Restano
+/// ferme le alzate di cui l'app chiede il carico e gli esercizi tenuti dal ciclo
+/// scorso o scelti per una regola.
+List<ChosenSession> bringTogether(
+  List<ChosenSession> sessions,
+  KbTemplate template,
+  Profile profile,
+  KbPrescription prescription,
+  KnowledgeBase kb,
+) {
+  final proposed = _proposedBy(template);
+  final repeats = kb.repeatInWeek.contains(profile.experience);
+  var work = sessions;
+  for (final (i, s) in sessions.indexed) {
+    for (final (b, block) in s.blocks.indexed) {
+      final slots = block.slots;
+      if (slots.length != 2 ||
+          kb.nearby(
+            slots[0].exercise,
+            slots[1].exercise,
+            equipment: profile.equipment,
+          )) {
+        continue;
+      }
+      final used = {
+        for (final s in work)
+          for (final b in s.blocks)
+            for (final x in b.slots) x.exercise.id,
+      };
+      List<ChosenSession>? next;
+      for (final j in [1, 0]) {
+        final slot = slots[j];
+        if (next != null || !_free(slot, profile)) continue;
+        for (final e in _others(slot, slot.exercise, proposed, profile, kb)) {
+          if (e.isCompound && !repeats && used.contains(e.id)) continue;
+          if (shareMuscle(e, slots[1 - j].exercise) &&
+              !shareMuscle(slot.exercise, slots[1 - j].exercise)) {
+            continue;
+          }
+          final week = _put(
+            work,
+            (i: i, b: b, j: j, slot: slot),
+            e,
+            profile,
+            prescription,
+            kb,
+          );
+          if (week != null &&
+              !losesGround(work, week, profile, prescription, kb)) {
+            next = week;
+            break;
+          }
+        }
+      }
+      work = next ?? work;
+    }
+  }
+  return work;
+}
+
+/// Gli esercizi che [template] propone, anche nelle estensioni.
+Set<String> _proposedBy(KbTemplate template) => {
+  for (final s in template.sessions)
+    for (final b in s.blocks)
+      for (final x in b.slots) ...x.candidates,
+  for (final e in template.extensions) ...e.slot.candidates,
+};
+
+/// Vero se l'esercizio di [slot] può cambiare: l'app non ne chiede il carico e
+/// nessuna regola l'ha voluto lì.
+bool _free(ChosenSlot slot, Profile profile) =>
+    !slot.slot.askLoad &&
+    !(profile.previousCycle?.keep.contains(slot.exercise.id) ?? false) &&
+    slot.rules.every((r) => r == supersetFillRuleId);
+
+/// Gli esercizi che possono prendere il posto di [now] in [slot]: stesso schema
+/// e stesso muscolo, tra quelli del template ([proposed]).
+List<KbExercise> _others(
+  ChosenSlot slot,
+  KbExercise now,
+  Set<String> proposed,
+  Profile profile,
+  KnowledgeBase kb,
+) => [
+  for (final e in withoutAvoided(
+    availableCandidates(
+      slot.slot.withCandidates([...now.substitutes.where(proposed.contains)]),
+      profile,
+      kb,
+    ),
+    profile,
+  ))
+    if (e.pattern == now.pattern &&
+        e.primaryMuscle == now.primaryMuscle &&
+        !(e.loadFallback && !now.loadFallback) &&
+        !(stressesProtectedArea(e, profile) &&
+            !stressesProtectedArea(now, profile)))
+      e,
+];
 
 /// [week] con [exercise] al posto di quello in [at], o null se la seduta ne ha
 /// già uno quasi uguale, se non sta accanto al compagno del superset o se la

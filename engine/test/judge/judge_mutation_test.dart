@@ -326,6 +326,13 @@ void main() {
         'dumbbell_leg_curl',
       ),
     ),
+    'floor_press_with_bench': (
+      profile(),
+      (p) => become(
+        find(p, (e) => e['exerciseId'] == 'barbell_bench_press'),
+        'dumbbell_floor_press',
+      ),
+    ),
     'hip_thrust_filler': (
       profile(),
       (p) {

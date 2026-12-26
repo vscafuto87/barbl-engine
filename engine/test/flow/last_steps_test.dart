@@ -170,4 +170,23 @@ void main() {
       );
     }
   });
+
+  test('P-FLOOR-PRESS-FALLBACK: il floor press solo senza panca', () {
+    for (final key in [
+      '3d-muscle_gain-60min-home',
+      '3d-strength-60min-home',
+      '5d-muscle_gain-75min-full',
+    ]) {
+      expect(
+        findingsOf(run, key, 'floor_press_with_bench'),
+        isEmpty,
+        reason: key,
+      );
+    }
+  });
+
+  test('P-SUPERSET-NEARBY: se i due esercizi di un superset non stanno vicini '
+      'uno dei due cambia', () {
+    expectNone(fuzz(73125, [158]), 'superset_two_places');
+  });
 }

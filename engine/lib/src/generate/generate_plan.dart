@@ -91,8 +91,15 @@ GenerationResult generatePlanForProfile(Profile profile, KnowledgeBase kb) {
         // Nessun multiarticolare due volte se ce n'è uno libero
         // (P-WEEK-VARIATION), dopo la spinta inclinata quando ce ne sono due o
         // più (P-CHEST-ANGLES).
-        varyCompounds(
-          addPressAngle(capped, profile, builder.chosenPrescription, kb),
+        // e i superset nello stesso posto della palestra (P-SUPERSET-NEARBY).
+        bringTogether(
+          varyCompounds(
+            addPressAngle(capped, profile, builder.chosenPrescription, kb),
+            selected,
+            profile,
+            builder.chosenPrescription,
+            kb,
+          ),
           selected,
           profile,
           builder.chosenPrescription,

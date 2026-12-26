@@ -300,6 +300,12 @@ const Map<String, Criterion> criteria = {
     'P-LEG-CURL-MACHINE: leg curl con il manubrio dove c\'è la macchina, o con '
     'una tecnica sull\'ultima serie',
   ),
+  'floor_press_with_bench': Criterion(
+    Area.structure,
+    10,
+    'P-FLOOR-PRESS-FALLBACK: floor press con manubri dove si può fare la panca '
+    'con manubri',
+  ),
   'hip_thrust_filler': Criterion(
     Area.structure,
     10,

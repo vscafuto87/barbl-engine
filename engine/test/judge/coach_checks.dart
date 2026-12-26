@@ -63,6 +63,11 @@ List<Finding> judgeAsCoach(
         !(profile.previousCycle?.avoid.contains(x.id) ?? false),
   );
 
+  final benchPress = [
+    'dumbbell_bench_press',
+    'neutral_grip_dumbbell_press',
+  ].any((id) => can(kb.exercises[id]!));
+
   final distinct = <String>{};
   // Schema multiarticolare → seduta → esercizi.
   final byPattern = <String, Map<String, Set<String>>>{};
@@ -128,6 +133,9 @@ List<Finding> judgeAsCoach(
         if (e['lastSet'] != null) {
           add('dumbbell_leg_curl', '$where ${e['lastSet']}');
         }
+      }
+      if (x.id == 'dumbbell_floor_press' && benchPress) {
+        add('floor_press_with_bench', '$where con una panca');
       }
       if (_barbellHipThrusts.contains(x.id)) {
         final problems = [

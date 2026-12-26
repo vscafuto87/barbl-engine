@@ -213,6 +213,10 @@ values:
     - barbell_hip_thrust
     - machine_hip_thrust
     - smith_machine_hip_thrust
+    # Il floor press solo senza una panca (P-FLOOR-PRESS-FALLBACK).
+    dumbbell_floor_press:
+    - dumbbell_bench_press
+    - neutral_grip_dumbbell_press
     # Il kickback solo senza un'altra estensione per i tricipiti (P-TRICEPS-KICKBACK).
     dumbbell_triceps_kickback:
     - dumbbell_overhead_triceps_extension
@@ -297,4 +301,5 @@ principles:
 - P-BEGINNER-FAMILIAR
 - P-TIME-BOTH-SIDES
 - P-LEG-CURL-MACHINE
+- P-FLOOR-PRESS-FALLBACK
 - P-BEGINNER-REPEAT
