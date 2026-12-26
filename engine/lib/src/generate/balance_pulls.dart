@@ -176,6 +176,15 @@ bool pushesLead(
   KbPushPull rule,
   KbPrescription prescription,
   KnowledgeBase kb,
+) => pushLead(work, rule, prescription, kb) > 0;
+
+/// Di quante serie le spinte superano la quota ammessa sulle tirate; 0 se stanno
+/// nella quota o se il muscolo delle tirate non ne ha di meno.
+double pushLead(
+  List<ChosenSession> work,
+  KbPushPull rule,
+  KbPrescription prescription,
+  KnowledgeBase kb,
 ) {
   var push = 0;
   var pull = 0;
@@ -190,9 +199,12 @@ bool pushesLead(
     }
   }
   final volume = weeklyVolume(work, prescription, kb);
+  final lead = push - rule.maxRatio * pull;
   return pull > 0 &&
-      push > rule.maxRatio * pull &&
-      (volume[rule.pullMuscle] ?? 0) < (volume[rule.pushMuscle] ?? 0);
+          lead > 0 &&
+          (volume[rule.pullMuscle] ?? 0) < (volume[rule.pushMuscle] ?? 0)
+      ? lead
+      : 0;
 }
 
 List<ChosenSession>? _oneMorePull(

@@ -250,7 +250,7 @@ List<_Option> _newExercises(
     )) {
       continue;
     }
-    final found = _isolationFor(
+    final found = isolationFor(
       work,
       i,
       muscle,
@@ -334,7 +334,7 @@ List<_Option> _swaps(
         )) {
           continue;
         }
-        final by = _isolationFor(
+        final by = isolationFor(
           work,
           i,
           muscle,
@@ -380,7 +380,7 @@ List<_Option> _swaps(
 /// Un isolamento per [muscle] adatto alla seduta [i], preso dagli slot del
 /// template (prima quelli della seduta, poi quelli di sedute uguali); null se
 /// non ce n'è.
-({KbSlot slot, KbExercise exercise})? _isolationFor(
+({KbSlot slot, KbExercise exercise})? isolationFor(
   List<ChosenSession> work,
   int i,
   String muscle,

@@ -104,6 +104,11 @@ engineConstraints:
   balancedMuscles:
   - [chest, back]
   - [quadriceps, hamstrings]
+  # Con la forza i femorali non scendono sotto la metà delle serie dei quadricipiti, né il contrario
+  # (P-PATTERNS): lo sistema l'ultima rifinitura della settimana.
+  balancedMinShare:
+  - muscles: [quadriceps, hamstrings]
+    minShare: 0.5
   # Chi cede serie quando il tempo non basta (P-SMALL-YIELD): i deltoidi laterali non ne hanno più del più
   # basso tra petto, dorso e quadricipiti sotto la fascia; poi tocca ai polpacci.
   yieldSets:

@@ -559,6 +559,22 @@ class KnowledgeBase {
     };
   }
 
+  /// Quota minima delle serie di un muscolo rispetto al suo opposto della coppia
+  /// indicata (`engineConstraints.balancedMinShare`, `P-PATTERNS`); vuota se manca.
+  List<({String a, String b, double share})> get balancedMinShares {
+    final v = parameterGroups[bandGroup]?.engineConstraints['balancedMinShare'];
+    return [
+      if (v is List)
+        for (final r in v)
+          if (r is Map && r['minShare'] is num)
+            (
+              a: '${(r['muscles'] as List).first}',
+              b: '${(r['muscles'] as List).last}',
+              share: (r['minShare'] as num).toDouble(),
+            ),
+    ];
+  }
+
   /// Serie frazionarie per muscolo in una seduta oltre le quali il motore non
   /// aggiunge lavoro a quel muscolo (`parameters/belowBand`,
   /// `engineConstraints.sessionMaxPerMuscle`, `P-VOL-SESSION-CAP`); nullo se

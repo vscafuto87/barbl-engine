@@ -111,6 +111,19 @@
           "type": "array",
           "items": {"type": "array", "items": {"type": "string"}, "minItems": 2, "maxItems": 2}
         },
+        "balancedMinShare": {
+          "description": "Solo per belowBand, usato con la forza: in ogni coppia di muscoli nessuno dei due ha meno di questa quota delle serie dell'altro (P-PATTERNS).",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["muscles", "minShare"],
+            "additionalProperties": false,
+            "properties": {
+              "muscles": {"type": "array", "items": {"type": "string"}, "minItems": 2, "maxItems": 2},
+              "minShare": {"type": "number", "exclusiveMinimum": 0, "maximum": 1}
+            }
+          }
+        },
         "sessionMaxPerMuscle": {
           "description": "Solo per belowBand: serie frazionarie per muscolo in una seduta oltre le quali il motore non aggiunge lavoro (P-VOL-SESSION-CAP); vale per l'ipertrofia, non per la forza.",
           "type": "number",

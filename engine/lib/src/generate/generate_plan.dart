@@ -23,6 +23,7 @@ import 'spread_isolations.dart';
 import 'repeat_variants.dart';
 import 'result.dart';
 import 'select_template.dart';
+import 'settle_lifts.dart';
 import 'trim_session.dart';
 import 'trim_to_cap.dart';
 import 'vary_compounds.dart';
@@ -295,7 +296,7 @@ class _Builder {
     // Un pullover senza tirate dall'alto (P-LAT-WITHOUT-PULLDOWN): qui, così vale
     // con e senza enfasi e il confronto tra i due piani lo vede.
     // Nessun superset con due serie di differenza (P-SUPERSET-TRIM).
-    return evenSupersets(
+    final evened = evenSupersets(
       addLatWork(
         trimSessions(highest, p, chosenPrescription, kb),
         p,
@@ -306,5 +307,7 @@ class _Builder {
       chosenPrescription,
       kb,
     );
+    // La forza, riletta tutta insieme (P-STRENGTH-SETTLE).
+    return settleLifts(evened, selected, p, chosenPrescription, kb);
   }
 }
