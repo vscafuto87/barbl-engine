@@ -15,6 +15,8 @@ import 'weekly_volume.dart';
 /// - il deltoide posteriore scende tra quelli scoperti (`P-REAR-DELTS`);
 /// - le spinte staccano le tirate, un muscolo di `neverHighest` diventa il
 ///   primo o, con la forza, le serie pesanti scendono sotto la loro quota;
+/// - un muscolo piccolo di `yieldSets` supera, o supera di più, un grande che
+///   sta sotto il suo minimo (`P-SMALL-YIELD`);
 /// - un muscolo sotto il suo minimo, quello della fascia o
 ///   con la forza quello di fondo (`P-VOL-FLOOR`), perde ancora serie. Con
 ///   [volume] falso questo punto non si guarda: serve a chi toglie serie
@@ -71,6 +73,9 @@ bool losesGround(
     return true;
   }
   if (profile.goal != _goalStrength) {
+    if (_smallLead(now, profile, kb) > _smallLead(was, profile, kb) + _tiny) {
+      return true;
+    }
     for (final m in kb.neverHighestMuscles) {
       bool highest(Map<String, double> v) =>
           v.entries.every((e) => e.key == m || e.value < (v[m] ?? 0));
@@ -92,6 +97,33 @@ bool losesGround(
   }
   final trained = trainedFrom(prescription, kb);
   return largeMuscles(kb).any((m) => onceOnly(m, trained));
+}
+
+/// Di quante serie un muscolo piccolo di `yieldSets` supera un grande che sta
+/// sotto il suo minimo, al massimo; 0 se non succede. Chi ha l'enfasi non conta.
+double _smallLead(
+  Map<String, double> volume,
+  Profile profile,
+  KnowledgeBase kb,
+) {
+  final rule = kb.yieldSets;
+  if (rule == null) return 0;
+  final spared = {
+    for (final id in profile.emphasis) ...?kb.emphases[id]?.muscles,
+  };
+  var lead = 0.0;
+  for (final large in rule.to) {
+    final has = volume[large] ?? 0;
+    if (has >= (kb.weeklyVolumeMinFor(large, profile.goal) ?? 0) - _tiny) {
+      continue;
+    }
+    for (final small in rule.from) {
+      if (spared.contains(small)) continue;
+      final by = (volume[small] ?? 0) - has;
+      if (by > lead) lead = by;
+    }
+  }
+  return lead;
 }
 
 /// Serie frazionarie da cui una seduta allena un muscolo: quante gliene dà un

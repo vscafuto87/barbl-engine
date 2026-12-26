@@ -271,6 +271,10 @@ List<ChosenSession> restoreAccessorySets(
     final (i, b, j) = at;
     final slots = work[i].blocks[b].slots;
     final slot = slots[j];
+    if (overAxialCap(work[i].blocks, slot.exercise, 1, prescription, kb)) {
+      blocked.add(at);
+      continue;
+    }
     slots[j] = slot.withSets(
       (slot.sets ?? prescription.roles[slot.slot.role]!.sets) + 1,
     );

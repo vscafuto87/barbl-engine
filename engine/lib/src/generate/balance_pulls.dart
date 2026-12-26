@@ -131,7 +131,8 @@ List<ChosenSession>? _pullForPress(
                             e,
                             equipment: profile.equipment,
                           ) &&
-                          !rule.pull.contains(o.$2.exercise.pattern)),
+                          !rule.pull.contains(o.$2.exercise.pattern) &&
+                          !shareMuscle(o.$2.exercise, e)),
                 )) {
               continue;
             }

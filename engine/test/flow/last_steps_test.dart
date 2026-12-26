@@ -6,6 +6,7 @@ library;
 import 'package:test/test.dart';
 
 import '../judge/judge_matrix.dart';
+import '../judge/plan_judge.dart';
 import '../judge/wide_profiles.dart';
 
 void main() {
@@ -118,5 +119,40 @@ void main() {
         reason: key,
       );
     }
+  });
+
+  // Profili a caso in cui un passo toglieva quello che un altro garantiva.
+  Map<String, List<Finding>> fuzz(int seed, List<int> indexes) {
+    final cases = fuzzCases(
+      run.kb,
+      seed: seed,
+      count: indexes.reduce((a, b) => a > b ? a : b) + 1,
+    );
+    return run.judgeWide([for (final i in indexes) cases[i]]);
+  }
+
+  void expectNone(Map<String, List<Finding>> found, String criterion) {
+    for (final MapEntry(:key, :value) in found.entries) {
+      expect(
+        value.where((f) => f.criterion == criterion),
+        isEmpty,
+        reason: key,
+      );
+    }
+  }
+
+  test('P-AXIAL-SESSION-CAP: le serie in più dell\'enfasi su glutei e femorali '
+      'non portano la zona lombare oltre il tetto della seduta', () {
+    expectNone(fuzz(73125, [2808, 3606, 3855, 5116]), 'axial_session');
+  });
+
+  test('P-PUSH-PULL: la tirata al posto di una distensione in superset non '
+      'allena il muscolo del compagno', () {
+    expectNone(fuzz(73125, [3764, 4024, 5941]), 'superset_shared_muscle');
+  });
+
+  test('P-SMALL-YIELD: gli ultimi scambi non lasciano le alzate laterali '
+      'davanti a un muscolo grande sotto il minimo', () {
+    expectNone(fuzz(73126, [74]), 'side_delts_first');
   });
 }

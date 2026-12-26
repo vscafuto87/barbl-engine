@@ -421,6 +421,13 @@ List<ChosenSession> applyEmphasis(
                 1,
                 profile.goal,
                 kb,
+              ) ||
+              overAxialCap(
+                work[i].blocks,
+                slot.exercise,
+                1,
+                prescription,
+                kb,
               )) {
             continue;
           }
