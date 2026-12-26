@@ -14,6 +14,7 @@ typedef Row = ({
   int sets,
   int min,
   int max,
+  int? rest,
   Map<Object?, Object?> e,
 });
 
@@ -47,6 +48,7 @@ void main() {
               sets: e['sets'] as int,
               min: (e['reps'] as Map)['min'] as int,
               max: (e['reps'] as Map)['max'] as int,
+              rest: (e['restSeconds'] ?? b['restSeconds']) as int?,
               e: e,
             ),
     ];
@@ -126,9 +128,7 @@ void main() {
             seen++;
             expect(r.e['warmup'], isTrue);
             // In un superset il recupero è del blocco.
-            if (r.e['restSeconds'] case final int rest) {
-              expect(rest, greaterThanOrEqualTo(90), reason: '$days $gym');
-            }
+            expect(r.rest, greaterThanOrEqualTo(90), reason: '$days $gym');
           }
         }
       }
