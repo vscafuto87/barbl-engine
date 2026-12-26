@@ -26,8 +26,10 @@ const String _roleMain = 'main';
 /// (nemmeno la panca pesante di un'altra seduta), un multiarticolare per le
 /// gambe, un esercizio dell'enfasi o un'estensione garantita. Chi cede resta
 /// sopra il minimo della fascia (con la forza sopra `weeklyFloor`); la quota
-/// pesante non scende sotto quella della prescrizione. Senza modo, o senza il
-/// valore nella KB, il piano resta com'è.
+/// pesante non scende sotto quella della prescrizione. Se non basta, una
+/// distensione non principale lascia il posto a una tirata; infine una spinta
+/// che in un superset ha più serie della tirata accanto ne perde una. Senza
+/// modo, o senza il valore nella KB, il piano resta com'è.
 List<ChosenSession> balancePulls(
   List<ChosenSession> sessions,
   Profile profile,

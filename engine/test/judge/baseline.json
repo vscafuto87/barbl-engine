@@ -3,17 +3,17 @@
     "plans": 7680,
     "score": {
       "mean": 95.7,
-      "p5": 80.2,
+      "p5": 80.3,
       "min": 62.0
     },
     "criteria": {
       "volume_below_band": {
-        "plans": 3039,
-        "findings": 15530
+        "plans": 2852,
+        "findings": 15594
       },
       "muscle_neglected": {
-        "plans": 700,
-        "findings": 1731
+        "plans": 801,
+        "findings": 1958
       },
       "volume_over_cap": {
         "plans": 0,
@@ -23,45 +23,49 @@
         "plans": 0,
         "findings": 0
       },
+      "strength_session_volume": {
+        "plans": 0,
+        "findings": 0
+      },
       "strength_muscle_low": {
-        "plans": 150,
-        "findings": 150
+        "plans": 90,
+        "findings": 90
       },
       "muscle_absent": {
-        "plans": 59,
-        "findings": 59
+        "plans": 2,
+        "findings": 2
       },
       "priority_inversion": {
-        "plans": 9,
-        "findings": 15
+        "plans": 0,
+        "findings": 0
       },
       "push_pull_imbalance": {
-        "plans": 84,
-        "findings": 84
+        "plans": 101,
+        "findings": 101
       },
       "quad_ham_imbalance": {
-        "plans": 109,
-        "findings": 109
+        "plans": 40,
+        "findings": 40
       },
       "pattern_missing": {
         "plans": 0,
         "findings": 0
       },
       "frequency_below_2": {
-        "plans": 156,
-        "findings": 186
+        "plans": 93,
+        "findings": 123
       },
       "strength_frequency": {
         "plans": 0,
         "findings": 0
       },
       "main_lift_behind": {
-        "plans": 86,
-        "findings": 86
+        "plans": 13,
+        "findings": 13
       },
       "strength_heavy_share": {
-        "plans": 189,
-        "findings": 189
+        "plans": 77,
+        "findings": 77
       },
       "lower_back_to_back": {
         "plans": 0,
@@ -88,8 +92,8 @@
         "findings": 4
       },
       "pattern_overload": {
-        "plans": 21,
-        "findings": 21
+        "plans": 6,
+        "findings": 6
       },
       "superset_far": {
         "plans": 0,
@@ -104,8 +108,8 @@
         "findings": 0
       },
       "superset_awkward": {
-        "plans": 1,
-        "findings": 1
+        "plans": 0,
+        "findings": 0
       },
       "near_duplicate_in_session": {
         "plans": 0,
@@ -120,24 +124,24 @@
         "findings": 0
       },
       "superset_uneven": {
-        "plans": 65,
-        "findings": 65
+        "plans": 13,
+        "findings": 13
       },
       "session_underused": {
-        "plans": 285,
-        "findings": 543
+        "plans": 224,
+        "findings": 440
       },
       "too_many_exercises": {
         "plans": 0,
         "findings": 0
       },
       "too_few_exercises": {
-        "plans": 150,
-        "findings": 160
+        "plans": 40,
+        "findings": 40
       },
       "duplicate_in_week": {
-        "plans": 327,
-        "findings": 345
+        "plans": 57,
+        "findings": 57
       },
       "beginner_uncommon": {
         "plans": 0,
@@ -167,9 +171,13 @@
         "plans": 0,
         "findings": 0
       },
+      "floor_press_with_bench": {
+        "plans": 0,
+        "findings": 0
+      },
       "hip_thrust_filler": {
-        "plans": 104,
-        "findings": 104
+        "plans": 88,
+        "findings": 88
       },
       "superset_two_barbells": {
         "plans": 0,
@@ -184,16 +192,16 @@
         "findings": 0
       },
       "side_delts_first": {
-        "plans": 51,
-        "findings": 51
+        "plans": 48,
+        "findings": 48
       },
       "calves_behind_delts": {
-        "plans": 194,
-        "findings": 194
+        "plans": 218,
+        "findings": 218
       },
       "beginner_not_repeated": {
-        "plans": 266,
-        "findings": 309
+        "plans": 275,
+        "findings": 318
       },
       "beginner_too_many_different": {
         "plans": 180,
@@ -216,8 +224,8 @@
         "findings": 0
       },
       "rear_delts_forgotten": {
-        "plans": 41,
-        "findings": 41
+        "plans": 4,
+        "findings": 4
       },
       "hinge_before_deadlift": {
         "plans": 0,
@@ -248,20 +256,20 @@
         "findings": 0
       },
       "calves_once": {
-        "plans": 913,
-        "findings": 913
+        "plans": 715,
+        "findings": 715
       },
       "variants_not_repeated": {
-        "plans": 112,
-        "findings": 112
+        "plans": 117,
+        "findings": 117
       },
       "kickback_only": {
         "plans": 0,
         "findings": 0
       },
       "glutes_highest": {
-        "plans": 49,
-        "findings": 49
+        "plans": 11,
+        "findings": 11
       },
       "strength_no_deadlift": {
         "plans": 0,
@@ -276,8 +284,8 @@
         "findings": 0
       },
       "strength_press_light": {
-        "plans": 128,
-        "findings": 128
+        "plans": 120,
+        "findings": 120
       },
       "goblet_only": {
         "plans": 0,
@@ -300,32 +308,32 @@
         "findings": 0
       },
       "no_direct_arms": {
-        "plans": 404,
-        "findings": 404
+        "plans": 442,
+        "findings": 442
       },
       "minor_filler": {
-        "plans": 2,
-        "findings": 4
-      },
-      "novice_volume": {
         "plans": 0,
         "findings": 0
       },
+      "novice_volume": {
+        "plans": 675,
+        "findings": 1200
+      },
       "no_lat_work": {
-        "plans": 177,
-        "findings": 177
+        "plans": 179,
+        "findings": 179
       },
       "vertical_pull_once": {
-        "plans": 321,
-        "findings": 321
+        "plans": 320,
+        "findings": 320
       },
       "no_incline": {
-        "plans": 222,
-        "findings": 222
+        "plans": 100,
+        "findings": 100
       },
       "lateral_before_press": {
-        "plans": 89,
-        "findings": 89
+        "plans": 0,
+        "findings": 0
       },
       "superset_walking": {
         "plans": 0,
@@ -428,66 +436,70 @@
   "wide": {
     "plans": 525,
     "score": {
-      "mean": 94.9,
-      "p5": 75.3,
-      "min": 65.7
+      "mean": 95.0,
+      "p5": 77.6,
+      "min": 62.0
     },
     "criteria": {
       "volume_below_band": {
-        "plans": 207,
-        "findings": 1018
+        "plans": 199,
+        "findings": 1016
       },
       "muscle_neglected": {
         "plans": 64,
-        "findings": 152
+        "findings": 172
       },
       "volume_over_cap": {
-        "plans": 10,
-        "findings": 13
+        "plans": 5,
+        "findings": 5
       },
       "session_volume_over": {
         "plans": 0,
         "findings": 0
       },
-      "strength_muscle_low": {
-        "plans": 5,
-        "findings": 5
-      },
-      "muscle_absent": {
-        "plans": 11,
-        "findings": 11
-      },
-      "priority_inversion": {
+      "strength_session_volume": {
         "plans": 0,
         "findings": 0
       },
-      "push_pull_imbalance": {
-        "plans": 6,
-        "findings": 6
+      "strength_muscle_low": {
+        "plans": 2,
+        "findings": 2
       },
-      "quad_ham_imbalance": {
+      "muscle_absent": {
         "plans": 1,
         "findings": 1
+      },
+      "priority_inversion": {
+        "plans": 1,
+        "findings": 1
+      },
+      "push_pull_imbalance": {
+        "plans": 5,
+        "findings": 5
+      },
+      "quad_ham_imbalance": {
+        "plans": 0,
+        "findings": 0
       },
       "pattern_missing": {
         "plans": 4,
         "findings": 4
       },
       "frequency_below_2": {
-        "plans": 6,
-        "findings": 7
+        "plans": 3,
+        "findings": 4
       },
       "strength_frequency": {
         "plans": 0,
         "findings": 0
       },
       "main_lift_behind": {
-        "plans": 4,
-        "findings": 4
+        "plans": 2,
+        "findings": 2
       },
       "strength_heavy_share": {
-        "plans": 29,
-        "findings": 29
+        "plans": 20,
+        "findings": 20
       },
       "lower_back_to_back": {
         "plans": 0,
@@ -498,8 +510,8 @@
         "findings": 0
       },
       "axial_session": {
-        "plans": 1,
-        "findings": 1
+        "plans": 0,
+        "findings": 0
       },
       "axial_back_to_back": {
         "plans": 0,
@@ -514,12 +526,12 @@
         "findings": 2
       },
       "pattern_overload": {
-        "plans": 10,
-        "findings": 10
+        "plans": 9,
+        "findings": 9
       },
       "superset_far": {
-        "plans": 22,
-        "findings": 24
+        "plans": 24,
+        "findings": 26
       },
       "superset_grip": {
         "plans": 0,
@@ -534,8 +546,8 @@
         "findings": 0
       },
       "near_duplicate_in_session": {
-        "plans": 0,
-        "findings": 0
+        "plans": 2,
+        "findings": 2
       },
       "secondary_first": {
         "plans": 0,
@@ -546,28 +558,28 @@
         "findings": 1
       },
       "superset_uneven": {
-        "plans": 17,
-        "findings": 18
+        "plans": 9,
+        "findings": 9
       },
       "session_underused": {
-        "plans": 15,
-        "findings": 29
+        "plans": 11,
+        "findings": 22
       },
       "too_many_exercises": {
         "plans": 0,
         "findings": 0
       },
       "too_few_exercises": {
-        "plans": 14,
-        "findings": 16
+        "plans": 7,
+        "findings": 8
       },
       "duplicate_in_week": {
-        "plans": 33,
-        "findings": 36
+        "plans": 17,
+        "findings": 17
       },
       "beginner_uncommon": {
         "plans": 6,
-        "findings": 12
+        "findings": 11
       },
       "no_alternatives": {
         "plans": 2,
@@ -593,13 +605,17 @@
         "plans": 0,
         "findings": 0
       },
+      "floor_press_with_bench": {
+        "plans": 0,
+        "findings": 0
+      },
       "hip_thrust_filler": {
-        "plans": 14,
-        "findings": 14
+        "plans": 12,
+        "findings": 12
       },
       "superset_two_barbells": {
-        "plans": 2,
-        "findings": 2
+        "plans": 3,
+        "findings": 3
       },
       "good_morning_after_squat": {
         "plans": 7,
@@ -614,16 +630,16 @@
         "findings": 0
       },
       "calves_behind_delts": {
-        "plans": 8,
-        "findings": 8
+        "plans": 4,
+        "findings": 4
       },
       "beginner_not_repeated": {
-        "plans": 10,
-        "findings": 12
+        "plans": 9,
+        "findings": 10
       },
       "beginner_too_many_different": {
-        "plans": 24,
-        "findings": 24
+        "plans": 22,
+        "findings": 22
       },
       "both_without_heavy": {
         "plans": 1,
@@ -638,12 +654,12 @@
         "findings": 0
       },
       "superset_two_places": {
-        "plans": 34,
-        "findings": 39
+        "plans": 39,
+        "findings": 44
       },
       "rear_delts_forgotten": {
-        "plans": 2,
-        "findings": 2
+        "plans": 0,
+        "findings": 0
       },
       "hinge_before_deadlift": {
         "plans": 2,
@@ -670,12 +686,12 @@
         "findings": 2
       },
       "calves_spread": {
-        "plans": 51,
-        "findings": 51
+        "plans": 66,
+        "findings": 66
       },
       "calves_once": {
-        "plans": 72,
-        "findings": 72
+        "plans": 62,
+        "findings": 62
       },
       "variants_not_repeated": {
         "plans": 32,
@@ -686,8 +702,8 @@
         "findings": 29
       },
       "glutes_highest": {
-        "plans": 1,
-        "findings": 1
+        "plans": 0,
+        "findings": 0
       },
       "strength_no_deadlift": {
         "plans": 0,
@@ -726,40 +742,40 @@
         "findings": 0
       },
       "no_direct_arms": {
-        "plans": 14,
-        "findings": 14
+        "plans": 13,
+        "findings": 13
       },
       "minor_filler": {
         "plans": 0,
         "findings": 0
       },
       "novice_volume": {
-        "plans": 22,
-        "findings": 34
+        "plans": 59,
+        "findings": 113
       },
       "no_lat_work": {
         "plans": 3,
         "findings": 3
       },
       "vertical_pull_once": {
-        "plans": 14,
-        "findings": 14
+        "plans": 15,
+        "findings": 15
       },
       "no_incline": {
-        "plans": 8,
-        "findings": 8
-      },
-      "lateral_before_press": {
         "plans": 2,
         "findings": 2
+      },
+      "lateral_before_press": {
+        "plans": 0,
+        "findings": 0
       },
       "superset_walking": {
         "plans": 0,
         "findings": 0
       },
       "superset_reload": {
-        "plans": 2,
-        "findings": 2
+        "plans": 3,
+        "findings": 3
       },
       "contract_invalid": {
         "plans": 0,

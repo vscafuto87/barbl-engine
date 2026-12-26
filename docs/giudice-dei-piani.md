@@ -167,68 +167,84 @@ Dopo una modifica del motore o della KB si guardano, in ordine: gli errori (zero
 
 ## Stato (KB 0.73.0)
 
-Un altro parere cieco sui piani della 0.72.0: media 9,32 su 10, nessun difetto grave, 85% dei piani a 9 o più. I difetti confermati sono 14 criteri nuovi (`coach_checks_third.dart`), ognuno con la sua prova di mutazione. Piani / difetti sui 7680 piani della matrice, con lo stesso giudice (quello della 0.73.0) sulle due versioni; i criteri che mancano non cambiano, gli errori sono a zero.
+Un altro parere cieco sui piani della 0.72.0: media 9,32 su 10, nessun difetto grave, 85% dei piani a 9 o più. I difetti confermati sono criteri nuovi (`coach_checks_third.dart`), ognuno con la sua prova di mutazione. Piani / difetti sui 7680 piani della matrice, con lo stesso giudice (quello della 0.73.0) sulle due versioni; i criteri che mancano non cambiano, gli errori sono a zero.
 
 | Criterio | 0.72.0 | 0.73.0 |
 | --- | --- | --- |
-| `volume_below_band` | 2844 / 14430 | 3039 / 15530 |
-| `muscle_neglected` | 812 / 1988 | 700 / 1731 |
-| `muscle_absent` | 56 / 56 | 59 / 59 |
-| `strength_muscle_low` | 130 / 150 | 150 / 150 |
-| `priority_inversion` | 0 / 0 | 9 / 15 |
-| `push_pull_imbalance` | 110 / 110 | 84 / 84 |
-| `quad_ham_imbalance` | 90 / 90 | 109 / 109 |
-| `frequency_below_2` | 120 / 150 | 156 / 186 |
-| `strength_frequency` | 40 / 40 | 0 / 0 |
-| `main_lift_behind` | 79 / 79 | 86 / 86 |
-| `strength_heavy_share` | 221 / 221 | 189 / 189 |
-| `superset_awkward` | 0 / 0 | 1 / 1 |
-| `superset_uneven` | 64 / 64 | 65 / 65 |
-| `session_underused` | 265 / 458 | 285 / 543 |
-| `too_few_exercises` | 140 / 160 | 150 / 160 |
-| `duplicate_in_week` | 269 / 272 | 327 / 345 |
-| `hip_thrust_filler` | 112 / 112 | 104 / 104 |
-| `side_delts_first` | 48 / 48 | 51 / 51 |
-| `calves_behind_delts` | 314 / 314 | 194 / 194 |
-| `calves_once` | 846 / 846 | 913 / 913 |
-| `beginner_not_repeated` | 278 / 321 | 266 / 309 |
+| `beginner_not_repeated` | 278 / 321 | 275 / 318 |
 | `beginner_too_many_different` | 256 / 256 | 180 / 180 |
-| `rear_delts_forgotten` | 8 / 8 | 41 / 41 |
-| `variants_not_repeated` | 122 / 122 | 112 / 112 |
-| `glutes_highest` | 52 / 52 | 49 / 49 |
-| `strength_press_light` | 123 / 123 | 128 / 128 |
+| `calves_behind_delts` | 314 / 314 | 218 / 218 |
+| `calves_once` | 846 / 846 | 715 / 715 |
+| `dumbbell_long_rest` | 520 / 920 | 0 / 0 |
+| `duplicate_in_week` | 269 / 272 | 57 / 57 |
+| `frequency_below_2` | 120 / 150 | 93 / 123 |
+| `glutes_highest` | 52 / 52 | 11 / 11 |
 | `goblet_only` | 640 / 640 | 0 / 0 |
 | `goblet_with_barbell` | 316 / 316 | 0 / 0 |
+| `hip_thrust_filler` | 112 / 112 | 88 / 88 |
+| `lateral_before_press` | 800 / 800 | 0 / 0 |
+| `main_lift_behind` | 79 / 79 | 13 / 13 |
+| `minor_filler` | 538 / 614 | 0 / 0 |
+| `muscle_absent` | 56 / 56 | 2 / 2 |
+| `muscle_neglected` | 947 / 2291 | 801 / 1958 |
+| `no_direct_arms` | 894 / 894 | 442 / 442 |
+| `no_incline` | 817 / 817 | 100 / 100 |
+| `no_lat_work` | 182 / 182 | 179 / 179 |
 | `novice_strength_light` | 160 / 160 | 0 / 0 |
-| `dumbbell_long_rest` | 520 / 920 | 0 / 0 |
+| `novice_volume` | 1019 / 2106 | 675 / 1200 |
+| `pattern_overload` | 21 / 21 | 6 / 6 |
+| `push_pull_imbalance` | 110 / 110 | 101 / 101 |
+| `quad_ham_imbalance` | 90 / 90 | 40 / 40 |
+| `rear_delts_forgotten` | 8 / 8 | 4 / 4 |
+| `session_underused` | 265 / 458 | 224 / 440 |
+| `strength_frequency` | 40 / 40 | 0 / 0 |
+| `strength_heavy_share` | 221 / 221 | 77 / 77 |
 | `strength_lift_once` | 170 / 170 | 0 / 0 |
-| `no_direct_arms` | 894 / 894 | 404 / 404 |
-| `minor_filler` | 535 / 611 | 2 / 4 |
-| `novice_volume` | 1019 / 2106 | 0 / 0 |
-| `no_lat_work` | 182 / 182 | 177 / 177 |
-| `vertical_pull_once` | 321 / 321 | 321 / 321 |
-| `no_incline` | 817 / 817 | 222 / 222 |
-| `lateral_before_press` | 800 / 800 | 89 / 89 |
-| `superset_walking` | 302 / 302 | 0 / 0 |
+| `strength_muscle_low` | 130 / 150 | 90 / 90 |
+| `strength_press_light` | 123 / 123 | 120 / 120 |
+| `superset_far` | 43 / 43 | 0 / 0 |
 | `superset_reload` | 43 / 43 | 0 / 0 |
-| voto medio | 94,1 | 95,7 |
-| quinto percentile | 71,1 | 80,2 |
+| `superset_uneven` | 64 / 64 | 13 / 13 |
+| `superset_walking` | 302 / 302 | 0 / 0 |
+| `too_few_exercises` | 140 / 160 | 40 / 40 |
+| `variants_not_repeated` | 122 / 122 | 117 / 117 |
+| `vertical_pull_once` | 321 / 321 | 320 / 320 |
+| `volume_below_band` | 2868 / 15513 | 2852 / 15594 |
+| voto medio | 93,6 | 95,7 |
+| quinto percentile | 70,8 | 80,3 |
 | minimo | 60,4 | 62,0 |
 
-Sui profili larghi (`--wide --fuzz 6000 --seed 73125`, 6125 piani) nessun errore, voto medio 94,3 → 95,2 e quinto percentile 74,3 → 80,3; con il seme 73126 nessun errore, 95,3 e 80,8. Peggiorano 80 piani sopra il tetto della fascia (erano 70).
+Nessun criterio ha più piani di prima: un test (`reference_0_72.json`) lo tiene fermo. Nei piani sotto la fascia i muscoli segnalati sono però 81 in più (15513 → 15594): lo stesso piano può avere un muscolo in più appena sotto il minimo. La quota pesante della 0.72.0 è misurata con la sua KB, perché dipende dalle ripetizioni che la KB prescrive.
+
+Due criteri sono arrivati per ultimi e non hanno una colonna per la 0.72.0:
+
+- **`strength_session_volume`**: con la forza più di 12 serie per un muscolo nella stessa seduta (`sessionMaxByGoal`). Nella 0.72.0 le sedute con 13, 14 e 15 serie di dorso erano 76, 30 e 15.
+- **`floor_press_with_bench`**: il floor press con i manubri dove c'è una panca (`P-FLOOR-PRESS-FALLBACK`). Nella 0.72.0 aveva 835 posti con i soli manubri, 317 in casa e 66 in palestra completa.
+
+### Profili a caso
+
+Su 6125 profili estratti a caso (`--wide --fuzz 6000`) nessun errore. Con il seme 73125 il voto medio va da 93,7 a 95,3 e il quinto percentile da 72,6 a 80,6; con il seme 73126 da 93,8 a 95,4 e da 73,7 a 81,0. Qui alcuni criteri hanno pochi piani in più della 0.72.0 (primo seme / secondo seme):
+
+- good morning dopo lo squat 68 → 75 / 55 → 61, kickback come unico isolamento 183 → 191 / 199 → 201;
+- superset in due posti 319 → 333 / 336 → 340, con due bilancieri 27 → 29 nel primo seme;
+- esercizi senza carico regolabile 32 → 37 / 25 → 29, stesso muscolo in due isolamenti di fila 9 → 11 / 8 → 11;
+- solo nel primo: varianti che cambiano 237 → 244, una sola tirata dall'alto 144 → 147, tempo libero nella forza 0 → 3, floor press con una panca 0 → 1, alternativa senza carico prima 6 → 7;
+- solo nel secondo: deltoidi laterali davanti agli altri 13 → 19, tempo libero nella forza 0 → 1, stacco dopo lo squat 19 → 20, esercizi quasi uguali 7 → 8.
 
 ### Che cosa cambia nel giudice, e perché
 
-- **Il volume non è un premio per chi comincia**: il minimo della fascia per loro è 8 (`P-VOL-NOVICE`) e una seduta che finisce prima non è un difetto (`P-NOVICE-SESSION`); lo è superare 22 serie o 7 esercizi. Vale anche quando si giudica la 0.72.0.
-- **`beginner_too_many_different`**: la sua prova di mutazione cambia anche i multiarticolari, perché con 7 esercizi a seduta gli isolamenti da soli non bastano più a superare la soglia.
-- **`no_lat_work`** conta solo un rematore davvero ripetuto e non chi comincia, che li ripete di proposito: tre rematori diversi allenano punti diversi del dorso, e togliere anche quelli lasciava senza lavoro il deltoide posteriore (da 41 a 87 piani).
+- **Chi comincia**: il minimo della fascia resta 10. Una seduta oltre 22 serie o 7 esercizi è un difetto (`novice_volume`), anche se il motore ci arriva apposta quando un muscolo resterebbe sotto il minimo o allenato una volta sola (`P-NOVICE-SESSION`): i 675 piani rimasti sono questi. Una loro seduta che finisce prima non è più `session_underused`. Vale anche quando si giudica la 0.72.0.
+- **Forza con i manubri sotto i sei mesi**: le ripetizioni attese sono 6-10 invece di 8-12 (`P-STRENGTH-NOVICE`).
+- **Forza senza bilanciere**: la quota di serie pesanti richiesta è 0,45, perché i soli manubri non permettono di più.
+- **`beginner_too_many_different`**: la sua prova di mutazione cambia anche i multiarticolari, perché con meno esercizi a seduta gli isolamenti da soli non bastano a superare la soglia.
+- **`no_lat_work`** conta solo un rematore davvero ripetuto e non chi comincia, che li ripete di proposito: tre rematori diversi allenano punti diversi del dorso.
+- **Eval**: in un superset del piano può stare un isolamento aggiunto per lo stesso focus della seduta (`P-VOL-FLOOR`), se il compagno è un candidato del template.
 
-### La baseline sale su questi avvisi
+### Che cosa resta
 
-- **`volume_below_band`**: solo sotto i sei mesi (864 → 1081 piani), per il tetto delle 22 serie; dai sei mesi in su i piani sotto la fascia scendono o restano uguali. A 3 giorni manca quasi sempre meno di una serie e mezza ai glutei.
-- **`calves_once`**, **`frequency_below_2`**, **`quad_ham_imbalance`**, **`strength_muscle_low`**, **`main_lift_behind`**: nella forza la seconda esposizione di squat e cerniera e le braccia nella massa prendono il posto di un isolamento.
-- **`duplicate_in_week`**: con affondi camminati e multipower fuori da molti superset restano meno varianti, quasi sempre con i soli manubri.
-- **`rear_delts_forgotten`**: dove l’alzata laterale o l’apertura posteriore diventa un esercizio per le braccia.
+- **`no_direct_arms`**: 440 piani su 442 sono da 45 minuti.
+- **`vertical_pull_once`** e **`no_lat_work`**: una sola tirata dall'alto nel 5 giorni, e rematori ripetuti dove la lat machine non c'è.
+- **`push_pull_imbalance`**: 101 piani dove dare serie alle tirate toglierebbe un muscolo dalla fascia o un'alzata.
 
 ## Stato (KB 0.72.0)
 

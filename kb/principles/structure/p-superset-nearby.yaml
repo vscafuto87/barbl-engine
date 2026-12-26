@@ -13,7 +13,9 @@ statement:
     i manubri o a corpo libero, oppure i due usano davvero la stessa stazione. In casa la panca è una
     sola: niente coppie che la vogliono con due inclinazioni, o insieme al rack. Dalla KB 0.73.0 un affondo
     camminato, che porta via dalla postazione, va solo con un esercizio in piedi con i manubri o a corpo
-    libero, e due esercizi al multipower non stanno in superset, perché vogliono due carichi.'
+    libero, e due esercizi al multipower non stanno in superset, perché vogliono due carichi. Nessuno dei due
+    stanca il muscolo principale dell’altro, e se alla fine una coppia non sta vicina uno dei due cambia con un
+    esercizio per lo stesso muscolo che ci sta.'
   en: 'A superset only saves time if you move straight from one exercise to the next. For this reason
     Barbl picks the exercises of a superset in the same spot of the gym: two exercises on the cable or
     the Smith machine, or one with dumbbells or bodyweight, which you can do next to the other station.
@@ -26,7 +28,8 @@ statement:
     the very same station. At home there is one bench: no pairs that need it at two inclines, or together
     with the rack. From KB 0.73.0 a walking lunge, which takes you away from the station, only pairs with
     a standing dumbbell or bodyweight exercise, and two Smith machine exercises are not paired, since
-    they need two loads.'
+    they need two loads. Neither exercise tires the main muscle of the other, and if a pair ends up apart one of the
+    two changes to an exercise for the same muscle that fits.'
 evidence: design
 status: provisional
 reviewedBy: null
