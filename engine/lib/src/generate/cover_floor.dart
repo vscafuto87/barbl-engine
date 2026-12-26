@@ -1,6 +1,7 @@
 import '../contract/profile.dart';
 import '../kb/knowledge_base.dart';
 import '../kb/models.dart';
+import 'balance_pulls.dart';
 import 'choose_exercises.dart';
 import 'raise_to_band.dart';
 import 'session_time.dart';
@@ -118,13 +119,21 @@ List<ChosenSession> coverFloor(
     final swaps = bare
         ? _swaps(work, muscle, floor, template, profile, prescription, kb)
         : const <_Option>[];
+    // Le tirate cedono serie solo se così le spinte non le superano ancora di
+    // più (`P-PUSH-PULL`), finché c'è un altro modo.
+    final ratio = kb.pushPull;
+    final lead = ratio == null ? 0.0 : pushLead(work, ratio, prescription, kb);
     // Prima ogni seduta in cui nessuno resta sotto il suo opposto, poi quelle
     // in cui ci resta al più delle serie di un isolamento e, per un muscolo senza nessuna serie,
     // anche le altre.
-    for (final balance in [
-      _Balance.even,
-      _Balance.close,
-      if (bare || of(muscle) == 0) _Balance.any,
+    for (final (balance, keepsPulls) in [
+      for (final keeps in [if (ratio != null) true, false])
+        for (final b in [
+          _Balance.even,
+          _Balance.close,
+          if (bare || of(muscle) == 0) _Balance.any,
+        ])
+          (b, keeps),
     ]) {
       for (final option
           in balance == _Balance.even ? options : [...swaps, ...options]) {
@@ -138,9 +147,14 @@ List<ChosenSession> coverFloor(
           kb,
           balance: balance,
           bare: bare,
+          keepsPulls: keepsPulls,
         );
         if (fitted == null) continue;
         final week = _with(work, option.index, fitted);
+        if (keepsPulls &&
+            pushLead(week, ratio!, prescription, kb) > lead + 1e-9) {
+          continue;
+        }
         if (strength) {
           // Un muscolo che stava in una seduta sola ne guadagna una.
           if (of(muscle) + 1e-9 >= floor &&
@@ -160,7 +174,12 @@ List<ChosenSession> coverFloor(
     if (next == null) {
       stuck.add(muscle);
     } else {
-      work = next;
+      // Se così le spinte superano di più le tirate, una serie torna a queste
+      // prima di passare al muscolo dopo (`P-PUSH-PULL`).
+      work =
+          ratio != null && pushLead(next, ratio, prescription, kb) > lead + 1e-9
+          ? balancePulls(next, profile, prescription, kb)
+          : next;
     }
   }
 }
@@ -475,6 +494,7 @@ ChosenSession? _madeToFit(
   KnowledgeBase kb, {
   required _Balance balance,
   bool bare = false,
+  bool keepsPulls = false,
 }) {
   final volume = weeklyVolume(week, prescription, kb);
   final mains = prescription.minSetsMain;
@@ -513,6 +533,7 @@ ChosenSession? _madeToFit(
             spared.contains(e.primaryMuscle) ||
             slot.guaranteed ||
             slot.fromEmphasis ||
+            keepsPulls && pulls.contains(e.pattern) ||
             !_counts(slot, prescription)) {
           continue;
         }

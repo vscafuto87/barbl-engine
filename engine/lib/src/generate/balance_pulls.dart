@@ -491,7 +491,22 @@ ChosenSession? _donate(
     short = c.heavy < share.minShare * c.total;
   }
   final large = kb.oppositeMuscles.keys.toSet();
-  bool keeps(String m, double less, {bool stays = false}) {
+  // Nella panca che non è principale, senza la forza, una serie passa alla
+  // tirata anche sotto il minimo della fascia: chi cede resta almeno alla pari
+  // con chi riceve.
+  final helped = [
+    for (final m in pull.secondaryMuscles)
+      if (!kb.volumeExcludedMuscles.contains(m)) volume[m] ?? 0.0,
+  ];
+  final leastHelped = helped.isEmpty
+      ? volume[rule.pullMuscle] ?? 0
+      : helped.reduce((a, b) => a < b ? a : b);
+  bool keeps(
+    String m,
+    double less, {
+    bool stays = false,
+    bool fromBench = false,
+  }) {
     // Con la forza un muscolo piccolo cede serie, se l'esercizio resta.
     if (strength && stays && !large.contains(m)) return true;
     if (kb.volumeExcludedMuscles.contains(m)) return true;
@@ -503,6 +518,13 @@ ChosenSession? _donate(
     }
     // Con la forza conta il minimo di fondo; altrimenti chi è sotto il minimo
     // della fascia non cede.
+    if (fromBench &&
+        left >=
+            (m == rule.pushMuscle
+                ? volume[rule.pullMuscle] ?? 0
+                : leastHelped)) {
+      return true;
+    }
     final min = strength
         ? floor
         : kb.weeklyVolumeMinFor(m, profile.goal, profile.experience);
@@ -530,7 +552,8 @@ ChosenSession? _donate(
       final isPush = rule.push.contains(e.pattern);
       // Solo spinte non principali e isolamenti.
       if (!e.isIsolation && !isPush) continue;
-      if (e.heavyCompound && m == rule.pushMuscle) continue;
+      final bench = e.heavyCompound && m == rule.pushMuscle;
+      if (bench && strength) continue;
       final sets = _setsOf(slot, prescription);
       final int after;
       if (sets > minSets) {
@@ -547,7 +570,12 @@ ChosenSession? _donate(
         continue;
       }
       final given = (sets - after).toDouble();
-      if (!keeps(m, given * kb.primaryWeight, stays: after > 0) ||
+      if (!keeps(
+            m,
+            given * kb.primaryWeight,
+            stays: after > 0,
+            fromBench: isPush && m == rule.pushMuscle,
+          ) ||
           !e.secondaryMuscles
               // Con la forza il lavoro indiretto conta per i muscoli grandi.
               .where(
@@ -555,7 +583,13 @@ ChosenSession? _donate(
                     !pull.secondaryMuscles.contains(x) &&
                     (!strength || large.contains(x)),
               )
-              .every((x) => keeps(x, given * kb.secondaryWeight))) {
+              .every(
+                (x) => keeps(
+                  x,
+                  given * kb.secondaryWeight,
+                  fromBench: isPush && m == rule.pushMuscle,
+                ),
+              )) {
         continue;
       }
       // Prima croci e distensioni, poi le serie degli altri, poi un isolamento
