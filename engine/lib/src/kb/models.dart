@@ -782,6 +782,41 @@ class KbLatWork {
   final List<String> candidates;
 }
 
+/// Un rematore che diventa una tirata dall'alto quando la settimana ne ha poche
+/// (`verticalPull` di `parameters/belowBand`, `P-VERTICAL-PULL-TWICE`).
+class KbVerticalPull {
+  const KbVerticalPull({
+    required this.from,
+    required this.pattern,
+    required this.counts,
+    required this.minWeekSessions,
+    required this.minSets,
+    required this.minSessions,
+    required this.orIsolationOf,
+    required this.candidates,
+  });
+
+  /// Pattern dell'esercizio che lascia il posto e di quello che entra.
+  final String from;
+  final String pattern;
+
+  /// Pattern che contano come tirata per il gran dorsale.
+  final Set<String> counts;
+
+  /// Sedute della settimana e serie di [from] da cui vale lo scambio.
+  final int minWeekSessions;
+  final int minSets;
+
+  /// Sedute con una tirata di [counts] che bastano.
+  final int minSessions;
+
+  /// Muscoli il cui isolamento lascia il posto se nessun rematore può.
+  final Set<String> orIsolationOf;
+
+  /// Esercizi che entrano, in ordine.
+  final List<String> candidates;
+}
+
 /// Una spinta con un'altra inclinazione al posto di una delle tante uguali
 /// (`pressAngle` di `parameters/exerciseChoice`, `P-CHEST-ANGLES`).
 class KbPressAngle {
@@ -792,6 +827,7 @@ class KbPressAngle {
     required this.goals,
     required this.enough,
     required this.candidates,
+    required this.mates,
   });
 
   /// Pattern delle spinte e quante diverse ne servono perché valga la regola.
@@ -808,6 +844,10 @@ class KbPressAngle {
 
   /// Esercizi che entrano, in ordine.
   final List<String> candidates;
+
+  /// Esercizi che prendono il posto del compagno di superset quando il suo non
+  /// si fa sulla panca inclinata.
+  final List<String> mates;
 }
 
 /// Pattern di spinta e di tirata, il muscolo che dice chi è indietro e quante

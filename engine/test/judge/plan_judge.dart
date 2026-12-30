@@ -413,6 +413,11 @@ const Map<String, Criterion> criteria = {
     5,
     'P-CALVES-SPREAD: polpacci in giorni consecutivi o in più di tre sedute',
   ),
+  'side_delts_spread': Criterion(
+    Area.recovery,
+    5,
+    'P-SIDE-DELTS-SPREAD: alzate laterali in due giorni consecutivi',
+  ),
   'calves_once': Criterion(
     Area.balance,
     5,
@@ -502,7 +507,7 @@ const Map<String, Criterion> criteria = {
   'vertical_pull_once': Criterion(
     Area.balance,
     5,
-    'P-PATTERNS: una sola tirata verticale a settimana e almeno 7 serie di rematore, da 4 giorni in su',
+    'P-VERTICAL-PULL-TWICE: una sola tirata verticale a settimana e almeno 7 serie di rematore, da 4 giorni in su',
   ),
   'no_incline': Criterion(
     Area.balance,

@@ -1041,9 +1041,21 @@ void _checkSupersetsWithout(
       ];
       var candidates = <String>{};
       for (var k = next; k < layout.length; k++) {
+        final slots = [
+          for (final s in layout[k].slots) s.$1.forGoal(profile.goal),
+        ];
+        // Dove la struttura ha una spinta orizzontale può entrare quella
+        // inclinata, con un compagno per la stessa panca (P-CHEST-ANGLES).
+        final angle = kb.pressAngle;
         candidates = {
-          for (final s in layout[k].slots)
-            ...s.$1.forGoal(profile.goal).candidates,
+          for (final s in slots) ...s.candidates,
+          if (angle != null &&
+              angle.goals.contains(profile.goal) &&
+              angle.experiences.contains(profile.experience) &&
+              slots.any((s) => s.pattern == angle.pattern)) ...[
+            ...angle.candidates,
+            ...angle.mates,
+          ],
         };
         // Un esercizio può essere arrivato da un altro slot ([extra]); almeno uno
         // dei due è di questo superset.

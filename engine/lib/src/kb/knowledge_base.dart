@@ -532,6 +532,28 @@ class KnowledgeBase {
     );
   }
 
+  /// La tirata dall'alto al posto di un rematore di troppo
+  /// (`engineConstraints.verticalPull`, `P-VERTICAL-PULL-TWICE`); nullo se
+  /// manca.
+  KbVerticalPull? get verticalPull {
+    final v = parameterGroups[bandGroup]?.engineConstraints['verticalPull'];
+    if (v is! Map) return null;
+    const path = 'parameters.belowBand.engineConstraints.verticalPull';
+    final map = asMap(v, path);
+    return KbVerticalPull(
+      from: stringAt(map, 'from', path),
+      pattern: stringAt(map, 'pattern', path),
+      counts: stringsAt(map, 'counts', path).toSet(),
+      minWeekSessions: intAt(map, 'minWeekSessions', path),
+      minSets: intAt(map, 'minSets', path),
+      minSessions: intAt(map, 'minSessions', path),
+      orIsolationOf: map['orIsolationOf'] == null
+          ? const {}
+          : stringsAt(map, 'orIsolationOf', path).toSet(),
+      candidates: stringsAt(map, 'candidates', path),
+    );
+  }
+
   /// Muscoli opposti da tenere in equilibrio (`parameters/belowBand`,
   /// `engineConstraints.balancedMuscles`, `P-VOL-FLOOR`): per ogni muscolo, il
   /// suo opposto; vuoto se manca.
@@ -782,8 +804,18 @@ class KnowledgeBase {
       goals: stringsAt(map, 'goals', path).toSet(),
       enough: stringsAt(map, 'enough', path).toSet(),
       candidates: stringsAt(map, 'candidates', path),
+      mates: map.containsKey('mates')
+          ? stringsAt(map, 'mates', path)
+          : const [],
     );
   }
+
+  /// Muscoli i cui isolamenti non stanno in due giorni di fila (`spreadDays`,
+  /// `P-SIDE-DELTS-SPREAD`); vuoto se manca.
+  List<String> get spreadDayMuscles => switch (_choice('spreadDays')) {
+    final List<Object?> v => [for (final m in v) '$m'],
+    _ => const [],
+  };
 
   /// Vero se due sedute che allenano un muscolo con varianti della stessa
   /// famiglia usano lo stesso isolamento (`P-ISOLATION-REPEAT`).

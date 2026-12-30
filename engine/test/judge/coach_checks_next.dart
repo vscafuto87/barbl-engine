@@ -160,6 +160,7 @@ List<Finding> judgeAsSecondCoach(
   final perFamily = <Set<String>>[];
   final triceps = <String>{};
   final calfDays = <int>[];
+  final sideDeltDays = <int>[];
   final floorPull = <String>[], heavyHinge = <String>[];
   var time = 0;
 
@@ -181,6 +182,7 @@ List<Finding> judgeAsSecondCoach(
       }
     }
     var legSeen = false, squatSeen = false, calves = false;
+    var sideDelts = false;
     for (final (:x, :e) in row) {
       final sets = e['sets']! as int;
       final lo = (e['reps']! as Map)['min'] as int;
@@ -193,6 +195,7 @@ List<Finding> judgeAsSecondCoach(
       }
       patternSets[x.pattern] = (patternSets[x.pattern] ?? 0) + sets;
       if (x.pattern == 'calf_raise') calves = true;
+      if (x.isIsolation && x.primaryMuscle == 'side_delts') sideDelts = true;
       if (x.pattern == 'elbow_extension') triceps.add(x.id);
       if (x.isIsolation) {
         final f = perFamily
@@ -254,6 +257,7 @@ List<Finding> judgeAsSecondCoach(
       }
     }
     if (calves && dayOf[sid] != null) calfDays.add(dayOf[sid]!);
+    if (sideDelts && dayOf[sid] != null) sideDeltDays.add(dayOf[sid]!);
   }
   double of(String m) => week[m] ?? 0;
 
@@ -267,6 +271,15 @@ List<Finding> judgeAsSecondCoach(
       'calves_spread',
       '${calfDays.length} sedute, ${close.length} consecutive',
     );
+  }
+  sideDeltDays.sort();
+  final backToBack = [
+    for (var i = 1; i < sideDeltDays.length; i++)
+      if (sideDeltDays[i] - sideDeltDays[i - 1] == 1)
+        '${_days[sideDeltDays[i - 1]]}-${_days[sideDeltDays[i]]}',
+  ];
+  if (backToBack.isNotEmpty) {
+    add('side_delts_spread', backToBack.join(', '));
   }
   if (profile.sessionDurationMin >= calvesTwiceFrom && calfDays.length < 2) {
     add('calves_once', '${calfDays.length} sedute');

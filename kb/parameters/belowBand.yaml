@@ -102,6 +102,24 @@ engineConstraints:
     maxShortfall: 2
     candidates:
     - dumbbell_pullover
+  # Con 4 sedute o più e 7 serie di rematore o più, la tirata dall'alto torna in almeno due sedute: un rematore le
+  # lascia il posto (P-VERTICAL-PULL-TWICE).
+  verticalPull:
+    from: horizontal_pull
+    pattern: vertical_pull
+    counts: [vertical_pull, shoulder_extension]
+    minWeekSessions: 4
+    minSets: 7
+    minSessions: 2
+    # Se nessun rematore può lasciare il posto (con la forza sono serie pesanti), lo lascia un isolamento per
+    # questi muscoli, che la tirata allena comunque, se ne resta un altro nella settimana.
+    orIsolationOf: [biceps]
+    candidates:
+    - lat_pulldown
+    - neutral_grip_pulldown
+    - underhand_lat_pulldown
+    - machine_pulldown
+    - single_arm_lat_pulldown
   # Muscoli opposti: chi cede serie a un altro muscolo non scende sotto il suo opposto (P-VOL-FLOOR).
   balancedMuscles:
   - [chest, back]
@@ -173,6 +191,7 @@ principles:
 - P-ARMS-DIRECT
 - P-FILL-LAST
 - P-LAT-WITHOUT-PULLDOWN
+- P-VERTICAL-PULL-TWICE
 - P-SPARE-SETS
 - P-PUSH-PULL
 - P-VOL-MIN-10

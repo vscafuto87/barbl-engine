@@ -286,6 +286,11 @@ values:
     - incline_machine_press
     - smith_machine_incline_press
     - incline_barbell_bench_press
+    # Al posto del compagno di superset che vuole la panca piatta.
+    mates:
+    - chest_supported_dumbbell_row
+  # Muscoli i cui isolamenti non stanno in due giorni di fila (P-SIDE-DELTS-SPREAD).
+  spreadDays: [side_delts]
   # Livelli che ripetono gli stessi esercizi tra le sedute della settimana (P-BEGINNER-REPEAT): la varietà di
   # P-WEEK-VARIATION per loro non vale.
   repeatInWeek:
@@ -295,6 +300,7 @@ principles:
 - P-ISOLATION-REPEAT
 - P-GOBLET-LIMIT
 - P-CHEST-ANGLES
+- P-SIDE-DELTS-SPREAD
 - P-STRENGTH-NOVICE
 - P-TRICEPS-KICKBACK
 - P-VARIANT-FAMILY
