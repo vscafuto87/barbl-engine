@@ -389,11 +389,12 @@ void main() {
     test('noPrimaryMuscleOnConsecutiveDays fa fallire un calendario che '
         'ripete un primario il giorno dopo', () {
       // Nel 4 giorni Lower A (mercoledì) e Upper B (giovedì) hanno entrambe
-      // un'alzata laterale. Il 5 giorni dalla KB 0.72.0 non ripete più i
+      // un'alzata laterale: nell'avanzato da 60 minuti non c'è posto altrove
+      // (P-SIDE-DELTS-SPREAD). Il 5 giorni dalla KB 0.72.0 non ripete più i
       // polpacci tra Pull e Gambe (P-CALVES-SPREAD).
       final c = runCase(
-        '01-intermediate-4d-muscle.yaml',
-        'golden-01',
+        '09-advanced-4d-60min-muscle.yaml',
+        'golden-09',
         (t) => replaceOnce(
           t,
           '  validAgainst: contract/plan.schema.json',

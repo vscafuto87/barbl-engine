@@ -522,6 +522,14 @@ void main() {
         }
       },
     ),
+    'side_delts_spread': (
+      profile(days: 5),
+      (p) {
+        for (final s in sessions(p)) {
+          become(exercises(s).firstWhere(isolated), 'cable_lateral_raise');
+        }
+      },
+    ),
     'calves_once': (
       profile(),
       (p) {

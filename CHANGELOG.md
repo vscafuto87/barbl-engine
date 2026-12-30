@@ -2,6 +2,16 @@
 
 Versioni della knowledge base (`kb/VERSION`, semver). Ogni modifica che cambia un piano generato alza la versione. Il tag di rilascio ha la forma `vX.Y.Z` e coincide con `kb/VERSION`. Si crea con il workflow «Crea tag» (Actions, Run workflow), che controlla `kb/VERSION` e questa pagina; il workflow «Tag di rilascio» lo ricontrolla a tag creato.
 
+## 0.74.0 — 2026-12-30
+
+Tre ritocchi ai piani, senza peggiorare il resto. Contratto invariato (3.11). Numeri sui 7680 piani della matrice, prima e dopo, con lo stesso giudice. Nessun criterio ha più piani della 0.73.0, nemmeno su due serie di 6125 profili a caso.
+
+- Tirate dall’alto in due sedute (`P-VERTICAL-PULL-TWICE`): da quattro giorni in su un rematore, o un curl se la settimana ne ha un altro, lascia il posto a una lat machine. 320 → 166 piani; restano soprattutto la forza e le sedute da 45 minuti.
+- Alzate laterali mai in due giorni di fila quando si possono separare (`P-SIDE-DELTS-SPREAD`). 1075 → 267 piani.
+- Una spinta inclinata anche quando la panca è in superset (`P-CHEST-ANGLES`): se serve il compagno diventa un rematore sulla stessa panca. 100 → 0 piani.
+- Chi comincia ripete un po’ di più gli stessi esercizi (275 → 261 piani) e meno settimane restano di soli rematori (179 → 167).
+- Giudice: criterio nuovo `side_delts_spread` con la prova di mutazione.
+
 ## 0.73.0 — 2026-12-26
 
 Nuovo parere cieco sui piani della 0.72.0 (media 9,32 su 10, nessun difetto grave). Contratto invariato (3.11). Cambia la maggior parte dei piani. Numeri sui 7680 piani della matrice, prima e dopo, con lo stesso giudice (tabella completa in `docs/giudice-dei-piani.md`). Voto medio 93,6 → 95,7, quinto percentile 70,8 → 80,3. Nessun criterio ha più piani della 0.72.0.

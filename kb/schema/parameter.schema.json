@@ -111,6 +111,22 @@
             "candidates": {"type": "array", "minItems": 1, "items": {"type": "string"}}
           }
         },
+        "verticalPull": {
+          "description": "Solo per belowBand: con almeno minWeekSessions sedute, minSets serie del pattern from e gli esercizi dei patterns di counts in meno di minSessions sedute, un esercizio del pattern from (o un isolamento per un muscolo di orIsolationOf) lascia il posto a uno dei candidates (P-VERTICAL-PULL-TWICE).",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["from", "pattern", "counts", "minWeekSessions", "minSets", "minSessions", "candidates"],
+          "properties": {
+            "from": {"type": "string"},
+            "pattern": {"type": "string"},
+            "counts": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+            "minWeekSessions": {"type": "integer", "minimum": 2},
+            "minSets": {"type": "integer", "minimum": 1},
+            "minSessions": {"type": "integer", "minimum": 2},
+            "orIsolationOf": {"type": "array", "items": {"type": "string"}},
+            "candidates": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+          }
+        },
         "balancedMuscles": {
           "description": "Solo per belowBand: coppie di muscoli opposti; chi cede serie a un altro muscolo non scende sotto il suo opposto (P-VOL-FLOOR).",
           "type": "array",

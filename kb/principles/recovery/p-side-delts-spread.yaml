@@ -1,0 +1,22 @@
+id: P-SIDE-DELTS-SPREAD
+topic: recovery
+statement:
+  it: 'Le alzate laterali non stanno in due giorni di fila quando la settimana permette di separarle: le stesse
+    serie passano alle altre sedute che le hanno già, o a una seduta lontana dalle altre, anche per le gambe.
+    Se il posto non basta per tutte se ne può perdere una. Se per separarle un altro muscolo perderebbe
+    lavoro o la seduta uscirebbe dalla durata, restano dove sono. È una scelta di design, dal parere di un
+    coach: sono poche serie leggere e il recupero di 48 ore riguarda soprattutto i muscoli allenati con molte
+    serie.'
+  en: 'Lateral raises do not sit on two days in a row when the week allows them to be apart: the same sets move
+    to the other sessions that already have them, or to a session away from the others, leg days included. If
+    there is no room for all of them, one can be lost. If keeping them apart would take work from another
+    muscle or push the session over its time, they stay where they are. It is a design choice, from a coach’s
+    review: these are few, light sets, and the 48-hour recovery mostly concerns muscles trained with many sets.'
+evidence: design
+status: provisional
+reviewedBy: null
+feeds:
+- parameters/exerciseChoice
+sources:
+- id: barbl-design
+  access: full_text

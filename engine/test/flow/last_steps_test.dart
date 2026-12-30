@@ -189,4 +189,68 @@ void main() {
       'uno dei due cambia', () {
     expectNone(fuzz(73125, [158]), 'superset_two_places');
   });
+
+  void expectNoneIn(List<String> keys, String criterion) {
+    for (final key in keys) {
+      expect(findingsOf(run, key, criterion), isEmpty, reason: key);
+    }
+  }
+
+  test('P-VERTICAL-PULL-TWICE: nel 5 giorni le tirate dall\'alto stanno in due '
+      'sedute', () {
+    expectNoneIn([
+      '5d-general_fitness-45min-full-under_6_months',
+      '5d-muscle_gain-60min-full-6_months_2_years',
+      '5d-muscle_gain-90min-full-over_2_years',
+    ], 'vertical_pull_once');
+  });
+
+  test('P-CHEST-ANGLES: una spinta è inclinata anche se per farla cambia il '
+      'compagno del superset', () {
+    expectNoneIn([
+      '2d-muscle_gain-45min-home-6_months_2_years',
+      '2d-muscle_gain-45min-home-over_2_years',
+      '3d-both-45min-dumbbells-over_2_years',
+    ], 'no_incline');
+  });
+
+  test('P-SIDE-DELTS-SPREAD: le alzate laterali non stanno in due giorni di '
+      'fila', () {
+    expectNoneIn([
+      '4d-general_fitness-45min-full-under_6_months',
+      '4d-muscle_gain-60min-home-under_6_months',
+      '4d-fat_loss-90min-home-over_2_years',
+    ], 'side_delts_spread');
+  });
+
+  test('P-SIDE-DELTS-SPREAD: spostare le alzate laterali non toglie serie al '
+      'distretto scelto', () {
+    expectNone(
+      fuzz(73125, [816, 933, 1262, 1924, 3176, 3203, 3478, 5099]),
+      'emphasis_loss',
+    );
+  });
+
+  test('P-CHEST-ANGLES: il compagno nuovo non ripete un esercizio della '
+      'settimana', () {
+    for (final MapEntry(:key, :value) in fuzz(73125, [
+      1620, 1764, 2468, 2792, 2960, 5596, 5690, //
+    ]).entries) {
+      expect(
+        value.where(
+          (f) =>
+              f.criterion == 'duplicate_in_week' &&
+              '$f'.contains('chest_supported_dumbbell_row'),
+        ),
+        isEmpty,
+        reason: key,
+      );
+    }
+  });
+
+  test('P-VERTICAL-PULL-TWICE: la tirata dall\'alto non va in superset con un '
+      'esercizio per i bicipiti e non aggiunge esercizi a chi comincia', () {
+    expectNone(fuzz(73126, [3865]), 'superset_shared_muscle');
+    expectNone(fuzz(73126, [1519]), 'beginner_too_many_different');
+  });
 }

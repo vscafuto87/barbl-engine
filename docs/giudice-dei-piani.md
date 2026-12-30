@@ -111,6 +111,7 @@ Tutto in `engine/test/judge/`, tranne lo strumento. Non è codice del motore e n
 | `dumbbell_reps` | struttura | `P-DUMBBELL-REPS` | multiarticolare con manubri sotto 6 ripetizioni (8 per chi comincia) o con un intervallo più stretto di 4 |
 | `swap_light_first` | struttura | `P-SWAP-HEAVY` | la prima alternativa di un’alzata a 3-5 è con i manubri |
 | `calves_spread` | recupero | `P-CALVES-SPREAD` | polpacci in giorni consecutivi o in più di tre sedute |
+| `side_delts_spread` | recupero | `P-SIDE-DELTS-SPREAD` | alzate laterali in due giorni di fila (calendario predefinito) |
 | `calves_once` | equilibrio | `P-FREQ-MIN-2` | polpacci in meno di due sedute, da 60 minuti in su |
 | `variants_not_repeated` | varietà | `P-ISOLATION-REPEAT` | più di due famiglie di isolamenti cambiano variante nella settimana |
 | `kickback_only` | struttura | `P-TRICEPS-KICKBACK` | il kickback è l’unico isolamento dei tricipiti |
@@ -128,7 +129,7 @@ Tutto in `engine/test/judge/`, tranne lo strumento. Non è codice del motore e n
 | `minor_filler` | volume | `P-FILL-LAST` | trapezio, avambracci, abduttori o adduttori con un altro muscolo sotto la fascia |
 | `novice_volume` | volume | `P-NOVICE-SESSION` | più di 22 serie o 7 esercizi in una seduta di chi comincia |
 | `no_lat_work` | equilibrio | `P-LAT-WITHOUT-PULLDOWN` | tre sedute di soli rematori, uno ripetuto, senza pullover |
-| `vertical_pull_once` | equilibrio | `P-PATTERNS` | da 4 giorni una sola tirata dall’alto e almeno 7 serie di rematore |
+| `vertical_pull_once` | equilibrio | `P-VERTICAL-PULL-TWICE` | da 4 giorni una sola tirata dall’alto e almeno 7 serie di rematore |
 | `no_incline` | equilibrio | `P-CHEST-ANGLES` | due spinte orizzontali o più e nessuna inclinata |
 | `lateral_before_press` | struttura | `P-EXERCISE-ORDER` | alzate laterali prima di una distensione sopra la testa |
 | `superset_walking` | struttura | `P-SUPERSET-NEARBY` | affondi camminati in superset con un’altra postazione |
@@ -164,6 +165,29 @@ dart run tool/plan_judge.dart --update-baseline        # dopo una correzione, ne
 ```
 
 Dopo una modifica del motore o della KB si guardano, in ordine: gli errori (zero), i criteri che peggiorano, i peggiori 20, e una ventina di piani diversi con `--show`. I numeri non vedono tutto.
+
+## Stato (KB 0.74.0)
+
+Tre ritocchi chiesti dopo la 0.73.0, senza peggiorare il resto. Piani sui 7680 della matrice, con lo stesso giudice sulle due versioni; gli altri criteri non cambiano, gli errori sono a zero.
+
+| Criterio | 0.73.0 | 0.74.0 |
+| --- | --- | --- |
+| `side_delts_spread` (nuovo) | 1075 | 267 |
+| `vertical_pull_once` | 320 | 166 |
+| `no_incline` | 100 | 0 |
+| `beginner_not_repeated` | 275 | 261 |
+| `no_lat_work` | 179 | 167 |
+
+Il voto medio resta 95,7, il quinto percentile 80,3 e il minimo 62,0.
+
+Su 6125 profili a caso (`--wide --fuzz 6000`) nessun criterio ha più piani della 0.73.0 (semi 73125 / 73126): deltoidi laterali 1009 → 572 / 974 → 560, una sola tirata dall'alto 147 → 75 / 160 → 72, nessuna spinta inclinata 53 → 20 / 46 → 18. Qui 25 e 16 piani hanno alzate laterali in giorni di fila che prima non c'erano: gli scambi delle tirate e delle spinte cambiano anche ciò che entra dopo. Nei 525 profili fissi del test un piano già segnalato per il tempo libero ha una seduta segnalata in più (22 → 23).
+
+Che cosa resta, e perché:
+
+- **`vertical_pull_once`**: 120 dei 166 piani sono di forza, dove lo scambio toglierebbe serie pesanti o non sta nel tempo; gli altri sono da 45 minuti, tranne uno da 60.
+- **`side_delts_spread`**: 267 piani, tutti da 4 giorni, in cui separare le alzate toglierebbe lavoro a un altro muscolo o allungherebbe la seduta. Sono serie leggere, quindi è il compromesso minore.
+
+Nella valutazione dei template (`eval`) un superset del piano può avere anche una spinta inclinata o il rematore appoggiato di `pressAngle`, perché ora è la KB a prevederli.
 
 ## Stato (KB 0.73.0)
 

@@ -4,6 +4,7 @@ import '../kb/models.dart';
 import 'add_back_off_sets.dart';
 import 'add_lat_work.dart';
 import 'add_press_angle.dart';
+import 'add_vertical_pull.dart';
 import 'add_volume_ramp.dart';
 import 'apply_emphasis.dart';
 import 'assemble_plan.dart';
@@ -19,6 +20,7 @@ import 'fit_to_duration.dart';
 import 'prescribe.dart';
 import 'raise_to_band.dart';
 import 'share_isolation.dart';
+import 'spread_days.dart';
 import 'spread_isolations.dart';
 import 'repeat_variants.dart';
 import 'result.dart';
@@ -82,37 +84,26 @@ GenerationResult generatePlanForProfile(Profile profile, KnowledgeBase kb) {
   }
   final capped = builder.withEmphasis();
 
+  final p = builder.chosenPrescription;
+  // Una spinta inclinata quando ce ne sono due o più (P-CHEST-ANGLES).
+  var week = addPressAngle(capped, profile, p, kb);
+  // Nessun multiarticolare due volte se ce n'è uno libero (P-WEEK-VARIATION).
+  week = varyCompounds(week, selected, profile, p, kb);
+  // I superset nello stesso posto della palestra (P-SUPERSET-NEARBY).
+  week = bringTogether(week, selected, profile, p, kb);
+  // La tirata dall'alto in almeno due sedute (P-VERTICAL-PULL-TWICE).
+  week = addVerticalPull(week, profile, p, kb);
+  // Le varianti quasi uguali tornano nella settimana (P-ISOLATION-REPEAT): se
+  // così se ne va la sola spinta inclinata, ne torna una.
+  week = addPressAngle(repeatVariants(week, profile, p, kb), profile, p, kb);
+  // Le alzate laterali mai in due giorni di fila (P-SIDE-DELTS-SPREAD).
+  week = spreadDays(week, selected, profile, p, kb);
+  // Due isolamenti per lo stesso muscolo non stanno vicini
+  // (P-ISOLATION-SPREAD).
+  week = spreadIsolations(week, profile, p, kb);
+
   final prescribed = prescribe(
-    // Due isolamenti per lo stesso muscolo non stanno vicini
-    // (P-ISOLATION-SPREAD).
-    // e le varianti quasi uguali tornano nella settimana (P-ISOLATION-REPEAT).
-    spreadIsolations(
-      repeatVariants(
-        // Nessun multiarticolare due volte se ce n'è uno libero
-        // (P-WEEK-VARIATION), dopo la spinta inclinata quando ce ne sono due o
-        // più (P-CHEST-ANGLES).
-        // e i superset nello stesso posto della palestra (P-SUPERSET-NEARBY).
-        bringTogether(
-          varyCompounds(
-            addPressAngle(capped, profile, builder.chosenPrescription, kb),
-            selected,
-            profile,
-            builder.chosenPrescription,
-            kb,
-          ),
-          selected,
-          profile,
-          builder.chosenPrescription,
-          kb,
-        ),
-        profile,
-        builder.chosenPrescription,
-        kb,
-      ),
-      profile,
-      builder.chosenPrescription,
-      kb,
-    ),
+    week,
     profile,
     kb,
     short: identical(builder, usual) ? null : short,

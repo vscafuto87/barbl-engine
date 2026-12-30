@@ -1,0 +1,23 @@
+id: P-VERTICAL-PULL-TWICE
+topic: structure
+statement:
+  it: 'Da quattro sedute a settimana in su, con almeno 7 serie di rematori, le tirate dall’alto stanno in almeno
+    due sedute: il dorso lavora sia tirando verso il busto sia portando giù le braccia da sopra la testa. Il
+    posto lo lascia un rematore o, se nessuno può, un curl quando la settimana ne ha un altro, perché le tirate
+    dall’alto allenano anche i bicipiti. Lo scambio non si fa se la seduta esce dalla durata, se un muscolo
+    scende sotto il minimo o se nella forza le serie pesanti diventano troppo poche. È una scelta di design,
+    dal parere di un coach: nessuno studio confronta queste distribuzioni a parità di serie.'
+  en: 'With four or more sessions a week and at least 7 sets of rows, vertical pulls sit in at least two sessions:
+    the back works both pulling toward the torso and bringing the arms down from overhead. A row gives up its
+    place or, if none can, a curl when the week has another one, because vertical pulls also train the biceps.
+    The swap is skipped if the session runs over its time, if a muscle falls below its minimum or if a strength
+    plan would keep too few heavy sets. It is a design choice, from a coach’s review: no study compares these
+    distributions at equal sets.'
+evidence: design
+status: provisional
+reviewedBy: null
+feeds:
+- parameters/belowBand
+sources:
+- id: barbl-design
+  access: full_text

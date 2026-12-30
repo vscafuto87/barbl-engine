@@ -200,8 +200,8 @@
         "findings": 218
       },
       "beginner_not_repeated": {
-        "plans": 275,
-        "findings": 318
+        "plans": 261,
+        "findings": 301
       },
       "beginner_too_many_different": {
         "plans": 180,
@@ -254,6 +254,10 @@
       "calves_spread": {
         "plans": 0,
         "findings": 0
+      },
+      "side_delts_spread": {
+        "plans": 267,
+        "findings": 267
       },
       "calves_once": {
         "plans": 715,
@@ -320,16 +324,16 @@
         "findings": 1200
       },
       "no_lat_work": {
-        "plans": 179,
-        "findings": 179
+        "plans": 167,
+        "findings": 167
       },
       "vertical_pull_once": {
-        "plans": 320,
-        "findings": 320
+        "plans": 166,
+        "findings": 166
       },
       "no_incline": {
-        "plans": 100,
-        "findings": 100
+        "plans": 0,
+        "findings": 0
       },
       "lateral_before_press": {
         "plans": 0,
@@ -436,7 +440,7 @@
   "wide": {
     "plans": 525,
     "score": {
-      "mean": 95.0,
+      "mean": 94.9,
       "p5": 77.6,
       "min": 62.0
     },
@@ -563,7 +567,7 @@
       },
       "session_underused": {
         "plans": 11,
-        "findings": 22
+        "findings": 23
       },
       "too_many_exercises": {
         "plans": 0,
@@ -634,12 +638,12 @@
         "findings": 4
       },
       "beginner_not_repeated": {
-        "plans": 9,
-        "findings": 10
+        "plans": 8,
+        "findings": 9
       },
       "beginner_too_many_different": {
-        "plans": 22,
-        "findings": 22
+        "plans": 21,
+        "findings": 21
       },
       "both_without_heavy": {
         "plans": 1,
@@ -688,6 +692,10 @@
       "calves_spread": {
         "plans": 66,
         "findings": 66
+      },
+      "side_delts_spread": {
+        "plans": 56,
+        "findings": 56
       },
       "calves_once": {
         "plans": 62,
@@ -751,19 +759,19 @@
       },
       "novice_volume": {
         "plans": 59,
-        "findings": 113
+        "findings": 112
       },
       "no_lat_work": {
         "plans": 3,
         "findings": 3
       },
       "vertical_pull_once": {
-        "plans": 15,
-        "findings": 15
+        "plans": 6,
+        "findings": 6
       },
       "no_incline": {
-        "plans": 2,
-        "findings": 2
+        "plans": 1,
+        "findings": 1
       },
       "lateral_before_press": {
         "plans": 0,

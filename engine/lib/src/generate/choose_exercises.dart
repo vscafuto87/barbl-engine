@@ -47,8 +47,9 @@ class ChosenSlot {
   );
 
   /// Lo stesso slot con un altro esercizio.
-  ChosenSlot withExercise(KbExercise exercise) => ChosenSlot(
-    slot,
+  /// [among]: lo slot che lo prevede, se non è questo.
+  ChosenSlot withExercise(KbExercise exercise, {KbSlot? among}) => ChosenSlot(
+    among ?? slot,
     exercise,
     fromEmphasis: fromEmphasis,
     fromExtension: fromExtension,
