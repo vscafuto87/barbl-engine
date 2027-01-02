@@ -107,7 +107,7 @@ conflicts:
       Per gli avanzati la serie in più del volume adattivo si somma alla rampa di P-VOL-RAMP, sempre dentro
       il tetto della fascia.
   resolution:
-    it: 'Proposta di Barbl approvata da Vincenzo il 18 dicembre 2026 (fase 3 della roadmap, «Prestazioni
+    it: 'Proposta di Barbly approvata da Vincenzo il 18 dicembre 2026 (fase 3 della roadmap, «Prestazioni
       + domanda all''avvio»): passi piccoli, limiti stretti e scarico solo su proposta. Da rivedere con un
       coach e con i dati d''uso.'
 - id: C-TWO-DAYS-VOLUME

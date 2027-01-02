@@ -6,14 +6,14 @@ statement:
     sopra la testa, quindi riceve molto lavoro indiretto. Per questo resta fuori dal minimo della fascia
     di volume, come i distretti di P-VOL-INDIRECT-SMALL: né il motore né la regola 8 aggiungono serie per
     portarlo al minimo. Resta però sotto il tetto della fascia, perché le spinte che lo allenano si
-    sommano. È una scelta di design di Barbl (decisione di Vincenzo del 29 novembre 2026), da rivedere
+    sommano. È una scelta di design di Barbly (decisione di Vincenzo del 29 novembre 2026), da rivedere
     con il coach.'
   en: 'The front head of the deltoid counts on a single id, shoulders: it works as a secondary muscle in
     every horizontal press (bench press, chest press, push-ups, dips) and as the primary one in overhead
     presses, so it gets a lot of indirect work. For this reason it stays out of the minimum of the volume
     range, like the areas of P-VOL-INDIRECT-SMALL: neither the engine nor rule 8 add sets to bring it to
     the minimum. It stays under the cap of the range, though, because the presses that train it add up.
-    This is a Barbl design choice (Vincenzo’s decision of 29 November 2026), to be reviewed with the
+    This is a Barbly design choice (Vincenzo’s decision of 29 November 2026), to be reviewed with the
     coach.'
 evidence: design
 status: provisional

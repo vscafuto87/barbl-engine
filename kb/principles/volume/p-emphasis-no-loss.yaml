@@ -6,7 +6,7 @@ statement:
     posto di un superset di riempimento e il distretto ci perde, prova ad aggiungerlo al piano completo; se
     nemmeno così c’è posto, tiene il piano senza enfasi e lo dice. Con due distretti la regola vale per
     entrambi. Nella settimana più carica, dove la rampa (P-VOL-RAMP) porta già il muscolo al tetto, il
-    distretto può restare pari. È una scelta di design di Barbl, coerente con P-VOL-DOSE-HYP: per far crescere
+    distretto può restare pari. È una scelta di design di Barbly, coerente con P-VOL-DOSE-HYP: per far crescere
     di più un muscolo servono più serie, non meno. Tra i modi possibili di far entrare l’enfasi vince quello
     che porta meno muscoli fuori dalla fascia e poi quello che dà più serie al distretto; se due distretti
     insieme non ci stanno, si prova con uno solo.'
@@ -15,7 +15,7 @@ statement:
     place of a filler superset and the area loses sets, it tries to add it to the complete plan; if there is
     still no room, it keeps the plan without emphasis and says so. With two areas the rule holds for both. In
     the heaviest week, where the ramp (P-VOL-RAMP) already takes the muscle to the cap, the area may stay
-    level. This is a Barbl design choice, in line with P-VOL-DOSE-HYP: growing a muscle more takes more sets,
+    level. This is a Barbly design choice, in line with P-VOL-DOSE-HYP: growing a muscle more takes more sets,
     not fewer. Among the possible ways to fit the emphasis, the one that pushes fewer muscles out of the band
     wins, then the one that gives the area more sets; if two areas together do not fit, one alone is tried.'
 evidence: design

@@ -46,13 +46,13 @@ principles:
 - P-VOL-MIN-10
 - P-RECOVERY-48H
 notes:
-  it: 'Struttura scelta da Barbl (principio di design P-SPLIT-FULL-BODY-2D), non ripresa da una fonte.
+  it: 'Struttura scelta da Barbly (principio di design P-SPLIT-FULL-BODY-2D), non ripresa da una fonte.
     Due sedute di tutto il corpo, lunedì e giovedì: ogni seduta ha una o due spinte, una trazione, uno
     squat e uno stacco, così petto, dorso, quadricipiti e glutei hanno due stimoli
     a settimana (P-FREQ-MIN-2). In due sedute non tutti i muscoli arrivano a 10 serie frazionarie (C-TWO-DAYS-VOLUME):
     le estensioni usano il tempo che resta. Con la forza panca e squat compaiono due volte e lo stacco
     da terra una (P-STRENGTH-STRUCTURE).'
-  en: 'Structure chosen by Barbl (design principle P-SPLIT-FULL-BODY-2D), not taken from a source. Two
+  en: 'Structure chosen by Barbly (design principle P-SPLIT-FULL-BODY-2D), not taken from a source. Two
     whole-body sessions, Monday and Thursday: each session has one or two presses, a pull, a squat
     and a hinge, so chest, back, quads and glutes get two stimuli a week (P-FREQ-MIN-2).
     In two sessions not every muscle reaches 10 fractional sets (C-TWO-DAYS-VOLUME): the extensions use

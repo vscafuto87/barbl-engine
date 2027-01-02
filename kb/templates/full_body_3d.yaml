@@ -480,7 +480,7 @@ principles:
 - P-VOL-MIN-10
 - P-RECOVERY-48H
 notes:
-  it: 'Struttura scelta da Barbl (principio di design P-SPLIT-FULL-BODY-3D), non ripresa da una fonte.
+  it: 'Struttura scelta da Barbly (principio di design P-SPLIT-FULL-BODY-3D), non ripresa da una fonte.
     Ogni seduta ha una spinta, una trazione e una gamba; nella settimana petto, dorso, quadricipiti, bicipiti
     e tricipiti superano le 10 serie frazionarie e hanno tre stimoli. Lunedì, mercoledì e venerdì lasciano
     almeno 48 ore tra le sedute. Al massimo 18 serie per seduta, con quattro multiarticolari riscaldati: con la stima per esercizio

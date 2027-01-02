@@ -8,7 +8,7 @@ statement:
     I multiarticolari, da soli o in coppia tra loro, tengono il loro recupero, e con l’obiettivo forza non
     cambia nulla. Nelle sedute che stanno nel tempo con i recuperi di sempre restano quelli, e se i
     recuperi corti lasciano un muscolo senza lavoro il piano tiene quelli lunghi. I due valori e
-    il momento in cui valgono sono una scelta di design di Barbl.'
+    il momento in cui valgono sono una scelta di design di Barbly.'
   en: 'When a muscle would stay below its weekly minimum in the time chosen, isolation exercises rest 60
     seconds instead of 90 and supersets with an isolation exercise 90 seconds instead of 120: the minutes
     saved become sets. For growth the advantage of rests longer than 60 seconds is small and uncertain
@@ -16,7 +16,7 @@ statement:
     lifts, alone or paired with each other, keep their rest, and with the strength goal nothing changes.
     Sessions that fit in the time with the usual rests keep them, and if the short rests would leave a
     muscle without work the plan keeps the long ones. The two values and when they apply are a
-    Barbl design choice.'
+    Barbly design choice.'
 evidence: design
 status: provisional
 reviewedBy: null

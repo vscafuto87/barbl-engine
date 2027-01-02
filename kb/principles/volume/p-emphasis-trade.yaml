@@ -12,7 +12,7 @@ statement:
     (P-TIME-TRIM). Un esercizio scende fino a 2 serie (P-SETS-MIN-2), poi esce dalla seduta. Le estensioni
     del template si decidono prima, sul piano senza enfasi, quindi l’enfasi non toglie lavoro a un muscolo
     che ne ha poco. Se nemmeno così c’è posto in nessuna seduta, il piano lo dice. Le soglie sono una
-    scelta di design di Barbl: spostare serie da un muscolo con margine a uno scelto segue P-VOL-DOSE-HYP
+    scelta di design di Barbly: spostare serie da un muscolo con margine a uno scelto segue P-VOL-DOSE-HYP
     (più serie, più crescita per quel muscolo) e P-VOL-DIMINISHING (le serie oltre il centro della fascia
     rendono meno).'
   en: 'If the session has no time for the exercise of the area the person picked, the exercise takes sets
@@ -26,7 +26,7 @@ statement:
     the trim (P-TIME-TRIM). An exercise goes down to 2 sets (P-SETS-MIN-2), then leaves the session. The
     template extensions are decided first, on the plan without emphasis, so the emphasis does not take
     work from a muscle that has little. If even so there is no room in any session, the plan says so. The
-    thresholds are a Barbl design choice: moving sets from a muscle with margin to a picked one follows
+    thresholds are a Barbly design choice: moving sets from a muscle with margin to a picked one follows
     P-VOL-DOSE-HYP (more sets, more growth for that muscle) and P-VOL-DIMINISHING (sets beyond the middle
     of the band return less).'
 evidence: design
