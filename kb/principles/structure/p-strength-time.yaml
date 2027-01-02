@@ -9,7 +9,7 @@ statement:
     secondo rematore pesante prende il posto di un isolamento, perché chi si allena spinge di solito più di
     quanto tira e le tirate devono stare dietro alle spinte (P-PATTERNS). Con meno di quattro esercizi la
     seduta riceve prima un complementare e poi le serie di back-off. Una seduta di forza
-    che finisce prima del tempo scelto resta accettabile. È una scelta di design di Barbl, da rivedere con un
+    che finisce prima del tempo scelto resta accettabile. È una scelta di design di Barbly, da rivedere con un
     coach.'
   en: 'With the strength goal, once the main lifts have their back-off sets and the session still has time,
     the other heavy lower-body lifts (Romanian deadlift, hip thrust) grow too, one set at a time up to 4; a
@@ -19,7 +19,7 @@ statement:
     place of an isolation exercise, because people usually push more than they pull and pulling has to keep up
     with pushing (P-PATTERNS). With fewer than four exercises the session gets an accessory first and the
     back-off sets later. A strength session that ends before the
-    chosen time is still acceptable. This is a Barbl design choice, to be reviewed with a coach.'
+    chosen time is still acceptable. This is a Barbly design choice, to be reviewed with a coach.'
 evidence: design
 status: provisional
 reviewedBy: null

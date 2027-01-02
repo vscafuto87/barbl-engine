@@ -9,7 +9,7 @@ statement:
     il livello di esperienza. Le estensioni si decidono sul piano senza enfasi: l’enfasi viene dopo e fa
     posto solo togliendo serie a chi ha margine (P-EMPHASIS-TRADE). Oltre il tetto non si aggiunge altro
     lavoro: la seduta può restare più corta del tempo dichiarato. Quali slot e in che ordine è una scelta di
-    design di Barbl; che oltre la fascia i rendimenti calano viene da P-VOL-DIMINISHING. Dalla KB 0.64.0
+    design di Barbly; che oltre la fascia i rendimenti calano viene da P-VOL-DIMINISHING. Dalla KB 0.64.0
     l’ordine del template è il punto di partenza: tra le estensioni che ci stanno entra per prima quella che,
     a parità di minuti, avvicina di più i muscoli al loro minimo; un esercizio equivalente che la settimana
     non usa ancora viene prima delle riserve, e un muscolo piccolo già nella fascia non supera il muscolo
@@ -21,7 +21,7 @@ statement:
     P-EXTEND-REPEAT-PATTERN) and no muscle goes over the weekly sets ceiling of parameters/belowBand for the
     experience level. Extensions are decided on the plan without emphasis: the emphasis comes afterwards and
     makes room only by taking sets from muscles with margin (P-EMPHASIS-TRADE). Past the ceiling no more work
-    is added: the session can stay shorter than the declared time. Which slots and in what order is a Barbl
+    is added: the session can stay shorter than the declared time. Which slots and in what order is a Barbly
     design choice; that returns diminish beyond the band comes from P-VOL-DIMINISHING. From KB 0.64.0 the
     template order is the starting point: among the extensions that fit, the one that brings the muscles
     closest to their minimum per minute spent goes first; an equivalent exercise the week does not use yet

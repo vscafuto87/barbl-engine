@@ -2,7 +2,7 @@ id: P-SUPERSET-NEARBY
 topic: structure
 statement:
   it: 'Un superset fa risparmiare tempo solo se si passa subito da un esercizio all’altro. Per questo
-    Barbl sceglie gli esercizi di un superset nello stesso posto della palestra: due esercizi al cavo
+    Barbly sceglie gli esercizi di un superset nello stesso posto della palestra: due esercizi al cavo
     o al multipower, oppure un esercizio con i manubri o a corpo libero, che si fa accanto all’altro attrezzo.
     Se i candidati equivalenti non offrono una coppia così, la scelta resta quella di sempre. Dalla KB
     0.69.0 anche il primo esercizio della coppia si sceglie pensando al secondo. Nessuno studio confronta
@@ -17,7 +17,7 @@ statement:
     stanca il muscolo principale dell’altro, e se alla fine una coppia non sta vicina uno dei due cambia con un
     esercizio per lo stesso muscolo che ci sta.'
   en: 'A superset only saves time if you move straight from one exercise to the next. For this reason
-    Barbl picks the exercises of a superset in the same spot of the gym: two exercises on the cable or
+    Barbly picks the exercises of a superset in the same spot of the gym: two exercises on the cable or
     the Smith machine, or one with dumbbells or bodyweight, which you can do next to the other station.
     When the equivalent candidates offer no such pair, the usual choice stands. From KB 0.69.0 the first
     exercise of the pair is also picked with the second in mind. No study compares nearby and distant
