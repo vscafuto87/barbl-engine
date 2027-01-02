@@ -10,7 +10,7 @@ statement:
     nessun muscolo si può più portare al minimo, i minuti che restano danno serie ai muscoli grandi, dal più
     lontano dal tetto. Che più serie, fino
     a un certo punto, facciano crescere di più viene da P-VOL-DIMINISHING; il numero massimo di serie per
-    esercizio è una scelta di design di Barbly.'
+    esercizio è una scelta di design di Taury.'
   en: 'If the session still has a few minutes after the extensions and a muscle is below its weekly
     minimum, an exercise already in the session gets one more set, up to 4: it costs less time than a new
     exercise, which also needs an equipment change. It starts from the muscle furthest from its minimum and
@@ -19,7 +19,7 @@ statement:
     stays above its own minimum and above the muscle receiving it. When no
     muscle can be brought to its minimum any more, the minutes left give sets to the large muscles, from the
     one furthest from the ceiling. That more sets, up to
-    a point, build more muscle comes from P-VOL-DIMINISHING; the maximum sets per exercise is a Barbly
+    a point, build more muscle comes from P-VOL-DIMINISHING; the maximum sets per exercise is a Taury
     design choice.'
 evidence: design
 status: provisional

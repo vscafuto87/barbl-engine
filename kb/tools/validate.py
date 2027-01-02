@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validatore della knowledge base di Barbly.
+"""Validatore della knowledge base di Taury.
 
 Controlla schemi, riferimenti, copertura dei template, coerenza con il contratto
 dell'app, regole su fonti e stato provvisorio, e le proprietà statiche dei casi

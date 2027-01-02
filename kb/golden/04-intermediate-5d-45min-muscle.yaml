@@ -41,7 +41,7 @@ expect:
   noRampSets: true
   validAgainst: contract/plan.schema.json
 origin:
-  it: Caso di Barbly, non del contratto dell'app. Profilo 1.1 con 5 giorni da 45 minuti, la durata più
+  it: Caso di Taury, non del contratto dell'app. Profilo 1.1 con 5 giorni da 45 minuti, la durata più
     breve. Con la stima per esercizio (P-TIME-ESTIMATE) le sedute si accorciano togliendo prima serie e
     poi esercizi (P-TIME-TRIM), e i quadricipiti scendono a 9 serie frazionarie (C-TIME-VOLUME).
     La panca ha il carico noto; lo squat, senza carico, riceve la serie di prova; il rematore con

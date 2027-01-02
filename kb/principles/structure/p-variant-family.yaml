@@ -10,7 +10,7 @@ statement:
     angolo (panca piana e floor press, due panche inclinate): nella stessa seduta la seconda cambia angolo o
     schema, se la palestra lo permette; dalla KB 0.69.0 per due tirate dall’alto che cambiano solo presa o
     attrezzo (lat machine e trazioni). Tra sedute diverse la varietà resta utile (P-WEEK-VARIATION). Quali esercizi stanno in una famiglia è una
-    scelta di design di Barbly, da rivedere con un coach.'
+    scelta di design di Taury, da rivedere con un coach.'
   en: 'Two isolation exercises that move the same joint the same way, such as two straight-knee calf raises
     or two lateral raises, are almost the same exercise within one session: the second needs other equipment
     and more time and only adds sets. The engine groups them into families and puts at most one per family in
@@ -20,7 +20,7 @@ statement:
     bench and floor press, two incline presses): within a session the second one changes angle or movement, if
     the gym allows it; from KB 0.69.0 also for two vertical pulls that change only the grip or the station
     (pulldowns and pull-ups). Across sessions variety
-    stays useful (P-WEEK-VARIATION). Which exercises share a family is a Barbly design choice, to be reviewed
+    stays useful (P-WEEK-VARIATION). Which exercises share a family is a Taury design choice, to be reviewed
     with a coach.'
 evidence: design
 status: provisional
