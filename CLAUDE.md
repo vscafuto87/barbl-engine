@@ -1,6 +1,6 @@
 # barbl-engine
 
-Motore dei piani di allenamento di Barbly e la sua knowledge base. `kb/` contiene i file YAML letti come dati (ex `barbl-kb`, storia conservata); `engine/` è il pacchetto Dart `barbl_engine` che li legge e produce i piani del contratto dell'app (`vscafuto87/barbl`, `docs/contratto/`). Il motore non contiene numeri di dominio: stanno tutti nella KB.
+Motore dei piani di allenamento di Taury e la sua knowledge base. `kb/` contiene i file YAML letti come dati (ex `barbl-kb`, storia conservata); `engine/` è il pacchetto Dart `barbl_engine` che li legge e produce i piani del contratto dell'app (`vscafuto87/barbl`, `docs/contratto/`). Il motore non contiene numeri di dominio: stanno tutti nella KB.
 
 ## Struttura
 

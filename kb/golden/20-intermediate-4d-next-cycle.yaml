@@ -30,7 +30,7 @@ expect:
   noRampSets: true
   validAgainst: contract/plan.schema.json
 origin:
-  it: Caso di Barbly. Lo stesso profilo del caso 01 con previousCycle (profilo 1.7). Il rematore con
+  it: Caso di Taury. Lo stesso profilo del caso 01 con previousCycle (profilo 1.7). Il rematore con
     bilanciere è salito nel ciclo scorso ed è tenuto anche se è terzo tra i candidati e lo slot ne
     scambia solo due (P-NEXT-CYCLE-ROTATION); la panca, tenuta, resta solo in Upper A e non prende il
     posto della distensione inclinata di Upper B, dove è una riserva. Lat machine a un braccio, curl

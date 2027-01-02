@@ -5,11 +5,11 @@ statement:
     serie pesanti. Se gli isolamenti sono già a due serie e la quota di lavoro pesante (P-STRENGTH-REP-ZONE)
     non c’è ancora, ne esce uno: solo di un muscolo che nella settimana ha un altro esercizio suo e resta
     sopra il minimo della fascia, e solo se la seduta conserva almeno quattro esercizi. È una scelta di
-    design di Barbly, da rivedere con un coach.'
+    design di Taury, da rivedere con un coach.'
   en: 'For strength, when time is short, a second isolation exercise for the same muscle makes room for heavy
     sets. If isolation work is already at two sets and the share of heavy work (P-STRENGTH-REP-ZONE) is still
     missing, one goes: only for a muscle that has another exercise of its own in the week and stays above the
-    minimum of the band, and only if the session keeps at least four exercises. This is a Barbly design
+    minimum of the band, and only if the session keeps at least four exercises. This is a Taury design
     choice, to be reviewed with a coach.'
 evidence: design
 status: provisional

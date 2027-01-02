@@ -2,6 +2,10 @@
 
 Versioni della knowledge base (`kb/VERSION`, semver). Ogni modifica che cambia un piano generato alza la versione. Il tag di rilascio ha la forma `vX.Y.Z` e coincide con `kb/VERSION`. Si crea con il workflow «Crea tag» (Actions, Run workflow), che controlla `kb/VERSION` e questa pagina; il workflow «Tag di rilascio» lo ricontrolla a tag creato.
 
+## 0.74.2 — 2027-01-02
+
+L'app si chiama Taury (scelta di Vincenzo): il nome cambia nei testi dei principi e dei template. I piani generati non cambiano. Identificativi e nome del repository restano.
+
 ## 0.74.1 — 2027-01-02
 
 L'app si chiama Barbly (scelta di Vincenzo): il nome cambia nei testi dei principi e dei template. I piani generati non cambiano. Identificativi e nome del repository restano.

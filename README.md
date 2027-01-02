@@ -1,6 +1,6 @@
 # barbl-engine
 
-Motore dei piani di allenamento di Barbly: legge la knowledge base come dati e produce piani conformi al contratto dell'app (`vscafuto87/barbl`, `docs/contratto/`).
+Motore dei piani di allenamento di Taury: legge la knowledge base come dati e produce piani conformi al contratto dell'app (`vscafuto87/barbl`, `docs/contratto/`).
 
 Il repository ha due pezzi:
 

@@ -7,7 +7,7 @@ statement:
     quante ne avrebbe l’esercizio nuovo e fino a 4 per esercizio (P-VOL-RAISE). Una serie in più costa
     meno tempo di un esercizio nuovo, che chiede anche il cambio di attrezzo. Per farla entrare valgono le
     stesse regole: due esercizi in superset (P-SUPERSET-TRIM) o una serie da un muscolo con margine
-    (P-EMPHASIS-TRADE). È una scelta di design di Barbly; che più serie diano più crescita viene da
+    (P-EMPHASIS-TRADE). È una scelta di design di Taury; che più serie diano più crescita viene da
     P-VOL-DOSE-HYP.'
   en: 'When there is no room for one more exercise for the chosen area, or the session already has one almost
     the same (P-VARIANT-FAMILY), the extra sets go to the exercises
@@ -15,7 +15,7 @@ statement:
     many as the new exercise would have and up to 4 per exercise (P-VOL-RAISE). An extra set costs less
     time than a new exercise, which also needs an equipment change. The same rules make it fit: two
     exercises in a superset (P-SUPERSET-TRIM) or a set from a muscle with margin (P-EMPHASIS-TRADE). This
-    is a Barbly design choice; that more sets give more growth comes from P-VOL-DOSE-HYP.'
+    is a Taury design choice; that more sets give more growth comes from P-VOL-DOSE-HYP.'
 evidence: design
 status: provisional
 reviewedBy: null
